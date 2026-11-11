@@ -11959,8 +11959,19 @@ void CvPlayer::setCombatExperience(int iExperience, UnitTypes eGGType)
 
 		if (m_iCombatExperience >= iExperienceThreshold)
 		{
-			// create great person
-			CvCity* pBestCity = scoring::min_score(cities(), bind(calculateGreatGeneralSpawnCityScore, _1, getNumCities())).get_value_or(nullptr);
+			// Score each city once because the score consumes a random draw.
+			const int iNumCities = getNumCities();
+			CvCity* pBestCity = NULL;
+			int iBestScore = 0;
+			foreach_(CvCity* pCity, cities())
+			{
+				const int iScore = calculateGreatGeneralSpawnCityScore(pCity, iNumCities);
+				if (pBestCity == NULL || iScore < iBestScore)
+				{
+					pBestCity = pCity;
+					iBestScore = iScore;
+				}
+			}
 			if (pBestCity)
 			{
 				const UnitTypes eGGTypetoAssign = getGreatGeneralTypetoAssign();
