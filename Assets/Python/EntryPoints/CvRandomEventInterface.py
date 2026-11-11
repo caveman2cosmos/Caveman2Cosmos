@@ -443,6 +443,8 @@ def getHelpBardTale3(argsList):
 def getHelpLooters3(argsList):
 	data = argsList[1]
 	city = GC.getPlayer(data.eOtherPlayer).getCity(data.iOtherPlayerCityId)
+	if city is None:
+		return u""
 	return TRNSLTR.getText("TXT_KEY_EVENT_LOOTERS_3_HELP", (1, 2, city.getNameKey()))
 
 
@@ -558,7 +560,7 @@ def canTriggerHurricaneCity(argsList):
 	if not CyCity.isCoastal(GC.getWorldInfo(GC.getMap().getWorldSize()).getOceanMinAreaSize()):
 		return False
 
-	iLat = CyCity.plot().getLatitude()
+	iLat = CyCity.plot().getLatitudeRaw()
 	if iLat < 0 or iLat > 30: return False
 
 	if CyCity.getPopulation() < 2: return False
@@ -621,7 +623,7 @@ def canTriggerCycloneCity(argsList):
 	if not CyCity.isCoastal(GC.getWorldInfo(GC.getMap().getWorldSize()).getOceanMinAreaSize()):
 		return False
 
-	iLat = CyCity.plot().getLatitude()
+	iLat = CyCity.plot().getLatitudeRaw()
 	if iLat >= 0 or iLat < -30: return False
 
 	if CyCity.getPopulation() < 2: return False
@@ -630,6 +632,9 @@ def canTriggerCycloneCity(argsList):
 ######## TSUNAMI ###########
 
 def canTriggerTsunamiCity(argsList):
+  return canTriggerCoastalCity(argsList)
+
+def canTriggerCoastalCity(argsList):
   ePlayer = argsList[1]
   iCity = argsList[2]
   city = GC.getPlayer(ePlayer).getCity(iCity)
@@ -677,6 +682,8 @@ def applyTsunami2(argsList):
 def getHelpTsunami2(argsList):
 	data = argsList[1]
 	city = GC.getPlayer(data.ePlayer).getCity(data.iCityId)
+	if city is None:
+		return u""
 	return TRNSLTR.getText("TXT_KEY_EVENT_TSUNAMI_2_HELP", (5, city.getNameKey()))
 
 
@@ -865,6 +872,8 @@ def applyChampion(argsList):
 def getHelpChampion(argsList):
 	data = argsList[1]
 	unit = GC.getPlayer(data.ePlayer).getUnit(data.iUnitId)
+	if unit is None:
+		return u""
 	iLeadership = GC.getInfoTypeForString("PROMOTION_LEADERSHIP")
 	return TRNSLTR.getText("TXT_KEY_EVENT_CHAMPION_HELP", (unit.getNameKey(), GC.getPromotionInfo(iLeadership).getTextKey()))
 
@@ -1096,7 +1105,11 @@ def doIndependentFilms(argsList):
 	return 1
 
 def getHelpIndependentFilms(argsList):
-	return TRNSLTR.getText("TXT_KEY_EVENT_INDEPENDENTFILMS_HELP_1", (1, GC.getBonusInfo(GC.getInfoTypeForString("BONUS_HIT_MOVIES")).getChar(), GC.getPlayer(argsList[1].ePlayer).getCity(argsList[1].iCityId).getNameKey()))
+	data = argsList[1]
+	city = GC.getPlayer(data.ePlayer).getCity(data.iCityId)
+	if city is None:
+		return u""
+	return TRNSLTR.getText("TXT_KEY_EVENT_INDEPENDENTFILMS_HELP_1", (1, GC.getBonusInfo(GC.getInfoTypeForString("BONUS_HIT_MOVIES")).getChar(), city.getNameKey()))
 
 ######## ANCIENT OLYMPICS ###########
 
@@ -2078,12 +2091,16 @@ def canTriggerMasterBlacksmith(argsList):
 	return not GAME.isOption(GameOptionTypes.GAMEOPTION_CHALLENGE_ONE_CITY)
 
 def getHelpMasterBlacksmith1(argsList):
+	data = argsList[1]
+	city = GC.getPlayer(data.ePlayer).getCity(data.iCityId)
+	if city is None:
+		return u""
 	return (
 		TRNSLTR.getText(
 			"TXT_KEY_EVENT_MASTER_BLACKSMITH_HELP_1",
 			(
 				GC.getWorldInfo(GC.getMap().getWorldSize()).getDefaultPlayers(),
-				GC.getPlayer(argsList[1].ePlayer).getCity(argsList[1].iCityId).getNameKey()
+				city.getNameKey()
 			)
 		)
 	)
@@ -2258,7 +2275,10 @@ def canTriggerCrusade(argsList):
 	return True
 
 def getHelpCrusade1(argsList):
-	return TRNSLTR.getText("TXT_KEY_EVENT_CRUSADE_HELP_1", (GAME.getHolyCity(argsList[1].eReligion).getNameKey(), ))
+	holyCity = GAME.getHolyCity(argsList[1].eReligion)
+	if holyCity is None:
+		return u""
+	return TRNSLTR.getText("TXT_KEY_EVENT_CRUSADE_HELP_1", (holyCity.getNameKey(), ))
 
 def expireCrusade1(argsList):
 	data = argsList[1]
@@ -2284,9 +2304,11 @@ def canTriggerCrusadeDone(argsList):
 	player = GC.getPlayer(data.ePlayer)
 
 	kOrigTriggeredData = player.getEventOccured(GC.getEventTriggerInfo(data.eTrigger).getPrereqEvent(0))
+	if kOrigTriggeredData is None:
+		return False
 	holyCity = GAME.getHolyCity(kOrigTriggeredData.eReligion)
 
-	if holyCity.getOwner() != data.ePlayer:
+	if holyCity is None or holyCity.getOwner() != data.ePlayer:
 		return False
 
 	kActualTriggeredDataObject = player.getEventTriggered(data.iId)
@@ -2302,15 +2324,20 @@ def canTriggerCrusadeDone(argsList):
 
 def getHelpCrusadeDone1(argsList):
 	holyCity = GAME.getHolyCity(argsList[1].eReligion)
-	szUnit = GC.getUnitInfo(holyCity.getConscriptUnit()).getTextKey()
+	if holyCity is None:
+		return u""
+	iUnit = holyCity.getConscriptUnit()
+	if iUnit == -1:
+		return u""
+	szUnit = GC.getUnitInfo(iUnit).getTextKey()
 	iNumUnits = GC.getWorldInfo(GC.getMap().getWorldSize()).getDefaultPlayers() / 2 + 1
 
 	return TRNSLTR.getText("TXT_KEY_EVENT_CRUSADE_DONE_HELP_1", (iNumUnits, szUnit, holyCity.getNameKey()))
 
 def canApplyCrusadeDone1(argsList):
-	if -1 == GAME.getHolyCity(argsList[1].eReligion).getConscriptUnit():
-		return False
-	return True
+	data = argsList[1]
+	holyCity = GAME.getHolyCity(data.eReligion)
+	return holyCity is not None and holyCity.getOwner() == data.ePlayer and holyCity.getConscriptUnit() != -1
 
 def applyCrusadeDone1(argsList):
 	data = argsList[1]
@@ -2324,7 +2351,11 @@ def applyCrusadeDone1(argsList):
 
 def getHelpCrusadeDone2(argsList):
 	data = argsList[1]
-	return TRNSLTR.getText("TXT_KEY_EVENT_CRUSADE_DONE_HELP_2", (GC.getBuildingInfo(data.eBuilding).getTextKey(), GAME.getHolyCity(data.eReligion).getNameKey()))
+	holyCity = GAME.getHolyCity(data.eReligion)
+	building = GC.getBuildingInfo(data.eBuilding)
+	if holyCity is None or building is None:
+		return u""
+	return TRNSLTR.getText("TXT_KEY_EVENT_CRUSADE_DONE_HELP_2", (building.getTextKey(), holyCity.getNameKey()))
 
 def canApplyCrusadeDone2(argsList):
 	data = argsList[1]
@@ -2332,7 +2363,7 @@ def canApplyCrusadeDone2(argsList):
 		return False
 	city = GAME.getHolyCity(data.eReligion)
 
-	if city is None or city.hasBuilding(data.eBuilding):
+	if city is None or city.getOwner() != data.ePlayer or city.hasBuilding(data.eBuilding):
 		return False
 	return True
 
@@ -2358,7 +2389,9 @@ def getHelpCrusadeDone3(argsList):
 
 def canApplyCrusadeDone3(argsList):
 	data = argsList[1]
-	#iNumCities = GC.getWorldInfo(GC.getMap().getWorldSize()).getDefaultPlayers()
+	holyCity = GAME.getHolyCity(data.eReligion)
+	if holyCity is None or holyCity.getOwner() != data.ePlayer:
+		return False
 	if GAME.getNumCities() == GAME.countReligionLevels(data.eReligion):
 		return False
 	return True
@@ -2500,7 +2533,12 @@ def getHelpGreed1(argsList):
 	data = argsList[1]
 	CyPlayer = GC.getPlayer(data.ePlayer)
 	CyPlayerOther = GC.getPlayer(data.eOtherPlayer)
-	iBonus = GC.getMap().plot(data.iPlotX, data.iPlotY).getBonusType(CyPlayer.getTeam())
+	CyPlot = GC.getMap().plot(data.iPlotX, data.iPlotY)
+	if CyPlot is None:
+		return u""
+	iBonus = CyPlot.getBonusType(CyPlayer.getTeam())
+	if iBonus == -1:
+		return u""
 
 	iTurns = GC.getGameSpeedInfo(GAME.getGameSpeedType()).getSpeedPercent()
 
@@ -2509,6 +2547,8 @@ def getHelpGreed1(argsList):
 def expireGreed1(argsList):
 	data = argsList[1]
 	CyPlot = GC.getMap().plot(data.iPlotX, data.iPlotY)
+	if CyPlot is None or CyPlot.getBonusType(-1) == -1:
+		return True
 	iOwner = CyPlot.getOwner()
 
 	if iOwner == -1 or iOwner == data.ePlayer:
@@ -2527,9 +2567,11 @@ def canTriggerGreedDone(argsList):
 	CyPlayer = GC.getPlayer(data.ePlayer)
 	trigger = GC.getEventTriggerInfo(data.eTrigger)
 	kOrigTriggeredData = CyPlayer.getEventOccured(trigger.getPrereqEvent(0))
+	if kOrigTriggeredData is None:
+		return False
 	CyPlot = GC.getMap().plot(kOrigTriggeredData.iPlotX, kOrigTriggeredData.iPlotY)
 
-	if CyPlot.getOwner() != kOrigTriggeredData.ePlayer:
+	if CyPlot is None or CyPlot.getOwner() != kOrigTriggeredData.ePlayer:
 		return False
 
 	if -1 == getGreedUnit(CyPlayer, CyPlot):
@@ -2543,7 +2585,11 @@ def canTriggerGreedDone(argsList):
 	return True
 
 def getGreedUnit(CyPlayer, CyPlot):
+	if CyPlot is None:
+		return -1
 	iBonus = CyPlot.getBonusType(CyPlayer.getTeam())
+	if iBonus == -1:
+		return -1
 	iBestValue = 0
 	iBestUnit = -1
 	for iUnit in xrange(GC.getNumUnitInfos()):
@@ -2572,12 +2618,21 @@ def getHelpGreedDone1(argsList):
 		szHelp = TRNSLTR.getText("TXT_KEY_EVENT_GREED_DONE_HELP_1", (iNumUnits, GC.getUnitInfo(iUnitType).getTextKey()))
 	return szHelp
 
+def canApplyGreedDone1(argsList):
+	data = argsList[1]
+	CyPlot = GC.getMap().plot(data.iPlotX, data.iPlotY)
+	if CyPlot is None or CyPlot.getOwner() != data.ePlayer:
+		return False
+	return getGreedUnit(GC.getPlayer(data.ePlayer), CyPlot) != -1
+
 def applyGreedDone1(argsList):
 	data = argsList[1]
 	CyPlayer = GC.getPlayer(data.ePlayer)
 	CyPlot = GC.getMap().plot(data.iPlotX, data.iPlotY)
 
 	iUnitType = getGreedUnit(CyPlayer, CyPlot)
+	if iUnitType == -1:
+		return
 	iNumUnits = GC.getWorldInfo(GC.getMap().getWorldSize()).getDefaultPlayers()
 
 	for i in xrange(iNumUnits):
@@ -3268,6 +3323,8 @@ def getHelpRubicon2(argsList):
 	data = argsList[1]
 	pPlayer = GC.getPlayer(data.ePlayer)
 	unit = pPlayer.getUnit(data.iUnitId)
+	if unit is None:
+		return u""
 	iMorale = GC.getInfoTypeForString("PROMOTION_MORALE")
 	return TRNSLTR.getText("TXT_KEY_EVENT_CROSSING_THE_RUBICON_2_HELP", (unit.getNameKey(), GC.getPromotionInfo(iMorale).getTextKey()))
 
@@ -3275,8 +3332,9 @@ def applyRubicon2(argsList):
 	data = argsList[1]
 	pPlayer2 = GC.getPlayer(data.ePlayer)
 	unit2 = pPlayer2.getUnit(data.iUnitId)
-	iMorale = GC.getInfoTypeForString("PROMOTION_MORALE")
-	unit2.setHasPromotion(iMorale, True)
+	if unit2 is not None:
+		iMorale = GC.getInfoTypeForString("PROMOTION_MORALE")
+		unit2.setHasPromotion(iMorale, True)
 
 def getHelpRubicon3(argsList):
 	return TRNSLTR.getText("TXT_KEY_EVENT_CROSSING_THE_RUBICON_3_HELP", (1, ))
@@ -5156,6 +5214,24 @@ def applyEarthquake1(argsList):
 		else:
 			plot.setImprovementType(-1)
 
+def _earthquakeBuildings(CyCity):
+    for i in xrange(GC.getNumBuildingInfos()):
+        if isLimitedWonder(i) or not CyCity.hasBuilding(i) or CyCity.isFreeBuilding(i):
+            continue
+        info = GC.getBuildingInfo(i)
+        if info.getProductionCost() > 0 and not info.isNukeImmune() and not info.isAutoBuild():
+            yield i
+
+
+def canDoEarthquake(argsList):
+    data = argsList[1]
+    CyCity = GC.getPlayer(data.ePlayer).getCity(data.iCityId)
+    if CyCity is not None:
+        for i in _earthquakeBuildings(CyCity):
+            return True
+    return False
+
+
 def doEarthquakeSmall(data):
     minDestroy = 1
     maxDestroy = 1
@@ -5194,6 +5270,12 @@ def _doEarthquakeCore(argsList, minDestroy, maxDestroy, popLossPercent):
     data = argsList[1]
     CyPlayer = GC.getPlayer(data.ePlayer)
     CyCity = CyPlayer.getCity(data.iCityId)
+    if CyCity is None:
+        return
+
+    candidates = list(_earthquakeBuildings(CyCity))
+    if not candidates:
+        return
 
     # --- Random number of buildings to destroy ---
     destroyCount = minDestroy
@@ -5207,19 +5289,6 @@ def _doEarthquakeCore(argsList, minDestroy, maxDestroy, popLossPercent):
     pop = CyCity.getPopulation()
     popBonus = pop // 10  # pop 0–9 = 0, 10–19 = 1, 20–29 = 2, etc.
     destroyCount += popBonus
-
-    candidates = []
-    for i in xrange(GC.getNumBuildingInfos()):
-        if isLimitedWonder(i) or not CyCity.hasBuilding(i) or CyCity.isFreeBuilding(i):
-            continue
-        info = GC.getBuildingInfo(i)
-        if info.getProductionCost() < 1 or info.isNukeImmune() or info.isAutoBuild():
-            continue
-        candidates.append(i)
-
-    # No buildings? Nothing to destroy
-    if not candidates:
-        return
 
     # --- Shuffle using Civ4 RNG ---
     for i in range(len(candidates) - 1, 0, -1):
@@ -5710,6 +5779,9 @@ def TriggerHarryPotter2(argsList):
 
 	iLibrary = GC.getInfoTypeForString("BUILDING_LIBRARY")
 	iStateReligion = CyPlayer.getStateReligion()
+	if iStateReligion < 0:
+		return
+
 	for CyCity in CyPlayer.cities():
 		if CyCity.canConstruct(iLibrary, False, False, True):
 			CyCity.changeHasBuilding(iLibrary, True)
@@ -5799,22 +5871,28 @@ def getHelpLessDictator2(argsList):
 
 def canTriggerUnlimitedPower1(argsList):
 	data = argsList[1]
-	return not GC.getPlayer(data.ePlayer).getCity(data.iCityId).isPower()
+	city = GC.getPlayer(data.ePlayer).getCity(data.iCityId)
+	return city is not None and not city.isPower()
 
 def TriggerUnlimitedPower1(argsList):
 	data = argsList[1]
-	GC.getPlayer(data.ePlayer).getCity(data.iCityId).changePowerCount(1)
+	city = GC.getPlayer(data.ePlayer).getCity(data.iCityId)
+	if city is not None:
+		city.changePowerCount(1)
 
 def getHelpUnlimitedPower1(argsList):
 	data = argsList[1]
-	return TRNSLTR.getText("TXT_KEY_EVENT_PROVIDES_POWER", (GC.getPlayer(data.ePlayer).getCity(data.iCityId).getNameKey(),))
+	city = GC.getPlayer(data.ePlayer).getCity(data.iCityId)
+	if city is None:
+		return u""
+	return TRNSLTR.getText("TXT_KEY_EVENT_PROVIDES_POWER", (city.getNameKey(),))
 
 def canTriggerUnlimitedPower2(argsList):
   data = argsList[1]
   player = GC.getPlayer(data.ePlayer)
   eventCity = player.getCity(data.iCityId)
 
-  if (eventCity.area().isCleanPower(player.getTeam())):
+  if eventCity is None or eventCity.area().isCleanPower(player.getTeam()):
     return False
   if (player.getGold() < (eventCity.area().getNumCities() * 100)):
     return False
@@ -5823,7 +5901,10 @@ def canTriggerUnlimitedPower2(argsList):
 def TriggerUnlimitedPower2(argsList):
 	data = argsList[1]
 	CyPlayer = GC.getPlayer(data.ePlayer)
-	CyArea = CyPlayer.getCity(data.iCityId).area()
+	city = CyPlayer.getCity(data.iCityId)
+	if city is None:
+		return
+	CyArea = city.area()
 	iRequireGold = 100 * CyArea.getNumCities()
 	CyPlayer.changeGold(-iRequireGold)
 	CyArea.changeCleanPowerCount(CyPlayer.getTeam(), 1)
@@ -5831,8 +5912,11 @@ def TriggerUnlimitedPower2(argsList):
 def getHelpUnlimitedPower2(argsList):
 	data = argsList[1]
 	CyPlayer = GC.getPlayer(data.ePlayer)
+	city = CyPlayer.getCity(data.iCityId)
+	if city is None:
+		return u""
 
-	iGold = CyPlayer.getCity(data.iCityId).area().getNumCities() * 100
+	iGold = city.area().getNumCities() * 100
 	if CyPlayer.getGold() < iGold:
 		szGold = "\n<color=255,76,76>"
 	else: szGold = "\n"
@@ -5844,6 +5928,8 @@ def TriggerSuperVirus1(argsList):
   data = argsList[1]
   player = GC.getPlayer(data.ePlayer)
   eventCity = player.getCity(data.iCityId)
+  if eventCity is None:
+    return
 
   iNumCities = 4 + GAME.getSorenRandNum(5, "Super Virus event number of cities")
 
@@ -5876,8 +5962,11 @@ def TriggerSuperVirus1(argsList):
 
 def getHelpSuperVirus1(argsList):
 	data = argsList[1]
+	city = GC.getPlayer(data.ePlayer).getCity(data.iCityId)
+	if city is None:
+		return u""
 
-	szCityName = TRNSLTR.getText(str(GC.getPlayer(data.ePlayer).getCity(data.iCityId).getNameKey()), ())
+	szCityName = TRNSLTR.getText(city.getNameKey(), ())
 
 	return TRNSLTR.getText("TXT_KEY_EVENT_DOOMED_OPTION",()) + "\n" + TRNSLTR.getText("TXT_KEY_EVENT_CITY_UNREST", (3, szCityName))
 
@@ -5886,6 +5975,8 @@ def TriggerSuperVirus2(argsList):
   data = argsList[1]
   player = GC.getPlayer(data.ePlayer)
   eventCity = player.getCity(data.iCityId)
+  if eventCity is None:
+    return
 
   iNumCities = 1 + GAME.getSorenRandNum(3, "Super Virus event number of cities")
 
@@ -5922,9 +6013,12 @@ def TriggerSuperVirus2(argsList):
 def getHelpSuperVirus2(argsList):
 	data = argsList[1]
 	CyPlayer = GC.getPlayer(data.ePlayer)
+	city = CyPlayer.getCity(data.iCityId)
+	if city is None:
+		return u""
 
 	szHelp = TRNSLTR.getText("TXT_KEY_EVENT_SMALL_VIRUS_SPREAD",()) + "\n"
-	szHelp += TRNSLTR.getText("TXT_KEY_EVENT_CITY_UNREST", (1, CyPlayer.getCity(data.iCityId).getNameKey()))
+	szHelp += TRNSLTR.getText("TXT_KEY_EVENT_CITY_UNREST", (1, city.getNameKey()))
 
 	iGold = 100 + CyPlayer.getNumCities() * 350
 	if CyPlayer.getGold() < iGold:
@@ -5937,14 +6031,16 @@ def canTriggerSuperVirus2(argsList):
 	data = argsList[1]
 	CyPlayer = GC.getPlayer(data.ePlayer)
 
-	if CyPlayer.getGold() < 100 + CyPlayer.getNumCities() * 350:
+	if CyPlayer.getCity(data.iCityId) is None:
 		return False
-	return True
+	return CyPlayer.getGold() >= 100 + CyPlayer.getNumCities() * 350
 
 def TriggerSuperVirus3(argsList):
   data = argsList[1]
   player = GC.getPlayer(data.ePlayer)
   eventCity = player.getCity(data.iCityId)
+  if eventCity is None:
+    return
 
   iRequireGold = 100 + player.getNumCities() * 650
   player.changeGold(-iRequireGold)
@@ -5962,6 +6058,8 @@ def getHelpSuperVirus3(argsList):
 	data = argsList[1]
 	CyPlayer = GC.getPlayer(data.ePlayer)
 	CyCity = CyPlayer.getCity(data.iCityId)
+	if CyCity is None:
+		return u""
 
 	szCityNameKey = CyCity.getNameKey()
 	szHelp = TRNSLTR.getText("TXT_KEY_EVENT_FREE_SPECIALISTS", (2, GC.getSpecialistInfo(GC.getInfoTypeForString("SPECIALIST_GREAT_SCIENTIST")).getTextKey(), szCityNameKey))
@@ -5982,6 +6080,8 @@ def getHelpSuperVirus3(argsList):
 def canTriggerSuperVirus3(argsList):
   data = argsList[1]
   player = GC.getPlayer(data.ePlayer)
+  if player.getCity(data.iCityId) is None:
+    return False
   team = GC.getTeam(player.getTeam())
 
   iRequireGold = 100 + player.getNumCities() * 650
@@ -5997,6 +6097,8 @@ def TriggerSuperVirus4(argsList):
   data = argsList[1]
   player = GC.getPlayer(data.ePlayer)
   eventCity = player.getCity(data.iCityId)
+  if eventCity is None:
+    return
 
   iChangePopulation = eventCity.getPopulation() * 75
   iChangePopulation /= 100
@@ -6017,6 +6119,8 @@ def getHelpSuperVirus4(argsList):
   data = argsList[1]
   player = GC.getPlayer(data.ePlayer)
   eventCity = player.getCity(data.iCityId)
+  if eventCity is None:
+    return u""
 
   iChangePopulation = eventCity.getPopulation() * 75
   iChangePopulation /= 100
@@ -6878,56 +6982,43 @@ def canTriggerCivilWar(argsList):
 		return False
 	if player.getNumCities() <= 1:
 		return False
-	if pCity.isCapital():
+	if pCity is None or pCity.isCapital():
 		return False
 
 	return True
 
 def applyCivilWar(argsList):
 	data = argsList[1]
+	if not canTriggerCivilWar((data,)):
+		return False
+	pPlayer = GC.getPlayer(data.ePlayer)
+	pCity = pPlayer.getCity(data.iCityId)
 	DeclareWar = True
 	dice = GAME.getMapRand()
 
-	lAlive = []
-	del lAlive[:]
-
 	iMaxCiv = GC.getMAX_PC_PLAYERS()
-	for i in xrange(iMaxCiv):
-		pPlayer = GC.getPlayer(i)
-		lAlive.append(pPlayer.getCivilizationType())
-		lAlive.append(-1)
-
-	iAllCivs = GC.getNumPlayableCivilizationInfos()
-
-	pPlayer = GC.getPlayer(data.ePlayer)
+	usedCivs = set(GC.getPlayer(i).getCivilizationType() for i in xrange(iMaxCiv))
 	iDerivative = GC.getCivilizationInfo(pPlayer.getCivilizationType()).getDerivativeCiv()
-	if not iDerivative in lAlive:
+	if iDerivative >= 0 and iDerivative not in usedCivs and GC.getCivilizationInfo(iDerivative).getNumLeaders() > 0:
 		iNewCiv = iDerivative
 	else:
-		lNotAlive = []
-		del lNotAlive[:]
-		for i in xrange(iAllCivs):
-			if i in lAlive:
+		availableCivs = []
+		for i in xrange(GC.getNumCivilizationInfos()):
+			if i in usedCivs:
 				continue
-			lNotAlive.append(i)
+			civ = GC.getCivilizationInfo(i)
+			if civ.isAIPlayable() and civ.getNumLeaders() > 0:
+				availableCivs.append(i)
 
-		iTempCiv = dice.get(len(lNotAlive), "Civil War Civilization")
-		iNewCiv = lNotAlive[iTempCiv]
+		if not availableCivs:
+			return False
+		iNewCiv = availableCivs[dice.get(len(availableCivs), "Civil War Civilization")]
 
-	CurCiv = GC.getCivilizationInfo(iNewCiv)
-	NumLeaders = CurCiv.getNumLeaders()
-	LeaderNum = dice.get(NumLeaders, "Civil War Leader")
-	LeaderCounter = 0
-	for iLeaders in xrange(GC.getNumLeaderHeadInfos()):
-		if CurCiv.isLeaders(iLeaders):
-			if NumLeaders==1:
-				NewLeaderID = iLeaders
-				break
-			else:
-				if LeaderCounter == LeaderNum:
-					NewLeaderID = iLeaders
-					break
-		LeaderCounter += 1
+	newCiv = GC.getCivilizationInfo(iNewCiv)
+	leaders = [i for i in xrange(GC.getNumLeaderHeadInfos()) if newCiv.isLeaders(i)]
+	if not leaders:
+		return False
+	NewLeaderID = leaders[dice.get(len(leaders), "Civil War Leader")]
 
 	# Find ID for new civ
 	iNewID = -1
@@ -6947,8 +7038,6 @@ def applyCivilWar(argsList):
 
 	pNewPlayer = GC.getPlayer(iNewID)
 	pNewTeam = GC.getTeam(pNewPlayer.getTeam())
-	pPlayer = GC.getPlayer(data.ePlayer)
-	pCity = pPlayer.getCity(data.iCityId)
 	pTriggerTeam = GC.getTeam(pPlayer.getTeam())
 
 	# Give new team open borders tech (for unit handover)
@@ -6971,16 +7060,21 @@ def applyCivilWar(argsList):
 	# Hand over cities
 	iX = pCity.getX()
 	iY = pCity.getY()
+	# Acquiring the city deletes the original city object.
+	iConscriptUnit = pCity.getConscriptUnit()
 	#CyInterface().addMessage(0,False,15,str(data.iCityId),'',0,'Art/Interface/Buttons/General/happy_person.dds',ColorTypes(44), iX, iY, True,True)
 	pNewPlayer.acquireCity(pCity, False, False)
 
-	# Hand over units
-	for pUnit in CyMap().plot(iX, iY).units():
-		if pUnit.getOwner() == pPlayer.getID():
+	# Gifting a transport also transfers its cargo, deleting the old units.
+	unitIds = [unit.getID() for unit in CyMap().plot(iX, iY).units() if unit.getOwner() == pPlayer.getID()]
+	for unitId in unitIds:
+		pUnit = pPlayer.getUnit(unitId)
+		if pUnit is not None:
 			pUnit.doCommand(CommandTypes.COMMAND_GIFT, -1, -1)
 
-	for i in xrange(2):
-		pNewPlayer.initUnit(pCity.getConscriptUnit(), iX, iY, UnitAITypes.NO_UNITAI, DirectionTypes.NO_DIRECTION)
+	if iConscriptUnit >= 0:
+		for i in xrange(2):
+			pNewPlayer.initUnit(iConscriptUnit, iX, iY, UnitAITypes.NO_UNITAI, DirectionTypes.NO_DIRECTION)
 
 	# Declare war
 	if DeclareWar:

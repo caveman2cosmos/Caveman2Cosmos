@@ -21840,7 +21840,7 @@ EventTriggeredData* CvPlayer::initTriggeredData(EventTriggerTypes eEventTrigger,
 				{
 					if (kTrigger.getBuildingRequired(i) != NO_BUILDING)
 					{
-						iNumBuildings += getBuildingCount((BuildingTypes)kTrigger.getBuildingRequired(i));
+						iNumBuildings += kLoopPlayer.getBuildingCount((BuildingTypes)kTrigger.getBuildingRequired(i));
 					}
 				}
 			}
@@ -22139,19 +22139,21 @@ bool CvPlayer::canDoEvent(EventTypes eEvent, const EventTriggeredData& kTriggere
 		}
 	}
 
-	if (kTriggeredData.m_iPlotX > -1 && kTriggeredData.m_iPlotY > -1)
+	const CvPlot* pPlot = (kTriggeredData.m_iPlotX >= 0 && kTriggeredData.m_iPlotY >= 0)
+		? GC.getMap().plot(kTriggeredData.m_iPlotX, kTriggeredData.m_iPlotY) : NULL;
+	if ((pPlot && !pPlot->canApplyEvent(eEvent))
+	|| (!pPlot && GC.getEventTriggerInfo(kTriggeredData.m_eTrigger).getNumPlotsRequired() > 0))
 	{
-		const CvPlot* pPlot = GC.getMap().plot(kTriggeredData.m_iPlotX, kTriggeredData.m_iPlotY);
-		if (pPlot && !pPlot->canApplyEvent(eEvent))
+		return false;
+	}
+
+	if (kTriggeredData.m_iUnitId != -1)
+	{
+		const CvUnit* pUnit = getUnit(kTriggeredData.m_iUnitId);
+		if (!pUnit || pUnit->isDead() || !pUnit->plot() || !pUnit->canApplyEvent(eEvent))
 		{
 			return false;
 		}
-	}
-
-	const CvUnit* pUnit = getUnit(kTriggeredData.m_iUnitId);
-	if (pUnit && !pUnit->canApplyEvent(eEvent))
-	{
-		return false;
 	}
 
 	if (NO_BONUS != kEvent.getBonusRevealed())
@@ -23275,9 +23277,11 @@ void CvPlayer::doEvents()
 
 		if (pTriggeredData && iTurn >= pTriggeredData->m_iTurn)
 		{
-			applyEvent((EventTypes)i, pTriggeredData->m_iId);
+			const int iTriggeredId = pTriggeredData->m_iId;
 			resetEventCountdown((EventTypes)i);
-			aCleanup.push_back(pTriggeredData->m_iId);
+			// Other countdowns may still need the same trigger data.
+			applyEvent((EventTypes)i, iTriggeredId, false);
+			aCleanup.push_back(iTriggeredId);
 		}
 	}
 

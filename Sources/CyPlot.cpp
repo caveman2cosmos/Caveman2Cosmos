@@ -239,6 +239,11 @@ int CyPlot::getLatitude() const
 	return m_pPlot ? m_pPlot->getLatitude() : -1;
 }
 
+int CyPlot::getLatitudeRaw() const
+{
+	return m_pPlot ? m_pPlot->getLatitudeRaw() : -1;
+}
+
 int CyPlot::getLongitude() const
 {
 	return m_pPlot ? m_pPlot->getLongitude() : -1;
