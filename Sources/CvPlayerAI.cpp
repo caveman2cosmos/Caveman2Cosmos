@@ -25676,13 +25676,15 @@ void CvPlayerAI::AI_doEnemyUnitData()
 {
 	PROFILE_FUNC();
 
-	std::vector<int> aiUnitCounts(GC.getNumUnitInfos(), 0);
+	// C2C's large armies can overflow 32-bit strength totals and the 5000x
+	// normalization. Use the same wide arithmetic on x86 and x64.
+	std::vector<int64_t> aiUnitCounts(GC.getNumUnitInfos(), 0);
 
-	std::vector<int> aiDomainSums(NUM_DOMAIN_TYPES, 0);
+	std::vector<int64_t> aiDomainSums(NUM_DOMAIN_TYPES, 0);
 
 	int iI;
 
-	int iNewTotal = 0;
+	int64_t iNewTotal = 0;
 
 	// Count enemy land and sea units visible to us
 	for (iI = 0; iI < GC.getMap().numPlots(); iI++)
@@ -25695,7 +25697,7 @@ void CvPlayerAI::AI_doEnemyUnitData()
 			{
 				if (pLoopUnit->canFight())
 				{
-					int iUnitValue = 1;
+					int64_t iUnitValue = 1;
 
 					if (GET_TEAM(getTeam()).AI_getWarPlan(pLoopUnit->getTeam()) != NO_WARPLAN)
 					{
@@ -25751,10 +25753,8 @@ void CvPlayerAI::AI_doEnemyUnitData()
 	//Decay
 	for (iI = 0; iI < GC.getNumUnitInfos(); iI++)
 	{
-		m_aiUnitWeights[iI] -= 100;
-		m_aiUnitWeights[iI] *= 3;
-		m_aiUnitWeights[iI] /= 4;
-		m_aiUnitWeights[iI] = std::max(0, m_aiUnitWeights[iI]);
+		const int64_t iWeight = m_aiUnitWeights[iI];
+		m_aiUnitWeights[iI] = static_cast<int>(std::max<int64_t>(0, (iWeight - 100) * 3 / 4));
 	}
 
 	for (iI = 0; iI < GC.getNumUnitInfos(); iI++)
@@ -25771,8 +25771,9 @@ void CvPlayerAI::AI_doEnemyUnitData()
 				aiUnitCounts[iI] *= 3 - iEraDiff;
 				aiUnitCounts[iI] /= 3;
 			}
-			FAssert(aiDomainSums[GC.getUnitInfo((UnitTypes)iI).getDomainType()] > 0);
-			m_aiUnitWeights[iI] += (5000 * aiUnitCounts[iI]) / std::max(1, aiDomainSums[GC.getUnitInfo((UnitTypes)iI).getDomainType()]);
+			const int64_t iDomainSum = aiDomainSums[GC.getUnitInfo((UnitTypes)iI).getDomainType()];
+			FAssert(iDomainSum > 0);
+			m_aiUnitWeights[iI] += static_cast<int>(5000 * aiUnitCounts[iI] / std::max<int64_t>(1, iDomainSum));
 		}
 	}
 
