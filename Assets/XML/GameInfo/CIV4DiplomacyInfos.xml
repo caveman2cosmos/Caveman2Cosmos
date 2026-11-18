@@ -11848,6 +11848,36 @@
 			</Responses>
 		</DiplomacyInfo>
 		<DiplomacyInfo>
+			<Type>USER_DIPLOCOMMENT_SNUB</Type>
+			<Responses>
+				<Response>
+					<Civilizations/>
+					<Leaders/>
+					<Attitudes/>
+					<DiplomacyPowers/>
+					<DiplomacyText>
+						<Text>USER_DIPLO_SNUB_1</Text>
+					</DiplomacyText>
+				</Response>
+			</Responses>
+		</DiplomacyInfo>
+		<DiplomacyInfo>
+			<Type>AI_DIPLOCOMMENT_SNUBBED</Type>
+			<Responses>
+				<Response>
+					<Civilizations/>
+					<Leaders/>
+					<Attitudes/>
+					<DiplomacyPowers/>
+					<DiplomacyText>
+						<Text>AI_DIPLO_SNUBBED_1</Text>
+						<Text>AI_DIPLO_SNUBBED_2</Text>
+						<Text>AI_DIPLO_SNUBBED_3</Text>
+					</DiplomacyText>
+				</Response>
+			</Responses>
+		</DiplomacyInfo>
+		<DiplomacyInfo>
 			<Type>USER_DIPLOCOMMENT_PROPOSE</Type>
 			<Responses>
 				<Response>

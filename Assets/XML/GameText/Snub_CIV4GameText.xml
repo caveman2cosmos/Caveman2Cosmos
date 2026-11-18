@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- Sid Meier's Civilization 4 Beyond the Sword -->
+<!-- Text for the first-contact "snub" option (USER_DIPLOCOMMENT_SNUB / AI_DIPLOCOMMENT_SNUBBED) -->
+<Civ4GameText xmlns="http://www.firaxis.com">
+   <TEXT>
+     <Tag>USER_DIPLO_SNUB_1</Tag>
+     <English>Get out of my face. I have no wish to speak with you again.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_SNUBBED_1</Tag>
+     <English>As you wish. We shall not trouble you again.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_SNUBBED_2</Tag>
+     <English>Very well. Remember that it was you who closed this door.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_SNUBBED_3</Tag>
+     <English>Then we have nothing further to say to one another.</English>
+   </TEXT>
+</Civ4GameText>
