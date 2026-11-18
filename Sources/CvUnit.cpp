@@ -12649,8 +12649,8 @@ bool CvUnit::canCoexistWithAttacker(const CvUnit& attacker, bool bStealthDefend,
 		getTeam() == attackerTeam
 		// Always invisible
 		|| alwaysInvisible() || attacker.alwaysInvisible()
-		// Coexists due to blending into a city (nullified by assassination)
-		|| !bAssassinate && plot()->isCity(false) && (isBlendIntoCity() || attacker.isBlendIntoCity())
+		// Coexists due to blending into a city (nullified by assassination, or by the city being the attacker's own)
+		|| !bAssassinate && plot()->isCity(false) && plot()->getTeam() != attackerTeam && (isBlendIntoCity() || attacker.isBlendIntoCity())
 		// Invisibility to the attacking team (nullified by stealthDefend)
 		|| !bStealthDefend && isInvisible(attackerTeam, false)
 		// War enemy, or just always hostile
@@ -12738,7 +12738,7 @@ bool CvUnit::canUnitCoexistWithArrivingUnit(const CvUnit& enemyUnit) const
 			}
 		}
 
-		if (plot()->isCity(false) && (isBlendIntoCity() || enemyUnit.isBlendIntoCity()))
+		if (plot()->isCity(false) && plot()->getTeam() != enemyUnit.getTeam() && (isBlendIntoCity() || enemyUnit.isBlendIntoCity()))
 		{
 			return true;
 		}
@@ -38967,7 +38967,7 @@ bool CvUnit::canHunt(const CvPlot* pPlot) const
 		return false;
 	}
 
-	if (pPlot->isCity(false))
+	if (pPlot->isCity(false) && pPlot->getTeam() != getTeam())
 	{
 		return false;
 	}
