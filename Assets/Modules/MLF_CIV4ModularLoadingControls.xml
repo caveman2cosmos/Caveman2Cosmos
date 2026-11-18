@@ -49,6 +49,10 @@
 					<Directory>zWIP</Directory>
 					<bLoad>0</bLoad>
 				</Module>
+				<Module> <!-- Imported custom civilizations -->
+					<Directory>Custom_Civilizations</Directory>
+					<bLoad>1</bLoad>
+				</Module>
 			</Modules>
 		</ConfigurationInfo>
 	</ConfigurationInfos>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<!-- edited with XMLSPY v2004 rel. 2 U (http://www.xmlspy.com) by Firaxis Games (Firaxis Games) -->
+<!-- Sid Meier's Civilization 4 -->
+<!-- Copyright Firaxis Games 2005 -->
+<!-- ReModified by the StrategyOnly -->
+<!-- -->
+<!-- Civilization Infos -->
+<Civ4CivilizationInfos xmlns="x-schema:../../../XML/Schema/C2C_CIV4CivilizationsSchema.xml">
+	<CivilizationInfos>
+		<CivilizationInfo>
+			<Type>CIVILIZATION_BOHEMIA</Type>
+			<Description>TXT_KEY_CIV_BOHEMIA_DESC</Description>
+			<ShortDescription>TXT_KEY_CIV_BOHEMIA_SHORT_DESC</ShortDescription>
+			<Adjective>TXT_KEY_CIV_BOHEMIA_ADJECTIVE</Adjective>
+			<Civilopedia>TXT_KEY_CIV_BOHEMIA_PEDIA</Civilopedia>
+			<DefaultPlayerColor>PLAYERCOLOR_BOHEMIAN_SCARLET</DefaultPlayerColor>
+			<ArtDefineTag>ART_DEF_CIVILIZATION_BOHEMIA</ArtDefineTag>
+			<ArtStyleType>ARTSTYLE_EUROPEAN</ArtStyleType>
+			<UnitArtStyleType>UNIT_ARTSTYLE_EUROPEAN</UnitArtStyleType>
+			<bPlayable>1</bPlayable>
+			<bAIPlayable>1</bAIPlayable>
+			<Cities>
+				<City>Prague</City>
+				<City>Brno</City>
+				<City>Ostrava</City>
+				<City>Plzen</City>
+				<City>Olomouc</City>
+				<City>Liberec</City>
+				<City>Ceske Budejovice</City>
+				<City>Hradec Kralove</City>
+				<City>Usti­ nad Labem</City>
+				<City>Pardubice</City>
+				<City>Havlov</City>
+				<City>Zlin</City>
+				<City>Kladno</City>
+				<City>Most</City>
+				<City>Karvina</City>
+				<City>Opava</City>
+				<City>Frydek-Mi­stek</City>
+				<City>Domasin</City>
+				<City>Karlovy Vary</City>
+				<City>Teplice</City>
+				<City>Chomutov</City>
+				<City>Jihlava</City>
+				<City>Prostejov</City>
+				<City>Jablonec nad Nisou</City>
+				<City>Mlada Boleslav</City>
+				<City>Ceska Lipa</City>
+				<City>Trebic</City>
+				<City>Trebenice</City>
+				<City>Tabor</City>
+				<City>Ivancice</City>
+				<City>Volary</City>
+				<City>Pisek</City>
+				<City>Susice</City>
+				<City>Nyrsko</City>
+				<City>Benesov</City>
+				<City>Nachod</City>
+				<City>Roudnice</City>
+				<City>Zatec</City>
+				<City>Melnik</City>
+				<City>Holice</City>
+				<City>Vysoke Myto</City>
+				<City>Zabreh</City>
+				<City>Svetla Hora</City>
+				<City>Brumov</City>
+			</Cities>
+			<FreeBuildings>
+				<BuildingType>BUILDING_PALACE</BuildingType>
+				<BuildingType>BUILDING_C_N_EUROPEAN</BuildingType>
+				<BuildingType>BUILDING_C_AC_EUROPEAN</BuildingType>
+			</FreeBuildings>
+			<InitialCivics>
+				<CivicType>CIVIC_ANARCHISM</CivicType>
+				<CivicType>CIVIC_OBEDIENCE</CivicType>
+				<CivicType>CIVIC_STRONGMAN</CivicType>
+				<CivicType>CIVIC_PRIMITIVE</CivicType>
+				<CivicType>CIVIC_COMMUNALISM</CivicType>
+				<CivicType>CIVIC_MILITIA</CivicType>
+				<CivicType>CIVIC_IRRELIGION</CivicType>
+				<CivicType>CIVIC_SURVIVAL</CivicType>
+				<CivicType>CIVIC_GARBAGE_ANYWHERE</CivicType>
+				<CivicType>CIVIC_BORDERLESS</CivicType>
+				<CivicType>CIVIC_IGNORANCE</CivicType>
+				<CivicType>CIVIC_NONVERBAL</CivicType>
+				<CivicType>CIVIC_HUNTER_GATHERING</CivicType>
+				<CivicType>CIVIC_CURRENCY_LESS</CivicType>
+				<CivicType>CIVIC_UNORGANIZED</CivicType>
+			</InitialCivics>
+			<Leaders>
+				<Leader>
+					<LeaderName>LEADER_WENCESLAUS</LeaderName>
+					<bLeaderAvailability>1</bLeaderAvailability>
+				</Leader>
+				<Leader>
+					<LeaderName>LEADER_MASARYK</LeaderName>
+					<bLeaderAvailability>1</bLeaderAvailability>
+				</Leader>
+			</Leaders>
+			<DerivativeCiv>NONE</DerivativeCiv>
+			<CivilizationSelectionSound>AS3D_HOLY_ROMAN_SELECT</CivilizationSelectionSound>
+			<CivilizationActionSound>AS3D_HOLY_ROMAN_ORDER</CivilizationActionSound>
+		</CivilizationInfo>
+	</CivilizationInfos>
+</Civ4CivilizationInfos>

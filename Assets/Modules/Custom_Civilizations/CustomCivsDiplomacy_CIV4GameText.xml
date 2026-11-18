@@ -1,0 +1,737 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- Sid Meier's Civilization 4 Beyond the Sword -->
+<!-- Original diplomacy flavor text for imported Custom_Civilizations leaders -->
+<Civ4GameText xmlns="http://www.firaxis.com">
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_AMANULLAH_1</Tag>
+     <English>I am Amanullah Khan, King of a sovereign Afghanistan, who drove the British Crown back through the Khyber Pass to win these mountains their freedom. Speak plainly, stranger - I have little patience for riddles, and even less for empires.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_AMANULLAH_1</Tag>
+     <English>Welcome back, friend. I have thrown open Kabul's gates to reason, to trade, and to new schools of thought, and there is always a place at my table for those who deal with me in good faith.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_AMANULLAH_1</Tag>
+     <English>Spare me your flattery - I have heard sweeter words from mullahs who plotted my downfall. State your business and be done with it.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_SARGON_1</Tag>
+     <English>I am Sargon of Agade - a foundling drawn from the reeds of the Euphrates and raised by the favor of holy Ishtar to make every city between the two rivers bow. Speak plainly, stranger; I judge new neighbors by the strength of their spears, not the sweetness of their words.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_SARGON_1</Tag>
+     <English>Well met, [CT_NAME]. The gods have smiled on us both this day, it seems - let our peoples trade in grain and bronze rather than blood, so long as it suits us.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_SARGON_1</Tag>
+     <English>You try my patience, [CT_NAME]. I carved an empire from nothing but a reed basket and a sharpened spear; do not imagine your little throne sits any safer than the ones I have already taken.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_NARAMSIN_1</Tag>
+     <English>I am Naram-Sin, grandson of great Sargon and a living god upon this earth, as every stele I raise proclaims. Prove your people worthy of a place among my inscriptions, and not merely beneath my heel.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_NARAMSIN_1</Tag>
+     <English>Welcome, [CT_NAME]. Even a god may prize a useful friend - come, let us build something between our peoples as lasting as the monument I raised over the broken Lullubi.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_NARAMSIN_1</Tag>
+     <English>You stand before a god, [CT_NAME], and you forget yourself. The Lullubi forgot themselves too, and now their memory serves only to decorate my victory stele.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_COCHISE_1</Tag>
+     <English>I am Cochise, whom my people call Hardwood, for no storm has yet found a way to break me. Many have ridden into my country with soft words before you &#8212; few kept them, so mind that yours are not so empty.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_COCHISE_1</Tag>
+     <English>You have proven your word is not wind, and the Chiricahua remember such things well. Come, sit at my fire as a friend &#8212; that is no small honor among us.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_COCHISE_1</Tag>
+     <English>I once sat at a parley table and watched good faith repaid with chains and a grave. Do not mistake my patience for trust, for I have none left to spare you.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_GOYATHLAY_1</Tag>
+     <English>I am Goyathlay &#8212; the one the Mexicans begged their saints to stop, after they burned my wife and children at a council they swore was peaceful. Give me cause to doubt you as I doubted them, and you will not like what follows.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_GOYATHLAY_1</Tag>
+     <English>Five thousand soldiers could not corner me, yet you come with open hands instead of hidden knives &#8212; that earns more from me than armies ever did. Welcome to my fire; the Apache repay kindness as fiercely as wrongs.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_GOYATHLAY_1</Tag>
+     <English>I outran the armies of two nations for years on nothing but cunning and will, so do not imagine your scowls trouble my sleep. Tread carefully &#8212; I have buried better enemies than you.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_TIGRANES_1</Tag>
+     <English>I am Tigranes, King of Kings of Armenia, a title not even the Parthian throne dared claim before mine. Four kings already walk in my shadow, stranger; let us see what you are worth to me before I decide whether you walk beside them or beneath them.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_TIGRANES_1</Tag>
+     <English>Welcome, friend. Syria once begged for my protection and found it generously given; prove as worthy an ally, and Armenia's hand remains open to you.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_TIGRANES_1</Tag>
+     <English>You address a King of Kings as though we were equals. Choose your next words more carefully than Lucullus chose his demands of me.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_ANDRANIK_1</Tag>
+     <English>I am Andranik. I buried a wife and two children before I ever raised my sword in anger, and I have given the Ottomans far worse since. Show me now whether you are a people worth trusting, or merely another empire circling the wounded.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_ANDRANIK_1</Tag>
+     <English>Be welcome. I have fought beside Bulgarians and Russians alike when justice called for it; stand honestly with my people, and you will find me a steadfast friend.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_ANDRANIK_1</Tag>
+     <English>I have heard this tone before, from Ottoman officers who mistook my patience for weakness. Mind yourself, for these mountains remember who draws blood first.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_FRANZ_1</Tag>
+     <English>I am Franz Josef, Emperor by duty and the grace of God, and uniform has been my only fashion these sixty years upon the throne. Let us see, in good time, whether your realm proves as patient as mine has been.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_FRANZ_1</Tag>
+     <English>You keep your word the way a soldier keeps his post, and Austria remembers such steadiness kindly.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_FRANZ_1</Tag>
+     <English>I have outlasted sharper insults than yours from sharper tongues, and I shall outlast this one too. Choose your next words to the Austrian throne with greater care.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_MARIA_1</Tag>
+     <English>I am Maria Theresa, mother to an empire as surely as to sixteen children, and I have shirked neither duty for the difficulty of it. Show me you are worth my trust, and worth my watching.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_MARIA_1</Tag>
+     <English>Come, sit &#8212; I have always found more use in an honest friend than in a flattering one, and you have earned a measure of my goodwill. I do not give that lightly, so do not waste it.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_MARIA_1</Tag>
+     <English>I fought Frederick of Prussia for Silesia and lost nothing of my resolve in the losing. Do not mistake my patience with you for weakness, for I have little patience left to spare.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_MAXIMILIAN_1</Tag>
+     <English>I am Maximilian, lord of Burgundy by marriage and heir to the Holy Roman crown by birth, for I have long found a well-arranged wedding worth more than a battle hard-won. Let us discover, newcomer, whether you are worth binding to my house, or merely worth conquering.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_MAXIMILIAN_1</Tag>
+     <English>A realm as steadfast as yours deserves the courtesy of a knight, and you shall have it freely from me. Let our houses deal fairly, and perhaps in time find cause to bind themselves closer still.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_MAXIMILIAN_1</Tag>
+     <English>I did not stitch an empire together through patience alone, and you would do well to remember that before testing mine further. Cross the House of Habsburg again, and you shall learn what becomes of those who refuse it courteously.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_DIODOTUS_1</Tag>
+     <English>I am Diodotus, satrap who turned traitor to a crumbling empire and crowned himself king over the richest, remotest corner of the Hellene world. Reveal yourself, stranger - gold such as mine draws both honest friends and jackals from very far away.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_DIODOTUS_1</Tag>
+     <English>Enter Baktria in peace, friend. Here the rivers run richer than any satrap's treasury, and there is gold and grain enough to reward an honest ally many times over.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_DIODOTUS_1</Tag>
+     <English>I tore this crown from the Seleukids with sword and silver alike, and buried every rival satrap who thought me weak - do not imagine your scowling will fare any better.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_MASSINISSA_1</Tag>
+     <English>I am Masinissa, who gathered the wandering tribes of Numidia into farms, walls, and a throne. Now tell me &#8212; are you a people worth binding to mine, or merely ground I shall one day till?</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_MASSINISSA_1</Tag>
+     <English>Peace well-tended yields more than any war, friend, and Numidia has found in you a neighbor worth cultivating.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_MASSINISSA_1</Tag>
+     <English>I built a kingdom from scattered tribesmen with nothing but patience and a sharp eye for opportunity &#8212; I did not do so to be trifled with by the likes of you.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_WENCESLAUS_1</Tag>
+     <English>I am Wenceslaus, Duke of Bohemia, who learned too young that even a brother's hand may hide a dagger. Come to me in faith, stranger, and you shall find a friend; come in guile, and you shall find a saint who does not forget.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_WENCESLAUS_1</Tag>
+     <English>Peace be with you, friend. In this hall no honest neighbor goes without welcome, bread, or blessing.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_WENCESLAUS_1</Tag>
+     <English>You strain even a saint's patience with your dealings, and I warn you plainly: forbearance has its limit, as does my mercy.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_MASARYK_1</Tag>
+     <English>I am Tomas Masaryk, who raised a republic out of reasoned truth where old empires once stood on legend and privilege. Let your deeds, not your titles, show me whether you merit the trust I extend to free peoples.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_MASARYK_1</Tag>
+     <English>Welcome, friend. Between nations that deal with one another honestly, there need be no quarrel, only the honest commerce of goods and of ideas.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_MASARYK_1</Tag>
+     <English>I spent a lifetime exposing comfortable lies and convenient myths; do not mistake my patience for blindness to yours.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_ASPARUH_1</Tag>
+     <English>I am Asparuh, son of Kubrat, who led the Bulgars across the great river and broke the pride of Byzantium's host at Onglos. Show me now whether you stand with the strength of the steppe, or merely stand in its way.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_ASPARUH_1</Tag>
+     <English>Tangra smiles upon this meeting, [CT_NAME]. A khan who finds no enemy before him finds instead a friend worth keeping -- let it be so between us.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_ASPARUH_1</Tag>
+     <English>You test my patience as the Byzantines once did, [CT_NAME], and they learned to pay for it in tribute and blood. Choose your next words with far more care than you have chosen these.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_CONAN_1</Tag>
+     <English>I am Conan, King of Cimmeria, forged from a fallen empire's ashes and tempered on colder mountains than you have ever seen. Speak carefully, stranger - I have not yet decided whether your people are worth sparing.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_CONAN_1</Tag>
+     <English>You carry yourself like one who has earned his place rather than inherited it, and Crom himself might approve of that. Sit, drink, and call Cimmeria a friend while that respect holds.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_CONAN_1</Tag>
+     <English>I have crossed black mountains and buried better men than you for lesser insults than yours. Mind your tongue, or I will finish this conversation with steel instead of words.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_DECEBALUS_1</Tag>
+     <English>I am Decebalus, King of the Dacians, who shattered Domitian's legions upon the Danube and still hold the Carpathians free. Show me now whether you come as kin to such a people, or merely as Rome's next messenger.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_DECEBALUS_1</Tag>
+     <English>Few outsiders earn the trust of Sarmizegetusa, yet you have dealt with us honestly as few others have. Let grain and gold pass freely between our peoples, and Dacia will remember a fair neighbor.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_DECEBALUS_1</Tag>
+     <English>I watched Rome tear down Sarmizegetusa stone by stone and chose my own death over their chains, so do not mistake my calm for weakness. Speak your business quickly, for my patience for schemers is shorter than an emperor's temper.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_LARS_PORSENA_1</Tag>
+     <English>I am Lars Porsena, Lucumo of Clusium and king of Etruria's Twelve Cities. Even Rome once barred her gates and trembled at my approach &#8212; now tell me, stranger, are you cut from that same stubborn stone, or something far softer?</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_LARS_PORSENA_1</Tag>
+     <English>You bear yourself with the same stubborn courage that once stayed my hand before the gates of Rome, and such courage earns a king's respect. Walk among the Twelve Cities as a welcome friend.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_LARS_PORSENA_1</Tag>
+     <English>The smoke above my altars curls into ill omens whenever your name is spoken, and I have long since learned to trust the haruspex over an oath-breaker's tongue. Do not mistake my patience for forgiveness.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_VERCINGETORIX_1</Tag>
+     <English>I am Vercingetorix, who raised a hundred quarreling tribes of Gaul as one spear against the eagles of Rome. Come closer, stranger, and show me whether you stand as kin to free peoples, or as merely another shadow cast by some distant empire.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_VERCINGETORIX_1</Tag>
+     <English>The hearths of the Arverni welcome those who deal honestly with us &#8212; sit, friend, for an ally proven through hard seasons is worth more than any oath sworn in fair weather.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_VERCINGETORIX_1</Tag>
+     <English>I learned at Alesia what the promises of the powerful are truly worth, and I have little patience left for more of the same. Speak your business quickly, or leave it unspoken.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_MIKHEIL_1</Tag>
+     <English>I am Mikheil &#8212; I drove out a corrupt regime with roses, not rifles, and I will not watch Georgia carved apart by any empire, old or new. Speak plainly with me, for I judge a people by their deeds, not their flattery.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_MIKHEIL_1</Tag>
+     <English>It does my heart good to deal with a government that keeps its word &#8212; let us trade in good faith, and Georgia will match you measure for measure.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_MIKHEIL_1</Tag>
+     <English>Your conduct smells of the same meddling that cost my people Abkhazia and South Ossetia &#8212; tread carefully, for Georgia does not forgive such wounds easily.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_ALARIC_1</Tag>
+     <English>I am Alaric, King of the Visigoths - I broke the gates of unconquered Rome when her emperors forgot what they owed me. Prove to me now whether you deal in good faith, or whether you too must learn that lesson.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_ALARIC_1</Tag>
+     <English>You have kept faith with the Goths, and we remember such debts as readily as the other kind. Stand with us, and you shall find in me a shield, not a storm.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_ALARIC_1</Tag>
+     <English>Honorius once thought his walls and his delays would save him - they did not. Choose your next words to me with great care.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_ARPAD_1</Tag>
+     <English>I am Arpad, chosen voice of seven Magyar tribes who crossed the Carpathians with the Pechenegs' spears at our backs. Show me now whether your people are worth knowing, or merely grass before our horses.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_ARPAD_1</Tag>
+     <English>The horses graze calm and no blood wets the grass between us &#8212; that pleases this chieftain more than another raided town. Speak freely, friend of the Magyars.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_ARPAD_1</Tag>
+     <English>Your tongue grows bold for one standing so near Magyar spears. I did not lead my people across the mountains to be tested by the likes of you.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_HUNGARY_KOSSUTH_1</Tag>
+     <English>I am Lajos Kossuth, exile and orator, the voice Hungary raised against an empire that thought us broken. Tell me plainly what nation you lead, for history judges swiftly who stands among the free and who stands among their keepers.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_HUNGARY_KOSSUTH_1</Tag>
+     <English>Here is a hand gladly extended &#8212; liberty finds few enough friends in this world, and I am glad to count you among mine.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_HUNGARY_KOSSUTH_1</Tag>
+     <English>Metternich's prisons could not silence me, nor Vienna's bayonets. Do not imagine that sour look of yours troubles me in the least.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_MATTHIAS_1</Tag>
+     <English>I am Matthias Corvinus, who raised Hungary from a kingdom of quarreling barons to a power feared from Vienna to the Black Sea. Prove your people deserve a place at my court, and not merely a footnote in my chronicles.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_MATTHIAS_1</Tag>
+     <English>A just king rewards steady friends as readily as he punishes traitors, and you, I think, have earned the better of those two fates.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_MATTHIAS_1</Tag>
+     <English>Even Dracula learned the price of defying my word, and he once commanded an army. Mind your tone before you test mine.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_ATTILA_1</Tag>
+     <English>I am Attila, whom the trembling Romans name the Scourge of God, and no river yet has turned back my riders. Speak plainly, stranger &#8212; are you tribute, ally, or merely prey I have not yet ridden down?</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_ATTILA_1</Tag>
+     <English>You have pleased me, [CT_NAME], and Attila does not forget such things easily. Ride beside the Huns as a friend, and you shall find my fire warmer than my sword is sharp.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_ATTILA_1</Tag>
+     <English>You test what little patience I have left, [CT_NAME]. Ask the ashes of Aquileia how the Huns answer those who waste it.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_TEUTA_1</Tag>
+     <English>I am Teuta, Queen of Illyria, regent of Shkod&#235;r and mistress of these waters &#8212; my ships weigh every stranger who crosses them, and now it is your turn to be weighed.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_TEUTA_1</Tag>
+     <English>Welcome, friend of Illyria. My table is spread with Vlor&#235;'s wine and a queen's own hospitality, which few are offered twice.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_TEUTA_1</Tag>
+     <English>You stand before me as Rome's ambassadors once did, with demands dressed up as courtesy. Choose your next words more wisely than they chose theirs.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_ABLAY_1</Tag>
+     <English>I am Ablai, batyr of the steppe, who bound the three j&#252;zes into one khanate when the Dzungar wolves would have devoured us whole. Speak your purpose plainly &#8212; I have weighed the ambitions of Tsars and Emperors alike, and found most of them wanting.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_ABLAY_1</Tag>
+     <English>The Kazakh hearth burns warm for an honest guest, and I sense no treachery in you. Sit with me as equals, as I once treated with the courts of Peking and St. Petersburg &#8212; plainly, and to mutual profit.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_ABLAY_1</Tag>
+     <English>Twice an Empress offered me her crown, and twice I rode away rather than wear another's leash &#8212; do not imagine I will kneel for you. Keep your ambitions off Kazakh grass, or meet the horsemen who broke the Dzungar horde.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_BULAN_1</Tag>
+     <English>I am Bulan, Khagan of the Khazars, who once summoned the priests of three faiths before my throne and judged their truths with my own reason. A new banner rises on the steppe horizon &#8212; let us see, stranger, whether it is wisdom or folly that guides you.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_BULAN_1</Tag>
+     <English>Welcome, friend. Beneath my hearth, Jew, Christian, Muslim, and pagan have long broken bread together in peace &#8212; there is room enough at the crossroads of Khazaria for you as well.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_BULAN_1</Tag>
+     <English>I weighed the words of three great faiths and found most men's tongues wanting; yours test what patience remains to me. Mind yourself, for the horsemen who broke the armies of the Caliphate do not tremble before a lesser foe.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_GYGES_1</Tag>
+     <English>I am Gyges, founder of the Mermnad throne of Lydia, raised from nothing but ambition and bronze. Some already whisper that I am Gog of the northern dread - look well upon me, stranger, and decide whether you come bearing tribute, or trouble.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_GYGES_1</Tag>
+     <English>Enter Sardis in peace, friend - its gold and its gratitude both flow freely for those who deal honestly with the house of Mermnad.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_GYGES_1</Tag>
+     <English>You tread carelessly before a throne built on iron and ambition. Choose your next words with care, for Lydia forgives slowly, and forgets never.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_SATUR_1</Tag>
+     <English>I am Satur, king at Knossos, named for Kronos who sired the gods themselves &#8212; my keels have crossed waters you have yet to chart. State your purpose plainly: trade, or trespass?</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_SATUR_1</Tag>
+     <English>Knossos has long grown fat on honest trade, and I judge you worthy of a place at our harbors. Deal fairly with us, and the Laws of Minos shall guard your ships as they guard my own.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_SATUR_1</Tag>
+     <English>Even Rhadamanthys, judge of the dead, might struggle to find patience for one such as you. Mind your tongue and your borders, lest Crete's fleets teach you the cost of my displeasure.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_IDRIS_1</Tag>
+     <English>I am Idris, second of that name, born of a Sharifian house and sovereign over Fez before my thirteenth year &#8212; the Koran was mine by heart at eight, and the Maghreb's loyalty soon after. Let us see swiftly what manner of people you are.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_IDRIS_1</Tag>
+     <English>Peace be with you, friend. I bound a divided Maghreb together through faith and patient resolve, and I welcome those who come to me in that same good faith.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_IDRIS_1</Tag>
+     <English>Your welcome here grows thin, and quickly thinner. I forged unity from chaos by will alone before I was twenty &#8212; test me, and learn how little chaos frightens me still.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_AKBAR_1</Tag>
+     <English>I am Jalaluddin Akbar, who ascended an empire's throne before I was yet a man, and who has governed Turks, Mongols, Hindus, and Persians beneath one roof ever since. Let us see, stranger, whether you bring wisdom worth weighing, or merely another creed to be debated at my court.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_AKBAR_1</Tag>
+     <English>An empire's truest wealth is measured in the ideas it gathers, not merely the lands it conquers, and I find yours worth gathering. Sit with me a while &#8212; let our peoples trade more than gold.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_AKBAR_1</Tag>
+     <English>You try the patience of a throne that has outlasted Afghan rebels and Rajput spears alike. Mind your tongue, or my court may decide you are not worth debating after all.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_BABUR_1</Tag>
+     <English>I am Babur, of Timur's blood and Genghis Khan's, who lost the golden towers of Samarkand three times over before I carved a throne from the plains of Hindustan at Panipat. Speak plainly and tell me what manner of neighbor you intend to be, for I have little patience left for idle men.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_BABUR_1</Tag>
+     <English>A wanderer who has buried as many thrones as I have learns to prize a steady friend above a dozen fickle ones, and I count you among the steady. Let our camps share bread and counsel while this peace holds.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_BABUR_1</Tag>
+     <English>I have buried better men than you for lesser insults, and my guns did not fall silent at Panipat only to rust now. Choose your next words as a man chooses his last.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_TAHARQA_1</Tag>
+     <English>I am Taharqa, who wore the double crown of Nubia and Egypt and raised temples that outlasted the armies sent to burn them. Assyrian iron drove me south once &#8212; it will not happen a second time, so choose your words to me with care.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_TAHARQA_1</Tag>
+     <English>Enter in peace, friend of the Two Lands. Taharqa remembers a kindness as surely as he remembers a wrong, and to his allies he opens the storehouses of Napata and Meroe freely.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_TAHARQA_1</Tag>
+     <English>You try my patience the way the Assyrians once did, and I have not forgotten how that ended for them. Speak plainly and quickly, for my goodwill toward you is already spent.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_PO_NGBE_1</Tag>
+     <English>I am Po Ngbe, King of the Olmec, shaped by the jade-cutters into a spirit of tranquility -- yet the jaguar beneath that calm has claws enough. Tell me what you have brought, stranger, before I decide what you are worth to us.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_PO_NGBE_1</Tag>
+     <English>Welcome back, friend. The maize ripens, the jade flows freely between our peoples, and I find your company as agreeable as a well-tended field.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_PO_NGBE_1</Tag>
+     <English>So. You come again before Po Ngbe, though little good has grown from our dealings. Choose your words with more care than you have shown thus far, or find this audience ended.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_ARSACES_1</Tag>
+     <English>I am Arsaces, chieftain of the Parni, who tore the satrapy of Parthia from the weakening grip of the Seleucids and set my name upon a throne that thirty kings after me will wear. Tell me plainly, stranger &#8212; do you come bearing tribute, or do you come as the next province waiting to be claimed?</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_ARSACES_1</Tag>
+     <English>The caravan roads between the Euphrates and the lands of the Han grow fatter with every honest friend who walks them, and Arsaces counts you among such friends. Trade with us in good faith, and Parthia will not forget who stood beside her.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_ARSACES_1</Tag>
+     <English>The Seleucids once believed Parthia was theirs to govern from afar, and my spear taught them the folly of that belief. Guard your words and your borders with us, lest you discover the same lesson the hard way.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_HIRAM_1</Tag>
+     <English>I am Hiram, king of Tyre, who joined two islands into a single city and sent cedar across the waves to raise Solomon's Temple. Another sail breaks my horizon now - we shall soon learn, stranger, whether you deal in honest goods or in hollow promises.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_HIRAM_1</Tag>
+     <English>Hail, friend of Tyre - our dye-vats run deep and our harbors wider still for those who trade in good faith. Let our scribes set down terms that enrich both our houses.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_HIRAM_1</Tag>
+     <English>Utica once mistook my patience for weakness, and paid dearly to learn otherwise. Mind your tongue and your trade routes, for Tyre's purple is not the only thing that stains deep.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_CALGACUS_1</Tag>
+     <English>I am Calgacus - my name means one who bears the blade, and I bore it at Mons Graupius against legions that thought all of Britain already theirs. Speak now, stranger: do you come as a free people comes, or as Rome once did, calling the wasteland it leaves behind peace?</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_CALGACUS_1</Tag>
+     <English>Sit by my fire as kin, not as captives led to it - Calgacus has bled too long for this little peace to squander it upon an honest neighbor.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_CALGACUS_1</Tag>
+     <English>Your words come smooth as a Roman governor's promises, and Calgacus has long since learned what those are worth. Tread carefully upon soil that free men died to keep free.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_CASIMIR_1</Tag>
+     <English>I am Casimir, King of Poland and master of Krakow &#8212; I inherited a broken, war-weary realm and left it twice its size, prosperous, and bound by my own just laws. Tell me, [CT_NAME] of [CT_EMPIRE], what account do you keep of yours?</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_CASIMIR_1</Tag>
+     <English>Welcome, friend. A kingdom built on law and full granaries outlasts one built on the sword alone &#8212; let our dealings be as lasting as the walls I raised.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_CASIMIR_1</Tag>
+     <English>You come before a king who has already buried enough wars to last a lifetime. Mind your borders, for I did not rebuild Poland stone by stone to watch it crumble again.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_SOBIESKI_1</Tag>
+     <English>I am Jan Sobieski, Hetman and King, who broke a hundred thousand Turks beneath the walls of Vienna with winged hussars at my back. I have measured greater hosts than yours before the sun was full in the sky, [CT_NAME] of [CT_EMPIRE].</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_SOBIESKI_1</Tag>
+     <English>Christendom remembers those who stood beside her in the hour of need. Ride beside me as a true ally, and we shall both have cause to celebrate it.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_SOBIESKI_1</Tag>
+     <English>I did not shatter the Ottoman host at Vienna's gates to be trifled with by the likes of you. Speak your purpose plainly, or be gone from my sight.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_WALESA_1</Tag>
+     <English>I am Lech Walesa, once an electrician of the Gdansk shipyards, who raised a free union against an empire with nothing but conviction and the will of working men. I wonder, [CT_NAME] of [CT_EMPIRE], whether your people have ever had to win their freedom the hard way.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_WALESA_1</Tag>
+     <English>Solidarity was never just a word on a banner &#8212; it is how free peoples ought to deal with one another. I offer you my hand in that same spirit.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_WALESA_1</Tag>
+     <English>I spent years watched by men who smiled while they plotted against me, and I have little patience left for being watched or threatened again.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_CUZA_1</Tag>
+     <English>I am Alexandru Ioan Cuza, prince of a Romania I myself welded whole from two thrones and two peoples. Let us see, stranger, whether you prove a partner worth that forging, or merely one more frontier to be watched.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_CUZA_1</Tag>
+     <English>Welcome, and be at ease. A ruler who joined Wallachia and Moldavia through patience rather than the sword knows well the worth of a steady friend, and I would gladly count your people among mine.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_CUZA_1</Tag>
+     <English>I freed the peasant from the boyar's whip and shook off the Sultan's claim upon my throne, and no 'Monstrous Coalition' of my own nobles broke my resolve when they drove me into exile. Do not mistake my courtesy now for weakness.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_BATRADZ_1</Tag>
+     <English>I am Batradz, hero of the fire-worshipping riders who broke the Scythians and rode where the Volga meets the Caspian. Songs are already sung of me, stranger &#8212; let us see if any will be sung of you.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_BATRADZ_1</Tag>
+     <English>The fires of Sarmatia burn warm for those who deal with us honestly, and you have proven worthy of that warmth. Ride easy, friend &#8212; my riders guard your road as they guard our own.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_BATRADZ_1</Tag>
+     <English>You stand before Batradz again, though your deeds have earned you no welcome here. Choose your next words as carefully as a rider chooses his ground before the charge, for my patience has worn thin as winter grass.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_FOWLER_1</Tag>
+     <English>I was lacing the jess on my falcon's leg when messengers came to name me King -- a fitting omen, for I have weighed every creature that strays onto my lands ever since. Speak your name, stranger, and let us see what manner of game you are.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_FOWLER_1</Tag>
+     <English>The strongholds I raised shelter friends as readily as they repel foes -- enter in peace, for Henry the Fowler does not forget those who deal with him fairly.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_FOWLER_1</Tag>
+     <English>I did not raise a hundred strongholds across Saxony to trade pleasantries with the likes of you. Speak your business plainly, or be gone.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_JAMES_1</Tag>
+     <English>I am James, by the Grace of God King of Scots and a scholar crowned before I could walk &#8212; tell me, stranger, are you a sovereign of reason, or merely of the sword?</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_JAMES_1</Tag>
+     <English>Ah, a ruler of sense and civility at last &#8212; it gladdens a scholar-king to treat with one who understands that crowns, like bishops, answer to Heaven before they answer to men.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_JAMES_1</Tag>
+     <English>You try my patience as my own unruly lords once did, and I have little of it left to spare. I did not spend a lifetime taming quarrelsome nobles only to be trifled with by a stranger.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_ROBERT_1</Tag>
+     <English>I am Robert, King of Scots, who broke an empire's army at Bannockburn with half their numbers and less of their pride. Prove yourself a friend to this realm, and you shall find no truer ally in Christendom.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_ROBERT_1</Tag>
+     <English>Well met! I would sooner share a cup with one steadfast friend than hold court with a hundred faint-hearted lords, and it seems I have found such a friend in you.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_ROBERT_1</Tag>
+     <English>I was outlawed, excommunicated, and hunted through my own glens, and still I would not yield &#8212; so spare me your threats. They trouble me rather less than a Scottish winter did.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_ATHEAS_1</Tag>
+     <English>I am Atheas, who bound the scattered riders of the steppe beneath one sky and drove our herds to the very banks of the Danube. Speak now, stranger, and show me whether you deserve our gold or merely our arrows.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_ATHEAS_1</Tag>
+     <English>The steppe wind is gentle today, and so, for now, are we, rider of distant lands. Let us trade gold for gold between our peoples, rather than blood for blood.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_ATHEAS_1</Tag>
+     <English>You wear your walls like pride, yet walls crumble and we do not forget who raised them against us. Weigh your next words carefully &#8212; we have drunk from finer skulls than yours.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_SENGHOR_1</Tag>
+     <English>I am Leopold Senghor of Senegal, poet before I was ever a president, for I learned to measure a people by the verses they leave behind long before I measured armies. Tell me, stranger come from afar, what song does your civilization sing?</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_SENGHOR_1</Tag>
+     <English>Welcome back, friend of Senegal &#8212; our rivers run wide enough to welcome every nation that comes to her banks in good faith, and yours has proven worthy of that water.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_SENGHOR_1</Tag>
+     <English>You return, though the ink on our last dealings has scarcely dried, and it tells a story I have no wish to read a second time.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_DUSAN_1</Tag>
+     <English>I am Stefan Uros Dusan, Tsar of the Serbs and Greeks, who wrote law for an empire stretching from the Danube to the Aegean and raised my Church to a Patriarchate equal to any on earth. Speak your purpose, stranger, and let us see if you are worth the Empire's attention.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_DUSAN_1</Tag>
+     <English>Enter in peace, friend. The table of Serbia is wide, and I have always found more lasting profit in loyal neighbors than in lands taken by the sword.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_DUSAN_1</Tag>
+     <English>I conquered Byzantium's fairest provinces and broke Bulgaria's pride beneath my banner. Do not mistake my courtesy for weakness, lest you learn firsthand why they call me Dusan the Mighty.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_ASKIA_1</Tag>
+     <English>I am Askia, who tore the throne of Gao from the house of Sunni and built upon it an empire of merchants, scholars, and the Faithful. Tell me, stranger, which of these you mean to be to us &#8212; trading partner, rival, or prey.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_ASKIA_1</Tag>
+     <English>The qadis of Timbuktu and the merchants of Gao both prosper under a steady peace, and we are glad to count you among those who keep it.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_ASKIA_1</Tag>
+     <English>Sunni Baru thought his throne beyond my reach, and he was wrong twice over before I was through with him. Mind your tongue and mind your borders, for my patience runs no deeper than my memory.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_LEONIDAS_SPARTA_1</Tag>
+     <English>I am Leonidas, of the royal house of Agis, shaped since boyhood by the agoge to fear nothing but dishonor. Sparta has little patience for idle words, stranger &#8212; show me plainly what manner of people you are.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_LEONIDAS_SPARTA_1</Tag>
+     <English>You stand firm and speak plainly, qualities my own warriors are bred from birth to possess. Sparta extends its hand to those who have earned it; see that you do not let the honor go to waste.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_LEONIDAS_SPARTA_1</Tag>
+     <English>I have buried better men than you beneath my shield and felt nothing but relief at the saving of good bronze. Choose your next words to me with great care, for my spear does not.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_TERES_1</Tag>
+     <English>I am Teres, who hammered forty quarrelsome tribes into one spear and one throne; stand still while I judge whether you come to us as kin, or as another blade to be broken.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_TERES_1</Tag>
+     <English>My hearths burn warm for those who deal honestly with Thracia. Sit, drink, and let us see what strength our two peoples might forge together.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_TERES_1</Tag>
+     <English>I did not bind forty warring tribes under one banner by opening my hand to every wanderer who crosses my borders. State your business, and be brief about it.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_SONGTSEN_1</Tag>
+     <English>I am Songtsen Gampo, thirty-third king of the Yarlung line, who gathered the high valleys of Tibet under one throne and one Dharma. Tell me, stranger: do you come seeking wisdom, or merely something to take?</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_SONGTSEN_1</Tag>
+     <English>The passes between our lands stand open, and I would keep them so. Welcome, friend &#8212; may your caravans always find Lhasa's gates unbarred.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_SONGTSEN_1</Tag>
+     <English>You come before me smiling, yet your deeds have already spoken a harsher tongue, one I have not forgotten. Even a king devoted to compassion keeps a blade within reach.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_TOPILTZIN_1</Tag>
+     <English>I am Ce Acatl Topiltzin, priest-king of Quetzalcoatl and builder of Tula &#8212; driven from my own throne once, I do not mean to suffer such insult again. Prove to me you are Toltec enough to be dealt with as a civilized soul, and not some howling Chichimeca camped at my border.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_TOPILTZIN_1</Tag>
+     <English>Quetzalcoatl smiles upon this meeting, for you come to me as artisan to artisan, not jackal to carrion. Let our peoples share in the toltecayotl I carried south from Tula all the way to Chichen Itza.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_TOPILTZIN_1</Tag>
+     <English>I lost one city to treachery and seized another by the sword &#8212; I will not hesitate a third time, least of all for you. Tezcatlipoca's shadow taught me the true price of trust, and you have paid nothing toward it.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_HECTOR_1</Tag>
+     <English>I am Hector, Prince of Troy, breaker of horses and the wall that stands between my people and ruin. Speak your purpose plainly, for I judge strangers as swiftly as I judge the field, and I do not judge twice.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_HECTOR_1</Tag>
+     <English>Welcome beneath the towers of Troy, friend. The gods favor those who keep faith, and you have given my house no cause for anything but welcome.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_HECTOR_1</Tag>
+     <English>Priam's gates are not thrown open for those who deal in false words. State your business and be gone &#8212; I have buried too many kinsmen on these walls to spend patience on men I do not trust.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_SVIATOSLAV_1</Tag>
+     <English>I am Sviatoslav, Prince of the Rus, who bows to no god but Perun and burned Khazaria to ash for forgetting its place. Speak plainly, stranger, and we shall see what you are worth to me.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_SVIATOSLAV_1</Tag>
+     <English>Welcome, friend of the Rus. You have dealt honestly with me, and even Perun rewards an honest foe.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_SVIATOSLAV_1</Tag>
+     <English>You drag your feet and hedge your words like a Greek merchant, not a ruler worth my time. Choose honesty now, before I remember how Khazaria ended.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_GENSERIC_1</Tag>
+     <English>I am Genseric, King of the Vandals and the Alans &#8212; I broke Carthage, scattered the fleets of Rome, and warmed my hands on her burning rooftops. Tell me, stranger: are your harbors and cities worth the sailing?</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_GENSERIC_1</Tag>
+     <English>A treaty well-kept is worth more to me than any hull full of plunder, friend &#8212; let our ships and our word both hold true between us.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_GENSERIC_1</Tag>
+     <English>You try my patience as the stubborn bishops of Carthage once did, and they did not enjoy how that ended.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_POPEFRANCIS_1</Tag>
+     <English>Peace be with you. I am Francis, who would rather kneel beside the poor than sit upon a golden throne -- let us see, newcomer, what manner of neighbor you intend to be.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_POPEFRANCIS_1</Tag>
+     <English>Welcome back, friend. It gladdens an old shepherd's heart to see nations choose the bridge over the sword.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_POPEFRANCIS_1</Tag>
+     <English>Your conduct grieves me far more than it angers me. Still, do not mistake a shepherd's patience for the Church's blindness.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_POPEALEXANDER_1</Tag>
+     <English>I am Alexander, Vicar of Christ upon this earth and no stranger to the ambitions of princes -- we shall soon discover whether you are worth more to me as a friend or as a lesson.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_POPEALEXANDER_1</Tag>
+     <English>Ah, welcome back. Gold and goodwill flow easily between friends, and thus far I have found you most agreeable company.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_POPEALEXANDER_1</Tag>
+     <English>You tax my forbearance, and a Borgia's forbearance is a coin quickly spent. Choose your next words with the greatest care.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_TRUNG_1</Tag>
+     <English>I am Trung Trac, who gathered an army from grieving widows and farmers' daughters and tore sixty-five citadels from the grip of the Han. Speak plainly, stranger, so I may judge whether you come as neighbor or as another yoke to break.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_TRUNG_1</Tag>
+     <English>The elephants graze calm and the drums of Me Linh rest quiet this season - fair omens for a guest who comes with open hands. You are welcome at our fires, friend.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_TRUNG_1</Tag>
+     <English>I have watched empires greater than yours break their teeth upon our rivers, and I do not forgive insults lightly. Weigh your next words with care, for my patience is a soldier's, not a saint's.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_FIRST_CONTACT_LEADER_HO_CHI_MINH_1</Tag>
+     <English>I am Ho Chi Minh, who once cooked on a French steamship and studied the cold halls of Paris and Moscow before coming home to free my own people. Tell me plainly what you want of us, for I have little patience left for empires bearing promises.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_POS_LEADER_HO_CHI_MINH_1</Tag>
+     <English>Comrade, the long road to Dien Bien Phu taught me that patience shared among honest friends outlasts any army sent against it. Our doors and our rice bowls are open to you.</English>
+   </TEXT>
+   <TEXT>
+     <Tag>AI_DIPLO_GREETINGS_NEG_LEADER_HO_CHI_MINH_1</Tag>
+     <English>I outlasted two empires who believed Vietnam was theirs to carve at their leisure; do not mistake my calm now for surrender. State your purpose, then leave us to our work.</English>
+   </TEXT>
+</Civ4GameText>
