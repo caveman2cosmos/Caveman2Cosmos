@@ -47,7 +47,8 @@ struct PromotionRequirements
 		ForOffset = 1 << 5,
 		ForFree = 1 << 6,
 		ForBuildUp = 1 << 7,
-		ForStatus = 1 << 8
+		ForStatus = 1 << 8,
+		Battlefield = 1 << 9
 	};
 };
 DECLARE_FLAGS(PromotionRequirements::flags);
@@ -1578,9 +1579,10 @@ public:
 	//TB Combat Mods (adjusted the following line to include ", bool bEquip = false, bool bAfflict = false, bool bPromote = false"
 	bool canAcquirePromotion(PromotionTypes ePromotion, PromotionRequirements::flags requirements) const;
 	// Deprecated, use the one above that takes enum flags instead for increased readability.
-	bool canAcquirePromotion(PromotionTypes ePromotion, bool bIgnoreHas = false, bool bEquip = false, bool bAfflict = false, bool bForLeader = false, bool bForOffset = false, bool bForFree = false, bool bForBuildUp = false, bool bForStatus = false) const;
+	bool canAcquirePromotion(PromotionTypes ePromotion, bool bIgnoreHas = false, bool bEquip = false, bool bAfflict = false, bool bForLeader = false, bool bForOffset = false, bool bForFree = false, bool bForBuildUp = false, bool bForStatus = false, bool bBattlefield = false) const;
 	//TB Combat Mods end
 	bool canAcquirePromotionAny() const;
+	bool awardBattlefieldPromotion(PromotionTypes ePromotion);
 	bool isPromotionValid(PromotionTypes ePromotion, bool bFree = false, bool bKeepCheck = false) const;
 	bool isHealsUnitCombat(UnitCombatTypes eIndex) const;
 	bool isHasUnitCombat(UnitCombatTypes eIndex) const;

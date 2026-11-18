@@ -12937,6 +12937,11 @@ void CvGameTextMgr::parsePromotionHelpInternal(CvWStringBuffer &szBuffer, Promot
 	const bool bHideSeek = GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK);
 
 	const CvPromotionInfo& promo = GC.getPromotionInfo(ePromotion);
+	if (GC.getGame().isOption(GAMEOPTION_PROMOTIONS_NATIVE) && promo.getNativePrereqPromotion() != NO_PROMOTION)
+	{
+		szBuffer.append(pcNewline);
+		szBuffer.append(gDLL->getText("TXT_KEY_NATIVE_PROMOTION_PREREQUISITE", GC.getPromotionInfo(promo.getNativePrereqPromotion()).getTextKeyWide()));
+	}
 	const int iLinePriority = promo.getLinePriority();
 	const PromotionLineTypes ePromoLine = promo.getPromotionLine();
 	const CvPromotionLineInfo* promoLine = ePromoLine != NO_PROMOTIONLINE ? &GC.getPromotionLineInfo(ePromoLine) : NULL;

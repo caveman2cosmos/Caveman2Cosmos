@@ -103,6 +103,7 @@
 	<load mod="CaptureSlaves"/>
 	<load mod="Partisan"/>
 	<load mod="InitMilitaryPromos"/>
+	<load mod="NativePromotions"/>
 	<load mod="NaturalWonders"/>
 	<load mod="GreatPersonBornDisplay"/>
 	<event type="kbdEvent" module="ParallelMapsInput" function="handleInput"/>

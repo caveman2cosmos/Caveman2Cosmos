@@ -1485,8 +1485,40 @@ void CvCity::doTurn()
 	CvEventReporter::getInstance().cityDoTurn(this, getOwner());
 }
 
+namespace
+{
+	bool isNativePromotionBuilding(const CvBuildingInfo& building)
+	{
+		if (!building.isAutoBuild()) return false;
+		foreach_(const FreePromoTypes& freePromo, building.getFreePromoTypes())
+		{
+			if (GC.getPromotionInfo(freePromo.ePromotion).isNative()) return true;
+		}
+		return false;
+	}
+}
+
+void CvCity::updateNativePromotionBuildings()
+{
+	PROFILE_EXTRA_FUNC();
+	for (int i = 0; i < GC.getNumBuildingInfos(); ++i)
+	{
+		const BuildingTypes eBuilding = static_cast<BuildingTypes>(i);
+		const CvBuildingInfo& building = GC.getBuildingInfo(eBuilding);
+		if (!isNativePromotionBuilding(building)) continue;
+		const BoolExpr* condition = building.getConstructCondition();
+		const bool qualified = GC.getGame().isOption(GAMEOPTION_PROMOTIONS_NATIVE)
+			&& isMapCategory(*plot(), building) && condition && condition->evaluate(getGameObject());
+		if (hasBuilding(eBuilding) != qualified)
+		{
+			changeHasBuilding(eBuilding, qualified);
+		}
+	}
+}
+
 void CvCity::doAutobuild()
 {
+	updateNativePromotionBuildings();
 	PROFILE_EXTRA_FUNC();
 	// Toffer - Property buildings should be checked each turn.
 	if (!GET_PLAYER(getOwner()).isNPC())
@@ -1497,7 +1529,7 @@ void CvCity::doAutobuild()
 	for (int iI = GC.getNumBuildingInfos() - 1; iI > -1; iI--)
 	{
 		const CvBuildingInfo& kBuilding = GC.getBuildingInfo((BuildingTypes)iI);
-		if (kBuilding.isAutoBuild())
+		if (kBuilding.isAutoBuild() && !isNativePromotionBuilding(kBuilding))
 		{
 			if (!hasBuilding((BuildingTypes)iI))
 			{
@@ -3309,6 +3341,8 @@ int CvCity::getProductionExperience(UnitTypes eUnit) const
 void CvCity::addProductionExperience(CvUnit* pUnit, bool bConscript)
 {
 	PROFILE_FUNC();
+	// Recheck the producing city's current terrain, including same-turn changes.
+	updateNativePromotionBuildings();
 
 	if (pUnit->canAcquirePromotionAny())
 	{

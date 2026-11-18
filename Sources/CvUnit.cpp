@@ -20126,11 +20126,12 @@ bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion, PromotionRequirement
 		requirements & PromotionRequirements::ForOffset,
 		requirements & PromotionRequirements::ForFree,
 		requirements & PromotionRequirements::ForBuildUp,
-		requirements & PromotionRequirements::ForStatus
+		requirements & PromotionRequirements::ForStatus,
+		requirements & PromotionRequirements::Battlefield
 	);
 }
 
-bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion, bool bIgnoreHas, bool bEquip, bool bAfflict, bool bForLeader, bool bForOffset, bool bForFree, bool bForBuildUp, bool bForStatus) const
+bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion, bool bIgnoreHas, bool bEquip, bool bAfflict, bool bForLeader, bool bForOffset, bool bForFree, bool bForBuildUp, bool bForStatus, bool bBattlefield) const
 {
 	PROFILE_FUNC();
 
@@ -20143,6 +20144,21 @@ bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion, bool bIgnoreHas, boo
 
 	const CvPromotionInfo& promo = GC.getPromotionInfo(ePromotion);
 	if (promo.getStackSupportKind() != 0) return false;
+
+	// Origins are assigned by cities or a paired battlefield award, never by XP.
+	if (promo.isNative() && !bForFree)
+	{
+		return false;
+	}
+	const PromotionTypes eNative = promo.getNativePrereqPromotion();
+	if (GC.getGame().isOption(GAMEOPTION_PROMOTIONS_NATIVE) && !bForFree
+		&& eNative != NO_PROMOTION && !isHasPromotion(eNative))
+	{
+		if (!bBattlefield || !canAcquirePromotion(eNative, PromotionRequirements::ForFree))
+		{
+			return false;
+		}
+	}
 
 	if (!bForStatus && promo.isStatus())
 	{
@@ -20542,6 +20558,10 @@ bool CvUnit::isPromotionValid(PromotionTypes ePromotion, bool bFree, bool bKeepC
 {
 	PROFILE_EXTRA_FUNC();
 	const CvPromotionInfo& promo = GC.getPromotionInfo(ePromotion);
+	if (promo.isNative() && !GC.getGame().isOption(GAMEOPTION_PROMOTIONS_NATIVE))
+	{
+		return false;
+	}
 
 	if (!bKeepCheck) // If the unit got the promo then these checks have already passed.
 	{
@@ -29204,6 +29224,26 @@ PlayerTypes CvUnit::getOriginalOwner() const
 	return m_eOriginalOwner;
 }
 
+// Only the battlefield eligibility path may acquire a non-native first rank.
+// Award the origin first so ordinary retention and later ranks remain valid.
+bool CvUnit::awardBattlefieldPromotion(PromotionTypes ePromotion)
+{
+	if (!GC.getGame().getModderGameOption(MODDERGAMEOPTION_BATTLEFIELD_PROMOTIONS)
+		|| !canAcquirePromotion(ePromotion, PromotionRequirements::Battlefield))
+	{
+		return false;
+	}
+	const PromotionTypes eNative = GC.getPromotionInfo(ePromotion).getNativePrereqPromotion();
+	if (GC.getGame().isOption(GAMEOPTION_PROMOTIONS_NATIVE)
+		&& eNative != NO_PROMOTION && !isHasPromotion(eNative))
+	{
+		setHasPromotion(eNative, true, PromotionApply::Free);
+		if (!isHasPromotion(eNative)) return false;
+	}
+	setHasPromotion(ePromotion, true, false);
+	return isHasPromotion(ePromotion);
+}
+
 void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdDefenderDetails, const CvPlot* pPlot, bool bAttackerHasLostNoHP, bool bAttackerWithdrawn, int iAttackerInitialDamage, int iWinningOdds, int iInitialAttXP, int iInitialAttGGXP, int iDefenderInitialDamage, int iInitialDefXP, int iInitialDefGGXP, bool& bAttackerPromoted, bool& bDefenderPromoted, int iNonLethalAttackWinChance, int iNonLethalDefenseWinChance, int iDefenderFirstStrikes, int iAttackerFirstStrikes)
 {
 	PROFILE_EXTRA_FUNC();
@@ -29223,6 +29263,7 @@ void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdD
 		/* Block These Promotions */
 		if (kPromotion.getKamikazePercent() > 0 ||
 			kPromotion.isLeader() ||
+			kPromotion.isNative() ||
 			kPromotion.hasNegativeEffects())
 		{
 			continue;
@@ -29231,7 +29272,7 @@ void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdD
 		//TB Combat Mods Begin
 		if (pDefender->isDead() || m_combatResult.bDefenderKnockedBack)
 		{
-			if (!canAcquirePromotion(promotionType)) //attacker can not acquire this promotion
+			if (!canAcquirePromotion(promotionType, PromotionRequirements::Battlefield)) //attacker can not acquire this promotion
 			{
 				continue;
 			}
@@ -29364,7 +29405,7 @@ void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdD
 		else if (m_combatResult.bDefenderWithdrawn)
 		{
 			if (kPromotion.getWithdrawalChange() > 0 &&
-				pDefender->canAcquirePromotion(promotionType))
+				pDefender->canAcquirePromotion(promotionType, PromotionRequirements::Battlefield))
 			{
 				aDefenderAvailablePromotions.push_back(promotionType);
 			}
@@ -29373,12 +29414,12 @@ void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdD
 		else if (bAttackerWithdrawn)
 		{
 			if (kPromotion.getWithdrawalChange() > 0 &&
-				canAcquirePromotion(promotionType))
+				canAcquirePromotion(promotionType, PromotionRequirements::Battlefield))
 			{
 				aAttackerAvailablePromotions.push_back(promotionType);
 			}
 			if (kPromotion.getPursuitChange() > 0 &&
-				pDefender->canAcquirePromotion(promotionType))
+				pDefender->canAcquirePromotion(promotionType, PromotionRequirements::Battlefield))
 			{
 				aDefenderAvailablePromotions.push_back(promotionType);
 			}
@@ -29387,7 +29428,7 @@ void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdD
 		else
 		{
 			FAssertMsg(isDead(), "Attacker is expected to be dead");
-			if (!pDefender->canAcquirePromotion(promotionType))
+			if (!pDefender->canAcquirePromotion(promotionType, PromotionRequirements::Battlefield))
 			{
 				continue;
 			}
@@ -29526,7 +29567,7 @@ void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdD
 				GC.getGame().getSorenRandNum(aAttackerAvailablePromotions.size(), "Select Promotion Type")];
 			//promote
 			//TB Combat Mod next line
-			setHasPromotion(ptPromotion, true, false);
+			awardBattlefieldPromotion(ptPromotion);
 			bAttackerPromoted = true;
 
 			setExperience100(iInitialAttXP);
@@ -29562,7 +29603,7 @@ void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdD
 				GC.getGame().getSorenRandNum(aDefenderAvailablePromotions.size(), "Select Promotion Type")];
 			//promote
 			//TB Combat Mod next line
-			pDefender->setHasPromotion(ptPromotion, true, false);
+			pDefender->awardBattlefieldPromotion(ptPromotion);
 
 			pDefender->setExperience100(iInitialDefXP);
 			GET_PLAYER(pDefender->getOwner()).setCombatExperience(iInitialDefGGXP, pDefender->getGGExperienceEarnedTowardsType());

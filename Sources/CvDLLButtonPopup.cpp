@@ -737,6 +737,14 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 			}
 			break;
 		}
+		case BUTTONPOPUP_NATIVE_PROMOTIONS_MIGRATION:
+		{
+			if (1 == pPopupReturn->getButtonClicked())
+			{
+				Cy::call(PYCivModule, "enableNativePromotionsFromLegacySave");
+			}
+			break;
+		}
 		case BUTTONPOPUP_STACK_PROMOTIONS_MIGRATION:
 		{
 			if (1 == pPopupReturn->getButtonClicked() && !GC.getGame().isNetworkMultiPlayer())
@@ -1132,6 +1140,10 @@ bool CvDLLButtonPopup::launchButtonPopup(CvPopup* pPopup, CvPopupInfo &info)
 		case BUTTONPOPUP_STACK_PROMOTIONS_MIGRATION:
 		{
 			return launchStackPromotionsMigrationPopup(pPopup, info);
+		}
+		case BUTTONPOPUP_NATIVE_PROMOTIONS_MIGRATION:
+		{
+			return launchNativePromotionsMigrationPopup(pPopup, info);
 		}
 		case BUTTONPOPUP_NAME_LIST:
 		{
@@ -2598,6 +2610,16 @@ bool CvDLLButtonPopup::launchStackPromotionsMigrationPopup(CvPopup* pPopup, CvPo
 	return true;
 }
 
+bool CvDLLButtonPopup::launchNativePromotionsMigrationPopup(CvPopup* pPopup, CvPopupInfo &info)
+{
+	gDLL->getInterfaceIFace()->popupSetHeaderString(pPopup, gDLL->getText("TXT_KEY_POPUP_NATIVE_PROMOTIONS_MIGRATION"));
+	gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, gDLL->getText("TXT_KEY_POPUP_NATIVE_PROMOTIONS_MIGRATION_BODY"));
+	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_YES"), NULL, 1, WIDGET_GENERAL);
+	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_NO"), NULL, 0, WIDGET_GENERAL);
+	gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
+	return true;
+}
+
 bool CvDLLButtonPopup::launchNameListPopup(CvPopup* pPopup, CvPopupInfo &info)
 {
 	gDLL->getInterfaceIFace()->popupSetHeaderString(pPopup, "List Name");
@@ -3155,11 +3177,11 @@ bool CvDLLButtonPopup::launchConfirmAmbushPopup(CvPopup* pPopup, CvPopupInfo &in
 			if (!pUnit)
 				continue;
 
-			// Filtrer par propriétaire si nécessaire
+			// Filtrer par propriï¿½taire si nï¿½cessaire
 			if (pUnit->getOwner() == NO_PLAYER || pUnit->getOwner() == GC.getGame().getActivePlayer())
 				continue;
 
-			// Vérifie si l’unité peut défendre contre l’attaquant
+			// Vï¿½rifie si lï¿½unitï¿½ peut dï¿½fendre contre lï¿½attaquant
 			if (pUnit->canDefend(pPlot))
 			{
 				if (!pUnit->isInvisible(pAttacker->getTeam(), false))
