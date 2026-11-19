@@ -1589,6 +1589,8 @@ public:
 	void processUnitCombat(UnitCombatTypes eIndex, bool bAdding, bool bByPromo = false);
 	void setHasUnitCombat(UnitCombatTypes eIndex, bool bNewValue, bool bByPromo = false);
 	bool isHasPromotion(PromotionTypes eIndex) const;
+	PromotionTypes getNextOwnedPromotion(PromotionTypes eAfter) const;
+	PromotionTypes getPreviousOwnedPromotion(PromotionTypes eBefore) const;
 
 	void setHasPromotion(PromotionTypes eIndex, bool bNewValue, PromotionApply::flags flags);
 	// Deprecated, use the one above that takes enum flags instead for increased readability.

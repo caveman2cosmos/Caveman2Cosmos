@@ -5,6 +5,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "DoctrinePromotions.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
 #include "CvBuildingInfo.h"
@@ -578,6 +579,7 @@ void CvGame::onFinalInitialized(const bool bNewGame)
 		GC.getInitCore().checkVersions();
 		GC.getInitCore().checkStackPromotionsOption();
 		GC.getInitCore().checkNativePromotionsOption();
+		GC.getInitCore().checkDoctrinePromotionsOption();
 		refreshNativePromotionBuildings();
 	}
 	// Set the unit/building filters to default state now that game is fully initialized.
@@ -4982,7 +4984,13 @@ bool CvGame::isOption(GameOptionTypes eIndex) const
 
 void CvGame::setOption(GameOptionTypes eIndex, bool bEnabled)
 {
+	const bool changed = isOption(eIndex) != bEnabled;
+	// Remove while the old ON state still permits processing; restore after ON.
+	if (changed && isFinalInitialized() && eIndex == GAMEOPTION_COMBAT_MILITARY_DOCTRINES && !bEnabled)
+		DoctrinePromotions::processOwned(false);
 	GC.getInitCore().setOption(eIndex, bEnabled);
+	if (changed && isFinalInitialized() && eIndex == GAMEOPTION_COMBAT_MILITARY_DOCTRINES && bEnabled)
+		DoctrinePromotions::processOwned(true);
 }
 
 

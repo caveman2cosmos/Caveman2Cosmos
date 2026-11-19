@@ -398,6 +398,7 @@
     <ClCompile Include="FDataIOStream.cpp" />
     <ClCompile Include="FDialogTemplate.cpp" />
     <ClCompile Include="IntExpr.cpp" />
+    <ClCompile Include="DoctrinePromotions.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="algorithm2.h" />
@@ -423,6 +424,7 @@
     <ClInclude Include="CvMapInterfaceBase.h" />
     <ClInclude Include="CvReachablePlotSet.h" />
     <ClInclude Include="CvTaggedSaveFormatWrapper.h" />
+    <ClInclude Include="DoctrinePromotions.h" />
     <ClInclude Include="CvViewport.h" />
     <ClInclude Include="AI_Defines.h" />
     <ClInclude Include="BoolExpr.h" />

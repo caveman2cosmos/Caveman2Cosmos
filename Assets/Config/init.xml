@@ -104,6 +104,7 @@
 	<load mod="Partisan"/>
 	<load mod="InitMilitaryPromos"/>
 	<load mod="NativePromotions"/>
+	<load mod="MilitaryDoctrines"/>
 	<load mod="NaturalWonders"/>
 	<load mod="GreatPersonBornDisplay"/>
 	<event type="kbdEvent" module="ParallelMapsInput" function="handleInput"/>

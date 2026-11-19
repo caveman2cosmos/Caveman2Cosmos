@@ -283,6 +283,7 @@ public:
 	void checkVersions();
 	void checkStackPromotionsOption();
 	void checkNativePromotionsOption();
+	void checkDoctrinePromotionsOption();
 	void endGameSetup();
 
 // BUG - EXE/DLL Paths - start
@@ -301,6 +302,7 @@ protected:
 	void clearVictories();
 	void refreshVictories();
 	void readStackPromotionsOption(CvTaggedSaveFormatWrapper& wrapper);
+	void readDoctrinePromotionsOption(CvTaggedSaveFormatWrapper& wrapper);
 
 	// ***
 	// CORE GAME INIT DATA
@@ -415,6 +417,7 @@ protected:
 	// Transient load-time offer; the saved option itself records either answer.
 	bool m_bStackPromotionsMissingFromSave;
 	bool m_bNativePromotionsMissingFromSave;
+	bool m_bDoctrinePromotionsMissingFromSave;
 };
 
 #endif
