@@ -19109,7 +19109,8 @@ void CvCity::applyEvent(EventTypes eEvent, const EventTriggeredData* pTriggeredD
 			changeHappinessTimer(kEvent.getHappyTurns());
 		}
 
-		if (kEvent.getFood() != 0 || kEvent.getFoodPercent() != 0)
+		// Stored food is a one-shot event effect, not a modifier to rebuild.
+		if (!adjustModifiersOnly && (kEvent.getFood() != 0 || kEvent.getFoodPercent() != 0))
 		{
 			changeFood(kEvent.getFood() + (kEvent.getFoodPercent() * getFood()) / 100);
 		}
