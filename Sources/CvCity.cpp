@@ -15131,6 +15131,9 @@ uint16_t CvCity::getFreeAreaBuildingCount(const short iIndex) const
 void CvCity::setFreeBuilding(const BuildingTypes eIndex, const bool bNewValue)
 {
 	FASSERT_BOUNDS(0, GC.getNumBuildingInfos(), eIndex);
+	// Restore entitlements first. Grants must wait until every destination and
+	// the team's technology-derived obsolescence have been reconstructed.
+	if (GC.getGame().isDeferringFreeBuildingGrants()) return;
 
 	std::vector<short>::iterator itr = find(m_vFreeBuildings.begin(), m_vFreeBuildings.end(), (short)eIndex);
 
@@ -15168,6 +15171,21 @@ bool CvCity::isFreeBuilding(const short iIndex) const
 void CvCity::checkFreeBuildings()
 {
 	PROFILE_EXTRA_FUNC();
+	if (GC.getGame().isRecalculatingModifiers())
+	{
+		// Keep the saved free/manual distinction while rebuilding. Reconcile
+		// only after all providers' entitlement counters have been restored.
+		const std::vector<short> previousFreeBuildings(m_vFreeBuildings);
+		foreach_(const short eType, previousFreeBuildings)
+		{
+			if (!hasBuilding((BuildingTypes)eType))
+			{
+				std::vector<short>::iterator stale = find(m_vFreeBuildings.begin(), m_vFreeBuildings.end(), eType);
+				if (stale != m_vFreeBuildings.end()) m_vFreeBuildings.erase(stale);
+			}
+			else setFreeBuilding((BuildingTypes)eType, false);
+		}
+	}
 	GET_PLAYER(getOwner()).checkFreeBuildings(this);
 
 	for (std::map<short, uint16_t>::const_iterator itr = m_freeAreaBuildingCount.begin(); itr != m_freeAreaBuildingCount.end(); ++itr)
@@ -21149,7 +21167,12 @@ void CvCity::checkBuildings(bool bAlertOwner)
 			}
 			break; // The while loop is not supposed to loop.
 		}
-		if (bIsReplaced) continue; // Replacement disabling/enabling is handled in changeHasBuilding(...).
+		if (bIsReplaced)
+		{
+			// Repair inconsistent loaded flags as well as newly added replacements.
+			if (!isDisabledBuilding(eType)) setDisabledBuilding(eType, true);
+			continue;
+		}
 
 		if (isDisabledBuilding(eType))
 		{
@@ -21550,6 +21573,9 @@ void CvCity::doVicinityBonus()
 				}
 			}
 		}
+		// This transition has been applied. A second dependency sweep must not
+		// apply the same vicinity gain/loss again before the next city turn.
+		m_pabHadVicinityBonus[iI] = bHasVicinityBonus;
 	}
 }
 
@@ -22610,7 +22636,8 @@ void CvCity::clearModifierTotals()
 	}
 
 	m_vDisabledBuildings.clear();
-	m_vFreeBuildings.clear();
+	// Preserve which owned buildings were free; final reconciliation restores
+	// entitlements without turning existing free grants into manual buildings.
 	m_freeAreaBuildingCount.clear();
 	m_aBuildingYieldChange.clear();
 	m_aBuildingCommerceChange.clear();
@@ -22820,6 +22847,116 @@ void CvCity::recalculateModifiers()
 
 	//ls612: Make Sure to keep the Air Unit capacity
 	changeAirUnitCapacity(GC.getCITY_AIR_UNIT_CAPACITY());
+}
+
+void CvCity::recalculateYieldTotals()
+{
+	PROFILE_EXTRA_FUNC();
+	const CvPlayer& owner = GET_PLAYER(getOwner());
+	const int buildingCount = GC.getNumBuildingInfos();
+	std::vector<int> changes(buildingCount * NUM_YIELD_TYPES, 0);
+	std::vector<EventTypes> events(m_aEventsOccured);
+	for (int i = 0; i < GC.getNumEventInfos(); ++i)
+	{
+		const CvEventInfo& event = GC.getEventInfo((EventTypes)i);
+		if (!event.isCityEffect() && !event.isOtherPlayerCityEffect()
+		&& owner.getEventOccured((EventTypes)i) != NULL)
+		{
+			events.push_back((EventTypes)i);
+		}
+	}
+	foreach_(const EventTypes eventType, events)
+	{
+		if (eventType == NO_EVENT) continue;
+		const CvEventInfo& event = GC.getEventInfo(eventType);
+		if (event.getNumBuildingYieldChanges() == 0) continue;
+		for (int b = 0; b < buildingCount; ++b)
+			for (int y = 0; y < NUM_YIELD_TYPES; ++y)
+				changes[b * NUM_YIELD_TYPES + y] += event.getBuildingYieldChange(b, y);
+	}
+	for (int v = 0; v < GC.getNumVoteSourceInfos(); ++v)
+	{
+		const VoteSourceTypes source = (VoteSourceTypes)v;
+		const ReligionTypes religion = GC.getGame().getVoteSourceReligion(source);
+		if (!owner.isLoyalMember(source) || !GC.getGame().isDiploVote(source)
+		|| religion == NO_RELIGION || !isHasReligion(religion)) continue;
+		for (int b = 0; b < buildingCount; ++b)
+		{
+			if (GC.getBuildingInfo((BuildingTypes)b).getReligionType() == religion)
+				for (int y = 0; y < NUM_YIELD_TYPES; ++y)
+					changes[b * NUM_YIELD_TYPES + y] += GC.getVoteSourceInfo(source).getReligionYield(y);
+		}
+	}
+
+	// Resource deltas during activation and deactivation used to share the
+	// event override vector. Rebuild its final values without replaying those
+	// temporary transitions or applying another round of modifiers.
+	std::vector<unsigned char> available(GC.getNumBonusInfos(), 0);
+	std::vector<unsigned char> nearby(GC.getNumBonusInfos(), 0);
+	for (int bonus = 0; bonus < GC.getNumBonusInfos(); ++bonus)
+	{
+		available[bonus] = hasBonus((BonusTypes)bonus);
+		nearby[bonus] = available[bonus] && hasVicinityBonus((BonusTypes)bonus);
+	}
+	foreach_(const BuildingTypes building, getHasBuildings())
+	{
+		if (!hasFullyActiveBuilding(building)) continue;
+		const CvBuildingInfo& info = GC.getBuildingInfo(building);
+		for (int bonus = 0; bonus < GC.getNumBonusInfos(); ++bonus)
+		{
+			if (!available[bonus]) continue;
+			for (int y = 0; y < NUM_YIELD_TYPES; ++y)
+				changes[building * NUM_YIELD_TYPES + y] += info.getBonusYieldChanges(bonus, y)
+					+ (nearby[bonus] ? info.getVicinityBonusYieldChanges(bonus, y) : 0);
+		}
+	}
+	m_aBuildingYieldChange.clear();
+	for (int b = 0; b < buildingCount; ++b)
+	{
+		for (int y = 0; y < NUM_YIELD_TYPES; ++y)
+		{
+			if (changes[b * NUM_YIELD_TYPES + y] == 0) continue;
+			BuildingYieldChange entry;
+			entry.eBuilding = (BuildingTypes)b;
+			entry.eYield = (YieldTypes)y;
+			entry.iChange = changes[b * NUM_YIELD_TYPES + y];
+			m_aBuildingYieldChange.push_back(entry);
+		}
+	}
+	for (int y = 0; y < NUM_YIELD_TYPES; ++y)
+	{
+		const YieldTypes yield = (YieldTypes)y;
+		int buildingYield100 = 0, perPop = 0, specialistYield = 0, extraSpecialistYield = 0, corporationYield = 0;
+		foreach_(const BuildingTypes building, getHasBuildings())
+		{
+			if (!hasFullyActiveBuilding(building)) continue;
+			const CvBuildingInfo& info = GC.getBuildingInfo(building);
+			buildingYield100 += 100 * (info.getYieldChange(y) + changes[building * NUM_YIELD_TYPES + y])
+				+ GET_TEAM(getTeam()).getBuildingYieldTechChange(yield, building);
+			perPop += info.getYieldPerPopChange(y);
+		}
+		for (int s = 0; s < GC.getNumSpecialistInfos(); ++s)
+		{
+			const SpecialistTypes specialist = (SpecialistTypes)s;
+			specialistYield += specialistCount(specialist) * (GC.getSpecialistInfo(specialist).getYieldChange(y)
+				+ owner.getSpecialistYieldPercentChanges(specialist, yield) / 100);
+			extraSpecialistYield += getExtraSpecialistYield(yield, specialist);
+		}
+		for (int c = 0; c < GC.getNumCorporationInfos(); ++c)
+			corporationYield += getCorporationYieldByCorporation(yield, (CorporationTypes)c);
+		m_buildingExtraYield100[y] = buildingYield100;
+		m_aiBaseYieldPerPopRate[y] = perPop;
+		m_aiExtraSpecialistYield[y] = extraSpecialistYield;
+		m_aiCorporationYield[y] = corporationYield;
+		m_aiExtraYield[y] = specialistYield + extraSpecialistYield + corporationYield;
+	}
+	// Use the baseline city's history arrays; no performance-cache dependency.
+	for (int bonus = 0; bonus < GC.getNumBonusInfos(); ++bonus)
+	{
+		m_pabHadVicinityBonus[bonus] = hasVicinityBonus((BonusTypes)bonus);
+		m_pabHadRawVicinityBonus[bonus] = hasRawVicinityBonus((BonusTypes)bonus);
+	}
+	onYieldChange();
 }
 
 void CvCity::setBuildingListInvalid()
