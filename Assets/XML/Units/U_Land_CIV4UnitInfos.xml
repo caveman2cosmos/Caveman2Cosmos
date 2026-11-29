@@ -5732,7 +5732,6 @@
 			<iCombat>1</iCombat>
 			<iXPValueAttack>3</iXPValueAttack>
 			<iXPValueDefense>1</iXPValueDefense>
-			<iVSBarbs>75</iVSBarbs>
 			<UnitCombatMods>
 				<UnitCombatMod>
 					<UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
@@ -26548,6 +26547,7 @@
 			<Combat>UNITCOMBAT_LAW_ENFORCEMENT</Combat>
             <PrereqTech>TECH_HARD_HAMMER_PERCUSSION</PrereqTech>
             <DefaultUnitAI>UNITAI_CITY_DEFENSE</DefaultUnitAI>
+            <iVSBarbs>75</iVSBarbs>
             <UnitAIs>
                 <UnitAI>
                     <UnitAIType>UNITAI_CITY_DEFENSE</UnitAIType>
