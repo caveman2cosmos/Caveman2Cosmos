@@ -66,8 +66,6 @@
                 <Building>BUILDING_FARM_ANIMAL_HORSE</Building>
             </BuildingsRequired>
             <iNumBuildings>1</iNumBuildings>
-            <iNumPlotsRequired>1</iNumPlotsRequired>
-            <bOwnPlot>1</bOwnPlot>
             <bPickCity>1</bPickCity>
             <Events>
                 <Event>EVENT_PRIME_STUD_1</Event>
@@ -7251,8 +7249,6 @@
                 <Building>BUILDING_PALISADE</Building>
             </BuildingsRequired>
             <iNumBuildings>1</iNumBuildings>
-            <iNumPlotsRequired>1</iNumPlotsRequired>
-            <bOwnPlot>1</bOwnPlot>
             <bPickCity>1</bPickCity>
             <Events>
                 <Event>EVENT_PALISADE_1</Event>
@@ -7280,8 +7276,6 @@
                 <Building>BUILDING_EARTH_WALL</Building>
             </BuildingsRequired>
             <iNumBuildings>1</iNumBuildings>
-            <iNumPlotsRequired>1</iNumPlotsRequired>
-            <bOwnPlot>1</bOwnPlot>
             <bPickCity>1</bPickCity>
             <Events>
                 <Event>EVENT_EARTH_WALL_1</Event>
@@ -7309,8 +7303,6 @@
                 <Building>BUILDING_WALLS</Building>
             </BuildingsRequired>
             <iNumBuildings>1</iNumBuildings>
-            <iNumPlotsRequired>1</iNumPlotsRequired>
-            <bOwnPlot>1</bOwnPlot>
             <bPickCity>1</bPickCity>
             <Events>
                 <Event>EVENT_WALLS_1</Event>
@@ -7338,8 +7330,6 @@
                 <Building>BUILDING_HIGH_WALLS</Building>
             </BuildingsRequired>
             <iNumBuildings>1</iNumBuildings>
-            <iNumPlotsRequired>1</iNumPlotsRequired>
-            <bOwnPlot>1</bOwnPlot>
             <bPickCity>1</bPickCity>
             <Events>
                 <Event>EVENT_HIGH_WALLS_1</Event>
@@ -7706,8 +7696,6 @@
 				<Building>BUILDING_STORYTELLER</Building>
 			</BuildingsRequired>
 			<iNumBuildings>1</iNumBuildings>
-			<iNumPlotsRequired>1</iNumPlotsRequired>
-			<bOwnPlot>1</bOwnPlot>
 			<bPickCity>1</bPickCity>
 			<Events>
 				<Event>EVENT_GREAT_STORY_1</Event>
@@ -7769,8 +7757,6 @@
 				<Building>BUILDING_COMMUNITY_DISCUSSIONS</Building>
 			</BuildingsRequired>
 			<iNumBuildings>1</iNumBuildings>
-			<iNumPlotsRequired>1</iNumPlotsRequired>
-			<bOwnPlot>1</bOwnPlot>
 			<bPickCity>1</bPickCity>
 			<Events>
 				<Event>EVENT_COMMUNITY_BOND</Event>
@@ -7799,8 +7785,6 @@
 				<Building>BUILDING_TAXPERSON</Building>
 			</BuildingsRequired>
 			<iNumBuildings>1</iNumBuildings>
-			<iNumPlotsRequired>1</iNumPlotsRequired>
-			<bOwnPlot>1</bOwnPlot>
 			<bPickCity>1</bPickCity>
 			<Events>
 				<Event>EVENT_BONUS_TAX_PREHISTORIC</Event>
@@ -7832,8 +7816,6 @@
                 <Building>BUILDING_OFFICIUM</Building>
             </BuildingsRequired>
             <iNumBuildings>1</iNumBuildings>
-            <iNumPlotsRequired>1</iNumPlotsRequired>
-            <bOwnPlot>1</bOwnPlot>
             <bPickCity>1</bPickCity>
             <Events>
                 <Event>EVENT_BONUS_TAX_CLASSIC</Event>
@@ -7865,8 +7847,6 @@
 				<Building>BUILDING_MODERN_OFFICES</Building>
 			</BuildingsRequired>
 			<iNumBuildings>1</iNumBuildings>
-			<iNumPlotsRequired>1</iNumPlotsRequired>
-			<bOwnPlot>1</bOwnPlot>
 			<bPickCity>1</bPickCity>
 			<Events>
 				<Event>EVENT_BONUS_TAX_MODERN</Event>

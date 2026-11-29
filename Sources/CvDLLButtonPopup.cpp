@@ -961,6 +961,29 @@ void CvDLLButtonPopup::OnFocus(CvPopup* pPopup, CvPopupInfo &info)
 			}
 			break;
 		}
+		case BUTTONPOPUP_EVENT:
+		{
+			const CvPlayer& kActivePlayer = GET_PLAYER(GC.getGame().getActivePlayer());
+			const EventTriggeredData* pTriggeredData = kActivePlayer.getEventTriggered(info.getData1());
+
+			if (pTriggeredData != NULL && pTriggeredData->m_eTrigger != NO_EVENTTRIGGER
+			&& GC.getEventTriggerInfo(pTriggeredData->m_eTrigger).isPickCity())
+			{
+				const CvCity* pCity = kActivePlayer.getCity(pTriggeredData->m_iCityId);
+				if (pCity != NULL)
+				{
+					if (GC.getCurrentViewport()->isInViewport(pCity->getX(), pCity->getY(), GC.getVIEWPORT_FOCUS_BORDER()))
+					{
+						gDLL->getInterfaceIFace()->lookAtCityOffset(pCity->getID());
+					}
+					else
+					{
+						GC.getCurrentViewport()->bringIntoView(pCity->getX(), pCity->getY(), NULL, true);
+					}
+				}
+			}
+			break;
+		}
 		case BUTTONPOPUP_CHANGECIVIC:
 		{
 			if (!(GET_PLAYER(GC.getGame().getActivePlayer()).canRevolution(NULL)) || (GC.getGame().getGameState() == GAMESTATE_OVER))
