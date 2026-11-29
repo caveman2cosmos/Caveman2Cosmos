@@ -28946,8 +28946,9 @@ CvUnit* CvUnit::getCommanderSlow() const
 	CvUnit* pBestCommander = getLastCommander();
 	if (pBestCommander)
 	{
+		UnitCompCommander* comComp = pBestCommander->getCommanderComp();
 		const int cachedDistance = plotDistance(pBestCommander->getX(), pBestCommander->getY(), getX(), getY());
-		if (cachedDistance <= pBestCommander->getCommanderComp()->getCommandRange())
+		if (comComp->getControlPointsLeft() > 0 && cachedDistance <= comComp->getCommandRange())
 		{
 			m_pCommanderCache = pBestCommander;
 			m_iCommanderCacheX = getX();
@@ -29132,8 +29133,9 @@ CvUnit* CvUnit::getCommodoreSlow() const
 	CvUnit* pBestCommodore = getLastCommodore();
 	if (pBestCommodore)
 	{
+		UnitCompCommodore* comComp = pBestCommodore->getCommodoreComp();
 		const int cachedDistance = plotDistance(pBestCommodore->getX(), pBestCommodore->getY(), getX(), getY());
-		if (cachedDistance <= pBestCommodore->getCommodoreComp()->getCommandRange())
+		if (comComp->getControlPointsLeft() > 0 && cachedDistance <= comComp->getCommandRange())
 		{
 			m_pCommodoreCache = pBestCommodore;
 			m_iCommodoreCacheX = getX();
