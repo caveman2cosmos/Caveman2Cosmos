@@ -21461,7 +21461,6 @@ bool CvCity::hasRawVicinityBonus(BonusTypes eBonus) const
 	PROFILE_FUNC();
 
 	const int numBonusInfos = GC.getNumBonusInfos();
-	const int numBuildingInfos = GC.getNumBuildingInfos();
 
 	// --- Cache check (single-threaded only) ---
 	if (!GC.getGame().isMPOption(MPOPTION_SIMULTANEOUS_TURNS))
@@ -21507,24 +21506,8 @@ bool CvCity::hasRawVicinityBonus(BonusTypes eBonus) const
 		}
 	}
 
-	// --- Building-provided bonus check ---
-	if (bonusAvailableFromBuildings(eBonus))
-	{
-		// C2C Optimization: Scan only the precalculated providers of eBonus rather than all building types (thousands of checks)
-		const std::vector<BuildingTypes>& aProviders = GC.getBonusInfo(eBonus).getBuildingsProvidingBonus();
-		for (size_t i = 0; i < aProviders.size(); ++i)
-		{
-			if (isActiveBuilding(aProviders[i]))
-			{
-				if (!GC.getGame().isMPOption(MPOPTION_SIMULTANEOUS_TURNS))
-				{
-					m_pabHasRawVicinityBonus[eBonus] = true;
-					m_pabHasRawVicinityBonusCached[eBonus] = true;
-				}
-				return true;
-			}
-		}
-	}
+	// Deliberately no building-provided bonus fallback here (unlike hasVicinityBonus):
+	// "raw" means an actual plot deposit, not one manufactured/granted by a building.
 
 	// --- Cache result if applicable ---
 	if (!GC.getGame().isMPOption(MPOPTION_SIMULTANEOUS_TURNS))
