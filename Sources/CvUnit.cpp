@@ -28896,6 +28896,10 @@ void CvUnit::setCommander(bool bNewVal)
 		}
 		delete m_commander;
 		m_commander = NULL;
+		// Units cache a raw pointer to their commander (m_pCommanderCache), invalidated through the epoch.
+		// countCommander() above only bumps it while the commander still has control points left,
+		// but an exhausted commander can still be cached by units under it, and it may be about to be deleted.
+		s_iCommanderEpoch++;
 	}
 	GET_PLAYER(getOwner()).listCommander(bNewVal, this);
 }
@@ -29079,6 +29083,10 @@ void CvUnit::setCommodore(bool bNewVal)
 		}
 		delete m_commodore;
 		m_commodore = NULL;
+		// Units cache a raw pointer to their commodore (m_pCommodoreCache), invalidated through the epoch.
+		// countCommodore() above only bumps it while the commodore still has control points left,
+		// but an exhausted commodore can still be cached by units under it, and it may be about to be deleted.
+		s_iCommodoreEpoch++;
 	}
 	GET_PLAYER(getOwner()).listCommodore(bNewVal, this);
 }
