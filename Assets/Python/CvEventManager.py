@@ -681,6 +681,8 @@ class CvEventManager:
 
 
 	def onGameStart(self, argsList):
+		import CvWBInterface
+		CvWBInterface.setLoadedGame(False)
 		self.gameStart(True)
 		# Called when a game is created the moment you can see the map.
 		if GAME.getGameTurn() == GAME.getStartTurn():
@@ -718,6 +720,8 @@ class CvEventManager:
 
 
 	def onLoadGame(self, argsList):
+		import CvWBInterface
+		CvWBInterface.setLoadedGame(True)
 		if GAME.getGameTurn() == GAME.getStartTurn():
 			self.doDawnOfMan()
 
