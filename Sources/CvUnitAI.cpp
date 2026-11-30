@@ -1,6 +1,7 @@
 // unitAI.cpp
 
 #include "CvGameCoreDLL.h"
+#include "TerritoryIncursions.h"
 #include "DoctrinePromotions.h"
 #include "StackPromotions.h"
 #include "StackPromotionMath.h"
@@ -272,6 +273,8 @@ bool CvUnitAI::AI_update()
 			return false;
 		}
 	}
+
+	if (TerritoryIncursions::localDefense(*this)) return false;
 
 	if (AI_afterAttack())
 	{
@@ -18602,6 +18605,8 @@ bool CvUnitAI::AI_anyAttack(int iRange, int iOddsThreshold, int iMinStack, bool 
 				PROFILE("CvUnitAI::AI_anyAttack.SuccessfulPath");
 
 				CvPlot* endTurnPlot = getPathEndTurnPlot();
+				if (TerritoryIncursions::localTarget(*this,*plotX)
+					&& ((!bFollow && endTurnPlot!=plotX) || !TerritoryIncursions::mayLeaveGarrison(*this))) continue;
 
 				if (endTurnPlot == plotX || !exposedToDanger(bFollow ? plotX : endTurnPlot, iOddsThreshold))
 				{

@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "TerritoryIncursions.h"
 #include "DoctrinePromotions.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
@@ -3802,6 +3803,7 @@ namespace {
 			return 0;
 		}
 		const CvPlot* plotX = unitX->plot();
+		const bool territorialDefense=eAttackingPlayer!=NO_PLAYER && TerritoryIncursions::targetFor(*unitX,GET_PLAYER(eAttackingPlayer).getTeam());
 
 		CvChecksum checksum;
 		if (cacheAccess != ECacheAccess::None)
@@ -3814,6 +3816,7 @@ namespace {
 			checksum.add((int)unitX->getOwner());
 			checksum.add(unitX->getID());
 			checksum.add((int)bTestAtWar);
+			checksum.add((int)territorialDefense);
 			checksum.add((int)bTestPotentialEnemy * 10);
 			checksum.add((int)bTestCanMove * 100);
 			checksum.add((int)eAttackingPlayer);
@@ -3843,6 +3846,7 @@ namespace {
 			&& (
 					!bTestAtWar
 				||	eAttackingPlayer == NO_PLAYER
+				||	territorialDefense
 				||	unitX->isEnemy(GET_PLAYER(eAttackingPlayer).getTeam(), plotX)
 				||	(pAttacker && pAttacker->isEnemy(GET_PLAYER(unitX->getOwner()).getTeam(), plotX, unitX))
 			)
@@ -3850,6 +3854,7 @@ namespace {
 			&& (
 					!bTestPotentialEnemy
 				||	eAttackingPlayer == NO_PLAYER
+				||	territorialDefense
 				||	unitX->isPotentialEnemy(GET_PLAYER(eAttackingPlayer).getTeam(), plotX)
 				||	pAttacker && pAttacker->isPotentialEnemy(GET_PLAYER(unitX->getOwner()).getTeam(), plotX, unitX)
 			)
@@ -12938,7 +12943,7 @@ bool CvPlot::hasDefender(
 				||
 				eAttacker == NO_PLAYER
 				||
-				unitX->isEnemy(GET_PLAYER(eAttacker).getTeam(), this)
+				(unitX->isEnemy(GET_PLAYER(eAttacker).getTeam(), this) || TerritoryIncursions::targetFor(*unitX,GET_PLAYER(eAttacker).getTeam()))
 				||
 				pAttacker
 				&&
@@ -12950,7 +12955,7 @@ bool CvPlot::hasDefender(
 				||
 				eAttacker == NO_PLAYER
 				||
-				unitX->isPotentialEnemy(GET_PLAYER(eAttacker).getTeam(), this)
+				(unitX->isPotentialEnemy(GET_PLAYER(eAttacker).getTeam(), this) || TerritoryIncursions::targetFor(*unitX,GET_PLAYER(eAttacker).getTeam()))
 				||
 				pAttacker
 				&& pAttacker->isPotentialEnemy(GET_PLAYER(unitX->getOwner()).getTeam(), this, unitX)

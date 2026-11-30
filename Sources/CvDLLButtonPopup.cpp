@@ -199,6 +199,14 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 		}
 		case BUTTONPOPUP_DECLAREWARMOVE:
 		{
+			if (info.getText().find(L"TERRITORY_INCURSION\n")==0)
+			{
+				CvUnit* selected=gDLL->getInterfaceIFace()->getHeadSelectedUnit();
+				if (pPopupReturn->getButtonClicked()==0 && selected && selected->getID()==info.getData1()
+					&& selected->getOwner()==GC.getGame().getActivePlayer())
+					GC.getGame().selectionListGameNetMessageInternal(GAMEMESSAGE_PUSH_MISSION,MISSION_MOVE_TO,info.getData2(),info.getData3(),info.getFlags(),false,info.getOption1(),false);
+				break;
+			}
 			if (pPopupReturn->getButtonClicked() == 0)
 			{
 				CvMessageControl::getInstance().sendChangeWar((TeamTypes)info.getData1(), true);
@@ -1687,6 +1695,14 @@ bool CvDLLButtonPopup::launchAlarmPopup(CvPopup* pPopup, CvPopupInfo &info)
 
 bool CvDLLButtonPopup::launchDeclareWarMovePopup(CvPopup* pPopup, CvPopupInfo &info)
 {
+	if (info.getText().find(L"TERRITORY_INCURSION\n")==0)
+	{
+		gDLL->getInterfaceIFace()->popupSetBodyString(pPopup,info.getText().substr(20).c_str());
+		gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup,gDLL->getText("TXT_KEY_POPUP_YES").c_str(),NULL,0);
+		gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup,gDLL->getText("TXT_KEY_POPUP_NO").c_str());
+		gDLL->getInterfaceIFace()->popupLaunch(pPopup,false,POPUPSTATE_IMMEDIATE);
+		return true;
+	}
 	const TeamTypes eRivalTeam = (TeamTypes)info.getData1();
 
 	FAssert(eRivalTeam != NO_TEAM);
