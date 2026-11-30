@@ -5,7 +5,7 @@
 <!-- re-Modified by Strategyonly -->
 <!-- -->
 <!-- Player Color -->
-<Civ4PlayerColorInfos xmlns="x-schema:../../../XML/Schema/C2C_CIV4CivilizationsSchema.xml">
+<Civ4PlayerColorInfos xmlns="x-schema:../../../XML/Schema/C2C_CIV4InterfaceSchema.xml">
 	<PlayerColorInfos>
 		<PlayerColorInfo>
 			<Type>PLAYERCOLOR_SARMATIA</Type>
