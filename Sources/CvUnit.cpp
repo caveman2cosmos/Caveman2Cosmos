@@ -167,6 +167,7 @@ m_Properties(this)
 	}
 
 	bGraphicsSetup = false;
+	m_pagingGraphicsHidden = false;
 
 	reset(0, NO_UNIT, NO_PLAYER, true);
 
@@ -254,7 +255,7 @@ bool CvUnit::isUsingDummyEntities() const
 	return entity && g_dummyEntity == entity;
 }
 
-void CvUnit::reloadEntity(bool bForceLoad)
+void CvUnit::reloadEntity(bool bForceLoad, bool bKeepReadyEntity)
 {
 	const bool bNeedsRealEntity =
 	(
@@ -265,10 +266,19 @@ void CvUnit::reloadEntity(bool bForceLoad)
 		(plot()->getCenterUnit(false) == this || getOwner() == GC.getGame().getActivePlayer())
 	);
 
+	// A group head change does not change the unit's model. Keep a ready
+	// entity if it already matches the plot's visibility requirements.
+	if (bKeepReadyEntity && bNeedsRealEntity && getEntity()
+		&& !isUsingDummyEntities() && bGraphicsSetup)
+	{
+		return;
+	}
+
 	//OutputDebugString(CvString::format("reloadEntity for %08lx\n", this).c_str());
 	if (!IsSelected())
 	{
-		if (!isUsingDummyEntities())
+		// A missing entity is neither a real model to remove nor a dummy to release.
+		if (isRealEntity(getEntity()))
 		{
 			// Destroy old entity, don't need to remove entity when the app is shutting down, or crash can occur
 			if (!gDLL->GetDone() && GC.IsGraphicsInitialized())
@@ -281,7 +291,7 @@ void CvUnit::reloadEntity(bool bForceLoad)
 
 			setEntity(NULL);
 		}
-		else if (bNeedsRealEntity)
+		else if (bNeedsRealEntity && isUsingDummyEntities())
 		{
 			g_dummyUsage--;
 
@@ -1292,6 +1302,29 @@ CvUnit& CvUnit::operator=(const CvUnit& other)
 //////////////////////////////////////
 // graphical only setup
 //////////////////////////////////////
+void CvUnit::setPagingGraphicsHidden(bool hidden)
+{
+	if (!isRealEntity(getEntity()) || m_pagingGraphicsHidden == hidden)
+	{
+		return;
+	}
+	m_pagingGraphicsHidden = hidden;
+	if (hidden)
+	{
+		gDLL->getEntityIFace()->StopAnimation(getEntity());
+		setVisible(false);
+	}
+	else
+	{
+		const CvPlot* location = plot();
+		if (location && location->isInViewport())
+		{
+			const TeamTypes team = GC.getGame().getActiveTeam();
+			setVisible(team != NO_TEAM && location->isActiveVisible(true) && !isInvisible(team, true));
+		}
+	}
+}
+
 void CvUnit::setupGraphical()
 {
 	PROFILE_FUNC();
@@ -1301,9 +1334,12 @@ void CvUnit::setupGraphical()
 		return;
 	}
 
-	if (!isUsingDummyEntities())
+	if (isRealEntity(getEntity()))
 	{
 		CvDLLEntity::setup();
+		// Setup can replace the scene instance after a viewport or map switch.
+		m_pagingGraphicsHidden = false;
+		setPagingGraphicsHidden(CvPlotPaging::landmarksOnly());
 	}
 
 	if (getGroup()->getActivityType() == ACTIVITY_INTERCEPT)
@@ -9882,7 +9918,7 @@ bool CvUnit::found()
 
 	if (GC.getGame().getActivePlayer() == getOwner())
 	{
-		GC.getCurrentViewport()->bringIntoView(getX(), getY());
+		GC.getCurrentViewport()->bringIntoViewForEvent(getX(), getY());
 	}
 
 	GET_PLAYER(getOwner()).found(getX(), getY(), this);
@@ -11189,7 +11225,7 @@ bool CvUnit::espionage(EspionageMissionTypes eMission, int iData)
 						{
 							if (!pCapital->isInViewport())
 							{
-								GC.getCurrentViewport()->bringIntoView(pCapital->getX(), pCapital->getY(), NULL, true);
+								GC.getCurrentViewport()->bringIntoViewForEvent(pCapital->getX(), pCapital->getY(), NULL, true);
 							}
 							//GC.getGame().logOOSSpecial(20, getID(), pCapital->getX(), pCapital->getY());
 							setXY(pCapital->getX(), pCapital->getY(), false, false, false);

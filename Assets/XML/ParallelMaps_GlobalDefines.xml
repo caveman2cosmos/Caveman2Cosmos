@@ -3,7 +3,7 @@
 <Civ4Defines xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="Schema\Caveman2Cosmos.xsd">
 	<Define>
 		<DefineName>ENABLE_VIEWPORTS</DefineName>
-		<iDefineIntVal>0</iDefineIntVal>
+		<iDefineIntVal>1</iDefineIntVal>
 	</Define>
 	<Define>
 		<DefineName>VIEWPORT_SIZE_X</DefineName>
@@ -11,7 +11,7 @@
 	</Define>
 	<Define>
 		<DefineName>VIEWPORT_SIZE_Y</DefineName>
-		<iDefineIntVal>40</iDefineIntVal>
+		<iDefineIntVal>26</iDefineIntVal>
 	</Define>
 	<Define>
 		<DefineName>VIEWPORT_FOCUS_BORDER</DefineName>

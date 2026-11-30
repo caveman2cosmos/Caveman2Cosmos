@@ -529,7 +529,8 @@ protected:
 public:
 	bool isInBattle() const;
 
-	void reloadEntity(bool bForceLoad = false);
+	void reloadEntity(bool bForceLoad = false, bool bKeepReadyEntity = false);
+	void refreshGroupEntity() { reloadEntity(false, true); }
 	void init(int iID, UnitTypes eUnit, UnitAITypes eUnitAI, PlayerTypes eOwner, int iX, int iY, DirectionTypes eFacingDirection, int iBirthmark);
 	void changeIdentity(UnitTypes eUnit);
 	void reset(int iID = 0, UnitTypes eUnit = NO_UNIT, PlayerTypes eOwner = NO_PLAYER, bool bConstructorCall = false, bool bIdentityChange = false);
@@ -2152,6 +2153,7 @@ public:
 	bool isUsingDummyEntities() const;
 	static bool isDummyEntity(const CvEntity* entity);
 	static bool isRealEntity(const CvEntity* entity);
+	void setPagingGraphicsHidden(bool hidden);
 
 	std::map<UnitCombatTypes, UnitCombatKeyedInfo>&  getUnitCombatKeyedInfo() const;
 	const std::map<PromotionTypes, PromotionKeyedInfo>& getPromotionKeyedInfo() const;
@@ -2159,6 +2161,7 @@ public:
 
 private:
 	bool	bGraphicsSetup;
+	bool m_pagingGraphicsHidden;
 	int m_iXOrigin;
 	int m_iYOrigin;
 	void doStarsign();

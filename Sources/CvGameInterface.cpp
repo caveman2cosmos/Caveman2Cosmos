@@ -2,6 +2,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "ViewportUnitCycle.h"
 #include "CvBuildingInfo.h"
 #include "CvBugOptions.h"
 #include "CvCity.h"
@@ -489,8 +490,8 @@ void CvGame::updateColoredPlots()
         	}
         }
 
-		// Dale - RB: Field Bombard START
-		if (GC.isDCM_RANGE_BOMBARD())
+		// A retained selection during AI autoplay cannot issue a bombard order.
+		if (GC.isDCM_RANGE_BOMBARD() && !player.isHumanDisabled())
 		{
 			int iMaxAirRange = 0;
 
@@ -690,7 +691,9 @@ void CvGame::updateBlockadedPlots()
 
 void CvGame::updateSelectionListInternal(int iCycleDelay, bool bSetCamera, bool bAllowViewportSwitch, bool bForceAcceptCurrent)
 {
-	if (GET_PLAYER(getActivePlayer()).isOption(PLAYEROPTION_NO_UNIT_CYCLING) || GC.getCurrentViewport()->isSelectionInhibitted())
+	const CvViewport* viewport = GC.getCurrentViewport();
+	if (GET_PLAYER(getActivePlayer()).isOption(PLAYEROPTION_NO_UNIT_CYCLING)
+		|| viewport->isSelectionInhibitted() || viewport->hasPendingMinimapNavigation() || viewport->isMinimapBrowsing())
 	{
 		return;
 	}
@@ -907,6 +910,64 @@ void CvGame::cycleCities(bool bForward, bool bAdd) const
 }
 
 
+namespace ViewportUnitCycle
+{
+	Round& state()
+	{
+		static Round round;
+		return round;
+	}
+}
+
+void CvGame::cycleViewportSelectionGroups() const
+{
+	CvViewport* viewport = GC.getCurrentViewport();
+	if (!GC.viewportsEnabled())
+	{
+		cycleSelectionGroups();
+		return;
+	}
+	if (viewport->hasPendingAction() || viewport->isSelectionInhibitted() || viewport->isRollingGraphicsBusy()) return;
+	CvPlayer& player = GET_PLAYER(getActivePlayer());
+	if (player.hasIdleCity() && player.isForcedCityCycle()) return;
+	CvUnit* previous = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
+	const int current = previous && previous->getOwner() == getActivePlayer() ? previous->getGroupID() : -1;
+	std::vector<ViewportUnitCycle::Candidate> candidates;
+	size_t afterCurrent = 0;
+	for (CLLNode<int>* node = player.headGroupCycleNode(); node; node = player.nextGroupCycleNode(node))
+	{
+		CvSelectionGroup* group = player.getSelectionGroup(node->m_data);
+		if (!group) continue;
+		if (group->readyToSelect())
+		{
+			candidates.push_back(ViewportUnitCycle::Candidate(group->getID(),
+				viewport->isInViewport(group->getX(), group->getY())));
+		}
+		if (group->getID() == current) afterCurrent = candidates.size();
+	}
+	if (candidates.empty())
+	{
+		cycleSelectionGroups();
+		return;
+	}
+	if (afterCurrent < candidates.size()) std::rotate(candidates.begin(), candidates.begin() + afterCurrent, candidates.end());
+	bool wrapped;
+	const int id = ViewportUnitCycle::state().choose(getActivePlayer(), GC.getGame().getGameTurn(), GC.getMap().getType(), current, candidates, wrapped);
+	CvSelectionGroup* next = player.getSelectionGroup(id);
+	if (wrapped && player.hasAutoUnit()) CvMessageControl::getInstance().sendAutoMoves();
+	if (!next) return;
+	if (!viewport->isInViewport(next->getX(), next->getY()))
+	{
+		viewport->bringIntoViewForEvent(next->getX(), next->getY(), next->getHeadUnit());
+		return;
+	}
+	gDLL->getInterfaceIFace()->selectUnit(next->getHeadUnit(), true);
+	if (previous != gDLL->getInterfaceIFace()->getHeadSelectedUnit()
+		|| (previous && previous->getGroup()->readyToSelect()))
+		gDLL->getInterfaceIFace()->lookAtSelectionPlot();
+}
+
+
 void CvGame::cycleSelectionGroups(bool bClear, bool bForward, bool bWorkers, bool bSetCamera, bool bAllowViewportSwitch) const
 {
 	if (GET_PLAYER(getActivePlayer()).hasIdleCity() && GET_PLAYER(getActivePlayer()).isForcedCityCycle())
@@ -941,7 +1002,7 @@ void CvGame::cycleSelectionGroups(bool bClear, bool bForward, bool bWorkers, boo
 		if (!GC.getCurrentViewport()->isInViewport(pNextSelectionGroup->getX(), pNextSelectionGroup->getY(), GC.getVIEWPORT_FOCUS_BORDER()))
 		{
 			// Switch viewport
-			GC.getCurrentViewport()->bringIntoView(pNextSelectionGroup->getX(), pNextSelectionGroup->getY(), pNextSelectionGroup->getHeadUnit());
+			GC.getCurrentViewport()->bringIntoViewForEvent(pNextSelectionGroup->getX(), pNextSelectionGroup->getY(), pNextSelectionGroup->getHeadUnit());
 			return;
 		}
 		// If we switched viewport then the asynchronous viewport switching will also handle the unit selection
@@ -1154,6 +1215,8 @@ void CvGame::selectionListMove(CvPlot* pPlot, bool bAlt, bool bShift, bool bCtrl
 		}
 	}
 
+	// Browsing an offscreen selection ends when the player issues its order.
+	GC.getCurrentViewport()->stopMinimapBrowsing();
 	selectionListGameNetMessageInternal(GAMEMESSAGE_PUSH_MISSION, MISSION_MOVE_TO, pPlot->getX(), pPlot->getY(), 0, false, bShift, false);
 }
 
@@ -1502,6 +1565,14 @@ bool CvGame::canDoControl(ControlTypes eControl) const
 		{
 			return false;
 		}
+		case CONTROL_GLOBE_VIEW:
+		{
+			return !CvViewport::isRollingCameraZoomLimited() && !gDLL->getInterfaceIFace()->isFocused();
+		}
+		case CONTROL_GLOBELAYER:
+		{
+			return !CvViewport::isRollingCameraZoomLimited() && !gDLL->getInterfaceIFace()->isFocusedWidget();
+		}
 		case CONTROL_SELECTYUNITTYPE:
 		case CONTROL_SELECTYUNITALL:
 		case CONTROL_SELECT_HEALTHY:
@@ -1527,7 +1598,6 @@ bool CvGame::canDoControl(ControlTypes eControl) const
 		case CONTROL_TURN_LOG:
 		case CONTROL_CHAT_ALL:
 		case CONTROL_CHAT_TEAM:
-		case CONTROL_GLOBE_VIEW:
 		{
 			if (!gDLL->getInterfaceIFace()->isFocused())
 			{
@@ -1552,7 +1622,6 @@ bool CvGame::canDoControl(ControlTypes eControl) const
 		case CONTROL_YIELDS:
 		case CONTROL_RESOURCE_ALL:
 		case CONTROL_UNIT_ICONS:
-		case CONTROL_GLOBELAYER:
 		case CONTROL_FREE_COLONY:
 		{
 			if (!gDLL->getInterfaceIFace()->isFocusedWidget())
@@ -1844,8 +1913,10 @@ void CvGame::doControl(ControlTypes eControl)
 		case CONTROL_CYCLEUNIT:
 		case CONTROL_CYCLEUNIT_ALT:
 		{
+			GC.getCurrentViewport()->stopMinimapBrowsing();
 			const CvUnit* prevUnit = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
-			cycleSelectionGroups();
+			if (eControl == CONTROL_CYCLEUNIT_ALT) cycleViewportSelectionGroups();
+			else cycleSelectionGroups();
 			if (prevUnit && prevUnit == gDLL->getInterfaceIFace()->getHeadSelectedUnit() && prevUnit->getGroup()->getActivityType() != ACTIVITY_AWAKE)
 			{
 				gDLL->getInterfaceIFace()->clearSelectionList();
@@ -1854,11 +1925,13 @@ void CvGame::doControl(ControlTypes eControl)
 		}
 		case CONTROL_CYCLEWORKER:
 		{
+			GC.getCurrentViewport()->stopMinimapBrowsing();
 			cycleSelectionGroups(true, true, true);
 			break;
 		}
 		case CONTROL_LASTUNIT:
 		{
+			GC.getCurrentViewport()->stopMinimapBrowsing();
 			CvUnit* pUnit = gDLL->getInterfaceIFace()->getLastSelectedUnit();
 
 			if (pUnit)
@@ -1878,12 +1951,14 @@ void CvGame::doControl(ControlTypes eControl)
 		{
 			if (gDLL->getInterfaceIFace()->isEndTurnMessage())
 			{
+				GC.getCurrentViewport()->stopMinimapBrowsing();
 				CvMessageControl::getInstance().sendTurnComplete();
 			}
 			break;
 		}
 		case CONTROL_FORCEENDTURN:
 		{
+			GC.getCurrentViewport()->stopMinimapBrowsing();
 			CvMessageControl::getInstance().sendTurnComplete();
 			break;
 		}
@@ -1920,11 +1995,18 @@ void CvGame::doControl(ControlTypes eControl)
 		}
 		case CONTROL_UNIT_ICONS:
 		{
+			// These native layers are exclusive. Keep the DLL's resource flag
+			// in sync so a later viewport rebuild cannot restore resources over units.
+			if (GC.getResourceLayer()) GC.setResourceLayer(false);
 			gDLL->getEngineIFace()->toggleUnitLayer();
 			break;
 		}
 		case CONTROL_GLOBELAYER:
 		{
+			if (GC.viewportsEnabled() && !gDLL->getEngineIFace()->isGlobeviewUp())
+			{
+				GC.getCurrentViewport()->refreshGlobeTexture();
+			}
 			gDLL->getEngineIFace()->toggleGlobeview();
 			break;
 		}
@@ -2123,6 +2205,10 @@ void CvGame::doControl(ControlTypes eControl)
 		}
 		case CONTROL_GLOBE_VIEW:
 		{
+			if (GC.viewportsEnabled() && !gDLL->getEngineIFace()->isGlobeviewUp())
+			{
+				GC.getCurrentViewport()->refreshGlobeTexture();
+			}
 			gDLL->getEngineIFace()->toggleGlobeview();
 			break;
 		}
@@ -2813,7 +2899,7 @@ void CvGame::initSelection() const
 
 	if (pSelectionUnit)
 	{
-		GC.getCurrentViewport()->bringIntoView(pSelectionUnit->getX(), pSelectionUnit->getY(), pSelectionUnit);
+		GC.getCurrentViewport()->bringIntoViewForEvent(pSelectionUnit->getX(), pSelectionUnit->getY(), pSelectionUnit);
 	}
 }
 

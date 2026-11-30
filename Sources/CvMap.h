@@ -66,7 +66,7 @@ public:
 	MapTypes getType() const;
 
 	void beforeSwitch();
-	void afterSwitch();
+	void afterSwitch(bool cameraSectorSwitch = false, const std::vector<int>* previousTreeSlots = NULL, bool refreshCameraBounds = false);
 
 	void updateIncomingUnits();
 	void moveUnitToMap(CvUnit& unit, int numTravelTurns);

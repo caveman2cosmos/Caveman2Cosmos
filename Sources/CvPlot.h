@@ -161,7 +161,7 @@ public:
 /*********************************/
 /***** Parallel Maps - Begin *****/
 /*********************************/
-	void destroyGraphics();
+	void destroyGraphics(bool allowLayoutCreation = true);
 	bool isNull() const;
 	void setNull(bool bNull);
 /*******************************/
@@ -189,6 +189,8 @@ public:
 
 	void updateFog(const bool bApplyDecay = false);
 	void updateVisibility();
+	bool setPagingGraphicsLimited(bool limited, bool fort);
+	void refreshPagingGraphics(ECvPlotGraphics::type layers);
 #ifdef ENABLE_FOGWAR_DECAY
 	void InitFogDecay(const bool pWithRandom = false);
 	short getVisibilityDecayBonus(const bool pSeaPlot = false);
@@ -609,17 +611,17 @@ public:
 	// PAGING SYSTEM
 	//
 	// Set what graphics we require to be visible (probably based on camera position)
-	void setRequireGraphicsVisible(ECvPlotGraphics::type graphics, bool visible);
+	void setRequireGraphicsVisible(ECvPlotGraphics::type graphics, bool visible, bool apply = true);
 	bool isGraphicsVisible(ECvPlotGraphics::type graphics) const;
 	bool isGraphicPagingEnabled() const;
 
 	// Show all required but not visible graphics
-	void showRequiredGraphics();
-	void updateGraphics(ECvPlotGraphics::type toShow = ECvPlotGraphics::ALL);
+	void showRequiredGraphics(bool nativeTileArtReady = false);
+	void updateGraphics(ECvPlotGraphics::type toShow = ECvPlotGraphics::ALL, bool nativeTileArtReady = false);
 
 	// Hide all non required but visible graphics
 	void hideNonRequiredGraphics();
-	void hideGraphics(ECvPlotGraphics::type toHide = ECvPlotGraphics::ALL);
+	void hideGraphics(ECvPlotGraphics::type toHide = ECvPlotGraphics::ALL, bool allowLayoutCreation = true);
 
 	// Get mask of all graphics components that aren't required to be visible but currently are
 	ECvPlotGraphics::type getNonRequiredGraphicsMask() const;
@@ -840,7 +842,7 @@ public:
 	bool hasAnyBuildProgress() const;
 
 	void updateFeatureSymbolVisibility();
-	void updateFeatureSymbol(bool bForce = false);
+	void updateFeatureSymbol(bool bForce = false, bool nativeTileArtReady = false);
 
 	DllExport bool isLayoutDirty() const; // The plot layout contains bonuses and improvements --- it's, like the city layout, passively computed by LSystems
 	DllExport void setLayoutDirty(bool bDirty);
@@ -987,6 +989,8 @@ protected:
 	bool m_bPotentialCityWork:1;
 	bool m_bShowCitySymbols:1;
 	bool m_bFlagDirty:1;
+	bool m_pagingGraphicsLimited:1;
+	bool m_pagingFortVisible:1;
 	bool m_bPlotLayoutDirty:1;
 	bool m_bLayoutStateWorked:1;
 

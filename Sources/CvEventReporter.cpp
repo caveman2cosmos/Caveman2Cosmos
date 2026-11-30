@@ -13,6 +13,7 @@
 #include "CvPlot.h"
 #include "CvSelectionGroup.h"
 #include "CvUnit.h"
+#include "CvViewport.h"
 #include "FInputDevice.h"
 
 //
@@ -170,7 +171,7 @@ void CvEventReporter::init()
 
 void CvEventReporter::update(float fDeltaTime)
 {
-	// Toffer - Called by exe every frame, might be useful.
+	CvViewport::updateRollingFrame();
 }
 
 void CvEventReporter::unInit()

@@ -1744,6 +1744,15 @@ int pathHeuristic(int iFromX, int iFromY, int iToX, int iToY)
 	return plotDistance(iFromX, iFromY, iToX, iToY) * PATH_MOVEMENT_WEIGHT;
 }
 
+int interfacePathHeuristic(int iFromX, int iFromY, int iToX, int iToY)
+{
+	// The EXE searches renderer slots, including the rolling viewport's seams.
+	CvMapExternal& view = GC.getMapExternal();
+	const int dx = coordDistance(iFromX, iToX, view.getGridWidth(), view.isWrapX());
+	const int dy = coordDistance(iFromY, iToY, view.getGridHeight(), view.isWrapY());
+	return (std::max(dx, dy) + std::min(dx, dy) / 2) * PATH_MOVEMENT_WEIGHT;
+}
+
 bool pathValidInternal(const CvPlot* pPlot, bool bCheckVisibleDanger, const CvSelectionGroup* pSelectionGroup, int iFlags)
 {
 	if (pSelectionGroup->atPlot(pPlot))
@@ -1784,6 +1793,18 @@ int pathValid(FAStarNode* parent, FAStarNode* node, int data, const void* pointe
 	const CvPlot* pToPlot = GC.getMapExternal().plot(node->m_iX, node->m_iY);
 
 	const CvSelectionGroup* pSelectionGroup = ((CvSelectionGroup *)pointer);
+	if (pFromPlot == NULL || pToPlot == NULL)
+	{
+		return FALSE;
+	}
+	// A renderer seam can also join opposite ends of the resident window.
+	// Only real world neighbours are traversable; wrapping the slot grid must
+	// not create a shortcut across the artificial edge of that window.
+	if (finder == &GC.getInterfacePathFinder()
+		&& stepDistance(pFromPlot->getX(), pFromPlot->getY(), pToPlot->getX(), pToPlot->getY()) != 1)
+	{
+		return FALSE;
+	}
 
 #ifdef USE_OLD_PATH_GENERATOR
 	// XXX might want to take this out...

@@ -2252,16 +2252,26 @@ void CvGame::update()
 			gDLL->getEngineIFace()->RebuildAllPlots();
 			gDLL->getInterfaceIFace()->setDirty(GlobeLayer_DIRTY_BIT, true);
 		}
+		CvPlotPaging::UpdatePaging();
 	}
-	CvPlotPaging::UpdatePaging();
 
 	const CvPlayerAI& playerAct = GET_PLAYER(getActivePlayer());
+	CvViewport* const viewport = GC.getCurrentViewport();
+	CvDLLInterfaceIFaceBase* const ui = gDLL->getInterfaceIFace();
+	const bool hasSelection = ui->getLengthSelectionList() != 0 || ui->getHeadSelectedCity();
+	if (viewport->isMinimapBrowsing() && hasSelection && !viewport->hasPendingMinimapNavigation()
+		&& (!ui->getHeadSelectedUnit() || ui->getHeadSelectedUnit()->plot() && ui->getHeadSelectedUnit()->plot()->isInViewport()))
+	{
+		viewport->stopMinimapBrowsing();
+	}
 
 	if (playerAct.isTurnActive()
-	&& !gDLL->getInterfaceIFace()->isDiploOrPopupWaiting()
-	&& !gDLL->getInterfaceIFace()->isFocused()
-	&&  gDLL->getInterfaceIFace()->getLengthSelectionList() == 0
-	&& !gDLL->getInterfaceIFace()->getHeadSelectedCity()
+	&& (!GC.viewportsEnabled() || !viewport->isSelectionInhibitted())
+	&& !viewport->isMinimapBrowsing()
+	&& !viewport->hasPendingMinimapNavigation()
+	&& !ui->isDiploOrPopupWaiting()
+	&& !ui->isFocused()
+	&& !hasSelection
 	&& !gDLL->GetWorldBuilderMode())
 	{
 		if (playerAct.hasIdleCity() && playerAct.isForcedCityCycle())
@@ -2272,7 +2282,7 @@ void CvGame::update()
 				if (!getBugOptionBOOL("CityScreen__FullCityScreenOnEmptyBuildQueue", false))
 				{
 					gDLL->getInterfaceIFace()->addSelectedCity(city, false);
-					GC.getCurrentViewport()->bringIntoView(city->getX(), city->getY());
+					GC.getCurrentViewport()->bringIntoViewForEvent(city->getX(), city->getY());
 				}
 				else gDLL->getInterfaceIFace()->selectCity(city, true);
 			}
@@ -3933,6 +3943,7 @@ void CvGame::setAIAutoPlay(PlayerTypes iPlayer, int iNewValue, bool bForced)
 
 	if (m_iAIAutoPlay[iPlayer] != iNewValue)
 	{
+		const bool bWasHumanDisabled = GET_PLAYER(iPlayer).isHumanDisabled();
 		m_iAIAutoPlay[iPlayer] = std::max(0, iNewValue);
 
 		if (iNewValue > 0)
@@ -3943,6 +3954,15 @@ void CvGame::setAIAutoPlay(PlayerTypes iPlayer, int iNewValue, bool bForced)
 			}
 		}
 		else GET_PLAYER(iPlayer).setHumanDisabled(false);
+
+		if (iPlayer == getActivePlayer() && bWasHumanDisabled != GET_PLAYER(iPlayer).isHumanDisabled())
+		{
+			gDLL->getInterfaceIFace()->setDirty(ColoredPlots_DIRTY_BIT, true);
+			if (GC.viewportsEnabled())
+			{
+				gDLL->getInterfaceIFace()->updateCursorType();
+			}
+		}
 	}
 }
 
@@ -4599,6 +4619,7 @@ void CvGame::setActivePlayer(PlayerTypes eNewValue, bool bForceHotSeat)
 
 		if (GC.IsGraphicsInitialized())
 		{
+			GC.getCurrentViewport()->stopMinimapBrowsing();
 #ifdef ENABLE_FOGWAR_DECAY
 			GC.getMap().InitFogDecay(true);
 			if (GC.getGame().isModderGameOption(MODDERGAMEOPTION_FOGWAR_DECAY))

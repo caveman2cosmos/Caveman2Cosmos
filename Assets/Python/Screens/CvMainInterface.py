@@ -7,6 +7,7 @@ import HandleInputUtil
 import PythonToolTip as pyTT
 import AbandonCityEventManager as ACEM
 import TextUtil
+import ViewportMinimap
 import RevInstances
 # globals
 GC = CyGlobalContext()
@@ -49,6 +50,8 @@ class CvMainInterface:
 
 		import InputData
 		self.InputData = InputData.instance
+		self.viewportMinimap = ViewportMinimap.ViewportMinimap()
+		self.stockMinimapSuppressed = False
 
 		self.bInitialize = True
 		self.bSetStartZoom = True
@@ -1198,6 +1201,8 @@ class CvMainInterface:
 		screen.hide("WonderLimit1")
 		# This should be a forced redraw screen.
 		screen.setForcedRedraw(True)
+		self.viewportMinimap.configure(screen, (self.xMinimap, self.yMinimap,
+			self.xRes - 3 - self.xMinimap, self.yRes - 3 - self.yMinimap))
 		# Show the screen immidiately and pass input to the game.
 		screen.showScreen(PopupStates.POPUPSTATE_IMMEDIATE, True)
 
@@ -1206,6 +1211,7 @@ class CvMainInterface:
 	def updateScreen(self):
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
 		IFT = self.iInterfaceType
+		self.updateViewportMinimap(screen)
 
 		if ACEM.CD:
 			# Demolition Screen is seen
@@ -1331,7 +1337,7 @@ class CvMainInterface:
 			if self.bInitMiMap:
 				print "Init Mini Map"
 				# Here it should create the minimap even on a secondary load game sequence.
-				screen.initMinimap(self.xMinimap, self.xRes - 3, self.yMinimap, self.yRes - 3, -0.1)
+				self.initMinimap()
 				self.bInitMiMap = False
 				# The EXE demands the helpTextArea defined for the main interface, modifyLabel/String() functions will crash the game without it.
 				if self.bInitialize or self.iInterfaceType not in (InterfaceVisibility.INTERFACE_HIDE_ALL, InterfaceVisibility.INTERFACE_MINIMAP_ONLY):
@@ -1436,6 +1442,7 @@ class CvMainInterface:
 	def updateMiscButtons(self, screen):
 		print "updateMiscButtons"
 		screen.updateMinimapVisibility()
+		self.updateViewportMinimap(screen, True)
 		CyPlayerAct = self.CyPlayer
 
 		# Check City Selection
@@ -5340,6 +5347,12 @@ class CvMainInterface:
 
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
 
+		if inputClass.szFunctionName == ViewportMinimap.CLICK and inputClass.eNotifyCode == NotifyCode.NOTIFY_CLICKED:
+			if HandleInputUtil.MOUSE_FLAGS.get(inputClass.uiFlags) != "MOUSE_RBUTTONUP":
+				point = Win32.getCursorPosInRenderArea(self.xRes, self.yRes)
+				return self.viewportMinimap.click(screen, point.x, point.y)
+			return 1
+
 		if self.cityOptions:
 			return self.cityOptions.handleInput(screen, inputClass, self)
 
@@ -6152,7 +6165,27 @@ class CvMainInterface:
 				GAME.doControl(ControlTypes.CONTROL_PREVUNIT)
 
 	def initMinimap(self):
-		CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE).initMinimap(self.xMinimap, self.xRes - 3, self.yMinimap, self.yRes - 3, -0.1)
+		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+		screen.initMinimap(self.xMinimap, self.xRes - 3, self.yMinimap, self.yRes - 3, -0.1)
+		self.updateViewportMinimap(screen, True)
+
+	def updateViewportMinimap(self, screen, refreshStock=False):
+		show = (CyIF.getShowInterface() in (InterfaceVisibility.INTERFACE_SHOW, InterfaceVisibility.INTERFACE_MINIMAP_ONLY)
+			and not CyIF.isCityScreenUp() and not ENGINE.isGlobeviewUp())
+		self.viewportMinimap.update(screen, show)
+		suppress = self.viewportMinimap.visible
+		if (refreshStock and suppress) or suppress != self.stockMinimapSuppressed:
+			screen.setMinimapNoRender(suppress)
+			nativeMinimap = "_FXS_Screen_Bogus_Minimap_Name"
+			if suppress:
+				# The engine registers a GFC control for its native minimap.
+				screen.setHitTest(nativeMinimap, HitTestTypes.HITTEST_NOHIT)
+				screen.moveToBack(nativeMinimap)
+				screen.hide(nativeMinimap)
+			else:
+				screen.show(nativeMinimap)
+				screen.updateMinimapVisibility()
+			self.stockMinimapSuppressed = suppress
 
 # # # # # # #
 # Pop-Up Callbacks

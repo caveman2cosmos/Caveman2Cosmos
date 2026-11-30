@@ -5115,9 +5115,9 @@ bool CvSelectionGroup::addUnit(CvUnit* pUnit, bool bMinimalChange)
 	{
 		if (pOldHeadUnit)
 		{
-			pOldHeadUnit->reloadEntity();
+			pOldHeadUnit->refreshGroupEntity();
 		}
-		getHeadUnit()->reloadEntity();
+		getHeadUnit()->refreshGroupEntity();
 	}
 
 #ifdef _DEBUG
@@ -5155,12 +5155,12 @@ void CvSelectionGroup::removeUnit(CvUnit* pUnit)
 	{
 		if (pOldHeadUnit)
 		{
-			pOldHeadUnit->reloadEntity();
+			pOldHeadUnit->refreshGroupEntity();
 		}
 
 		if (getHeadUnit())
 		{
-			getHeadUnit()->reloadEntity();
+			getHeadUnit()->refreshGroupEntity();
 		}
 	}
 }

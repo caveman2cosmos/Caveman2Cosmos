@@ -186,9 +186,65 @@ def cacheCameraZoom():
 	global g_cameraZoom
 	g_cameraZoom = CyCamera().GetZoom()
 
+def translateViewportCamera(args):
+	oldX, oldY, newX, newY, periodX, periodY = args
+	camera = CyCamera()
+	lookAt = NiPoint3()
+	camera.GetLookAt(lookAt)
+	# Full scene rebase only: retain the sub-tile offset from the old plot.
+	# The camera may be a whole ring period away from that plot's local point.
+	offsetX, offsetY = lookAt.x - oldX, lookAt.y - oldY
+	if periodX > 0.0:
+		offsetX = (offsetX + periodX * 0.5) % periodX - periodX * 0.5
+	if periodY > 0.0:
+		offsetY = (offsetY + periodY * 0.5) % periodY - periodY * 0.5
+	camera.Translate(NiPoint3(newX + offsetX - lookAt.x, newY + offsetY - lookAt.y, 0.0))
+
+def centerViewportCamera(args):
+	x, y, z = args
+	camera = CyCamera()
+	camera.ReleaseLockedCamera()
+	lookAt = NiPoint3()
+	camera.GetLookAt(lookAt)
+	# Translate the camera and its target together, preserving zoom and pitch.
+	# GetLookAt may be outside the local ring after wrapping or zooming.
+	camera.Translate(NiPoint3(x - lookAt.x, y - lookAt.y, z - lookAt.z))
+
+g_viewportCamera = None
+def cacheViewportCamera():
+	global g_viewportCamera
+	camera = CyCamera()
+	lookAt = NiPoint3()
+	camera.GetLookAt(lookAt)
+	position = camera.GetCurrentPosition()
+	g_viewportCamera = (lookAt.x, lookAt.y, lookAt.z, position.x, position.y, position.z,
+		camera.GetZoom(), camera.GetBasePitch(), camera.GetBaseTurn())
+
+def restoreViewportCamera():
+	global g_viewportCamera
+	if g_viewportCamera is None:
+		return
+	x, y, z, px, py, pz, zoom, pitch, turn = g_viewportCamera
+	g_viewportCamera = None
+	camera = CyCamera()
+	camera.SetBasePitch(pitch)
+	camera.SetBaseTurn(turn)
+	camera.SetZoom(zoom)
+	lookAt = NiPoint3()
+	camera.GetLookAt(lookAt)
+	camera.Translate(NiPoint3(x - lookAt.x, y - lookAt.y, z - lookAt.z))
+	# SetZoom is applied by the next native camera update. Restore the eye now
+	# as well, so InitGraphics' default distance cannot flash for this frame.
+	camera.SetCurrentPosition(NiPoint3(px, py, pz))
+
 def resetCameraZoom():
 	if g_cameraZoom is not None:
 		CyCamera().SetZoom(g_cameraZoom)
 
 # Referenced by the BtS exe.
 def getConsoleMacro(argsList): return ""
+
+
+def backgroundAutoSave(argsList):
+	import ContinuousSaves
+	return int(ContinuousSaves.autoSave(bool(argsList[0])))

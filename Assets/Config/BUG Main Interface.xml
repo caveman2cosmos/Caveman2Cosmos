@@ -31,14 +31,6 @@
 			<!-- Enable graphical paging -->
 			<option id="EnableGraphicalPaging" key="EnableGraphicalPaging" type="boolean" default="True"/>
 
-			<!-- Enable viewports -->
-			<option id="EnableViewports" key="EnableViewports" type="boolean" default="False" dirtyBit="MiscButtons"/>
-
-			<option id="ViewportX" key="ViewportX" type="int" default="40" get="getViewportX" dirtyBit="MiscButtons"/>
-			<option id="ViewportY" key="ViewportY" type="int" default="40" get="getViewportY" dirtyBit="MiscButtons"/>
-
-			<option id="ViewportAutoSwitchBorder" key="ViewportAutoSwitchBorder" type="int" default="2" get="getViewportAutoSwitchBorder"/>
-			<option id="ViewportAutoCenterBorder" key="ViewportAutoCenterBorder" type="int" default="5" get="getViewportAutoCenterBorder"/>
 
 			<!-- Field of View -->
 			<option id="FieldOfView" key="Field of View" type="boolean" default="True" get="isShowFieldOfView" dirtyBit="MiscButtons"/>
