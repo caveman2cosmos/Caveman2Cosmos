@@ -1440,7 +1440,7 @@ void CvMap::beforeSwitch()
 	GC.clearSigns();
 
 	CvViewport& viewport = *getCurrentViewport();
-	const bool resetPagingRequests = viewport.isPreloadingSector();
+	const bool resetPagingRequests = viewport.isPreloadingRebase();
 	if (!resetPagingRequests)
 	{
 		viewport.clearCameraPaging();
@@ -1459,7 +1459,7 @@ void CvMap::beforeSwitch()
 	}
 }
 
-void CvMap::afterSwitch(bool cameraSectorSwitch, const std::vector<int>* previousTreeSlots, bool refreshCameraBounds)
+void CvMap::afterSwitch(bool preserveCamera, const std::vector<int>* previousTreeSlots, bool refreshCameraBounds)
 {
 	PROFILE_FUNC();
 
@@ -1485,16 +1485,16 @@ void CvMap::afterSwitch(bool cameraSectorSwitch, const std::vector<int>* previou
 		Cy::call("CvScreensInterface", "showParallelMapsScreenButton");
 	}
 
-	if (!cameraSectorSwitch)
+	if (!preserveCamera)
 	{
 		Cy::call("CvAppInterface", "cacheCameraZoom");
 	}
 	CvViewport& viewport = *getCurrentViewport();
-	if (!cameraSectorSwitch)
+	if (!preserveCamera)
 	{
 		viewport.clearCameraPaging();
 	}
-	const bool preloadCamera = cameraSectorSwitch && viewport.isPreloadingSector();
+	const bool preloadCamera = preserveCamera && viewport.isPreloadingRebase();
 	if (GC.viewportsEnabled() && GC.IsGraphicsInitialized())
 	{
 		for (int i = 0; i < MAX_PLAYERS; ++i)
@@ -1508,30 +1508,30 @@ void CvMap::afterSwitch(bool cameraSectorSwitch, const std::vector<int>* previou
 		}
 	}
 	gDLL->getEngineIFace()->ClearMinimap();
-	if (cameraSectorSwitch && refreshCameraBounds)
+	if (preserveCamera && refreshCameraBounds)
 	{
 		// InitGraphics owns the native scroll bounds/wrap cache. A pole rebase
 		// must update it even when retaining the camera across the scene rebuild.
 		Cy::call("CvAppInterface", "cacheViewportCamera");
 	}
-	if (!cameraSectorSwitch || refreshCameraBounds)
+	if (!preserveCamera || refreshCameraBounds)
 	{
 		gDLL->getEngineIFace()->InitGraphics();
 	}
-	if (cameraSectorSwitch && refreshCameraBounds)
+	if (preserveCamera && refreshCameraBounds)
 	{
 		Cy::call("CvAppInterface", "restoreViewportCamera");
 	}
 	gDLL->getEngineIFace()->updateFoundingBorder(); // Matt: Maybe need this.
 	gDLL->getEngineIFace()->MarkBridgesDirty(); // Matt: Maybe need this.
-	if (!cameraSectorSwitch)
+	if (!preserveCamera)
 	{
 		gDLL->getEngineIFace()->SetDirty(GlobeTexture_DIRTY_BIT, true);
 	}
 	gDLL->getEngineIFace()->SetDirty(CultureBorders_DIRTY_BIT, true);
 	gDLL->getInterfaceIFace()->makeSelectionListDirty();
 	gDLL->getInterfaceIFace()->setDirty(ColoredPlots_DIRTY_BIT, true);
-	if (!cameraSectorSwitch)
+	if (!preserveCamera)
 	{
 		gDLL->getInterfaceIFace()->setDirty(SelectionCamera_DIRTY_BIT, true);
 	}
@@ -1565,7 +1565,7 @@ void CvMap::afterSwitch(bool cameraSectorSwitch, const std::vector<int>* previou
 	}
 
 	gDLL->getEngineIFace()->RebuildAllPlots();
-	if (cameraSectorSwitch)
+	if (preserveCamera)
 	{
 		// Refresh fog for the new coordinates before setupGraphical pumps engine messages.
 		updateFog();
@@ -1611,7 +1611,7 @@ void CvMap::afterSwitch(bool cameraSectorSwitch, const std::vector<int>* previou
 	{
 		setupGraphical();
 	}
-	if (!cameraSectorSwitch)
+	if (!preserveCamera)
 	{
 		updateFog();
 	}

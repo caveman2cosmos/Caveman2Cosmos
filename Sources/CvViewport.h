@@ -99,10 +99,6 @@ public:
 	bool isMinimapBrowsing() const { return m_minimapBrowsing; }
 	void stopMinimapBrowsing() { m_minimapBrowsing = false; }
 	void centerOnSelection();
-	void panLeft();
-	void panRight();
-	void panUp();
-	void panDown();
 
 	inline ViewportMode getState() const { return m_mode; }
 
@@ -266,7 +262,7 @@ public:
 			}
 			else if (usesRollingY())
 			{
-				return m_iYOffset + m_rollingY.distance(iViewportY);
+				return RollingViewport::wrap(m_iYOffset + m_rollingY.distance(iViewportY), m_pMap->getGridHeight());
 			}
 			else if ( !isWrapY() && (iViewportY < 0 || iViewportY >= m_iYSize) )
 			{
@@ -389,7 +385,7 @@ public:
 	bool restoreRollingBlackPlotArt(CvPlot& plot, bool adjacentCoastRebuilt = false);
 	void restoreAdjacentRollingBlackPlotArt(const CvPlot& revealedPlot, bool adjacentCoastRebuilt);
 	bool hasPendingAction() const { return m_state != VIEWPORT_ACTION_STATE_NONE; }
-	bool isPreloadingSector() const { return m_sectorPreload; }
+	bool isPreloadingRebase() const { return m_rebasePreload; }
 	void preloadCameraArea();
 	void clearCameraPaging();
 	//	Transition to a new action state
@@ -417,8 +413,6 @@ private:
 	void refreshPathPreview();
 	friend class CvMap;
 
-	bool usesCameraSectors() const;
-	void switchForCameraSector();
 	void browseToPlot(int x, int y);
 	bool restoreAutoplayCamera();
 	bool usesRollingViewport() const;
@@ -433,7 +427,7 @@ private:
 	void clearRollingWork();
 	void beforeSwitch();
 	void afterSwitch(const std::vector<int>* previousTreeSlots = NULL, bool preserveCamera = false, bool refreshCameraBounds = false);
-	void collectSectorTreeSlots(std::vector<int>& slots) const;
+	void collectTreeSlots(std::vector<int>& slots) const;
 	void rebuildVacatedTreeSlots(const std::vector<int>& slots) const;
 
 	CvMap*	m_pMap;
@@ -478,9 +472,9 @@ private:
 	int m_pathPreviewTurn;
 	bool m_pathPreviewInteractive;
 	int m_pendingMinimapX, m_pendingMinimapY;
-	bool m_sectorSwitch;
-	int m_sectorOffsetX, m_sectorOffsetY;
-	bool m_sectorPreload;
+	bool m_boundaryRebase;
+	int m_rebaseOffsetX, m_rebaseOffsetY;
+	bool m_rebasePreload;
 	bool m_minimapNavigation;
 	bool m_minimapBrowsing;
 	bool							m_inhibitSelection;

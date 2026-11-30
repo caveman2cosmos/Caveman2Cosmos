@@ -196,6 +196,9 @@ class ViewportMinimap:
 			self.hide(screen)
 			return
 		world = self.gc.getMapByIndex(mapId)
+		# Scene setup pumps redraw callbacks before the native HUD is ready.
+		if world.isMidSwitch():
+			return
 		if not world.plotsInitialized() or not world.viewportsEnabled():
 			self.hide(screen)
 			return

@@ -58,6 +58,21 @@ public:
 		return target > lastOrigin ? lastOrigin - origin : target - origin;
 	}
 
+	static int shiftForAxis(int camera, int origin, int worldSize, int size, int step, int margin, bool wraps)
+	{
+		if (size >= worldSize) return 0;
+		if (!wraps) return shiftOnClippedAxis(camera, origin, worldSize, step, margin, size);
+		// An entering strip must not contain plots still in the retained overlap.
+		if (step > worldSize - size) step = worldSize - size;
+		return shiftForCamera(wrap(camera - origin, worldSize), step, size, margin);
+	}
+
+	static bool needsBoundaryRebase(int origin, int shift, int size, int worldSize, bool wraps)
+	{
+		return !wraps && shift != 0 && (origin == 0 || origin + size == worldSize
+			|| origin + shift == 0 || origin + shift + size == worldSize);
+	}
+
 	static int wrap(int coordinate, int width)
 	{
 		const int remainder = coordinate % width;

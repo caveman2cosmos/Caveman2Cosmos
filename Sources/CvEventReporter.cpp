@@ -99,30 +99,6 @@ bool CvEventReporter::kbdEvent(int evt, int key, int iCursorX, int iCursorY)
 			GC.getCurrentViewport()->centerOnSelection();
 			bResult = true;
 		}
-		if ( gDLL->altKey() && evt ==7 && key == FInputDevice::KB_NUMPAD4 )
-		{
-			//	alt-numpad 4 (which is the left arrow also) pans the viewport left one full viewport width
-			GC.getCurrentViewport()->panLeft();
-			bResult = true;
-		}
-		if ( gDLL->altKey() && evt ==7 && key == FInputDevice::KB_NUMPAD6 )
-		{
-			//	alt-numpad 6 (which is the right arrow also) pans the viewport right one full viewport width
-			GC.getCurrentViewport()->panRight();
-			bResult = true;
-		}
-		if ( gDLL->altKey() && evt ==7 && key == FInputDevice::KB_NUMPAD8 )
-		{
-			//	alt-numpad 8 (which is the up arrow also) pans the viewport up one full viewport height
-			GC.getCurrentViewport()->panUp();
-			bResult = true;
-		}
-		if ( gDLL->altKey() && evt ==7 && key == FInputDevice::KB_NUMPAD2 )
-		{
-			//	alt-numpad 2 (which is the down arrow also) pans the viewport down one full viewport height
-			GC.getCurrentViewport()->panDown();
-			bResult = true;
-		}
 		//	Trap escape as a way out of advisor screens (can't find another way to trap this)
 		if ( evt == 7 && key == 1 )
 		{

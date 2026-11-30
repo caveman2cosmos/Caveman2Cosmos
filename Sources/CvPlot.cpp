@@ -517,7 +517,7 @@ void CvPlot::hideNonRequiredGraphics()
 void CvPlot::hideGraphics(ECvPlotGraphics::type toHide, bool allowLayoutCreation)
 {
 	const bool removeTreeArt = (toHide & m_visibleGraphics & ECvPlotGraphics::FEATURE) != 0
-		&& isCameraPagedPlot(*this) && !GC.getCurrentViewport()->isPreloadingSector()
+		&& isCameraPagedPlot(*this) && !GC.getCurrentViewport()->isPreloadingRebase()
 		&& m_eFeatureType != NO_FEATURE
 		&& GC.getFeatureInfo(getFeatureType()).getArtInfo()->getTileArtType() == TILE_ART_TYPE_TREES;
 	m_visibleGraphics = m_visibleGraphics & ~toHide;

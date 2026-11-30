@@ -38,7 +38,7 @@ struct CvPlot {
 bool isCameraPagedPlot(CvPlot&){return false;}
 '''
 # The unused tree-art branch still needs its viewport declaration.
-fixture=fixture.replace('bool isGraphicalPaging(){return paging;}','bool isGraphicalPaging(){return paging;} bool viewportsEnabled(){return true;} struct View{bool deferred=false;bool isPreloadingSector(){return false;}bool isRollingTerrainDeferred(const struct CvPlot&){return deferred;}}view;View* getCurrentViewport(){return &view;}')
+fixture=fixture.replace('bool isGraphicalPaging(){return paging;}','bool isGraphicalPaging(){return paging;} bool viewportsEnabled(){return true;} struct View{bool deferred=false;bool isPreloadingRebase(){return false;}bool isRollingTerrainDeferred(const struct CvPlot&){return deferred;}}view;View* getCurrentViewport(){return &view;}')
 fixture=fixture.replace('void RebuildTileArt(int,int){}','int created=0;void* create(){++created;return this;}void init(void*,void*){}void RebuildTileArt(int,int){}')
 fixture=fixture.replace('bool isInViewport(){return true;}','bool isInViewport()const{return true;}')
 fixture+='\n'+function(source,'void CvPlot::updateCenterUnit()')
