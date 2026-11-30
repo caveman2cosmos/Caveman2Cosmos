@@ -99,65 +99,46 @@ void PropertyInteractionContext::doCorrect(CvPropertySolver* pSolver)
 }
 
 
-PropertyPropagatorContext::PropertyPropagatorContext(CvPropertyPropagator* pPropagator, const CvGameObject* pObject) : m_pPropagator(pPropagator), m_pObject(pObject)
+void PropertyPropagatorContext::doPredict(CvPropertySolver* pSolver, const PropertyPropagatorTargets& targets, std::vector<int>& amounts) const
 {
 	PROFILE_EXTRA_FUNC();
-	pPropagator->getTargetObjects(pObject, m_apTargetObjects);
-	const PropertyTypes eProperty = pPropagator->getProperty();
-
-	foreach_(const CvGameObject* object, m_apTargetObjects)
+	amounts.resize(targetCount);
+	for (size_t i = 0; i < targetCount; ++i)
 	{
-		m_aiCurrentAmount.push_back(object->getPropertiesConst()->getValueByProperty(eProperty));
+		amounts[i] = targets[firstTarget + i].amount;
 	}
-}
-
-CvPropertyPropagator* PropertyPropagatorContext::getPropagator() const
-{
-	return m_pPropagator;
-}
-
-const CvGameObject* PropertyPropagatorContext::getObject() const
-{
-	return m_pObject;
-}
-
-std::vector<const CvGameObject*>* PropertyPropagatorContext::getTargetObjects()
-{
-	return &m_apTargetObjects;
-}
-
-void PropertyPropagatorContext::doPredict(CvPropertySolver* pSolver)
-{
-	PROFILE_EXTRA_FUNC();
 	std::vector<int>& aiPredict = pSolver->getCache1();
-	aiPredict.resize(m_aiCurrentAmount.size());
-	m_pPropagator->getPredict(m_aiCurrentAmount, aiPredict);
+	aiPredict.resize(targetCount);
+	propagator->getPredict(amounts, aiPredict);
 
-	const PropertyTypes eProperty = m_pPropagator->getProperty();
-	for(int i=0; i<(int)aiPredict.size(); i++)
+	const PropertyTypes eProperty = propagator->getProperty();
+	for (size_t i = 0; i < targetCount; ++i)
 	{
-		pSolver->addChange(m_apTargetObjects[i], eProperty, aiPredict[i]);
+		pSolver->addChange(targets[firstTarget + i].object, eProperty, aiPredict[i]);
 	}
 }
 
-void PropertyPropagatorContext::doCorrect(CvPropertySolver* pSolver)
+void PropertyPropagatorContext::doCorrect(CvPropertySolver* pSolver, const PropertyPropagatorTargets& targets, std::vector<int>& amounts) const
 {
 	PROFILE_EXTRA_FUNC();
-	const PropertyTypes eProperty = m_pPropagator->getProperty();
+	const PropertyTypes eProperty = propagator->getProperty();
 	std::vector<int>& aiPredict = pSolver->getCache1();
 	// Scratch belongs to this context only: the previous prediction/correction
 	// must not remain at the front and be mistaken for these target values.
-	aiPredict.resize(m_apTargetObjects.size());
-	for(int i=0; i<(int)m_apTargetObjects.size(); i++)
+	aiPredict.resize(targetCount);
+	amounts.resize(targetCount);
+	for (size_t i = 0; i < targetCount; ++i)
 	{
-		aiPredict[i] = pSolver->getPredictValue(m_apTargetObjects[i], eProperty);
+		const PropertyPropagatorTarget& target = targets[firstTarget + i];
+		amounts[i] = target.amount;
+		aiPredict[i] = pSolver->getPredictValue(target.object, eProperty);
 	}
 	std::vector<int>& aiCorrect = pSolver->getCache2();
-	aiCorrect.resize(m_aiCurrentAmount.size());
-	m_pPropagator->getCorrect(m_aiCurrentAmount, aiPredict, aiCorrect);
-	for(int i=0; i<(int)aiCorrect.size(); i++)
+	aiCorrect.resize(targetCount);
+	propagator->getCorrect(amounts, aiPredict, aiCorrect);
+	for (size_t i = 0; i < targetCount; ++i)
 	{
-		pSolver->addChange(m_apTargetObjects[i], eProperty, aiCorrect[i]);
+		pSolver->addChange(targets[firstTarget + i].object, eProperty, aiCorrect[i]);
 	}
 }
 
@@ -237,7 +218,16 @@ void CvPropertySolver::instantiatePropagator(const CvGameObject* pObject, CvProp
 {
 	if (pPropagator->isActive(pObject))
 	{
-		m_aPropagatorContexts.push_back(PropertyPropagatorContext(pPropagator, pObject));
+		m_apPropagatorTargetScratch.clear();
+		pPropagator->getTargetObjects(pObject, m_apPropagatorTargetScratch);
+		const PropertyPropagatorContext context = { pPropagator, m_aPropagatorTargets.size(), m_apPropagatorTargetScratch.size() };
+		const PropertyTypes eProperty = pPropagator->getProperty();
+		foreach_(const CvGameObject* object, m_apPropagatorTargetScratch)
+		{
+			const PropertyPropagatorTarget target = { object, object->getPropertiesConst()->getValueByProperty(eProperty) };
+			m_aPropagatorTargets.append(target);
+		}
+		m_aPropagatorContexts.append(context);
 	}
 }
 
@@ -360,18 +350,18 @@ void CvPropertySolver::correctInteractions()
 void CvPropertySolver::predictPropagators()
 {
 	PROFILE_EXTRA_FUNC();
-	foreach_(PropertyPropagatorContext& context, m_aPropagatorContexts)
+	for (size_t i = 0; i < m_aPropagatorContexts.size(); ++i)
 	{
-		context.doPredict(this);
+		m_aPropagatorContexts[i].doPredict(this, m_aPropagatorTargets, m_aiPropagatorAmountScratch);
 	}
 }
 
 void CvPropertySolver::correctPropagators()
 {
 	PROFILE_EXTRA_FUNC();
-	foreach_(PropertyPropagatorContext& context, m_aPropagatorContexts)
+	for (size_t i = 0; i < m_aPropagatorContexts.size(); ++i)
 	{
-		context.doCorrect(this);
+		m_aPropagatorContexts[i].doCorrect(this, m_aPropagatorTargets, m_aiPropagatorAmountScratch);
 	}
 }
 
@@ -428,8 +418,10 @@ void CvPropertySolver::gatherAndSolve()
 	predictPropagators();
 	m_mapProperties.computePredictValues();
 	correctPropagators();
-	m_mapProperties.applyChanges();
 	m_aPropagatorContexts.clear();
+	m_aPropagatorTargets.clear();
+	m_apPropagatorTargetScratch.clear();
+	m_mapProperties.applyChanges();
 
 	// Interactions next
 	predictInteractions();
