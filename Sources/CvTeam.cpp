@@ -335,7 +335,7 @@ void CvTeam::reset(TeamTypes eID, bool bConstructorCall)
 		}
 
 		FAssertMsg(m_paiResearchProgress == NULL, "about to leak memory, CvPlayer::m_paiResearchProgress");
-		m_paiResearchProgress = new int[GC.getNumTechInfos()];
+		m_paiResearchProgress = new int64_t[GC.getNumTechInfos()];
 		FAssertMsg(m_paiTechCount == NULL, "about to leak memory, CvPlayer::m_paiTechCount");
 		m_paiTechCount = new int[GC.getNumTechInfos()];
 		for (iI = 0; iI < GC.getNumTechInfos(); iI++)
@@ -1041,7 +1041,7 @@ void CvTeam::doTurn()
 				}
 				if (iCount > 0)
 				{
-					changeResearchProgress(eTechX, std::max(1, getResearchCost(eTechX) * GC.getBARBARIAN_FREE_TECH_PERCENT() * iCount / (100 * iPossibleCount)), getLeaderID());
+					changeResearchProgress(eTechX, std::max<int64_t>(1, getResearchCost(eTechX) * GC.getBARBARIAN_FREE_TECH_PERCENT() * iCount / (100 * iPossibleCount)), getLeaderID());
 				}
 			}
 		}
@@ -2626,8 +2626,7 @@ int CvTeam::countEnemyDangerByArea(const CvArea* pArea, TeamTypes eEnemyTeam) co
 }
 
 
-// This function needs to be converted to return an uint64_t.
-int CvTeam::getResearchCost(TechTypes eTech) const
+int64_t CvTeam::getResearchCost(TechTypes eTech) const
 {
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(eTech != NO_TECH, "Tech is not assigned a valid value");
@@ -2637,7 +2636,7 @@ int CvTeam::getResearchCost(TechTypes eTech) const
 	{
 		return -1;
 	}
-	uint64_t iCost = 100 * iInitialCost;
+	int64_t iCost = 100 * iInitialCost;
 
 	int iPlayersInEra = 0;
     for (int iI = 0; iI < MAX_PLAYERS; iI++)
@@ -2712,13 +2711,13 @@ int CvTeam::getResearchCost(TechTypes eTech) const
 	}
 	iCost /= 100;
 
-	return std::max(1, iCost < MAX_INT ? static_cast<int>(iCost) : MAX_INT);
+	return std::max<int64_t>(1, iCost);
 }
 
 
-int CvTeam::getResearchLeft(TechTypes eTech) const
+int64_t CvTeam::getResearchLeft(TechTypes eTech) const
 {
-	return std::max(0, getResearchCost(eTech) - getResearchProgress(eTech));
+	return std::max<int64_t>(0, getResearchCost(eTech) - getResearchProgress(eTech));
 }
 
 
@@ -4786,7 +4785,7 @@ void CvTeam::changeObsoleteBuildingCount(BuildingTypes eIndex, int iChange)
 }
 
 
-int CvTeam::getResearchProgress(TechTypes eIndex) const
+int64_t CvTeam::getResearchProgress(TechTypes eIndex) const
 {
 	if (eIndex != NO_TECH)
 	{
@@ -4796,7 +4795,7 @@ int CvTeam::getResearchProgress(TechTypes eIndex) const
 }
 
 
-void CvTeam::setResearchProgress(TechTypes eIndex, int iNewValue, PlayerTypes ePlayer)
+void CvTeam::setResearchProgress(TechTypes eIndex, int64_t iNewValue, PlayerTypes ePlayer)
 {
 	FASSERT_BOUNDS(0, GC.getNumTechInfos(), eIndex);
 	FASSERT_BOUNDS(0, MAX_PLAYERS, ePlayer);
@@ -4819,10 +4818,13 @@ void CvTeam::setResearchProgress(TechTypes eIndex, int iNewValue, PlayerTypes eP
 			// Multiple Research
 			if (!isNPC())
 			{
+				// Overflow carried to the next tech stays a 32-bit amount (it's bounded by a single
+				// update's excess, not the long-term accumulator); clamp rather than let it wrap.
+				const int64_t iExcess = iNewValue - getResearchCost(eIndex);
 				GET_PLAYER(ePlayer).changeOverflowResearch(
 					GET_PLAYER(ePlayer).doMultipleResearch(
 						getModifiedIntValue(
-							(iNewValue - getResearchCost(eIndex)),
+							static_cast<int>(std::min<int64_t>(iExcess, MAX_INT)),
 							-GET_PLAYER(ePlayer).calculateResearchModifier(eIndex)
 						)
 					)
@@ -4833,24 +4835,24 @@ void CvTeam::setResearchProgress(TechTypes eIndex, int iNewValue, PlayerTypes eP
 }
 
 
-void CvTeam::changeResearchProgress(TechTypes eIndex, int iChange, PlayerTypes ePlayer)
+void CvTeam::changeResearchProgress(TechTypes eIndex, int64_t iChange, PlayerTypes ePlayer)
 {
-	setResearchProgress(eIndex, std::max(0, getResearchProgress(eIndex) + iChange), ePlayer);
+	setResearchProgress(eIndex, std::max<int64_t>(0, getResearchProgress(eIndex) + iChange), ePlayer);
 }
 
-int CvTeam::changeResearchProgressPercent(TechTypes eIndex, int iPercent, PlayerTypes ePlayer)
+int64_t CvTeam::changeResearchProgressPercent(TechTypes eIndex, int iPercent, PlayerTypes ePlayer)
 {
-	int iBeakers = 0;
+	int64_t iBeakers = 0;
 
 	if (0 != iPercent && !isHasTech(eIndex))
 	{
 		if (iPercent > 0)
 		{
-			iBeakers = std::min(getResearchLeft(eIndex), (getResearchCost(eIndex) * iPercent) / 100);
+			iBeakers = std::min<int64_t>(getResearchLeft(eIndex), (getResearchCost(eIndex) * iPercent) / 100);
 		}
 		else
 		{
-			iBeakers = std::max(getResearchLeft(eIndex) - getResearchCost(eIndex), (getResearchCost(eIndex) * iPercent) / 100);
+			iBeakers = std::max<int64_t>(getResearchLeft(eIndex) - getResearchCost(eIndex), (getResearchCost(eIndex) * iPercent) / 100);
 		}
 		changeResearchProgress(eIndex, iBeakers, ePlayer);
 	}
@@ -6658,7 +6660,19 @@ void CvTeam::read(FDataStreamBase* pStream)
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_PROJECTS, GC.getNumProjectInfos(), m_paiProjectMaking);
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_BUILDINGS, GC.getNumBuildingInfos(), m_paiBuildingCount);
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_BUILDINGS, GC.getNumBuildingInfos(), m_paiObsoleteBuildingCount);
-	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), m_paiResearchProgress);
+	// @SAVEBREAK: m_paiResearchProgress is int64_t in memory (see its declaration in CvTeam.h) but
+	// still saved as a 32-bit int for backwards save compatibility; a value is silently capped at
+	// MAX_INT if a reload happens while it's above that. A future save-breaking update could switch
+	// this straight to the existing ReadClassArray/WriteClassArray(uint64_t[]) overload and drop this shim.
+	{
+		int* paiResearchProgress32 = new int[GC.getNumTechInfos()];
+		WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), paiResearchProgress32);
+		for (int i = 0, num = GC.getNumTechInfos(); i < num; i++)
+		{
+			m_paiResearchProgress[i] = paiResearchProgress32[i];
+		}
+		delete[] paiResearchProgress32;
+	}
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), m_paiTechCount);
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TERRAINS, GC.getNumTerrainInfos(), m_paiTerrainTradeCount);
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_VICTORIES, GC.getNumVictoryInfos(), m_aiVictoryCountdown);
@@ -6853,7 +6867,17 @@ void CvTeam::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_PROJECTS, GC.getNumProjectInfos(), m_paiProjectMaking);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_BUILDINGS, GC.getNumBuildingInfos(), m_paiBuildingCount);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_BUILDINGS, GC.getNumBuildingInfos(), m_paiObsoleteBuildingCount);
-	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), m_paiResearchProgress);
+	// @SAVEBREAK: see matching comment in CvTeam::read. Clamps rather than wraps if progress on a
+	// tech has grown past MAX_INT since the last save.
+	{
+		int* paiResearchProgress32 = new int[GC.getNumTechInfos()];
+		for (int i = 0, num = GC.getNumTechInfos(); i < num; i++)
+		{
+			paiResearchProgress32[i] = static_cast<int>(std::min<int64_t>(m_paiResearchProgress[i], MAX_INT));
+		}
+		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), paiResearchProgress32);
+		delete[] paiResearchProgress32;
+	}
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), m_paiTechCount);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TERRAINS, GC.getNumTerrainInfos(), m_paiTerrainTradeCount);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_VICTORIES, GC.getNumVictoryInfos(), m_aiVictoryCountdown);

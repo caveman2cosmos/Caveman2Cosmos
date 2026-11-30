@@ -14430,7 +14430,9 @@ bool CvUnitAI::AI_discover(const bool bFirstResearchOnly)
 	{
 		return false;
 	}
-	const int iPercentWasted = 100 * GET_TEAM(getTeam()).getResearchProgress(eTech) / GET_TEAM(getTeam()).getResearchCost(eTech);
+	// The ratio is always within [0, 100] regardless of the operands' magnitude; the explicit
+	// cast just silences a (harmless) narrowing warning now that both are int64_t.
+	const int iPercentWasted = static_cast<int>(100 * GET_TEAM(getTeam()).getResearchProgress(eTech) / GET_TEAM(getTeam()).getResearchCost(eTech));
 
 	FAssert(iPercentWasted >= 0 && iPercentWasted <= 100);
 

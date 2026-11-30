@@ -17251,7 +17251,7 @@ void CvGameTextMgr::setTechHelp(CvWStringBuffer &szBuffer, TechTypes eTech, bool
 				if (ePlayerTech == NO_TECH)
 					szTempBuffer.Format(L"-\n");
 				else
-					szTempBuffer.Format(L"%s (%d->%dt)(%d/%d)\n", GC.getTechInfo(ePlayerTech).getDescription(), playerI->calculateResearchRate(ePlayerTech), playerI->getResearchTurnsLeft(ePlayerTech, true), teamI->getResearchProgress(ePlayerTech), teamI->getResearchCost(ePlayerTech));
+					szTempBuffer.Format(L"%s (%d->%dt)(%d/%d)\n", GC.getTechInfo(ePlayerTech).getDescription(), playerI->calculateResearchRate(ePlayerTech), playerI->getResearchTurnsLeft(ePlayerTech, true), static_cast<int>(std::min<int64_t>(teamI->getResearchProgress(ePlayerTech), MAX_INT)), static_cast<int>(std::min<int64_t>(teamI->getResearchCost(ePlayerTech), MAX_INT)));
 
 				szBuffer.append(szTempBuffer);
 			}
@@ -17895,7 +17895,7 @@ void CvGameTextMgr::setTechHelp(CvWStringBuffer &szBuffer, TechTypes eTech, bool
 		}
 		else if (GET_TEAM(GC.getGame().getActiveTeam()).isHasTech(eTech))
 		{
-			szTempBuffer.Format(L"\n%d%c", GET_TEAM(GC.getGame().getActiveTeam()).getResearchCost(eTech), GC.getCommerceInfo(COMMERCE_RESEARCH).getChar());
+			szTempBuffer.Format(L"\n%d%c", static_cast<int>(std::min<int64_t>(GET_TEAM(GC.getGame().getActiveTeam()).getResearchCost(eTech), MAX_INT)), GC.getCommerceInfo(COMMERCE_RESEARCH).getChar());
 			szBuffer.append(szTempBuffer);
 		}
 		else
@@ -17903,7 +17903,7 @@ void CvGameTextMgr::setTechHelp(CvWStringBuffer &szBuffer, TechTypes eTech, bool
 			szBuffer.append(NEWLINE);
 			szBuffer.append(gDLL->getText("TXT_KEY_TECHHELP_NUM_TURNS", playerAct->getResearchTurnsLeft(eTech, (gDLL->ctrlKey() || !(gDLL->shiftKey())))));
 
-			szTempBuffer.Format(L" (%d/%d %c)", GET_TEAM(GC.getGame().getActiveTeam()).getResearchProgress(eTech), GET_TEAM(GC.getGame().getActiveTeam()).getResearchCost(eTech), GC.getCommerceInfo(COMMERCE_RESEARCH).getChar());
+			szTempBuffer.Format(L" (%d/%d %c)", static_cast<int>(std::min<int64_t>(GET_TEAM(GC.getGame().getActiveTeam()).getResearchProgress(eTech), MAX_INT)), static_cast<int>(std::min<int64_t>(GET_TEAM(GC.getGame().getActiveTeam()).getResearchCost(eTech), MAX_INT)), GC.getCommerceInfo(COMMERCE_RESEARCH).getChar());
 			szBuffer.append(szTempBuffer);
 		}
 	}
@@ -34143,15 +34143,16 @@ void CvGameTextMgr::eventTechHelp(CvWStringBuffer& szBuffer, EventTypes eEvent, 
 		else if (0 != kEvent.getTechPercent())
 		{
 			CvTeam& kTeam = GET_TEAM(GET_PLAYER(eActivePlayer).getTeam());
-			int iBeakers = (kTeam.getResearchCost(eTech) * kEvent.getTechPercent()) / 100;
+			int64_t iBeakers64 = (kTeam.getResearchCost(eTech) * kEvent.getTechPercent()) / 100;
 			if (kEvent.getTechPercent() > 0)
 			{
-				iBeakers = std::min(kTeam.getResearchLeft(eTech), iBeakers);
+				iBeakers64 = std::min<int64_t>(kTeam.getResearchLeft(eTech), iBeakers64);
 			}
 			else if (kEvent.getTechPercent() < 0)
 			{
-				iBeakers = std::max(kTeam.getResearchLeft(eTech) - kTeam.getResearchCost(eTech), iBeakers);
+				iBeakers64 = std::max<int64_t>(kTeam.getResearchLeft(eTech) - kTeam.getResearchCost(eTech), iBeakers64);
 			}
+			const int iBeakers = static_cast<int>(std::max<int64_t>(-MAX_INT, std::min<int64_t>(iBeakers64, MAX_INT)));
 
 			if (NO_PLAYER != eOtherPlayer)
 			{

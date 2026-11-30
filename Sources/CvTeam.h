@@ -105,8 +105,8 @@ public:
 
 	int getTypicalUnitValue(UnitAITypes eUnitAI) const;
 
-	int getResearchCost(TechTypes eTech) const;
-	int getResearchLeft(TechTypes eTech) const;
+	int64_t getResearchCost(TechTypes eTech) const;
+	int64_t getResearchLeft(TechTypes eTech) const;
 
 	bool hasHolyCity(ReligionTypes eReligion) const;
 	bool hasHeadquarters(CorporationTypes eCorporation) const;
@@ -377,10 +377,10 @@ public:
 	bool isObsoleteBuilding(BuildingTypes eIndex) const;
 	void changeObsoleteBuildingCount(BuildingTypes eIndex, int iChange);
 
-	int getResearchProgress(TechTypes eIndex) const;
-	void setResearchProgress(TechTypes eIndex, int iNewValue, PlayerTypes ePlayer);
-	void changeResearchProgress(TechTypes eIndex, int iChange, PlayerTypes ePlayer);
-	int changeResearchProgressPercent(TechTypes eIndex, int iPercent, PlayerTypes ePlayer);
+	int64_t getResearchProgress(TechTypes eIndex) const;
+	void setResearchProgress(TechTypes eIndex, int64_t iNewValue, PlayerTypes ePlayer);
+	void changeResearchProgress(TechTypes eIndex, int64_t iChange, PlayerTypes ePlayer);
+	int64_t changeResearchProgressPercent(TechTypes eIndex, int iPercent, PlayerTypes ePlayer);
 
 	int getTechCount(TechTypes eIndex) const;
 	int getBestKnownTechScorePercent() const;
@@ -571,7 +571,7 @@ protected:
 	int* m_paiProjectMaking;
 	int* m_paiBuildingCount;
 	int* m_paiObsoleteBuildingCount;
-	int* m_paiResearchProgress;
+	int64_t* m_paiResearchProgress; // Saved as 32-bit int (see CvTeam::read/write); widened here only so live accumulation/comparison can't wrap mid-game.
 	int* m_paiTechCount;
 	int* m_paiTerrainTradeCount;
 	int* m_aiVictoryCountdown;

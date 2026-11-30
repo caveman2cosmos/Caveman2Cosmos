@@ -10426,7 +10426,9 @@ int CvUnit::getDiscoverResearch(const TechTypes eTech) const
 
 		if (eTech != NO_TECH)
 		{
-			return std::min(GET_TEAM(getTeam()).getResearchLeft(eTech), iResearch);
+			// getResearchLeft can be far larger than a single unit's bounded discover power;
+			// the min is always dominated by iResearch in practice, so int stays safe here.
+			return static_cast<int>(std::min<int64_t>(GET_TEAM(getTeam()).getResearchLeft(eTech), iResearch));
 		}
 		return iResearch;
 	}

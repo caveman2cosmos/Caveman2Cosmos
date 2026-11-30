@@ -6196,7 +6196,7 @@ void CvPlayer::receiveGoody(CvPlot* pPlot, GoodyTypes eGoody, CvUnit* pUnit)
 	int iResearch = GC.getGoodyInfo(eGoody).getResearch();
 	if (iResearch != 0)
 	{
-		int iTotalResearch = 0;
+		int64_t iTotalResearch = 0;
 		const TechTypes eTech = getCurrentResearch();
 
 		if (eTech != NO_TECH)
@@ -6206,7 +6206,8 @@ void CvPlayer::receiveGoody(CvPlot* pPlot, GoodyTypes eGoody, CvUnit* pUnit)
 			iTotalResearch = GET_TEAM(getTeam()).getResearchCost(eTech) * iResearch / 100;
 			GET_TEAM(getTeam()).changeResearchProgress(eTech, iTotalResearch, getID());
 
-			szBuffer += gDLL->getText("TXT_KEY_MISC_RECEIVED_RESEARCH", iTotalResearch, GC.getTechInfo(eTech).getTextKeyWide());
+			// Message text display stays 32-bit-safe; the actual progress update above is not clamped.
+			szBuffer += gDLL->getText("TXT_KEY_MISC_RECEIVED_RESEARCH", static_cast<int>(std::min<int64_t>(iTotalResearch, MAX_INT)), GC.getTechInfo(eTech).getTextKeyWide());
 		}
 	}
 
@@ -8659,8 +8660,10 @@ int CvPlayer::getResearchTurnsLeftTimes100(TechTypes eTech, bool bOverflow) cons
 		}
 	}
 
-	// Mainly just so debug display shows sensible value
-	int iResearchLeft = GET_TEAM(getTeam()).getResearchLeft(eTech);
+	// Mainly just so debug display shows sensible value.
+	// This is a turns-left estimate, not the raw accumulator: clamp to MAX_INT ("a great many turns
+	// left") rather than widen, so the overflow-avoidance arithmetic below (already written for int) stays correct.
+	int iResearchLeft = static_cast<int>(std::min<int64_t>(GET_TEAM(getTeam()).getResearchLeft(eTech), MAX_INT));
 
 	if (bOverflow)
 	{
@@ -15123,13 +15126,13 @@ int CvPlayer::findPathLength(TechTypes eTech, bool bCost) const
 
 		constructTechPathSet(eTech, possiblePaths, *possiblePaths[0]);
 
-		int iBestValue = MAX_INT;
+		int64_t iBestValue = MAX_INT;
 		for (size_t i = 0; i < possiblePaths.size(); ++i)
 		{
 			techPath* pathPtr = possiblePaths[i];
 			const techPath& path = *pathPtr;
 
-			int iValue = 0;
+			int64_t iValue = 0;
 			if (bCost)
 			{
 				for (size_t j = 0; j < path.size(); ++j)
@@ -15140,7 +15143,7 @@ int CvPlayer::findPathLength(TechTypes eTech, bool bCost) const
 			}
 			else
 			{
-				iValue = static_cast<int>(path.size());
+				iValue = static_cast<int64_t>(path.size());
 			}
 
 
@@ -15157,7 +15160,9 @@ int CvPlayer::findPathLength(TechTypes eTech, bool bCost) const
 			delete possiblePaths[i];
 		}
 		possiblePaths.clear();
-		cache = iBestValue;
+		// This path-cost cache stays 32-bit (see m_aiCostPathLengthCache); clamp this AI heuristic
+		// rather than widening the cache array through every caller.
+		cache = static_cast<int>(std::min<int64_t>(iBestValue, MAX_INT));
 	}
 	return cache;
 }
@@ -16523,7 +16528,7 @@ int64_t CvPlayer::getEspionageMissionBaseCost(EspionageMissionTypes eMission, Pl
 	{
 		// Buy (Steal) Tech
 		TechTypes eTech = (TechTypes)iExtraData;
-		int iProdCost = MAX_INT;
+		int64_t iProdCost = MAX_INT;
 
 		if (NO_TECH == eTech)
 		{
@@ -16531,7 +16536,7 @@ int64_t CvPlayer::getEspionageMissionBaseCost(EspionageMissionTypes eMission, Pl
 			{
 				if (canStealTech(eTargetPlayer, (TechTypes)iTech))
 				{
-					int iCost = GET_TEAM(getTeam()).getResearchCost((TechTypes)iTech);
+					int64_t iCost = GET_TEAM(getTeam()).getResearchCost((TechTypes)iTech);
 					if (iCost < iProdCost)
 					{
 						iProdCost = iCost;
@@ -18478,11 +18483,13 @@ int CvPlayer::getAdvancedStartTechCost(TechTypes eTech, bool bAdd) const
 		return -1;
 	}
 
-	int iCost = GET_TEAM(getTeam()).getResearchCost(eTech);
-	if (iCost < 0)
+	const int64_t iCost64 = GET_TEAM(getTeam()).getResearchCost(eTech);
+	if (iCost64 < 0)
 	{
 		return -1;
 	}
+	// Advanced Start cost in gold; this scenario-setup budget stays 32-bit.
+	const int iCost = static_cast<int>(std::min<int64_t>(iCost64, MAX_INT));
 
 	if (!bAdd)
 	{
@@ -22417,7 +22424,7 @@ void CvPlayer::applyEvent(EventTypes eEvent, int iEventTriggeredId, bool bUpdate
 
 			if (eBestTech != NO_TECH)
 			{
-				const int iBeakers  = GET_TEAM(getTeam()).changeResearchProgressPercent(eBestTech, kEvent.getTechPercent(), getID());
+				const int64_t iBeakers = GET_TEAM(getTeam()).changeResearchProgressPercent(eBestTech, kEvent.getTechPercent(), getID());
 
 				if (iBeakers > 0)
 				{
@@ -22429,7 +22436,7 @@ void CvPlayer::applyEvent(EventTypes eEvent, int iEventTriggeredId, bool bUpdate
 								(PlayerTypes)iI, false, GC.getEVENT_MESSAGE_TIME(),
 								gDLL->getText(
 									"TXT_KEY_MISC_PROGRESS_TOWARDS_TECH",
-									iBeakers, GC.getTechInfo(eBestTech).getTextKeyWide()
+									static_cast<int>(std::min<int64_t>(iBeakers, MAX_INT)), GC.getTechInfo(eBestTech).getTextKeyWide()
 								),
 								NULL, MESSAGE_TYPE_MINOR_EVENT, NULL,
 								(ColorTypes)GC.getInfoTypeForString("COLOR_TECH_TEXT")
@@ -23216,7 +23223,10 @@ int CvPlayer::getEventCost(EventTypes eEvent, PlayerTypes eOtherPlayer, bool bRa
 
 	if (NO_TECH != eBestTech)
 	{
-		iGold -= kEvent.getTechCostPercent() * GET_TEAM(getTeam()).getResearchCost(eBestTech) / 100;
+		// This event's gold cost stays 32-bit; clamp the tech-cost-derived term rather than
+		// truncating it silently through the -= below.
+		const int64_t iTechCostTerm = kEvent.getTechCostPercent() * GET_TEAM(getTeam()).getResearchCost(eBestTech) / 100;
+		iGold -= static_cast<int>(std::max<int64_t>(-MAX_INT, std::min<int64_t>(iTechCostTerm, MAX_INT)));
 	}
 
 	return iGold;
@@ -27582,13 +27592,15 @@ int CvPlayer::doMultipleResearch(int iOverflow)
 	}
 
 	while (eCurrentTech != NO_TECH
-	&& getModifiedIntValue(GET_TEAM(getTeam()).getResearchCost(eCurrentTech) - GET_TEAM(getTeam()).getResearchProgress(eCurrentTech), -calculateResearchModifier(eCurrentTech)) <= iOverflow)
+	// Clamp rather than let a huge cost-minus-progress silently wrap into something small/negative
+	// and wrongly look "affordable" with a single turn's (32-bit) overflow.
+	&& getModifiedIntValue(static_cast<int>(std::min<int64_t>(GET_TEAM(getTeam()).getResearchCost(eCurrentTech) - GET_TEAM(getTeam()).getResearchProgress(eCurrentTech), MAX_INT)), -calculateResearchModifier(eCurrentTech)) <= iOverflow)
 	{
 		//The Future Tech can cause strange infinite loops
 		if (GC.getTechInfo(eCurrentTech).isRepeat()) break;
 
 		iOverflow -= getModifiedIntValue(
-			GET_TEAM(getTeam()).getResearchCost(eCurrentTech) - GET_TEAM(getTeam()).getResearchProgress(eCurrentTech),
+			static_cast<int>(std::min<int64_t>(GET_TEAM(getTeam()).getResearchCost(eCurrentTech) - GET_TEAM(getTeam()).getResearchProgress(eCurrentTech), MAX_INT)),
 			calculateResearchModifier(eCurrentTech)
 		);
 		GET_TEAM(getTeam()).setHasTech(eCurrentTech, true, getID(), true, true);
