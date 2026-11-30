@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Civ4GameText xmlns="http://www.firaxis.com">
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__ENABLEDYNAMICVIEWPORT_TEXT</Tag>
+		<English>Dynamic Viewport - saves memory (restart)</English>
+		<Polish>Dynamic Viewport - oszczędza pamięć (restart)</Polish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__ENABLEDYNAMICVIEWPORT_HOVER</Tag>
+		<English>Render a moving section of the map to save graphics memory. Restart Civilization IV after changing any Dynamic Viewport setting.</English>
+		<Polish>Wyświetla ruchomy fragment mapy, oszczędzając pamięć grafiki. Zmiana ustawień Dynamic Viewport wymaga ponownego uruchomienia Civilization IV.</Polish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__DYNAMICVIEWPORTWIDTH_TEXT</Tag>
+		<English>Width (plots)</English>
+		<Polish>Szerokość (pola)</Polish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__DYNAMICVIEWPORTWIDTH_HOVER</Tag>
+		<English>Number of map columns in the viewport. Larger values use more memory. Default: 40.</English>
+		<Polish>Liczba kolumn mapy w viewporcie. Większe wartości zużywają więcej pamięci. Domyślnie: 40.</Polish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__DYNAMICVIEWPORTHEIGHT_TEXT</Tag>
+		<English>Height (plots)</English>
+		<Polish>Wysokość (pola)</Polish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__DYNAMICVIEWPORTHEIGHT_HOVER</Tag>
+		<English>Number of map rows in the viewport. Larger values use more memory. Default: 26.</English>
+		<Polish>Liczba wierszy mapy w viewporcie. Większe wartości zużywają więcej pamięci. Domyślnie: 26.</Polish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__DYNAMICVIEWPORTAHEADX_TEXT</Tag>
+		<English>Preload X (plots)</English>
+		<Polish>Doładowywanie X (pola)</Polish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__DYNAMICVIEWPORTAHEADX_HOVER</Tag>
+		<English>Extra columns to preload ahead of horizontal camera movement, within the viewport. Default: 4.</English>
+		<Polish>Dodatkowe kolumny doładowywane przed kamerą przy przewijaniu poziomym, wewnątrz viewportu. Domyślnie: 4.</Polish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__DYNAMICVIEWPORTAHEADY_TEXT</Tag>
+		<English>Preload Y (plots)</English>
+		<Polish>Doładowywanie Y (pola)</Polish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__DYNAMICVIEWPORTAHEADY_HOVER</Tag>
+		<English>Extra rows to preload ahead of vertical camera movement, within the viewport. Default: 4.</English>
+		<Polish>Dodatkowe wiersze doładowywane przed kamerą przy przewijaniu pionowym, wewnątrz viewportu. Domyślnie: 4.</Polish>
+	</TEXT>
+</Civ4GameText>

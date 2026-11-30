@@ -2,6 +2,8 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CvBugOptions.h"
+#include "DynamicViewportOptions.h"
 #include "CvCity.h"
 #include "CvDLLEntityIFaceBase.h"
 #include "CvDLLEngineIFaceBase.h"
@@ -24,6 +26,34 @@
 
 #include <cmath>
 #include <psapi.h>
+
+namespace DynamicViewportOptions
+{
+    Startup& startup() { static Startup options; return options; }
+    const Settings& get() { return startup().settings; }
+}
+
+void CvViewport::configureStartupOptions()
+{
+    DynamicViewportOptions::Startup& options = DynamicViewportOptions::startup();
+    if (!GC.bugInitCalled()) return;
+    if (!options.captured)
+        options.capture(DynamicViewportOptions::Settings(
+            getBugOptionBOOL("MainInterface__EnableDynamicViewport", true),
+            getBugOptionINT("MainInterface__DynamicViewportWidth", 40),
+            getBugOptionINT("MainInterface__DynamicViewportHeight", 26),
+            getBugOptionINT("MainInterface__DynamicViewportAheadX", 4),
+            getBugOptionINT("MainInterface__DynamicViewportAheadY", 4)));
+    const DynamicViewportOptions::Settings& settings = options.settings;
+    if (GC.getENABLE_VIEWPORTS() != settings.enabled || GC.getVIEWPORT_SIZE_X() != settings.width
+        || GC.getVIEWPORT_SIZE_Y() != settings.height)
+    {
+        GC.setDefineINT("ENABLE_VIEWPORTS", settings.enabled ? 1 : 0, false);
+        GC.setDefineINT("VIEWPORT_SIZE_X", settings.width, false);
+        GC.setDefineINT("VIEWPORT_SIZE_Y", settings.height, false);
+        GC.cacheGlobals();
+    }
+}
 
 namespace
 {
@@ -228,17 +258,17 @@ namespace
 		return enabled;
 	}
 
-	int rollingTerrainAheadTiles()
+	int rollingTerrainAheadTiles(bool vertical = false)
 	{
 		struct CachedValue { static int read()
 		{
 			char option[2] = { 0 };
 			const DWORD length = GetEnvironmentVariableA("C2C_ROLLING_TERRAIN_AHEAD", option, sizeof(option));
-			return length == 1 && option[0] >= '0' && option[0] <= '4' ? option[0] - '0' : 4;
+			return length == 1 && option[0] >= '0' && option[0] <= '4' ? option[0] - '0' : -1;
 
 		} };
 		static const int tiles = CachedValue::read();
-		return tiles;
+		return tiles >= 0 ? tiles : (vertical ? DynamicViewportOptions::get().aheadY : DynamicViewportOptions::get().aheadX);
 	}
 
 	void logTerrainFootprint(const char* event, const CvPlot& camera, int originX, int originY, int screenSamples,
@@ -493,7 +523,7 @@ namespace
 		const CvPlot* camera = gDLL->getInterfaceIFace()->getLookAtPlot();
 		if (!camera) return;
 		const CvMap& map = GC.getMap();
-		const CvPlotPaging::TerrainView view = CvPlotPaging::measureTerrainView(map, viewport, *camera, 0, 0, rollingTerrainAheadTiles());
+		const CvPlotPaging::TerrainView view = CvPlotPaging::measureTerrainView(map, viewport, *camera, 0, 0, rollingTerrainAheadTiles(), rollingTerrainAheadTiles(true));
 		win32::Stopwatch timer;
 		timer.Start();
 		int background = 0;
@@ -877,8 +907,9 @@ void CvViewport::refreshPathPreview()
 bool CvViewport::usesRollingViewport() const
 {
 	return rollingViewportMode() != ROLLING_OFF
-		&& m_iXSize == RollingViewport::Width && m_iYSize == RollingViewport::Size
-		&& m_pMap->isWrapX() && m_pMap->getGridWidth() >= RollingViewport::Width + RollingViewport::Step;
+		&& GC.viewportsEnabled() && m_iXSize > 0 && m_iYSize > 0
+		&& m_iXSize <= DynamicViewportOptions::MaxSize && m_iYSize <= DynamicViewportOptions::MaxSize
+		&& m_pMap->isWrapX() && m_pMap->getGridWidth() >= m_iXSize + RollingViewport::Step;
 }
 
 bool CvViewport::usesRollingX() const
@@ -890,7 +921,7 @@ bool CvViewport::usesRollingX() const
 bool CvViewport::usesRollingY() const
 {
 	return usesRollingX() && rollingVerticalEnabled() && !m_pMap->isWrapY()
-		&& m_pMap->getGridHeight() >= RollingViewport::Size + RollingViewport::Step;
+		&& m_pMap->getGridHeight() >= m_iYSize + RollingViewport::Step;
 }
 
 void CvViewport::clearRollingWork()
@@ -902,8 +933,11 @@ void CvViewport::clearRollingWork()
 	m_rollingTerrainPending = 0;
 	m_rollingTerrainCameraX = m_rollingTerrainCameraY = -1;
 	m_rollingTerrainLeadX = m_rollingTerrainLeadY = 0;
-	memset(m_rollingPlotWork, 0, sizeof(m_rollingPlotWork));
-	memset(m_rollingUnrevealedTerrain, 0, sizeof(m_rollingUnrevealedTerrain));
+	const int slots = GC.viewportsEnabled() && m_iXSize <= DynamicViewportOptions::MaxSize
+        && m_iYSize <= DynamicViewportOptions::MaxSize ? m_iXSize * m_iYSize : 0;
+    m_rollingPlotWork.assign(slots, 0);
+    m_rollingUnrevealedTerrain.assign(slots, 0);
+    m_rollingSeamSlots.resize(std::max(m_iXSize, m_iYSize));
 }
 
 namespace RollingCameraScroll
@@ -932,6 +966,7 @@ namespace RollingCameraScroll
 		BYTE* patchedImage = NULL;
 		float* scale = NULL;
 		float previousMaxCameraDistance = 0.0f;
+		float appliedMaxCameraDistance = 0.0f;
 
 		BYTE* compatibleImage()
 		{
@@ -1054,15 +1089,19 @@ namespace RollingCameraScroll
 		float& maxDistance = *reinterpret_cast<float*>(patchedImage + cameraMaxDistanceOffset);
 		if (active)
 		{
-			if (maxDistance > rollingMaxCameraDistance)
+			const CvViewport* viewport = GC.getCurrentViewport();
+            const float limit = rollingMaxCameraDistance * DynamicViewportOptions::cameraScale(
+                viewport->getGridWidth(), viewport->getGridHeight());
+            if (maxDistance > limit)
 			{
 				previousMaxCameraDistance = maxDistance;
-				maxDistance = rollingMaxCameraDistance;
+				maxDistance = limit;
+				appliedMaxCameraDistance = limit;
 			}
 		}
 		else if (previousMaxCameraDistance > 0.0f)
 		{
-			if (maxDistance == rollingMaxCameraDistance) maxDistance = previousMaxCameraDistance;
+			if (maxDistance == appliedMaxCameraDistance) maxDistance = previousMaxCameraDistance;
 			previousMaxCameraDistance = 0.0f;
 		}
 	}
@@ -1359,9 +1398,7 @@ void CvViewport::updateRollingX(bool fromFrame)
 	const RollingViewportMode mode = rollingViewportMode();
 	if (mode == ROLLING_OFF || m_rollingXInProgress || !GC.viewportsEnabled()
 		|| !GC.IsGraphicsInitialized() || m_mode != VIEWPORT_MODE_INITIALIZED
-		|| m_transformType != VIEWPORT_TRANSFORM_TYPE_WINDOW || m_iXSize != RollingViewport::Width
-		|| m_iYSize != RollingViewport::Size || !m_pMap->isWrapX()
-		|| m_pMap->getGridWidth() < RollingViewport::Width + RollingViewport::Step)
+		|| m_transformType != VIEWPORT_TRANSFORM_TYPE_WINDOW || !usesRollingViewport())
 	{
 		return;
 	}
@@ -1376,7 +1413,7 @@ void CvViewport::updateRollingX(bool fromFrame)
 		if (const CvPlot* camera = gDLL->getInterfaceIFace()->getLookAtPlot())
 		{
 			terrainView = CvPlotPaging::measureTerrainView(*m_pMap, *this, *camera,
-				m_rollingTerrainLeadX, m_rollingTerrainLeadY, rollingTerrainAheadTiles());
+				m_rollingTerrainLeadX, m_rollingTerrainLeadY, rollingTerrainAheadTiles(), rollingTerrainAheadTiles(true));
 		}
 		finishRollingSeam(terrainView);
 		return;
@@ -1404,11 +1441,11 @@ void CvViewport::updateRollingX(bool fromFrame)
 		else if (now - m_lastRollingFrame < 400) return;
 	}
 	const int distance = RollingViewport::wrap(camera->getX() - m_iXOffset, m_pMap->getGridWidth());
-	const int delta = RollingViewport::shiftForCamera(distance, RollingViewport::HorizontalStep, m_iXSize, RollingViewport::HorizontalMargin);
+	const int delta = RollingViewport::shiftForCamera(distance, RollingViewport::HorizontalStep, m_iXSize, std::min<int>(RollingViewport::HorizontalMargin, (m_iXSize - RollingViewport::HorizontalStep) / 2));
 	if (mode == ROLLING_X)
 	{
 		const int deltaY = usesRollingY()
-			? RollingViewport::shiftOnClippedAxis(camera->getY(), m_iYOffset, m_pMap->getGridHeight(), RollingViewport::VerticalStep, RollingViewport::VerticalMargin) : 0;
+			? RollingViewport::shiftOnClippedAxis(camera->getY(), m_iYOffset, m_pMap->getGridHeight(), RollingViewport::VerticalStep, std::min<int>(RollingViewport::VerticalMargin, (m_iYSize - RollingViewport::VerticalStep) / 2), m_iYSize) : 0;
 		if (deltaY && (rollingAtWorldEdge(m_iYOffset, m_iYSize, m_pMap->getGridHeight())
 			|| rollingAtWorldEdge(m_iYOffset + deltaY, m_iYSize, m_pMap->getGridHeight())))
 		{
@@ -1448,7 +1485,7 @@ void CvViewport::updateRollingX(bool fromFrame)
 			win32::Stopwatch projection;
 			projection.Start();
 			terrainView = CvPlotPaging::measureTerrainView(*m_pMap, *this, *camera,
-				m_rollingTerrainLeadX, m_rollingTerrainLeadY, rollingTerrainAheadTiles());
+				m_rollingTerrainLeadX, m_rollingTerrainLeadY, rollingTerrainAheadTiles(), rollingTerrainAheadTiles(true));
 			logTerrainFootprint("projection", *camera, m_iXOffset, m_iYOffset, terrainView.screenSamples,
 				0, m_rollingTerrainPending, 0, 0, 0, projection.ElapsedMilliseconds());
 			// Keep the visible surface ready before moving the ring. Spend the look-ahead
@@ -1471,7 +1508,7 @@ void CvViewport::updateRollingX(bool fromFrame)
 			{
 				const int xClearance = RollingViewport::screenClearance(delta, distance, terrainView.screen.left, terrainView.screen.right, m_iXSize);
 				const int yClearance = RollingViewport::screenClearance(deltaY, camera->getY() - m_iYOffset,
-					terrainView.screen.bottom, terrainView.screen.top);
+					terrainView.screen.bottom, terrainView.screen.top, m_iYSize);
 				// The camera is nearer to showing the edge with less clearance.
 				m_rollingVertical = yClearance < xClearance;
 			}
@@ -1597,7 +1634,7 @@ bool CvViewport::rollAxis(bool vertical, int delta, bool deferModels, const CvPl
 	// Prepare incoming city handles while the outgoing viewport is still valid.
 	const int incomingStart = previous + (delta > 0 ? axisSize : -width);
 	int incomingCities = 0;
-	CvCity* newCityEntities[RollingViewport::Width * RollingViewport::Size];
+	std::vector<CvCity*> newCityEntities(width * crossSize, static_cast<CvCity*>(NULL));
 	int newCityEntityCount = 0;
 	for (int column = 0; column < width; ++column)
 	{
@@ -1649,9 +1686,9 @@ bool CvViewport::rollAxis(bool vertical, int delta, bool deferModels, const CvPl
 	}
 	const size_t privateBefore = trace ? rollingPrivateBytes() : 0;
 	FILE* const blackArtTrace = deferBlackArt ? openRollingBlackPlotArtTrace() : NULL;
-	bool cleanBlackSlots[RollingViewport::Width * RollingViewport::Size];
-	bool outsideScreen[RollingViewport::Width * RollingViewport::Size];
-	bool outgoingTreeSlots[RollingViewport::Width * RollingViewport::Size];
+	std::vector<unsigned char> cleanBlackSlots(numPlots(), 0);
+	std::vector<unsigned char> outsideScreen(numPlots(), 0);
+	std::vector<unsigned char> outgoingTreeSlots(numPlots(), 0);
 	int newlyDeferred = 0;
 	int newlyBlack = 0;
 	int treeCleanup = 0;
@@ -1659,7 +1696,7 @@ bool CvViewport::rollAxis(bool vertical, int delta, bool deferModels, const CvPl
 	const bool skipUnrevealed = terrainView && skipRollingUnrevealedTerrain() && team != NO_TEAM;
 	const bool cleanTrees = terrainView && usesRollingTerrainTreeCleanup() && team != NO_TEAM;
 	const bool splitSeam = terrainView && terrainView->valid && splitRollingSeamGeometry();
-	CvCity* departingCities[RollingViewport::Width * RollingViewport::Size];
+	std::vector<CvCity*> departingCities(width * crossSize, static_cast<CvCity*>(NULL));
 	int departingCityCount = 0;
 
 	for (int cross = 0; cross < crossSize; ++cross)
@@ -1915,6 +1952,8 @@ void CvViewport::resizeForMap()
 		Cy::call("CvAppInterface", "initBUG");
 	}
 
+	configureStartupOptions();
+	const int previousWidth = m_iXSize, previousHeight = m_iYSize;
 	m_iXSize = GC.getENABLE_VIEWPORTS() ? GC.getVIEWPORT_SIZE_X() : m_pMap->getGridWidth();
 	m_iYSize = GC.getENABLE_VIEWPORTS() ? GC.getVIEWPORT_SIZE_Y() : m_pMap->getGridHeight();
 
@@ -1928,6 +1967,13 @@ void CvViewport::resizeForMap()
 	{
 		m_iYSize = m_pMap->getGridHeight();
 	}
+    if (m_iXSize != previousWidth || m_iYSize != previousHeight)
+    {
+        m_rollingX.resize(m_iXSize);
+        m_rollingY.resize(m_iYSize);
+        clearRollingWork();
+    }
+
 }
 
 void CvViewport::bringIntoView(int iX, int iY, const CvUnit* pSelectionUnit, bool bForceCenter, bool bDisplayCityScreen, bool bSelectCity, bool bAddSelectedCity)

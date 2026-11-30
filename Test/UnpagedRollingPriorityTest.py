@@ -24,10 +24,10 @@ struct Interface {CvPlot* camera=NULL;const CvPlot* getLookAtPlot(){return camer
 struct DLL {Interface* getInterfaceIFace(){return &iface;}} dll,*gDLL=&dll;
 struct CvPlotPaging {enum {TERRAIN_BACKGROUND=0,TERRAIN_AHEAD=1,TERRAIN_SCREEN=2};static bool limited,valid;
  struct TerrainView {int priority(const CvMap&m,int x,int y)const{return valid?m.plots[y*12+x].priority:TERRAIN_SCREEN;}};
- static bool landmarksOnly(){return limited;}static TerrainView measureTerrainView(const CvMap&,const CvViewport&,const CvPlot&,int,int,int){return TerrainView();}
+ static bool landmarksOnly(){return limited;}static TerrainView measureTerrainView(const CvMap&,const CvViewport&,const CvPlot&,int,int,int,int=-1){return TerrainView();}
 };bool CvPlotPaging::limited=false;bool CvPlotPaging::valid=true;
 namespace win32 {struct Stopwatch {void Start(){elapsed=0;}double ElapsedMilliseconds(){return elapsed;}};}
-int rollingTerrainAheadTiles(){return 2;}
+int rollingTerrainAheadTiles(bool=false){return 2;}
 const CvViewport* unpagedRollingViewport=NULL;
 std::vector<CvPlot*> unpagedRollingGraphics;
 '''

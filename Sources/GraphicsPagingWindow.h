@@ -56,12 +56,15 @@ namespace GraphicsPagingWindow
 		}
 
 		ViewArea ahead(int dx, int dy, int lead = 4) const
+		{ return ahead(dx, dy, lead, lead); }
+
+		ViewArea ahead(int dx, int dy, int leadX, int leadY) const
 		{
 			ViewArea result = *this;
-			if (dx > 0) result.right += lead;
-			if (dx < 0) result.left -= lead;
-			if (dy > 0) result.top += lead;
-			if (dy < 0) result.bottom -= lead;
+			if (dx > 0) result.right += leadX;
+			if (dx < 0) result.left -= leadX;
+			if (dy > 0) result.top += leadY;
+			if (dy < 0) result.bottom -= leadY;
 			return result;
 		}
 

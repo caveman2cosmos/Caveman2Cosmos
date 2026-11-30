@@ -26,7 +26,7 @@ struct CvPlotPaging
 	};
 
 	static TerrainView measureTerrainView(const CvMap& map, const CvViewport& viewport, const CvPlot& camera,
-		int leadX, int leadY, int aheadTiles);
+		int leadX, int leadY, int aheadTiles, int aheadTilesY = -1);
 
 	typedef int paging_handle;
 	static const int INVALID_HANDLE;

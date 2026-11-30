@@ -29,6 +29,7 @@ public:
 	bool plotsInitialized() const;
 
 	bool viewportsEnabled();
+	python::tuple getActiveDynamicViewportOptions() const;
 	int	getViewportWidth();
 	int	getViewportHeight();
 	int	getMapXFromViewportX(int iX);

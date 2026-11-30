@@ -14,6 +14,7 @@
 #include "CvPlotPaging.h"
 #include "CvViewport.h"
 #include "GraphicsPagingWindow.h"
+#include "DynamicViewportOptions.h"
 
 #include <psapi.h>
 
@@ -414,7 +415,8 @@ namespace {
 			screen = measureScreen(map, viewport);
 			g_pagingWindow.lastProjection = now;
 		}
-		const ViewArea ahead = g_pagingWindow.globe ? screen : screen.ahead(g_pagingWindow.leadX, g_pagingWindow.leadY);
+		const ViewArea ahead = g_pagingWindow.globe ? screen : screen.ahead(g_pagingWindow.leadX, g_pagingWindow.leadY,
+			DynamicViewportOptions::get().aheadX, DynamicViewportOptions::get().aheadY);
 		const ViewArea empty;
 		if (reset || !screen.sameAs(g_pagingWindow.screen) || !ahead.sameAs(g_pagingWindow.ahead))
 		{
@@ -906,7 +908,7 @@ CvPlotPaging::TerrainPriority CvPlotPaging::TerrainView::priority(const CvMap& m
 }
 
 CvPlotPaging::TerrainView CvPlotPaging::measureTerrainView(const CvMap& map, const CvViewport& viewport,
-	const CvPlot& camera, int leadX, int leadY, int aheadTiles)
+	const CvPlot& camera, int leadX, int leadY, int aheadTiles, int aheadTilesY)
 {
 	TerrainView view;
 #if defined(_WIN32) && !defined(_WIN64)
@@ -919,7 +921,7 @@ CvPlotPaging::TerrainView CvPlotPaging::measureTerrainView(const CvMap& map, con
 		// Terrain can only be delayed with a complete projection. A missing ray may cross an unloaded edge.
 		view.screenSamples = sampleScreen(map, viewport, screen, SCREEN_SAMPLE_SIDE);
 		view.valid = view.screenSamples == SCREEN_SAMPLE_SIDE * SCREEN_SAMPLE_SIDE;
-		const GraphicsPagingWindow::ViewArea ahead = screen.ahead(leadX, leadY, aheadTiles);
+		const GraphicsPagingWindow::ViewArea ahead = screen.ahead(leadX, leadY, aheadTiles, aheadTilesY < 0 ? aheadTiles : aheadTilesY);
 		view.x = x;
 		view.y = y;
 		const TerrainBounds screenBounds = { screen.left, screen.right, screen.bottom, screen.top };

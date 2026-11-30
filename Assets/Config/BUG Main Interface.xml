@@ -32,6 +32,14 @@
 			<option id="EnableGraphicalPaging" key="EnableGraphicalPaging" type="boolean" default="True"/>
 
 
+			<!-- Captured once after BUG initializes; changing these requires a game restart. -->
+			<option id="EnableDynamicViewport" key="DynamicViewport" type="boolean" default="True"/>
+			<list id="DynamicViewportWidth" key="DynamicViewportWidth" type="int" default="40" listType="int" values="24,28,32,36,40,44,48,56,64,72,80,96,112,128"/>
+			<list id="DynamicViewportHeight" key="DynamicViewportHeight" type="int" default="26" listType="int" values="18,20,22,24,26,28,30,32,36,40,48,56,64,80,96,112,128"/>
+			<list id="DynamicViewportAheadX" key="DynamicViewportAheadX" type="int" default="4" listType="int" values="0,1,2,3,4,5,6,8,10,12,16"/>
+			<list id="DynamicViewportAheadY" key="DynamicViewportAheadY" type="int" default="4" listType="int" values="0,1,2,3,4,5,6,8,10,12,16"/>
+
+
 			<!-- Field of View -->
 			<option id="FieldOfView" key="Field of View" type="boolean" default="True" get="isShowFieldOfView" dirtyBit="MiscButtons"/>
 			<option id="FieldOfView_Remember" key="Remember Field of View" type="boolean" default="True" get="isRememberFieldOfView"/>

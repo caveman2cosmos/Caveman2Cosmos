@@ -20,6 +20,7 @@ public:
 
 	explicit RollingViewport(int size = Size) : m_size(size), m_firstSlot(0) {}
 	void reset() { m_firstSlot = 0; }
+	void resize(int size) { m_size = size > 0 ? size : 1; reset(); }
 	int slot(int distance) const { return wrap(m_firstSlot + distance, m_size); }
 	int distance(int slot) const { return wrap(slot - m_firstSlot, m_size); }
 	void shift(int delta) { m_firstSlot = slot(delta); }
@@ -49,10 +50,10 @@ public:
 		return shift > 0 ? size - 1 - cameraDistance - screenHigh : cameraDistance + screenLow;
 	}
 
-	static int shiftOnClippedAxis(int camera, int origin, int worldSize, int step = Step, int margin = Margin)
+	static int shiftOnClippedAxis(int camera, int origin, int worldSize, int step = Step, int margin = Margin, int size = Size)
 	{
-		const int target = origin + shiftForCamera(camera - origin, step, Size, margin);
-		const int lastOrigin = worldSize - Size;
+		const int target = origin + shiftForCamera(camera - origin, step, size, margin);
+		const int lastOrigin = worldSize - size;
 		if (target < 0) return -origin;
 		return target > lastOrigin ? lastOrigin - origin : target - origin;
 	}
@@ -64,6 +65,6 @@ public:
 	}
 
 private:
-	const int m_size;
+	int m_size;
 	int m_firstSlot;
 };

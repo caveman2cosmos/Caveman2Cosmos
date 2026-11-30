@@ -17,6 +17,7 @@ void CyMapPythonInterface()
 
 		.def("plotsInitialized", &CyMap::plotsInitialized)
 
+		.def("getActiveDynamicViewportOptions", &CyMap::getActiveDynamicViewportOptions, "tuple () - restart-latched enabled, width, height, preload X/Y")
 		.def("viewportsEnabled", &CyMap::viewportsEnabled, "bool ()")
 		.def("getViewportWidth", &CyMap::getViewportWidth, "int ()")
 		.def("getViewportHeight", &CyMap::getViewportHeight, "int ()")

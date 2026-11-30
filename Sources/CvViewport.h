@@ -76,6 +76,7 @@ enum ViewportGraphicalSpoofingState
 class CvViewport : public CvMapInterfaceBase
 {
 public:
+	static void configureStartupOptions();
 	CvViewport(CvMap* map);
 	virtual ~CvViewport();
 
@@ -451,14 +452,14 @@ private:
 	bool m_rollingVertical;
 	int m_rollingRebuilds;
 	int m_rollingSeamCount;
-	short m_rollingSeamSlots[RollingViewport::Width];
+	std::vector<short> m_rollingSeamSlots;
 	int m_rollingTerrainPending;
 	int m_rollingTerrainCameraX;
 	int m_rollingTerrainCameraY;
 	int m_rollingTerrainLeadX;
 	int m_rollingTerrainLeadY;
-	bool m_rollingUnrevealedTerrain[RollingViewport::Width * RollingViewport::Size];
-	unsigned char m_rollingPlotWork[RollingViewport::Width * RollingViewport::Size];
+	std::vector<unsigned char> m_rollingUnrevealedTerrain;
+	std::vector<unsigned char> m_rollingPlotWork;
 	std::vector<CvPlot*> m_rollingModelCandidates;
 
 	ViewportMode					m_mode;

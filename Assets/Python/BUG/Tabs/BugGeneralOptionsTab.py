@@ -61,8 +61,15 @@ class BugGeneralOptionsTab(BugOptionsTab.BugOptionsTab):
 		self.addCheckbox(screen, right, "MainInterface__MinimizeAITurnSlices")
 		self.addCheckbox(screen, right, "MainInterface__InverseShiftForQueueing")
 
-		# Graphical Paging and viewport
+		# Graphics and dynamic viewport
 		self.addLabel(screen, column, "View", "View options:")
 		left, right = self.addTwoColumnLayout(screen, column, "ViewOptions", False)
 
 		self.addCheckbox(screen, left, "MainInterface__EnableGraphicalPaging")
+		self.addLabel(screen, column, "DynamicViewport", "Dynamic Viewport")
+		self.addCheckbox(screen, column, "MainInterface__EnableDynamicViewport")
+		left, right = self.addTwoColumnLayout(screen, column, "DynamicViewportOptions", False)
+		self.addIntDropdown(screen, left, left, "MainInterface__DynamicViewportWidth", True)
+		self.addIntDropdown(screen, right, right, "MainInterface__DynamicViewportHeight", True)
+		self.addIntDropdown(screen, left, left, "MainInterface__DynamicViewportAheadX", True)
+		self.addIntDropdown(screen, right, right, "MainInterface__DynamicViewportAheadY", True)
