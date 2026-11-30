@@ -7,6 +7,8 @@
 # Compiled Dynamic libraries
 *.dll
 *.pdb
+/Assets/BackgroundAutoSave/C2CBackgroundSave.exe
+/Assets/Python/Contrib/_c2c_background_save.pyd
 *.FPK
 
 /Tools/Autocorrect/LanguageTool.zip

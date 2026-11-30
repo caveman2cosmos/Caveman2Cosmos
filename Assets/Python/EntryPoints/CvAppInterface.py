@@ -59,6 +59,10 @@ def recalculateModifiers():
 	import CvRandomEventInterface
 	CvRandomEventInterface.recalculateModifiers()
 
+def backgroundAutoSave(argsList):
+	import BackgroundAutoSave
+	return BackgroundAutoSave.autoSave(argsList[0])
+
 def onPbemSend(argsList):
 	import smtplib, MimeWriter, base64, StringIO
 

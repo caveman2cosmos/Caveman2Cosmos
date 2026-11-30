@@ -35,6 +35,7 @@
 #include "CvDLLEntityIFaceBase.h"
 #include "CvDLLInterfaceIFaceBase.h"
 #include "CvDLLUtilityIFaceBase.h"
+#include "BackgroundAutoSave.h"
 #include "CvBuildingFilters.h"
 #include "CvUnitFilters.h"
 
@@ -608,7 +609,7 @@ void CvGame::doPreTurn0()
 	}
 	{
 		PROFILE("CvGame::update.AutoSave");
-		gDLL->getEngineIFace()->AutoSave(true);
+		BackgroundAutoSave::request(true);
 	}
 	// Toffer - Move camera after autosave as the latter interrupts the former from completing succsessfully.
     const CvPlot* pStartPlot = GET_PLAYER(getActivePlayer()).getStartingPlot();
@@ -5933,7 +5934,7 @@ void CvGame::doTurn()
 	}
 
 	stopProfilingDLL(true);
-	gDLL->getEngineIFace()->AutoSave();
+	BackgroundAutoSave::request();
 
 #ifdef MEMTRACK
 	//MemTrack::TrackListMemoryUsage(); // total
