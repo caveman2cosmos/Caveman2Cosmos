@@ -19073,11 +19073,10 @@ void CvCity::applyEvent(EventTypes eEvent, const EventTriggeredData* pTriggeredD
 	//	NULL pTriggeredData implies a replay after a reset of modifiers and only modifier effects
 	//	should be applied
 	bool	adjustModifiersOnly = (pTriggeredData == NULL);
-	const EventTriggeredData& kTriggeredData = *pTriggeredData;
 
 	if (!adjustModifiersOnly)
 	{
-		if (!canApplyEvent(eEvent, kTriggeredData))
+		if (!canApplyEvent(eEvent, *pTriggeredData))
 		{
 			return;
 		}
@@ -19161,10 +19160,10 @@ void CvCity::applyEvent(EventTypes eEvent, const EventTriggeredData* pTriggeredD
 				}
 			}
 
-			PlayerTypes eOtherPlayer = kTriggeredData.m_eOtherPlayer;
+			PlayerTypes eOtherPlayer = pTriggeredData->m_eOtherPlayer;
 			if (!kEvent.isCityEffect() && kEvent.isOtherPlayerCityEffect())
 			{
-				eOtherPlayer = kTriggeredData.m_ePlayer;
+				eOtherPlayer = pTriggeredData->m_ePlayer;
 			}
 
 			if (NO_PLAYER != eOtherPlayer)
