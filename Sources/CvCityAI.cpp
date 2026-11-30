@@ -4663,7 +4663,7 @@ bool CvCityAI::AI_scoreBuildingsFromListThreshold(std::vector<ScoredBuilding>& s
 					FAssert(MAX_INT / 100 >= iValue);
 					// Adjust the score based on the turns to complete the building, more turns means lower score
 					// As we got this far we definitely consider this building a candidate so we should give it a score of at least 1
-					iValue = std::max<int64_t>(1, iValue * 100 / (iTurnsLeft + 3));
+					iValue = std::max<int64_t>(1, iValue * 100 / (static_cast<int64_t>(iTurnsLeft) + 3));
 
 					// Add to our list of potential buildings to return later
 					scoredBuildings.push_back(ScoredBuilding(eBuilding, iValue));
@@ -6710,7 +6710,7 @@ ProjectTypes CvCityAI::AI_bestProject() const
 						{
 							FAssert((MAX_INT / 1000) > iValue);
 							iValue *= 1000;
-							iValue /= std::max(1, (iTurnsLeft + 10));
+							iValue /= std::max<int64_t>(1, static_cast<int64_t>(iTurnsLeft) + 10);
 						}
 
 						iValue = std::max(1, iValue);
