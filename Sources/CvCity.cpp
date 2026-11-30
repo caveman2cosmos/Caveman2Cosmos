@@ -3886,14 +3886,15 @@ int CvCity::getProductionTurnsLeft(ProjectTypes eProject, int orderIndex) const
 
 int CvCity::getProductionTurnsLeft(int totalRequiredProduction, int currentProduction, int nextTurnProduction, int perTurnProduction) const
 {
-	int remainingProduction = std::max(0, totalRequiredProduction - currentProduction - nextTurnProduction);
+	const int64_t remainingProduction = std::max<int64_t>(
+		0, static_cast<int64_t>(totalRequiredProduction) - currentProduction - nextTurnProduction);
 	// This doesn't look right...
 	if (perTurnProduction == 0)
 	{
-		return remainingProduction + 1;
+		return static_cast<int>(std::min<int64_t>(MAX_INT, remainingProduction + 1));
 	}
 
-	int turnsLeft = remainingProduction / perTurnProduction;
+	int64_t turnsLeft = remainingProduction / perTurnProduction;
 	if (turnsLeft * perTurnProduction < remainingProduction)
 	{
 		turnsLeft++;
@@ -3901,7 +3902,7 @@ int CvCity::getProductionTurnsLeft(int totalRequiredProduction, int currentProdu
 
 	turnsLeft++;
 
-	return std::max(1, turnsLeft);
+	return static_cast<int>(std::min<int64_t>(MAX_INT, std::max<int64_t>(1, turnsLeft)));
 }
 
 
