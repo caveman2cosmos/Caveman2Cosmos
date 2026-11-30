@@ -15,7 +15,6 @@
 #include "CvPropertySource.h"
 #include "CvPropertyInteraction.h"
 #include "CvPropertyPropagator.h"
-#include <deque>
 
 class CvGameObject;
 class CvPropertyManipulators;
@@ -77,55 +76,22 @@ protected:
 	int m_iCurrentAmountTarget;
 };
 
-// Keep the original turn snapshot in small blocks. The x86 standard library
-// copies vector elements on growth, including any allocations they own.
-template <class T>
-class PropertyPropagationStorage
+class PropertyPropagatorContext
 {
 public:
-	PropertyPropagationStorage() : m_size(0) {}
+	PropertyPropagatorContext(CvPropertyPropagator* pPropagator, const CvGameObject* pObject);
+	CvPropertyPropagator* getPropagator() const;
+	const CvGameObject* getObject() const;
+	std::vector<const CvGameObject*>* getTargetObjects();
 
-	void append(const T& entry)
-	{
-		if (m_size % PAGE_SIZE == 0)
-		{
-			m_pages.push_back(Page());
-		}
-		m_pages.back().entries[m_size % PAGE_SIZE] = entry;
-		++m_size;
-	}
+	void doPredict(CvPropertySolver* pSolver);
+	void doCorrect(CvPropertySolver* pSolver);
 
-	const T& operator[](size_t index) const
-	{
-		return m_pages[index / PAGE_SIZE].entries[index % PAGE_SIZE];
-	}
-
-	size_t size() const { return m_size; }
-	void clear() { m_pages.clear(); m_size = 0; }
-
-private:
-	enum { PAGE_SIZE = 128 };
-	struct Page { T entries[PAGE_SIZE]; };
-	std::deque<Page> m_pages;
-	size_t m_size;
-};
-
-struct PropertyPropagatorTarget
-{
-	const CvGameObject* object;
-	int amount;
-};
-
-typedef PropertyPropagationStorage<PropertyPropagatorTarget> PropertyPropagatorTargets;
-
-struct PropertyPropagatorContext
-{
-	CvPropertyPropagator* propagator;
-	size_t firstTarget;
-	size_t targetCount;
-
-	void doPredict(CvPropertySolver* pSolver, const PropertyPropagatorTargets& targets, std::vector<int>& amounts) const;
-	void doCorrect(CvPropertySolver* pSolver, const PropertyPropagatorTargets& targets, std::vector<int>& amounts) const;
+protected:
+	CvPropertyPropagator* m_pPropagator;
+	const CvGameObject* m_pObject;
+	std::vector<const CvGameObject*> m_apTargetObjects;
+	std::vector<int> m_aiCurrentAmount;
 };
 
 class CvPropertySolver
@@ -163,10 +129,7 @@ protected:
 
 	std::vector<PropertySourceContext> m_aSourceContexts;
 	std::vector<PropertyInteractionContext> m_aInteractionContexts;
-	PropertyPropagationStorage<PropertyPropagatorContext> m_aPropagatorContexts;
-	PropertyPropagatorTargets m_aPropagatorTargets;
-	std::vector<const CvGameObject*> m_apPropagatorTargetScratch;
-	std::vector<int> m_aiPropagatorAmountScratch;
+	std::vector<PropertyPropagatorContext> m_aPropagatorContexts;
 	std::vector<int> m_aiCache1;
 	std::vector<int> m_aiCache2;
 
