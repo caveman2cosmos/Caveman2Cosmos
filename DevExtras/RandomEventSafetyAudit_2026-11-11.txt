@@ -1,0 +1,80 @@
+Random event safety audit -- eventsFix -- 2026-11-11
+
+Baseline: 8d078b64d (master). Compared against performanceFinal 0b1014709.
+Reviewed 508 unique loaded trigger definitions, 869 event outcomes and the
+426 original Python callback/helper functions, plus native selection,
+application, expiration, AI and countdown paths. Includes the active Cultures
+module. Disabled zWIP/ExtraDiplomacy content was not activated.
+
+Existing fixes were left intact. In particular, New World (1242e32a9,
+af0276908), Biodome (8b1e6d6b7), the old improvement earthquake
+(c7dcd8a69), and Crusade quest expiration (e69bc0c08) were not reapplied.
+
+Event-specific fixes
+
+* Small/Medium/Strong/Huge/Apocalyptic Earthquake: implement the missing
+  canDoEarthquake callback. Share the existing building eligibility rules
+  with execution; skip missing cities and cities without eligible buildings.
+* Cyclone/Hurricane: expose the existing signed native latitude to Python.
+  Cyclone previously rejected every tile because getLatitude() is absolute.
+  Preserve the written north/south tropical bands using signed latitude.
+* Harry Potter: actually require a selected state religion; skip the library
+  callback if the player no longer has one instead of querying religion -1.
+* Crusade completion: reject a missing prerequisite quest/holy city and a holy
+  city no longer owned by the recipient. Tooltips tolerate no holy city,
+  shrine or conscript unit. The existing expiration fix is unchanged.
+* Greed completion: require the target plot to remain owned and to provide
+  a resource with a valid recruitable unit. No resource no longer matches a
+  unit's absent resource prerequisite, and initUnit(-1) is avoided. Quest
+  expiration and tooltips tolerate a missing plot/resource.
+* Independent Films: require its city when applying the reward; tolerate a
+  lost city in its tooltip.
+* Crossing the Rubicon: remove an impossible global building requirement
+  with an empty building list. Tolerate a missing unit in help/application.
+* Unlimited Power: skip both choices after loss of the city; guard tooltips.
+* Super Virus: skip all options after loss of the city, require the city for
+  options 1/4 in XML, and accept Unicode city names in option 1 help.
+  Existing gold-cost and quarantine-tech fixes are unchanged.
+* Pirate Navy: allow its global-only ship prerequisite in the engine;
+  select a coastal city. Remove the ineffective XP field that addressed
+  a nonexistent selected unit rather than the free Privateer.
+* Great Depression: remove the city-effect requirement from its selected
+  option, which uses only player/corporation data and never selected a city.
+* Overfishing, Banana Blight, Fishing Boats Sunk, Clay: actually select the
+  plot required by their effects; Fishing Boats Sunk also requires ownership.
+* Looters, Tsunami, Champion, Master Blacksmith: tooltips safely omit text
+  dependent on cities/units that no longer exist.
+* Civil War (still disabled): guard missing cities and exhausted civilization
+  or leader candidates. Read recruitment data before acquireCity deletes the
+  original city, skip NO_UNIT and re-fetch units after recursive cargo gifts.
+
+Shared engine fixes
+
+* Reject missing/dead/off-map selected units and missing required plots
+  before offering/applying event choices. Temporary off-map units are
+  excluded before Python unit-trigger callbacks.
+* Global building prerequisites count each actual player's buildings, rather
+  than multiplying the triggering player's count by alive players. Affects
+  Ancient Olympics, Blarney Visit, Break the Bank, Defecting Agent, Fashion,
+  Fiat Money, Girl's Best Friend, Global Warming, Hymns and Sculptures,
+  Independent Films, Marble Statues, More Fiat Money, NSL Championship,
+  Summer of Love, Thoroughbred and Vegas Jackpot.
+* Countdown handling saves the trigger ID before erasing its map entry,
+  keeps shared data alive for sibling timers and preserves re-armed timers.
+  It does not re-announce the already-fired original trigger.
+* City modifier replay no longer binds a reference to null trigger data.
+
+Validation (local only)
+
+* Release DLL built with the game's VC++ 2003 toolchain; no deployment.
+* Original Python 2.4 syntax check and 202 passing callback checks, including
+  valid behavior comparisons against the immutable baseline, missing targets
+  and tropical weather boundaries.
+* 24 native event checks pass; the immutable baseline reproduces 13 failures.
+  Fixtures extract production code for global counts, selected targets and
+  countdown lifetime. Another 20 passing checks cover native signed latitude
+  and its Python wrapper on different map orientations/latitude bounds.
+* Full XML validator: 412 files pass. Active XML type/callback linkage audit
+  and git diff --check also pass.
+* Local test runners/logs: Build/EventsFix (ignored build artifacts).
+* No running-game/save-playthrough validation or release package was made.

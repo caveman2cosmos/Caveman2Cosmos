@@ -1946,6 +1946,7 @@
 			<iPercentGamesActive>100</iPercentGamesActive>
 			<iWeight>20</iWeight>
 			<iMinPopulation>40</iMinPopulation>
+			<iNumPlotsRequired>1</iNumPlotsRequired>
 			<bOwnPlot>1</bOwnPlot>
 			<ImprovementsRequired>
 				<ImprovementType>IMPROVEMENT_FISHING_BOATS</ImprovementType>
@@ -2395,6 +2396,7 @@
 				<ObsoleteTech>TECH_COMBUSTION</ObsoleteTech>
 			</ObsoleteTechs>
 			<bPickCity>1</bPickCity>
+			<PythonCanDoCity>canTriggerCoastalCity</PythonCanDoCity>
 		</EventTriggerInfo>
 
 		<EventTriggerInfo>
@@ -4619,7 +4621,6 @@
 			</UnitsRequired>
 			<iNumUnits>1</iNumUnits>
 			<iUnitExperienceWeight>1</iUnitExperienceWeight>
-			<iNumBuildingsGlobal>1</iNumBuildingsGlobal>
 			<Events>
 				<Event>EVENT_CROSSING_THE_RUBICON_1</Event>
 				<Event>EVENT_CROSSING_THE_RUBICON_2</Event>
@@ -5711,6 +5712,7 @@
 			<EventArt>Art/Event_Images/BananaBlight.dds</EventArt>
 			<iPercentGamesActive>100</iPercentGamesActive>
 			<iWeight>5</iWeight>
+			<iNumPlotsRequired>1</iNumPlotsRequired>
 			<bOwnPlot>1</bOwnPlot>
 			<ImprovementsRequired>
 				<ImprovementType>IMPROVEMENT_PLANTATION</ImprovementType>
@@ -5775,6 +5777,7 @@
 			</TriggerTexts>
 			<iPercentGamesActive>100</iPercentGamesActive>
 			<iWeight>1</iWeight>
+			<bPickReligion>1</bPickReligion>
 			<bStateReligion>1</bStateReligion>
 			<Events>
 				<Event>EVENT_HARRY_POTTER_1</Event>
@@ -14613,6 +14616,8 @@
 			<EventArt>Art/Event_Images/FishingBoatsSunk.dds</EventArt>
 			<iPercentGamesActive>100</iPercentGamesActive>
 			<iWeight>30</iWeight>
+			<iNumPlotsRequired>1</iNumPlotsRequired>
+			<bOwnPlot>1</bOwnPlot>
 			<ImprovementsRequired>
 				<ImprovementType>IMPROVEMENT_FISHING_BOATS</ImprovementType>
 			</ImprovementsRequired>
@@ -16096,6 +16101,7 @@
 			<EventArt>Art/Event_Images/clayevent.dds</EventArt>
 			<iPercentGamesActive>100</iPercentGamesActive>
 			<iWeight>1</iWeight>
+			<iNumPlotsRequired>1</iNumPlotsRequired>
 			<bOwnPlot>1</bOwnPlot>
 			<FeaturesRequired>
 				<FeatureType>FEATURE_FLOOD_PLAINS</FeatureType>

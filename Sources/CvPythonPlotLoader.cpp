@@ -66,6 +66,7 @@ void CvPythonPlotLoader::CyPlotPythonInterface1(boost::python::class_<CyPlot>& i
 		.def("getX", &CyPlot::getX, "int ()")
 		.def("getY", &CyPlot::getY, "int ()")
 		.def("getLatitude", &CyPlot::getLatitude, "int ()")
+		.def("getLatitudeRaw", &CyPlot::getLatitudeRaw, "int () - signed latitude in degrees")
 		.def("getLongitude", &CyPlot::getLongitude, "int ()")
 		.def("area", &CyPlot::area, boost::python::return_value_policy<boost::python::manage_new_object>(), "CyArea* ()")
 		.def("waterArea", &CyPlot::waterArea, boost::python::return_value_policy<boost::python::manage_new_object>(), "CyArea* ()")

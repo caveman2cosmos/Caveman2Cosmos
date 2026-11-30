@@ -25982,12 +25982,13 @@ int CvUnit::getTriggerValue(EventTriggerTypes eTrigger, const CvPlot* pPlot, boo
 {
 	PROFILE_EXTRA_FUNC();
 	const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(eTrigger);
-	if (kTrigger.getNumUnits() <= 0)
+	if (kTrigger.getNumUnits() <= 0 && kTrigger.getNumUnitsGlobal() <= 0)
 	{
 		return MIN_INT;
 	}
 
-	if (isDead())
+	const CvPlot* pUnitPlot = plot();
+	if (isDead() || !pUnitPlot)
 	{
 		return MIN_INT;
 	}
@@ -26010,9 +26011,9 @@ int CvUnit::getTriggerValue(EventTriggerTypes eTrigger, const CvPlot* pPlot, boo
 		}
 	}
 
-	if (bCheckPlot && plot() && kTrigger.isUnitsOnPlot())
+	if (bCheckPlot && kTrigger.isUnitsOnPlot())
 	{
-		if (!plot()->canTrigger(eTrigger, getOwner()))
+		if (!pUnitPlot->canTrigger(eTrigger, getOwner()))
 		{
 			return MIN_INT;
 		}
