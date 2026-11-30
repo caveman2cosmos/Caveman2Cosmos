@@ -6,9 +6,8 @@
 #include <stdint.h>
 #include <string.h>
 #include <wchar.h>
-#include "../../Sources/AutoSaveUnitCombat.h"
 
-enum { JOB_MAGIC = 0x31534143, JOB_VERSION = 2, JOB_VERSION_RAW = 1, BUFFER_BYTES = 4 * 1024 * 1024,
+enum { JOB_MAGIC = 0x31534143, JOB_VERSION = 1, BUFFER_BYTES = 4 * 1024 * 1024,
        MAX_SHELL = 4 * 1024 * 1024, MAX_CHECKSUM = 128 * 1024, MAX_PATH_CHARS = 2048 };
 typedef struct JobHeader {
     uint32_t magic, version;

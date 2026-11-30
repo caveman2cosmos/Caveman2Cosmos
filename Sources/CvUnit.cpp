@@ -5,7 +5,6 @@
 
 #include "CvGameCoreDLL.h"
 #include "StackPromotions.h"
-#include "AutoSaveUnitCombat.h"
 #include "CvArea.h"
 #include "CvBuildingInfo.h"
 #include "CvCity.h"
@@ -24625,55 +24624,17 @@ void CvUnit::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvUnit", m_iUpkeep100);
 	WRAPPER_WRITE(wrapper, "CvUnit", m_iBuildUpTurns);
 
+	for (int iI = GC.getNumUnitCombatInfos() - 1; iI > -1; iI--)
 	{
-		static const char* names[C2C_COMBAT_FIELDS] = {
-			"CvUnit::healUnitCombatTypeVolume", "CvUnit::healUnitCombatTypeAdjacentVolume",
-			"CvUnit::trapImmunityUnitCombatCount", "CvUnit::targetUnitCombatCount",
-			"CvUnit::extraTrapDisableUnitCombatType", "CvUnit::extraTrapAvoidanceUnitCombatType",
-			"CvUnit::extraTrapTriggerUnitCombatType"
-		};
-		typedef int UnitCombatKeyedInfo::* Member;
-		static const Member members[C2C_COMBAT_FIELDS] = {
-			&UnitCombatKeyedInfo::m_iHealUnitCombatTypeVolume, &UnitCombatKeyedInfo::m_iHealUnitCombatTypeAdjacentVolume,
-			&UnitCombatKeyedInfo::m_iTrapImmunityUnitCombatCount, &UnitCombatKeyedInfo::m_iTargetUnitCombatCount,
-			&UnitCombatKeyedInfo::m_iExtraTrapDisableUnitCombatType, &UnitCombatKeyedInfo::m_iExtraTrapAvoidanceUnitCombatType,
-			&UnitCombatKeyedInfo::m_iExtraTrapTriggerUnitCombatType
-		};
-		static int ids[C2C_COMBAT_FIELDS] = {0};
-		static int sequences[C2C_COMBAT_FIELDS] = {-1,-1,-1,-1,-1,-1,-1};
-		const int combats = GC.getNumUnitCombatInfos();
-		const bool compact = combats > 1 && combats <= C2C_MAX_COMBAT_ROWS
-			&& wrapper.isUsingTaggedFormat() && BackgroundAutoSaveTransport::active(pStream);
-		// Keep the first row native, including interleaved first-use dictionary
-		// declarations. All subsequent rows can be reproduced byte for byte.
-		const int lower = compact ? combats - 1 : 0;
-		for (int combat = combats - 1; combat >= lower; --combat)
-		{
-			const UnitCombatKeyedInfo* info = findUnitCombatKeyedInfo(static_cast<UnitCombatTypes>(combat));
-			for (int field = 0; field < C2C_COMBAT_FIELDS; ++field)
-				wrapper.Write(names[field], ids[field], sequences[field], info ? info->*members[field] : 0);
-		}
-		if (compact)
-		{
-			std::vector<C2CUnitCombatEntry> entries;
-			const std::map<UnitCombatTypes, UnitCombatKeyedInfo>& combatInfo = m_unitCombatKeyedInfo;
-			for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_reverse_iterator it = combatInfo.rbegin();
-				it != combatInfo.rend(); ++it)
-			{
-				if (it->first < 0 || it->first >= combats - 1) continue;
-				C2CUnitCombatEntry entry;
-				entry.combat = it->first;
-				entry.mask = 0;
-				for (int field = 0; field < C2C_COMBAT_FIELDS; ++field)
-				{
-					entry.values[field] = it->second.*members[field];
-					if (entry.values[field] != 0) entry.mask |= 1u << field;
-				}
-				if (entry.mask) entries.push_back(entry);
-			}
-			BackgroundAutoSaveTransport::write(pStream, combats - 1, ids,
-				entries.empty() ? NULL : &entries[0], static_cast<unsigned>(entries.size()));
-		}
+		const UnitCombatKeyedInfo* info = findUnitCombatKeyedInfo(static_cast<UnitCombatTypes>(iI));
+
+		WRAPPER_WRITE_DECORATED(wrapper, "CvUnit", info ? info->m_iHealUnitCombatTypeVolume : 0, "healUnitCombatTypeVolume");
+		WRAPPER_WRITE_DECORATED(wrapper, "CvUnit", info ? info->m_iHealUnitCombatTypeAdjacentVolume : 0, "healUnitCombatTypeAdjacentVolume");
+		WRAPPER_WRITE_DECORATED(wrapper, "CvUnit", info ? info->m_iTrapImmunityUnitCombatCount : 0, "trapImmunityUnitCombatCount");
+		WRAPPER_WRITE_DECORATED(wrapper, "CvUnit", info ? info->m_iTargetUnitCombatCount : 0, "targetUnitCombatCount");
+		WRAPPER_WRITE_DECORATED(wrapper, "CvUnit", info ? info->m_iExtraTrapDisableUnitCombatType : 0, "extraTrapDisableUnitCombatType");
+		WRAPPER_WRITE_DECORATED(wrapper, "CvUnit", info ? info->m_iExtraTrapAvoidanceUnitCombatType : 0, "extraTrapAvoidanceUnitCombatType");
+		WRAPPER_WRITE_DECORATED(wrapper, "CvUnit", info ? info->m_iExtraTrapTriggerUnitCombatType : 0, "extraTrapTriggerUnitCombatType");
 	}
 
 	WRAPPER_WRITE_DECORATED(wrapper, "CvUnit", isCommander(), "m_bCommander");
