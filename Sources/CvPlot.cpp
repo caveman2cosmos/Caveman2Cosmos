@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CultureMath.h"
 #include "DoctrinePromotions.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
@@ -8555,8 +8556,14 @@ int CvPlot::getCulture(PlayerTypes eIndex) const
 
 int CvPlot::countTotalCulture() const
 {
+	return CultureMath::clampToInt(countTotalCultureWide());
+}
+
+
+int64_t CvPlot::countTotalCultureWide() const
+{
 	PROFILE_EXTRA_FUNC();
-	int iTotalCulture = 0;
+	int64_t iTotalCulture = 0;
 
 	for (int iI = 0; iI < MAX_PLAYERS; ++iI)
 	{
@@ -8611,14 +8618,7 @@ PlayerTypes CvPlot::findHighestCulturePlayer(const bool bCountLegacyCulture, con
 int CvPlot::calculateCulturePercent(PlayerTypes eIndex, int iExtraDigits) const
 {
 	PROFILE_FUNC();
-
-	const int iTotalCulture = countTotalCulture();
-
-	if (iTotalCulture > 0)
-	{
-		return intPow(10, iExtraDigits) * 100 * getCulture(eIndex) / iTotalCulture;
-	}
-	return 0;
+	return CultureMath::percent(getCulture(eIndex), countTotalCultureWide(), iExtraDigits);
 }
 
 
@@ -8739,7 +8739,8 @@ void CvPlot::changeCulture(PlayerTypes eIndex, int iChange, bool bUpdate)
 {
 	if (0 != iChange)
 	{
-		setCulture(eIndex, std::max(0, getCulture(eIndex) + iChange), bUpdate, true);
+		const int64_t culture = static_cast<int64_t>(getCulture(eIndex)) + iChange;
+		setCulture(eIndex, std::max(0, CultureMath::clampToInt(culture)), bUpdate, true);
 	}
 }
 
@@ -12674,10 +12675,10 @@ bool CvPlot::canTrain(UnitTypes eUnit, bool bTestVisible) const
 	return true;
 }
 
-int CvPlot::countFriendlyCulture(TeamTypes eTeam) const
+int64_t CvPlot::countFriendlyCulture(TeamTypes eTeam) const
 {
 	PROFILE_EXTRA_FUNC();
-	int iTotalCulture = 0;
+	int64_t iTotalCulture = 0;
 
 	for (int iPlayer = 0; iPlayer < MAX_PLAYERS; ++iPlayer)
 	{

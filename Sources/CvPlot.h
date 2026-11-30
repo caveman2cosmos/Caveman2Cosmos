@@ -771,7 +771,8 @@ public:
 
 	int getCulture(PlayerTypes eIndex) const;
 	int countTotalCulture() const;
-	int countFriendlyCulture(TeamTypes eTeam) const;
+	int64_t countTotalCultureWide() const;
+	int64_t countFriendlyCulture(TeamTypes eTeam) const;
 	PlayerTypes findHighestCulturePlayer(const bool bCountLegacyCulture = true, const bool bCountLastTurn = true) const;
 	int calculateCulturePercent(PlayerTypes eIndex, int iExtraDigits = 0) const;
 	int calculateTeamCulturePercent(TeamTypes eIndex) const;

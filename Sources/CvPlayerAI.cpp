@@ -2723,9 +2723,9 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 	// ! K-Mod
 
 	//iClaimThreshold is the culture required to pop the 2nd borders.
-	const int iClaimThreshold =
+	const int64_t iClaimThreshold =
 	(
-		std::max(1, GC.getGame().getCultureThreshold((CultureLevelTypes)std::min(2, GC.getNumCultureLevelInfos() - 1)))
+		static_cast<int64_t>(std::max(1, GC.getGame().getCultureThreshold((CultureLevelTypes)std::min(2, GC.getNumCultureLevelInfos() - 1))))
 		* (bEasyCulture ? 140 : 100)
 	);
 
@@ -2771,10 +2771,9 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 				bNeutralTerritory = false;
 				const int iOtherCulture = std::max(1, pLoopPlot->getCulture(pLoopPlot->getOwner()));
 
-				iCultureMultiplier = 100 * pLoopPlot->getCulture(getID()) + iClaimThreshold;
-				iCultureMultiplier /= (100 * iOtherCulture + iClaimThreshold) / 100;
-
-				iCultureMultiplier = std::min(100, iCultureMultiplier);
+				const int64_t claim = 100LL * pLoopPlot->getCulture(getID()) + iClaimThreshold;
+				const int64_t resistance = (100LL * iOtherCulture + iClaimThreshold) / 100;
+				iCultureMultiplier = static_cast<int>(std::min<int64_t>(100, claim / resistance));
 				//The multiplier is basically normalized...
 				//100% means we own (or rightfully own) the tile.
 				//50% means the hostile culture is fairly firmly entrenched.
