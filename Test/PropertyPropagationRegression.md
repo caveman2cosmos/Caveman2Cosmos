@@ -3,7 +3,7 @@
 Run from the repository root with Python 3 and the retained Clang 23 toolchain:
 
 ```powershell
-python Test/PropertyPropagationScratchRegression.py --mutations
+python Test/PropertyPropagationScratchRegressionTest.py --mutations
 ```
 
 The target is x86, matching the game. Use `--output <directory>` to keep build/run logs and

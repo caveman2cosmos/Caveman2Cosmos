@@ -36,7 +36,7 @@ def fixture(header, solver, formulas):
     functions.append(function(solver, 'std::vector<const CvGameObject*>* PropertyPropagatorContext::getTargetObjects('))
     for method in ('instantiatePropagator', 'predictPropagators', 'correctPropagators', 'gatherAndSolve'):
         functions.append(function(solver, f'void CvPropertySolver::{method}('))
-    return (ROOT/'Test/PropertyPropagationFixture.cpp').read_text().replace(
+    return (ROOT/'Test/PropertyPropagationFixtureTest.cpp').read_text().replace(
         '// @PRODUCTION_TYPES@', types).replace('// @PRODUCTION_FUNCTIONS@', '\n'.join(functions))
 
 
