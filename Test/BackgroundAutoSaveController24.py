@@ -91,3 +91,12 @@ finally:
     if saved_modules is None: del sys.modules['CvPythonExtensions']
     else: sys.modules['CvPythonExtensions'] = saved_modules
 print 'PASS Python 2.4 autosave controller checks:', checks
+
+if 'BRIDGE_PATH' in globals():
+    import imp
+    native = imp.load_dynamic('_c2c_background_save', BRIDGE_PATH)
+    assert native.protocol_version() == 2
+    stats = native.capture_stats()
+    assert sorted(stats.keys()) == sorted(['expandedBytes','transportBytes','compactUnitBlocks','defaultRows','overrideRows'])
+    assert [value for value in stats.values() if not isinstance(value, (int,long))] == []
+    print 'PASS actual Python 2.4 native bridge statistics and protocol API'
