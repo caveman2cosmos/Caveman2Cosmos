@@ -16990,7 +16990,7 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 	CvWString szBuffer;
 	const int iMissionCost = getEspionageMissionCost(eMission, eTargetPlayer, pPlot, iExtraData, pSpyUnit);
 
-	CvCity* pCity;
+	CvCity* pCity = NULL;
 
 	if (pPlot)
 	{
@@ -17050,10 +17050,15 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 					GET_TEAM(pCity->getTeam()).declareWar(getTeam(), true, WARPLAN_TOTAL);
 				}
 				strcpy(szSound, "AS2D_REVOLTSTART");
+				const CvWString szPurchasedCityName(pCity->getNameKey());
 				acquireCity(pCity, false, true, true);
+				pCity = pPlot->getPlotCity();
 				bSomethingHappened = true;
-				szBuffer = gDLL->getText("TXT_KEY_ESPIONAGE_TARGET_CITY_BOUGHT", pCity->getNameKey()).GetCString();
+				szBuffer = gDLL->getText("TXT_KEY_ESPIONAGE_TARGET_CITY_BOUGHT", szPurchasedCityName.GetCString()).GetCString();
 			}
+		}
+		if (pCity)
+		{
 			// Insert Culture into City
 			if (kMission.getCityInsertCultureCostFactor() > 0)
 			{
