@@ -1,5 +1,5 @@
 """Actual final yield reconstruction, independent of transient delta history."""
-from NativeRegression import ROOT, function, compile_and_run
+from NativeRegressionTest import ROOT, function, compile_and_run
 
 method=function((ROOT/'Sources/CvCity.cpp').read_text('latin1'),'void CvCity::recalculateYieldTotals()')
 fixture=r'''
@@ -95,4 +95,4 @@ int main(){
  puts("PASS final yield reconstruction: city/global events, vote religion, bonuses/vicinity, fractional technology, disabled buildings, specialists, corporations and repeated rebuilds");
 }
 '''
-compile_and_run(fixture+method+checks,'RecalculationYieldTotalsRegression')
+compile_and_run(fixture+method+checks,'RecalculationYieldTotalsRegressionTest')

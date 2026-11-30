@@ -1,4 +1,4 @@
-"""Compile and execute extracted production functions with Clang 23."""
+"""Compile and execute extracted production functions with Clang 23 for x86."""
 from pathlib import Path
 import os
 import re
@@ -20,7 +20,17 @@ def function(text, signature):
 def compile_and_run(source, name):
     out = ROOT/'Build/NativeAIRegression'
     out.mkdir(parents=True, exist_ok=True)
-    (out/(name+'.cpp')).write_text(source, encoding='ascii')
+    # MSVC's x86 address-based va_start is incompatible with optimized Clang
+    # inline stdio wrappers. Use the same builtins as Clang's vadefs adapter.
+    varargs = '''#include <vadefs.h>
+#undef __crt_va_start
+#define __crt_va_start(ap, param) __builtin_va_start(ap, param)
+#undef __crt_va_arg
+#define __crt_va_arg(ap, type) __builtin_va_arg(ap, type)
+#undef __crt_va_end
+#define __crt_va_end(ap) __builtin_va_end(ap)
+'''
+    (out/(name+'.cpp')).write_text(varargs+source, encoding='ascii')
     common = Path(subprocess.check_output(
         ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True).strip())
     if not common.is_absolute():
@@ -37,11 +47,14 @@ def compile_and_run(source, name):
     includes = [modern/'include', windows/'Include'/sdk_version/'ucrt',
                 windows/'Include'/sdk_version/'shared',
                 windows/'Include'/sdk_version/'um', ROOT/'Sources']
-    libraries = [modern/'lib/x64', windows/'Lib'/sdk_version/'ucrt/x64',
-                 windows/'Lib'/sdk_version/'um/x64']
+    msvc_libraries = modern/'lib/x86'
+    if not msvc_libraries.exists():
+        msvc_libraries = shared/'Build/CrossCompilerDeterminism/msvc/lib/x86'
+    libraries = [msvc_libraries, windows/'Lib'/sdk_version/'ucrt/x86',
+                 windows/'Lib'/sdk_version/'um/x86']
     env = dict(os.environ)
     env['PATH'] = str(compiler.parent)+os.pathsep+env['PATH']
-    subprocess.run([str(compiler), '/nologo', '/O2', '/MT', '/EHsc',
+    subprocess.run([str(compiler), '--target=i686-pc-windows-msvc', '/nologo', '/O2', '/MT', '/EHsc',
                     '/std:c++14', '/D_CRT_SECURE_NO_WARNINGS', '/W0',
                     '/clang:-fuse-ld=lld', *['/I'+str(p) for p in includes],
                     '/Fe'+name+'.exe', name+'.cpp', '/link',

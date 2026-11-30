@@ -1,5 +1,5 @@
 """Production vicinity transition handler must consume each gain/loss once."""
-from NativeRegression import ROOT, function, compile_and_run
+from NativeRegressionTest import ROOT, function, compile_and_run
 
 method=function((ROOT/'Sources/CvCity.cpp').read_text('latin1'),'void CvCity::doVicinityBonus()')
 fixture=r'''
@@ -40,4 +40,4 @@ int main(){
  puts("PASS vicinity gain/loss consumed exactly once across 64 dependency sweeps, including inactive buildings");
 }
 '''
-compile_and_run(fixture+method+checks,'RecalculationVicinityRegression')
+compile_and_run(fixture+method+checks,'RecalculationVicinityRegressionTest')

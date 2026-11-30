@@ -1,6 +1,6 @@
 """Exercise the production city-event prefix with ordinary and replay events."""
 import subprocess
-from NativeRegression import ROOT, function, compile_and_run
+from NativeRegressionTest import ROOT, function, compile_and_run
 
 text=(ROOT/'Sources/CvCity.cpp').read_text('latin1')
 method=function(text,'void CvCity::applyEvent(')
@@ -64,4 +64,4 @@ int main(){
  printf("PASS %d city event combinations: ordinary food effects preserved, two modifier replays leave food unchanged, persistent happiness/health restored, one-shot timers suppressed\n",cases);
 }
 '''
-compile_and_run(fixture+prefix+checks,'RecalculationFoodRegression')
+compile_and_run(fixture+prefix+checks,'RecalculationFoodRegressionTest')

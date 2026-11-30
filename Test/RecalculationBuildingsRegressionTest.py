@@ -1,5 +1,5 @@
 """Actual free-building setters and fixed-point driver, including replay order."""
-from NativeRegression import ROOT, function, compile_and_run
+from NativeRegressionTest import ROOT, function, compile_and_run
 
 city=(ROOT/'Sources/CvCity.cpp').read_text('latin1')
 game=(ROOT/'Sources/CvGame.cpp').read_text('latin1')
@@ -98,4 +98,4 @@ int main(){
  puts("PASS deferred global/area grants, obsolete and manual/free preservation, one-time effects, missing ledger cleanup, 64 reversed dependency chains, stable supply and cycle detection");
 }
 '''
-compile_and_run(fixture+deferral+guard+setfree+checkfree+checks,'RecalculationBuildingsRegression')
+compile_and_run(fixture+deferral+guard+setfree+checkfree+checks,'RecalculationBuildingsRegressionTest')

@@ -15,7 +15,7 @@ No XML or save format changes are involved in this repair.
 
 Validation:
 
-* `Test/RecalculationFoodRegression.py` compiles the production event prefix
+* `Test/RecalculationFoodRegressionTest.py` compiles the production event prefix
   with Clang 23. It checks 125 initial-food/fixed-food/percentage combinations:
   normal application, two modifier-only replays, rejected events, persistent
   happiness/health and one-shot timers.
@@ -186,16 +186,16 @@ modifier rebuild, not every normal AI turn.
 
 Native regression coverage:
 
-* `RecalculationBuildingsRegression.py`: actual grant setter/reconciliation and
+* `RecalculationBuildingsRegressionTest.py`: actual grant setter/reconciliation and
   deferral scope; obsolete grants, global and area sources, free/manual status,
   expired and missing grants, nested removal callbacks, reversed dependency
   chains of lengths 1–64, stable supply and cycle detection.
-* `RecalculationVicinityRegression.py`: actual vicinity handler; a gain and loss
+* `RecalculationVicinityRegressionTest.py`: actual vicinity handler; a gain and loss
   each apply once across 64 repeated sweeps, including inactive consumers.
-* `RecalculationYieldTotalsRegression.py`: actual final reconstruction; local
+* `RecalculationYieldTotalsRegressionTest.py`: actual final reconstruction; local
   and global events, vote-source religion, resource/vicinity output, fractional
   technology, inactive buildings, specialists, corporations and repeatability.
-* The earlier `RecalculationFoodRegression.py` covers 125 event combinations;
+* The earlier `RecalculationFoodRegressionTest.py` covers 125 event combinations;
   its food guard remains in place.
 
 Integration result: compatible original C2C/performanceFinal Sunlight, 382
@@ -279,3 +279,20 @@ and game logs. The tested production Sources tree is
 `804447730692a86babee4cd0f415254003654fb0`. The private DLL additionally exposed
 guarded diagnostic bindings; those bindings and compiler staging adaptations
 are not part of the branch changes.
+
+## Master merge and test naming (2026-11-30)
+
+Merged local master `208350262` into `fixSaveRecalc`. The adjacent function
+conflict retains both free-building deferral and master's native-promotion
+building refresh. The recalculation fixes remain in place.
+
+The four regression runners and their shared `NativeRegressionTest.py` helper
+now end in `Test` before the extension. Their imports, generated test filenames
+and references above were updated. The helper targets x86 explicitly and uses
+Clang's varargs builtins with the retained modern test headers.
+
+All four suites passed on x86 after the merge. The merged `CvGame.cpp` and
+`CvCity.cpp` also compiled with Clang 23 using legacy x86 game ABI headers and
+the normal unity-build header prelude. This validation did not launch the game
+or repeat the historical save/recalculation runs above. Local compilation
+evidence is under `Build/FixSaveRecalcMerge_2026-11-30`.
