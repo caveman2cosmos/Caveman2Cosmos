@@ -933,6 +933,9 @@
 	<ElementType name="Buildings" content="eltOnly">
 		<element type="Building" minOccurs="0" maxOccurs="*"/>
 	</ElementType>
+	<ElementType name="FreeBuildings" content="eltOnly">
+		<element type="BuildingType" minOccurs="0" maxOccurs="*"/>
+	</ElementType>
 	<ElementType name="UnitClassType" content="textOnly"/>
 	<ElementType name="UnitType" content="textOnly"/>
 	<ElementType name="Unit" content="eltOnly">
@@ -1014,6 +1017,7 @@
 		<element type="bPlayable" minOccurs="0"/>
 		<element type="bAIPlayable" minOccurs="0"/>
 		<element type="Cities" minOccurs="0"/>
+		<element type="FreeBuildings" minOccurs="0"/>
 		<element type="Buildings" minOccurs="0"/>
 		<element type="Units" minOccurs="0"/>
 		<element type="FreeUnitClasses" minOccurs="0"/>
