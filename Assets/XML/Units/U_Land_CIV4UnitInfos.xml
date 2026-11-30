@@ -5732,7 +5732,6 @@
 			<iCombat>1</iCombat>
 			<iXPValueAttack>3</iXPValueAttack>
 			<iXPValueDefense>1</iXPValueDefense>
-			<iVSBarbs>75</iVSBarbs>
 			<UnitCombatMods>
 				<UnitCombatMod>
 					<UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
@@ -26548,6 +26547,7 @@
 			<Combat>UNITCOMBAT_LAW_ENFORCEMENT</Combat>
             <PrereqTech>TECH_HARD_HAMMER_PERCUSSION</PrereqTech>
             <DefaultUnitAI>UNITAI_CITY_DEFENSE</DefaultUnitAI>
+            <iVSBarbs>75</iVSBarbs>
             <UnitAIs>
                 <UnitAI>
                     <UnitAIType>UNITAI_CITY_DEFENSE</UnitAIType>
@@ -38305,6 +38305,19 @@
 				<BuildingType>BUILDING_MILITARY_ACADEMY</BuildingType>
 				<BuildingType>BUILDING_HQ_SAFARI_HUNTERS</BuildingType>
 				<BuildingType>BUILDING_HQ_ULTIMATE_SOLDIERS</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_FLAMING</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_IMPERIAL</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_ATTRITION</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_HOLYWAR</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_CHIVALRY</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_MARKSMAN</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_MANOUEVER</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_PATRIOTIC</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_ENGINEERCORPS</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_TRENCH</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_BLITZKRIEG</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_GUERILLAWAR</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_ARTILLERY</BuildingType>
 			</Buildings>
 			<Flavors>
 				<Flavor>
@@ -38497,6 +38510,10 @@
 				<BuildingType>BUILDING_MILITARY_ACADEMY</BuildingType>
 				<BuildingType>BUILDING_HQ_SAFARI_HUNTERS</BuildingType>
 				<BuildingType>BUILDING_HQ_ULTIMATE_SOLDIERS</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_COASTAL</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_GREEKFIRE</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_SEAMANSHIP</BuildingType>
+				<BuildingType>BUILDING_DOCTRINE_PROJECTION</BuildingType>
 			</Buildings>
 			<Flavors>
 				<Flavor>

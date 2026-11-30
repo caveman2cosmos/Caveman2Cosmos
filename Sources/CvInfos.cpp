@@ -4733,6 +4733,8 @@ void CvPromotionInfo::getDataMembers(CvInfoUtil& util)
 		.add(m_stackSupportRecipientNot, L"StackSupportRecipientNot")
 		.add(m_szStackSupportProviderUnits, L"StackSupportProviderUnits")
 		.addEnum(m_iPrereqPromotion, L"PromotionPrereq")
+		.addEnum(m_eNativePrereqPromotion, L"NativePrereqPromotion")
+		.add(m_bNative, L"bNative")
 		.addEnum(m_iPrereqOrPromotion1, L"PromotionPrereqOr1")
 		.addEnum(m_iPrereqOrPromotion2, L"PromotionPrereqOr2")
 	;

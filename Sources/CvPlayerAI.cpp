@@ -4453,7 +4453,7 @@ TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bIgnoreCost, bool bAs
 
 struct TechResearchDist
 {
-	TechResearchDist(TechTypes tech = NO_TECH, int dist = 0) : tech(tech), dist(dist) {}
+	TechResearchDist(TechTypes tech = NO_TECH, int64_t dist = 0) : tech(tech), dist(dist) {}
 
 	bool operator<(const TechResearchDist& other) const
 	{
@@ -4461,7 +4461,7 @@ struct TechResearchDist
 	}
 
 	TechTypes tech;
-	int dist;
+	int64_t dist;
 };
 
 //	Calculate an estimate of the value of the average tech amongst those we could currently research
@@ -4472,7 +4472,7 @@ int CvPlayerAI::AI_averageCurrentTechValue(TechTypes eRelativeTo, bool bAsync)
 	const size_t MAX_SAMPLE_SIZE = 4;
 	const CvTeamAI& team = GET_TEAM(getTeam());
 
-	int iCost = team.getResearchCost(eRelativeTo);
+	int64_t iCost = team.getResearchCost(eRelativeTo);
 
 	//	Determine the sample to use - we use the researchable techs closest in base cost to the one we are seeking to compare with the average
 	std::vector<TechResearchDist> researchCosts;
@@ -4481,7 +4481,9 @@ int CvPlayerAI::AI_averageCurrentTechValue(TechTypes eRelativeTo, bool bAsync)
 		FAssertMsg(canResearch(eTechX, true, false), CvString::format("team %d - tech: %S (%d)", getTeam(), GC.getTechInfo(eTechX).getDescription(), (int)eTechX).c_str());
 		if (eTechX != eRelativeTo && canResearch(eTechX))
 		{
-			researchCosts.push_back(TechResearchDist(eTechX, std::abs(team.getResearchCost(eTechX) - iCost)));
+			// std::abs has no int64_t/long long overload on this toolchain (VC++ 2003); compute it directly.
+			const int64_t iDist = team.getResearchCost(eTechX) - iCost;
+			researchCosts.push_back(TechResearchDist(eTechX, iDist < 0 ? -iDist : iDist));
 		}
 	}
 
@@ -4611,7 +4613,7 @@ int CvPlayerAI::AI_TechValueCached(TechTypes eTech, bool bAsync, bool considerFo
 int CvPlayerAI::techPathValuePerUnitCost(techPath* path, TechTypes eTech, bool bIgnoreCost, bool bAsync)
 {
 	PROFILE_EXTRA_FUNC();
-	int	iCost = 0;
+	int64_t iCost = 0;
 	int	iValue = 0;
 	int iScaleFactor = 1;
 
@@ -4621,7 +4623,7 @@ int CvPlayerAI::techPathValuePerUnitCost(techPath* path, TechTypes eTech, bool b
 	}
 	foreach_(const TechTypes & loopTech, *path)
 	{
-		int iTempCost = std::max(1, GET_TEAM(getTeam()).getResearchCost(loopTech) - GET_TEAM(getTeam()).getResearchProgress(loopTech));
+		int64_t iTempCost = std::max<int64_t>(1, GET_TEAM(getTeam()).getResearchCost(loopTech) - GET_TEAM(getTeam()).getResearchProgress(loopTech));
 		int iTempValue = AI_TechValueCached(loopTech, bAsync);
 
 		if (gPlayerLogLevel > 2)
@@ -4638,7 +4640,8 @@ int CvPlayerAI::techPathValuePerUnitCost(techPath* path, TechTypes eTech, bool b
 		}
 	}
 
-	int iCostFactor = iCost;
+	// Normalizing divisor for the AI's value/cost ratio; clamp rather than overflow it.
+	int iCostFactor = static_cast<int>(std::min<int64_t>(iCost, MAX_INT));
 	int iIterator = ((int)GC.getGame().getCurrentEra() - 1);
 	for (int iI = 0; iI < iIterator; iI++)
 	{
@@ -20546,7 +20549,7 @@ void CvPlayerAI::AI_doDiplo()
 
 								if (eBestTeam != NO_TEAM)
 								{
-									iBestValue = 0;
+									int64_t iBestValue64 = 0;
 									eBestGiveTech = NO_TECH;
 
 									for (int iJ = 0; iJ < GC.getNumTechInfos(); iJ++)
@@ -20555,19 +20558,20 @@ void CvPlayerAI::AI_doDiplo()
 
 										if (canTradeItem((PlayerTypes)iI, item, true))
 										{
-											const int iValue =
+											const int64_t iValue =
 												(
 													(1 + GC.getGame().getSorenRandNum(100, "AI Tech Trading #2"))
 													*
 													GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getResearchLeft((TechTypes)iJ)
 												);
-											if (iValue > iBestValue)
+											if (iValue > iBestValue64)
 											{
-												iBestValue = iValue;
+												iBestValue64 = iValue;
 												eBestGiveTech = (TechTypes)iJ;
 											}
 										}
 									}
+									iBestValue = static_cast<int>(std::min<int64_t>(iBestValue64, MAX_INT));
 
 									iOurValue = GET_TEAM(getTeam()).AI_declareWarTradeVal(eBestTeam, GET_PLAYER((PlayerTypes)iI).getTeam());
 									int iTheirValue;
@@ -20583,6 +20587,7 @@ void CvPlayerAI::AI_doDiplo()
 									}
 
 									int iBestValue2 = 0;
+									int64_t iBestValue2_64 = 0;
 									TechTypes eBestGiveTech2 = NO_TECH;
 
 									if ((iTheirValue < iOurValue) && (eBestGiveTech != NO_TECH))
@@ -20595,20 +20600,21 @@ void CvPlayerAI::AI_doDiplo()
 
 												if (canTradeItem(((PlayerTypes)iI), item, true))
 												{
-													const int iValue =
+													const int64_t iValue =
 														(
 															(1 + GC.getGame().getSorenRandNum(100, "AI Tech Trading #2"))
 															*
 															GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getResearchLeft((TechTypes)iJ)
 														);
-													if (iValue > iBestValue2)
+													if (iValue > iBestValue2_64)
 													{
-														iBestValue2 = iValue;
+														iBestValue2_64 = iValue;
 														eBestGiveTech2 = (TechTypes)iJ;
 													}
 												}
 											}
 										}
+										iBestValue2 = static_cast<int>(std::min<int64_t>(iBestValue2_64, MAX_INT));
 
 										if (eBestGiveTech2 != NO_TECH)
 										{
@@ -21123,7 +21129,10 @@ int CvPlayerAI::AI_eventValue(EventTypes eEvent, const EventTriggeredData& kTrig
 
 	if (kEvent.getTech() != NO_TECH)
 	{
-		iValue += (GET_TEAM(getTeam()).getResearchCost((TechTypes)kEvent.getTech()) * kEvent.getTechPercent()) / 100;
+		// This is a bounded AI event-choice score; clamp the tech-cost-derived term rather than
+		// widening iValue (and every other term added into it) through the whole function.
+		const int64_t iTechTerm = (GET_TEAM(getTeam()).getResearchCost((TechTypes)kEvent.getTech()) * kEvent.getTechPercent()) / 100;
+		iValue += static_cast<int>(std::max<int64_t>(-MAX_INT, std::min<int64_t>(iTechTerm, MAX_INT)));
 	}
 
 	if (kEvent.getFreeUnit() != NO_UNIT)
@@ -21205,7 +21214,8 @@ int CvPlayerAI::AI_eventValue(EventTypes eEvent, const EventTriggeredData& kTrig
 
 	if (eBestTech != NO_TECH)
 	{
-		iValue += (GET_TEAM(getTeam()).getResearchCost(eBestTech) * kEvent.getTechPercent()) / 100;
+		const int64_t iTechTerm = (GET_TEAM(getTeam()).getResearchCost(eBestTech) * kEvent.getTechPercent()) / 100;
+		iValue += static_cast<int>(std::max<int64_t>(-MAX_INT, std::min<int64_t>(iTechTerm, MAX_INT)));
 	}
 
 	if (kEvent.isGoldenAge())

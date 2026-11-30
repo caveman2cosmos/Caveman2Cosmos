@@ -1442,7 +1442,7 @@ protected:
      *   2. Moves to the plot and performs construction.
      *   3. Returns true if construction was performed.
      */
-	bool AI_construct(int iMaxCount = MAX_INT, int iMaxSingleBuildingCount = MAX_INT, int iThreshold = 0, bool bDecayProbabilities = false, bool assumeSameValueEverywhere = false);
+	bool AI_construct(int iMaxCount = MAX_INT, int iMaxSingleBuildingCount = MAX_INT, int iThreshold = 0, bool bDecayProbabilities = false, bool assumeSameValueEverywhere = false, bool doctrinesOnly = false);
 
     /**
      * Attempts to construct a heritage with this unit.
@@ -1452,7 +1452,7 @@ protected:
      *   2. Moves to the plot and performs construction.
      *   3. Returns true if construction was performed.
      */
-	int getBestConstructValue(int iMaxCount, int iMaxSingleBuildingCount, int iDecayProbabilityRate, int iThreshold, bool assumeSameValueEverywhere, CvPlot*& bestConstructPlot, CvPlot*& bestTurnPlot, CvUnitAI*& pBestTargetingUnit, BuildingTypes& eBestBuilding);
+	int getBestConstructValue(int iMaxCount, int iMaxSingleBuildingCount, int iDecayProbabilityRate, int iThreshold, bool assumeSameValueEverywhere, CvPlot*& bestConstructPlot, CvPlot*& bestTurnPlot, CvUnitAI*& pBestTargetingUnit, BuildingTypes& eBestBuilding, bool doctrinesOnly = false);
 
     /**
      * Attempts to construct a building or heritage at a target plot.

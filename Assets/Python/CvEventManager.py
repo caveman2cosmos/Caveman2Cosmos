@@ -2830,9 +2830,12 @@ class CvEventManager:
 		# Called on each game turn slice.
 		# OOS Logger
 		if self.bNetworkMP and CyInterface().isOOSVisible():
+			# Flip the flag before attempting the log write so a failure inside writeLog()
+			# can't leave isOOSVisible() + bNetworkMP both true, which would otherwise
+			# retry (and fail) on every subsequent turn slice forever.
+			self.bNetworkMP = False
 			import OOSLogger
 			OOSLogger.writeLog()
-			self.bNetworkMP = False
 
 
 #################### TRIGGERED EVENTS ##################

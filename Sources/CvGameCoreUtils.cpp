@@ -3869,7 +3869,7 @@ double customDatePolynomial(double x) {
 	return tanh(30.0 * x) * pow(x, 0.5);
 }
 
-void calculatePlayerInfluence(double playerInfluences[NUM_ERAS], const int totalTechsInEra[NUM_ERAS], const int playerTechsInEra[NUM_ERAS])
+void calculatePlayerInfluence(double playerInfluences[NUM_ERAS], const int64_t totalTechsInEra[NUM_ERAS], const int64_t playerTechsInEra[NUM_ERAS])
 {
     for (int iEra = 0; iEra < NUM_ERAS; ++iEra)
     {
@@ -3897,8 +3897,8 @@ void calculateTotalInfluence(double totalInfluences[NUM_ERAS], double weight[NUM
         if (player.isAlive() && (player.isHuman() || player.isNormalAI()))
         {
             numPlayers++;
-            int playerTechsInEra[NUM_ERAS] = {0};
-			int totalTechsInEra[NUM_ERAS] = {0};
+            int64_t playerTechsInEra[NUM_ERAS] = {0};
+			int64_t totalTechsInEra[NUM_ERAS] = {0};
             //double iResearchProgress = team.getResearchProgress(eTech);
             for (int iTech = 0; iTech < GC.getNumTechInfos(); ++iTech)
             {
@@ -3909,8 +3909,8 @@ void calculateTotalInfluence(double totalInfluences[NUM_ERAS], double weight[NUM
                 {
 					CvTeam& team = GET_TEAM(player.getTeam());
 					totalTechsInEra[eEra] += team.getResearchCost(eTech);
-					int iResearchProgress = 0;
-                    if (GET_TEAM(player.getTeam()).isHasTech(eTech)) 
+					int64_t iResearchProgress = 0;
+                    if (GET_TEAM(player.getTeam()).isHasTech(eTech))
                     {
                         //playerTechsInEra[eEra]++;
 						//playerTechsInEra[eEra] += GC.getTechInfo(eTech).getResearchCost();

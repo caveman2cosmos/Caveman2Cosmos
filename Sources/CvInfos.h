@@ -574,6 +574,8 @@ public:
 
 	int getLayerAnimationPath() const;
 	PromotionTypes getPrereqPromotion() const { return m_iPrereqPromotion; }
+	PromotionTypes getNativePrereqPromotion() const { return m_eNativePrereqPromotion; }
+	bool isNative() const { return m_bNative; }
 	PromotionTypes getPrereqOrPromotion1() const { return m_iPrereqOrPromotion1; }
 	PromotionTypes getPrereqOrPromotion2() const { return m_iPrereqOrPromotion2; }
 
@@ -1112,6 +1114,8 @@ private:
 protected:
 	int m_iLayerAnimationPath;
 	PromotionTypes m_iPrereqPromotion;
+	PromotionTypes m_eNativePrereqPromotion;
+	bool m_bNative;
 	PromotionTypes m_iPrereqOrPromotion1;
 	PromotionTypes m_iPrereqOrPromotion2;
 

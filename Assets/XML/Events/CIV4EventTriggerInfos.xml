@@ -66,8 +66,6 @@
                 <Building>BUILDING_FARM_ANIMAL_HORSE</Building>
             </BuildingsRequired>
             <iNumBuildings>1</iNumBuildings>
-            <iNumPlotsRequired>1</iNumPlotsRequired>
-            <bOwnPlot>1</bOwnPlot>
             <bPickCity>1</bPickCity>
             <Events>
                 <Event>EVENT_PRIME_STUD_1</Event>
@@ -1948,6 +1946,7 @@
 			<iPercentGamesActive>100</iPercentGamesActive>
 			<iWeight>20</iWeight>
 			<iMinPopulation>40</iMinPopulation>
+			<iNumPlotsRequired>1</iNumPlotsRequired>
 			<bOwnPlot>1</bOwnPlot>
 			<ImprovementsRequired>
 				<ImprovementType>IMPROVEMENT_FISHING_BOATS</ImprovementType>
@@ -2397,6 +2396,7 @@
 				<ObsoleteTech>TECH_COMBUSTION</ObsoleteTech>
 			</ObsoleteTechs>
 			<bPickCity>1</bPickCity>
+			<PythonCanDoCity>canTriggerCoastalCity</PythonCanDoCity>
 		</EventTriggerInfo>
 
 		<EventTriggerInfo>
@@ -4621,7 +4621,6 @@
 			</UnitsRequired>
 			<iNumUnits>1</iNumUnits>
 			<iUnitExperienceWeight>1</iUnitExperienceWeight>
-			<iNumBuildingsGlobal>1</iNumBuildingsGlobal>
 			<Events>
 				<Event>EVENT_CROSSING_THE_RUBICON_1</Event>
 				<Event>EVENT_CROSSING_THE_RUBICON_2</Event>
@@ -5713,6 +5712,7 @@
 			<EventArt>Art/Event_Images/BananaBlight.dds</EventArt>
 			<iPercentGamesActive>100</iPercentGamesActive>
 			<iWeight>5</iWeight>
+			<iNumPlotsRequired>1</iNumPlotsRequired>
 			<bOwnPlot>1</bOwnPlot>
 			<ImprovementsRequired>
 				<ImprovementType>IMPROVEMENT_PLANTATION</ImprovementType>
@@ -5777,6 +5777,7 @@
 			</TriggerTexts>
 			<iPercentGamesActive>100</iPercentGamesActive>
 			<iWeight>1</iWeight>
+			<bPickReligion>1</bPickReligion>
 			<bStateReligion>1</bStateReligion>
 			<Events>
 				<Event>EVENT_HARRY_POTTER_1</Event>
@@ -7251,8 +7252,6 @@
                 <Building>BUILDING_PALISADE</Building>
             </BuildingsRequired>
             <iNumBuildings>1</iNumBuildings>
-            <iNumPlotsRequired>1</iNumPlotsRequired>
-            <bOwnPlot>1</bOwnPlot>
             <bPickCity>1</bPickCity>
             <Events>
                 <Event>EVENT_PALISADE_1</Event>
@@ -7280,8 +7279,6 @@
                 <Building>BUILDING_EARTH_WALL</Building>
             </BuildingsRequired>
             <iNumBuildings>1</iNumBuildings>
-            <iNumPlotsRequired>1</iNumPlotsRequired>
-            <bOwnPlot>1</bOwnPlot>
             <bPickCity>1</bPickCity>
             <Events>
                 <Event>EVENT_EARTH_WALL_1</Event>
@@ -7309,8 +7306,6 @@
                 <Building>BUILDING_WALLS</Building>
             </BuildingsRequired>
             <iNumBuildings>1</iNumBuildings>
-            <iNumPlotsRequired>1</iNumPlotsRequired>
-            <bOwnPlot>1</bOwnPlot>
             <bPickCity>1</bPickCity>
             <Events>
                 <Event>EVENT_WALLS_1</Event>
@@ -7338,8 +7333,6 @@
                 <Building>BUILDING_HIGH_WALLS</Building>
             </BuildingsRequired>
             <iNumBuildings>1</iNumBuildings>
-            <iNumPlotsRequired>1</iNumPlotsRequired>
-            <bOwnPlot>1</bOwnPlot>
             <bPickCity>1</bPickCity>
             <Events>
                 <Event>EVENT_HIGH_WALLS_1</Event>
@@ -7706,8 +7699,6 @@
 				<Building>BUILDING_STORYTELLER</Building>
 			</BuildingsRequired>
 			<iNumBuildings>1</iNumBuildings>
-			<iNumPlotsRequired>1</iNumPlotsRequired>
-			<bOwnPlot>1</bOwnPlot>
 			<bPickCity>1</bPickCity>
 			<Events>
 				<Event>EVENT_GREAT_STORY_1</Event>
@@ -7769,8 +7760,6 @@
 				<Building>BUILDING_COMMUNITY_DISCUSSIONS</Building>
 			</BuildingsRequired>
 			<iNumBuildings>1</iNumBuildings>
-			<iNumPlotsRequired>1</iNumPlotsRequired>
-			<bOwnPlot>1</bOwnPlot>
 			<bPickCity>1</bPickCity>
 			<Events>
 				<Event>EVENT_COMMUNITY_BOND</Event>
@@ -7799,8 +7788,6 @@
 				<Building>BUILDING_TAXPERSON</Building>
 			</BuildingsRequired>
 			<iNumBuildings>1</iNumBuildings>
-			<iNumPlotsRequired>1</iNumPlotsRequired>
-			<bOwnPlot>1</bOwnPlot>
 			<bPickCity>1</bPickCity>
 			<Events>
 				<Event>EVENT_BONUS_TAX_PREHISTORIC</Event>
@@ -7832,8 +7819,6 @@
                 <Building>BUILDING_OFFICIUM</Building>
             </BuildingsRequired>
             <iNumBuildings>1</iNumBuildings>
-            <iNumPlotsRequired>1</iNumPlotsRequired>
-            <bOwnPlot>1</bOwnPlot>
             <bPickCity>1</bPickCity>
             <Events>
                 <Event>EVENT_BONUS_TAX_CLASSIC</Event>
@@ -7865,8 +7850,6 @@
 				<Building>BUILDING_MODERN_OFFICES</Building>
 			</BuildingsRequired>
 			<iNumBuildings>1</iNumBuildings>
-			<iNumPlotsRequired>1</iNumPlotsRequired>
-			<bOwnPlot>1</bOwnPlot>
 			<bPickCity>1</bPickCity>
 			<Events>
 				<Event>EVENT_BONUS_TAX_MODERN</Event>
@@ -14633,6 +14616,8 @@
 			<EventArt>Art/Event_Images/FishingBoatsSunk.dds</EventArt>
 			<iPercentGamesActive>100</iPercentGamesActive>
 			<iWeight>30</iWeight>
+			<iNumPlotsRequired>1</iNumPlotsRequired>
+			<bOwnPlot>1</bOwnPlot>
 			<ImprovementsRequired>
 				<ImprovementType>IMPROVEMENT_FISHING_BOATS</ImprovementType>
 			</ImprovementsRequired>
@@ -16116,6 +16101,7 @@
 			<EventArt>Art/Event_Images/clayevent.dds</EventArt>
 			<iPercentGamesActive>100</iPercentGamesActive>
 			<iWeight>1</iWeight>
+			<iNumPlotsRequired>1</iNumPlotsRequired>
 			<bOwnPlot>1</bOwnPlot>
 			<FeaturesRequired>
 				<FeatureType>FEATURE_FLOOD_PLAINS</FeatureType>

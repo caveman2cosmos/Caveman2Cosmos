@@ -1485,8 +1485,40 @@ void CvCity::doTurn()
 	CvEventReporter::getInstance().cityDoTurn(this, getOwner());
 }
 
+namespace
+{
+	bool isNativePromotionBuilding(const CvBuildingInfo& building)
+	{
+		if (!building.isAutoBuild()) return false;
+		foreach_(const FreePromoTypes& freePromo, building.getFreePromoTypes())
+		{
+			if (GC.getPromotionInfo(freePromo.ePromotion).isNative()) return true;
+		}
+		return false;
+	}
+}
+
+void CvCity::updateNativePromotionBuildings()
+{
+	PROFILE_EXTRA_FUNC();
+	for (int i = 0; i < GC.getNumBuildingInfos(); ++i)
+	{
+		const BuildingTypes eBuilding = static_cast<BuildingTypes>(i);
+		const CvBuildingInfo& building = GC.getBuildingInfo(eBuilding);
+		if (!isNativePromotionBuilding(building)) continue;
+		const BoolExpr* condition = building.getConstructCondition();
+		const bool qualified = GC.getGame().isOption(GAMEOPTION_PROMOTIONS_NATIVE)
+			&& isMapCategory(*plot(), building) && condition && condition->evaluate(getGameObject());
+		if (hasBuilding(eBuilding) != qualified)
+		{
+			changeHasBuilding(eBuilding, qualified);
+		}
+	}
+}
+
 void CvCity::doAutobuild()
 {
+	updateNativePromotionBuildings();
 	PROFILE_EXTRA_FUNC();
 	// Toffer - Property buildings should be checked each turn.
 	if (!GET_PLAYER(getOwner()).isNPC())
@@ -1497,7 +1529,7 @@ void CvCity::doAutobuild()
 	for (int iI = GC.getNumBuildingInfos() - 1; iI > -1; iI--)
 	{
 		const CvBuildingInfo& kBuilding = GC.getBuildingInfo((BuildingTypes)iI);
-		if (kBuilding.isAutoBuild())
+		if (kBuilding.isAutoBuild() && !isNativePromotionBuilding(kBuilding))
 		{
 			if (!hasBuilding((BuildingTypes)iI))
 			{
@@ -3309,6 +3341,8 @@ int CvCity::getProductionExperience(UnitTypes eUnit) const
 void CvCity::addProductionExperience(CvUnit* pUnit, bool bConscript)
 {
 	PROFILE_FUNC();
+	// Recheck the producing city's current terrain, including same-turn changes.
+	updateNativePromotionBuildings();
 
 	if (pUnit->canAcquirePromotionAny())
 	{
@@ -19091,11 +19125,10 @@ void CvCity::applyEvent(EventTypes eEvent, const EventTriggeredData* pTriggeredD
 	//	NULL pTriggeredData implies a replay after a reset of modifiers and only modifier effects
 	//	should be applied
 	bool	adjustModifiersOnly = (pTriggeredData == NULL);
-	const EventTriggeredData& kTriggeredData = *pTriggeredData;
 
 	if (!adjustModifiersOnly)
 	{
-		if (!canApplyEvent(eEvent, kTriggeredData))
+		if (!canApplyEvent(eEvent, *pTriggeredData))
 		{
 			return;
 		}
@@ -19180,10 +19213,10 @@ void CvCity::applyEvent(EventTypes eEvent, const EventTriggeredData* pTriggeredD
 				}
 			}
 
-			PlayerTypes eOtherPlayer = kTriggeredData.m_eOtherPlayer;
+			PlayerTypes eOtherPlayer = pTriggeredData->m_eOtherPlayer;
 			if (!kEvent.isCityEffect() && kEvent.isOtherPlayerCityEffect())
 			{
-				eOtherPlayer = kTriggeredData.m_ePlayer;
+				eOtherPlayer = pTriggeredData->m_ePlayer;
 			}
 
 			if (NO_PLAYER != eOtherPlayer)
@@ -21451,7 +21484,6 @@ bool CvCity::hasRawVicinityBonus(BonusTypes eBonus) const
 	PROFILE_FUNC();
 
 	const int numBonusInfos = GC.getNumBonusInfos();
-	const int numBuildingInfos = GC.getNumBuildingInfos();
 
 	// --- Cache check (single-threaded only) ---
 	if (!GC.getGame().isMPOption(MPOPTION_SIMULTANEOUS_TURNS))
@@ -21497,24 +21529,8 @@ bool CvCity::hasRawVicinityBonus(BonusTypes eBonus) const
 		}
 	}
 
-	// --- Building-provided bonus check ---
-	if (bonusAvailableFromBuildings(eBonus))
-	{
-		// C2C Optimization: Scan only the precalculated providers of eBonus rather than all building types (thousands of checks)
-		const std::vector<BuildingTypes>& aProviders = GC.getBonusInfo(eBonus).getBuildingsProvidingBonus();
-		for (size_t i = 0; i < aProviders.size(); ++i)
-		{
-			if (isActiveBuilding(aProviders[i]))
-			{
-				if (!GC.getGame().isMPOption(MPOPTION_SIMULTANEOUS_TURNS))
-				{
-					m_pabHasRawVicinityBonus[eBonus] = true;
-					m_pabHasRawVicinityBonusCached[eBonus] = true;
-				}
-				return true;
-			}
-		}
-	}
+	// Deliberately no building-provided bonus fallback here (unlike hasVicinityBonus):
+	// "raw" means an actual plot deposit, not one manufactured/granted by a building.
 
 	// --- Cache result if applicable ---
 	if (!GC.getGame().isMPOption(MPOPTION_SIMULTANEOUS_TURNS))

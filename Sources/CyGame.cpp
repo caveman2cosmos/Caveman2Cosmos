@@ -694,6 +694,11 @@ void CyGame::setOption(GameOptionTypes eIndex, bool bEnabled)
 		m_pGame.enforceOptionCompatibility(eIndex);
 }
 
+void CyGame::refreshNativePromotionBuildings()
+{
+	m_pGame.refreshNativePromotionBuildings();
+}
+
 bool CyGame::isMPOption(MultiplayerOptionTypes eIndex) const
 {
 	return m_pGame.isMPOption(eIndex);

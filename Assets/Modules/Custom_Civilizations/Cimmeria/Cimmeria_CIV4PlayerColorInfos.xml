@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!-- Sid Meier's Civilization 4 Beyond the Sword -->
+<!-- ReModified by the StrategyOnly -->
+<!-- -->
+<Civ4PlayerColorInfos xmlns="x-schema:Cimmeria_CIV4InterfaceSchema.xml">
+	<PlayerColorInfos>
+		<PlayerColorInfo>
+			<Type>PLAYERCOLOR_CIMMERIA</Type>
+			<ColorTypePrimary>COLOR_RED</ColorTypePrimary>
+			<ColorTypeSecondary>COLOR_YELLOW</ColorTypeSecondary>
+			<TextColorType>COLOR_RED</TextColorType>
+		</PlayerColorInfo>
+	</PlayerColorInfos>
+</Civ4PlayerColorInfos>
