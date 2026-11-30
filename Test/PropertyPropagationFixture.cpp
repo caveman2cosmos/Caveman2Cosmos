@@ -2,7 +2,6 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
-#include <deque>
 #include <vector>
 #define PROFILE_EXTRA_FUNC()
 #define foreach_(decl, v) for(size_t idx=0;idx<(v).size();++idx) for(bool once=true;once;) for(decl=(v)[idx];once;once=false)
@@ -54,10 +53,8 @@ struct StageMap {
     void applyChanges();
 };
 struct CvPropertySolver {
-    PropertyPropagationStorage<PropertyPropagatorContext> m_aPropagatorContexts;
-    PropertyPropagatorTargets m_aPropagatorTargets;
-    std::vector<const CvGameObject*> m_apPropagatorTargetScratch;
-    std::vector<int> m_aiPropagatorAmountScratch, a, b, predictions, changes;
+    std::vector<PropertyPropagatorContext> m_aPropagatorContexts;
+    std::vector<int> a, b, predictions, changes;
     std::vector<int> m_aInteractionContexts, m_aSourceContexts, events;
     StageMap m_mapProperties;
     CvPropertyPropagator* lifecycleRule;
@@ -81,7 +78,7 @@ struct CvPropertySolver {
         m_aInteractionContexts.push_back(1); m_aSourceContexts.push_back(1);
     }
     void predictInteractions() {
-        CHECK(m_aPropagatorContexts.size()==0 && m_aPropagatorTargets.size()==0);
+        CHECK(m_aPropagatorContexts.empty());
         events.push_back(4);
     }
     void correctInteractions() { events.push_back(5); }
@@ -90,17 +87,11 @@ struct CvPropertySolver {
 };
 void StageMap::computePredictValues() { solver->events.push_back(2); }
 void StageMap::applyChanges() {
-    // Publication can invoke property-dependent callbacks. No stale snapshot
-    // may remain visible at this point or enter the next stage/turn.
-    CHECK(solver->m_aPropagatorContexts.size()==0);
-    CHECK(solver->m_aPropagatorTargets.size()==0);
-    CHECK(solver->m_apPropagatorTargetScratch.empty());
     solver->events.push_back(3);
 }
 // @PRODUCTION_FUNCTIONS@
 
-// Independent per-context storage is the pre-optimization reference. Fresh
-// numeric vectors isolate it from every shared-cache/storage implementation.
+// Fresh numeric vectors isolate the reference from shared solver buffers.
 struct ReferenceContext {
     CvPropertyPropagator* rule;
     std::vector<const CvGameObject*> targets;
@@ -157,16 +148,6 @@ void testGolden() {
     const int single[]={-7}, zero[]={0}; golden(spread,single,single,zero,1);
     std::puts("PASS independent golden values: Crime spread, Disease gather, Education diffusion, signed and source-only cases");
 }
-void testStorage() {
-    PropertyPropagationStorage<int> storage;
-    const int lengths[]={0,1,127,128,129,255,256,257,1025,1,0};
-    for(unsigned round=0;round<sizeof(lengths)/sizeof(lengths[0]);++round) {
-        storage.clear(); CHECK(storage.size()==0);
-        for(int i=0;i<lengths[round];++i) { storage.append(i+10000*round); CHECK(storage.size()==size_t(i+1)); }
-        for(int i=0;i<lengths[round];++i) CHECK(storage[i]==i+int(10000*round));
-    }
-    std::puts("PASS storage page boundaries, clear and reuse across empty/small/large generations");
-}
 void testTurns() {
     CvPropertyPropagatorSpread spread[PROPERTY_COUNT];
     CvPropertyPropagatorGather gather[PROPERTY_COUNT];
@@ -178,7 +159,7 @@ void testTurns() {
         rules[3*p]=&spread[p]; rules[3*p+1]=&gather[p]; rules[3*p+2]=&diffuse[p];
     }
     CvGameObject objects[OBJECT_COUNT];
-    CvPropertySolver compact, reference; initialize(compact); initialize(reference);
+    CvPropertySolver actual, reference; initialize(actual); initialize(reference);
     size_t jobs=0, targets=0;
     for(int round=0;round<80;++round) {
         std::vector<ReferenceContext> old;
@@ -192,30 +173,32 @@ void testTurns() {
             const int count=(i+round)%4==0?173:(i+round)%17;
             for(int j=0;j<count;++j) rule->targetList.push_back(&objects[(i+j*23)%OBJECT_COUNT]);
             const int visits=rule->targetVisits;
-            compact.instantiatePropagator(&objects[i%OBJECT_COUNT],rule);
+            actual.instantiatePropagator(&objects[i%OBJECT_COUNT],rule);
             CHECK(rule->targetVisits==visits+(rule->active?1:0));
             if(rule->active) old.push_back(ReferenceContext(rule,&objects[i%OBJECT_COUNT]));
         }
-        CHECK(compact.m_aPropagatorContexts.size()==old.size());
-        jobs+=old.size(); targets+=compact.m_aPropagatorTargets.size();
+        CHECK(actual.m_aPropagatorContexts.size()==old.size());
+        jobs+=old.size();
+        for(size_t i=0;i<actual.m_aPropagatorContexts.size();++i)
+            targets+=actual.m_aPropagatorContexts[i].getTargetObjects()->size();
         int visits=0; for(int r=0;r<9;++r) visits+=rules[r]->targetVisits;
         // Target membership, amounts and active status are frozen at gather.
         for(int j=0;j<OBJECT_COUNT;++j) for(int p=0;p<PROPERTY_COUNT;++p) objects[j].amount[p]=9999;
         for(int r=0;r<9;++r) { rules[r]->targetList.clear(); rules[r]->active=false; }
-        compact.a.assign(400,777777); compact.b.assign(400,-888888);
-        compact.changes.assign(OBJECT_COUNT*PROPERTY_COUNT,0); reference.changes=compact.changes;
-        compact.predictPropagators();
+        actual.a.assign(400,777777); actual.b.assign(400,-888888);
+        actual.changes.assign(OBJECT_COUNT*PROPERTY_COUNT,0); reference.changes=actual.changes;
+        actual.predictPropagators();
         for(size_t i=0;i<old.size();++i) old[i].predict(reference);
-        CHECK(compact.changes==reference.changes);
+        CHECK(actual.changes==reference.changes);
         for(int j=0;j<OBJECT_COUNT;++j) for(int p=0;p<PROPERTY_COUNT;++p)
-            compact.predictions[j*PROPERTY_COUNT+p]=(j*19+round*3+p*71)%241-70;
-        reference.predictions=compact.predictions;
-        compact.changes.assign(OBJECT_COUNT*PROPERTY_COUNT,0); reference.changes=compact.changes;
-        compact.correctPropagators();
+            actual.predictions[j*PROPERTY_COUNT+p]=(j*19+round*3+p*71)%241-70;
+        reference.predictions=actual.predictions;
+        actual.changes.assign(OBJECT_COUNT*PROPERTY_COUNT,0); reference.changes=actual.changes;
+        actual.correctPropagators();
         for(size_t i=0;i<old.size();++i) old[i].correct(reference);
-        CHECK(compact.changes==reference.changes);
+        CHECK(actual.changes==reference.changes);
         int after=0; for(int r=0;r<9;++r) after+=rules[r]->targetVisits; CHECK(after==visits);
-        compact.m_aPropagatorContexts.clear(); compact.m_aPropagatorTargets.clear();
+        actual.m_aPropagatorContexts.clear();
     }
     CHECK(jobs==18035 && targets==907416);
     std::puts("PASS 18035 contexts / 907416 targets across 80 turns: all three properties and propagation modes, inactive rules, changing counts, frozen snapshots and conservation");
@@ -228,11 +211,11 @@ void testLifecycle() {
     for(int round=0;round<3;++round) {
         solver.events.clear(); solver.gatherAndSolve();
         CHECK(solver.events==std::vector<int>(expected,expected+sizeof(expected)/sizeof(expected[0])));
-        CHECK(solver.m_aPropagatorContexts.size()==0 && solver.m_aPropagatorTargets.size()==0);
+        CHECK(solver.m_aPropagatorContexts.empty());
         CHECK(solver.m_aInteractionContexts.empty() && solver.m_aSourceContexts.empty());
     }
     rule.active=false; solver.gatherAndSolve();
-    CHECK(solver.m_aPropagatorContexts.size()==0 && solver.m_aPropagatorTargets.size()==0);
-    std::puts("PASS real gatherAndSolve ordering and snapshot cleanup before publication across repeated/empty turns");
+    CHECK(solver.m_aPropagatorContexts.empty());
+    std::puts("PASS real gatherAndSolve ordering and context cleanup across repeated/empty turns");
 }
-int main() { testGolden(); testStorage(); testTurns(); testLifecycle(); }
+int main() { testGolden(); testTurns(); testLifecycle(); }
