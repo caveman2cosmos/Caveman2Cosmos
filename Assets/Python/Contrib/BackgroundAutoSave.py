@@ -2,6 +2,7 @@
 import os
 import time
 import subprocess
+import struct
 
 _bridge = None
 _worker = None
@@ -10,6 +11,7 @@ _sequence = 0
 _unavailable = False
 _reported = False
 _ini_cache = None
+_last_stats = None
 QUEUE_CAPACITY = 4
 
 
@@ -105,12 +107,19 @@ def _start(directory):
         if time.clock() > deadline:
             raise RuntimeError('The background save worker did not start')
         time.sleep(.01)
+    ready = open(os.path.join(_session, 'ready'), 'rb')
+    try:
+        version = ready.read()
+    finally:
+        ready.close()
+    if version != struct.pack('<I', _bridge.protocol_version()):
+        raise RuntimeError('Background save bridge and worker protocol versions differ')
     import CvEventInterface
     CvEventInterface.getEventManager().addEventHandler('gameUpdate', poll)
 
 
 def _submit(game, output, turn, keep):
-    global _sequence
+    global _sequence, _last_stats
     # Backpressure, never replacement/drop: the executing job remains counted.
     while len(_pending()) >= QUEUE_CAPACITY:
         _healthy()
@@ -123,8 +132,9 @@ def _submit(game, output, turn, keep):
     accepted = False
     try:
         game.saveGame(shell.encode('utf-8'))
-        _bridge.finish(shell, output, keep, turn)
+        stats = _bridge.finish(shell, output, keep, turn)
         accepted = True
+        _last_stats = stats
     finally:
         if not accepted:
             _bridge.abort()

@@ -1,6 +1,7 @@
 /* One independent FIFO consumer. Uses the game's existing x86 zlib DLL and
    publishes ordinary V4 saves; no packed records or custom loader. */
 #include "Protocol.h"
+#include "Transport.h"
 #include <wincrypt.h>
 #include <shellapi.h>
 #include <stdio.h>
@@ -61,23 +62,22 @@ static int block(HANDLE output,HCRYPTHASH hash,const unsigned char* data,DWORD s
 {
     return write_all(output,&size,4) && write_all(output,data,size) && CryptHashData(hash,data,size,0);
 }
-static int compress_body(HANDLE input,HANDLE output,int level,uint64_t expected,char md5[32])
+static int compress_body(HANDLE input,HANDLE output,int level,uint64_t expected,unsigned version,char md5[32])
 {
     unsigned char in[65536],out[65536];
     HCRYPTHASH hash=0;
     ZStream stream;
     DWORD n, used;
-    uint64_t consumed=0;
+    TransportInput transport;
     int initialized=0, ok=0, result;
     memset(&stream,0,sizeof(stream));
+    transport_init(&transport,input,expected,version);
     if(!CryptCreateHash(provider,CALG_MD5,0,0,&hash))goto done;
     if(zinit(&stream,level,zversion(),sizeof(stream))!=0)goto done;
     initialized=1; stream.next_out=out; stream.avail_out=sizeof(out);
     for(;;){
-        if(!ReadFile(input,in,sizeof(in),&n,NULL))goto done;
+        if(!transport_chunk(&transport,in,sizeof(in),&n))goto done;
         if(!n)break;
-        consumed+=n;
-        if(consumed>expected)goto done;
         stream.next_in=in; stream.avail_in=n;
         while(stream.avail_in){
             if(zdeflate(&stream,0)!=0)goto done;
@@ -87,7 +87,7 @@ static int compress_body(HANDLE input,HANDLE output,int level,uint64_t expected,
             }
         }
     }
-    if(consumed!=expected)goto done;
+    if(transport.failed || transport.left)goto done;
     /* BtS ends its native stream with Z_SYNC_FLUSH, not Z_FINISH. */
     for(;;){
         result=zdeflate(&stream,2);
@@ -103,6 +103,7 @@ done:
        Z_DATA_ERROR on freeing that unfinished deflater after a valid flush. */
     if(initialized){result=zend(&stream);if(result!=0&&result!=-3)ok=0;}
     if(hash)CryptDestroyHash(hash);
+    transport_close(&transport);
     return ok;
 }
 
@@ -161,7 +162,7 @@ static int process(const WCHAR* job_path)
     wcscpy(prefix,job_path);prefix[wcslen(prefix)-4]=0;
     request=CreateFileW(job_path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
     if(request==INVALID_HANDLE_VALUE||!read_all(request,&h,sizeof(h)))goto done;
-    if(h.magic!=JOB_MAGIC||h.version!=JOB_VERSION||h.level<-1||h.level>9||!h.rawBytes||
+    if(h.magic!=JOB_MAGIC||(h.version!=JOB_VERSION && h.version!=JOB_VERSION_RAW)||h.level<-1||h.level>9||!h.rawBytes||
         h.pathChars<2||h.pathChars>MAX_PATH_CHARS||h.shellBytes<44||h.shellBytes>MAX_SHELL||
         h.checksumBytes<76||h.checksumBytes>MAX_CHECKSUM)goto done;
     shell=HeapAlloc(GetProcessHeap(),0,h.shellBytes);rollup=HeapAlloc(GetProcessHeap(),0,h.checksumBytes);
@@ -179,7 +180,7 @@ static int process(const WCHAR* job_path)
     output=CreateFileW(temp,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
     if(output==INVALID_HANDLE_VALUE)goto done;
     temp_created=1;
-    if(!write_all(output,shell,body)||!compress_body(input,output,h.level,h.rawBytes,hash))goto done;
+    if(!write_all(output,shell,body)||!compress_body(input,output,h.level,h.rawBytes,h.version,hash))goto done;
     memcpy(rollup+h.checksumBytes-72,hash,32);
     if(!digest(rollup,h.checksumBytes,hash))goto done;
     memcpy(shell+h.shellBytes-32,hash,32);
@@ -200,11 +201,12 @@ done:
 
 static int signal_file(const WCHAR* session,const WCHAR* name)
 {
-    WCHAR path[MAX_PATH_CHARS];HANDLE f;
-    if(!add_suffix(path,session,name))return 0;
-    f=CreateFileW(path,GENERIC_WRITE,FILE_SHARE_READ,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
+    WCHAR path[MAX_PATH_CHARS],temp[MAX_PATH_CHARS];HANDLE f;
+    if(!add_suffix(path,session,name)||!add_suffix(temp,path,L".tmp"))return 0;
+    f=CreateFileW(temp,GENERIC_WRITE,FILE_SHARE_READ,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
     if(f==INVALID_HANDLE_VALUE)return 0;
-    CloseHandle(f);return 1;
+    {const uint32_t version=JOB_VERSION;int ok=write_all(f,&version,4);CloseHandle(f);
+     return ok && MoveFileExW(temp,path,MOVEFILE_WRITE_THROUGH);}
 }
 static int next_job(const WCHAR* session,WCHAR* path)
 {
