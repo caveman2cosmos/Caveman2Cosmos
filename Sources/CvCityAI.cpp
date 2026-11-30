@@ -14415,6 +14415,7 @@ int CvCityAI::getBuildingCommerceValue(BuildingTypes eBuilding, int iI, int* aiF
 
 	//	For research if this is a significant boost to our total (civ wide) then give it significant
 	//	extra weight
+	int64_t iScaledResult = iResult;
 	if (iI == COMMERCE_RESEARCH)
 	{
 		int iPlayerTotal = GET_PLAYER(getOwner()).getCommerceRate(COMMERCE_RESEARCH);
@@ -14426,15 +14427,16 @@ int CvCityAI::getBuildingCommerceValue(BuildingTypes eBuilding, int iI, int* aiF
 		// iResult should be approx 8*<research gain> so
 		// we are adding a multiplier based on the proportion of the total
 		// doubling our total will multiply by 9 (+= 8*)
-		iResult += iResult * iResult / iPlayerTotal;
+		// Widen before squaring: late-game scores can exceed the 32-bit range.
+		iScaledResult += static_cast<int64_t>(iResult) * iResult / iPlayerTotal;
 	}
-	if (iResult > 0)
+	if (iScaledResult > 0)
 	{
-		return std::max(1, iResult / 100);
+		return static_cast<int>(std::min<int64_t>(MAX_INT, std::max<int64_t>(1, iScaledResult / 100)));
 	}
-	if (iResult < 0)
+	if (iScaledResult < 0)
 	{
-		return std::min(-1, iResult / 100);
+		return static_cast<int>(std::min<int64_t>(-1, iScaledResult / 100));
 	}
 	return 0;
 }
