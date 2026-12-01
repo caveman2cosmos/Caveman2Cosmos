@@ -213,6 +213,52 @@ python::tuple CyMap::getViewportMinimapView() const
 		hasCamera ? camera->getX() : -1, hasCamera ? camera->getY() : -1);
 }
 
+python::tuple CyMap::getMinimapCameraBounds() const
+{
+	// Scene picking must run in gameUpdate, outside the EXE's GUI projection.
+	const CvViewport* const viewport = GC.getCurrentViewport();
+	HWND window;
+	RECT client;
+	if (m_pMap != &GC.getMap() || !m_pMap->plotsInitialized()
+		|| !GC.getGame().isFinalInitialized() || isMidSwitch()
+		|| !viewport || viewport->hasPendingAction() || viewport->getTransformType() != VIEWPORT_TRANSFORM_TYPE_WINDOW
+		|| !viewportClientWindow(window, client) || client.right < 5 || client.bottom < 5)
+	{
+		return python::tuple();
+	}
+	const CvPlot* const camera = gDLL->getInterfaceIFace()->getLookAtPlot();
+	if (!camera || !camera->isInViewport()) return python::tuple();
+	float periodX, periodY;
+	gDLL->getEngineIFace()->GetLandscapeGameDimensions(periodX, periodY);
+	if (periodX <= 0 || periodY <= 0) return python::tuple();
+	const float cellX = periodX / viewport->getGridWidth();
+	const float cellY = periodY / viewport->getGridHeight();
+	const float anchorX = camera->getX() + 0.5f, anchorY = camera->getY() + 0.5f;
+	float left = FLT_MAX, bottom = FLT_MAX, right = -FLT_MAX, top = -FLT_MAX;
+	int hits = 0;
+	for (int row = 0; row < 5; ++row)
+	{
+		for (int col = 0; col < 5; ++col)
+		{
+			NiPoint3 point;
+			const CvPlot* const plot = gDLL->getEngineIFace()->pickPlot(
+				col * (client.right - 1) / 4, row * (client.bottom - 1) / 4, point);
+			if (!plot || !plot->isInViewport()) continue;
+			const float sceneX = (point.x + periodX * 0.5f) / cellX;
+			const float sceneY = (point.y + periodY * 0.5f) / cellY;
+			float x = plot->getX() + sceneX - std::floor(sceneX);
+			float y = plot->getY() + sceneY - std::floor(sceneY);
+			if (m_pMap->isWrapX()) x -= std::floor((x - anchorX) / m_pMap->getGridWidth() + 0.5f) * m_pMap->getGridWidth();
+			if (m_pMap->isWrapY()) y -= std::floor((y - anchorY) / m_pMap->getGridHeight() + 0.5f) * m_pMap->getGridHeight();
+			left = std::min(left, x); right = std::max(right, x);
+			bottom = std::min(bottom, y); top = std::max(top, y);
+			++hits;
+		}
+	}
+	if (hits < 4 || left >= right || bottom >= top) return python::tuple();
+	return python::make_tuple(left, bottom, right, top);
+}
+
 void CyMap::resetViewportMinimap()
 {
 	for (int i = 0; i < NUM_MAPS; ++i)

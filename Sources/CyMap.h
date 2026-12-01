@@ -42,6 +42,7 @@ public:
 	bool navigateFromMinimap(int x, int y);
 	bool hasPendingMinimapNavigation() const;
 	python::tuple getViewportMinimapView() const;
+	python::tuple getMinimapCameraBounds() const;
 	python::str getViewportMinimapColors(int team) const;
 	static void resetViewportMinimap();
 	void setViewportActionState(ViewportDeferredActionState newState);

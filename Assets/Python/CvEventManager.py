@@ -2828,6 +2828,8 @@ class CvEventManager:
 
 	def onGameUpdate(self, argsList):
 		# Called on each game turn slice.
+		import CvScreensInterface
+		CvScreensInterface.mainInterface.viewportMinimap.sampleCamera()
 		# OOS Logger
 		if self.bNetworkMP and CyInterface().isOOSVisible():
 			# Flip the flag before attempting the log write so a failure inside writeLog()

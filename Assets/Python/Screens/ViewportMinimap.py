@@ -2,6 +2,7 @@
 
 import struct
 import time
+import math
 
 from CvPythonExtensions import CyArtFileMgr, CyEngine, CyGlobalContext, CyInterface, HitTestTypes, WidgetTypes
 
@@ -42,6 +43,32 @@ def projectPlot(rect, width, height, x, y):
 
 
 
+def cameraRectangles(rect, width, height, bounds, wrapX, wrapY):
+	if bounds is None:
+		return []
+	def ranges(lo, hi, size, wraps):
+		if not wraps:
+			lo, hi = max(0.0, lo), min(float(size), hi)
+			if lo >= hi: return []
+			return [(lo, hi)]
+		span = hi - lo
+		if span <= 0: return []
+		if span >= size: return [(0, size)]
+		lo %= size
+		if lo + span > size: return [(lo, size), (0, lo + span - size)]
+		return [(lo, lo + span)]
+	left, top, drawWidth, drawHeight = rect
+	result = []
+	for x0, x1 in ranges(bounds[0], bounds[2], width, wrapX):
+		for y0, y1 in ranges(bounds[1], bounds[3], height, wrapY):
+			a = min(drawWidth - 1, int(math.floor(x0 * drawWidth / width)))
+			b = min(drawHeight - 1, int(math.floor((height - y1) * drawHeight / height)))
+			c = max(a, min(drawWidth - 1, int(math.ceil(x1 * drawWidth / width)) - 1))
+			d = max(b, min(drawHeight - 1, int(math.ceil((height - y0) * drawHeight / height)) - 1))
+			result.append((left + a, top + b, left + c, top + d))
+	return result
+
+
 class ViewportMinimap:
 	def __init__(self):
 		self.gc = CyGlobalContext()
@@ -55,16 +82,22 @@ class ViewportMinimap:
 		self.outline = None
 		self.camera = None
 		self.lineCount = 0
+		self.edgeCount = 0
 		self.pending = None
 		self.refreshAt = 0.0
 		self.refreshOutlineAt = 0.0
 
+		self.cameraBounds = None
+		self.cameraStamp = None
+		self.sampleCameraAt = 0.0
 
 	def configure(self, screen, frame):
 		if self.rect:
 			for name in (CLICK, OUTLINE, MAP, BACKGROUND):
 				screen.deleteWidget(name)
 		self.rect = self.context = self.pending = None
+		self.cameraBounds = self.cameraStamp = None
+		self.sampleCameraAt = 0.0
 		self.refreshAt = 0.0
 		self.frame = frame
 		self.visible = False
@@ -81,6 +114,7 @@ class ViewportMinimap:
 		self.rows = {}
 		self.waterShades = {}
 		self.lineCount = 0
+		self.edgeCount = 0
 		self.refreshOutlineAt = 0.0
 		x, y, width, height = rect
 		art = CyArtFileMgr()
@@ -209,23 +243,72 @@ class ViewportMinimap:
 			self.waterShades[y] = shades
 
 
+	def sampleCamera(self):
+		if not self.visible or self.context is None:
+			return
+		now = time.clock()
+		if now < self.sampleCameraAt:
+			return
+		self.sampleCameraAt = now + 0.1
+		game = self.gc.getGame()
+		if (game.getCurrentMap(), game.getActiveTeam()) != self.context[:2]:
+			self.cameraBounds = self.cameraStamp = None
+			return
+		world = self.gc.getMapByIndex(self.context[0])
+		self.cameraBounds = None
+		if hasattr(world, "getMinimapCameraBounds"):
+			bounds = tuple(world.getMinimapCameraBounds())
+			if len(bounds) == 4:
+				self.cameraBounds = bounds
+		self.cameraStamp = tuple(world.getViewportMinimapView()[:4])
+
 	def drawOutline(self, screen, world, width, height):
 		x, y, spanX, spanY, cameraX, cameraY = world.getViewportMinimapView()
+		bounds = self.cameraBounds
+		if self.cameraStamp != (x, y, spanX, spanY):
+			bounds = None
 		self.drawCamera(screen, width, height, cameraX, cameraY)
-		if self.outline == self.pending:
+		drawWidth, drawHeight = self.rect[2:]
+		raster = (0, 0, drawWidth, drawHeight)
+		outline = (bounds, self.pending)
+		if self.outline == outline:
 			return
-		self.outline = self.pending
+		self.outline = outline
 		for i in xrange(self.lineCount):
 			screen.removeLineGFC(OUTLINE, "ViewportMinimapOutlineLine%d" % i)
-		self.lineCount = 0
+		for i in xrange(self.edgeCount):
+			screen.deleteWidget("ViewportMinimapOutlineEdge%d" % i)
+		self.edgeCount = 0
+		lines = []
+		left, top = self.rect[:2]
+		white = self.gc.getInfoTypeForString("COLOR_WHITE")
+		for x0, y0, x1, y1 in cameraRectangles(self.rect, width, height, bounds, world.isWrapX(), world.isWrapY()):
+			x0, y0, x1, y1 = x0 - left, y0 - top, x1 - left, y1 - top
+			lines.extend([(x0, y0, x1, y0, white), (x1, y0, x1, y1, white),
+				(x1, y1, x0, y1, white), (x0, y1, x0, y0, white)])
+			# Line palette alpha is ignored by the EXE; a translucent DDS gives
+			# the white core a softer inner edge without enlarging the footprint.
+			if x1 - x0 >= 3 and y1 - y0 >= 3:
+				edges = [(x0 + 1, y0 + 1, x1 - x0 - 1, 1),
+					(x0 + 1, y1 - 1, x1 - x0 - 1, 1)]
+				if y1 - y0 >= 4:
+					edges.extend([(x0 + 1, y0 + 2, 1, y1 - y0 - 3),
+						(x1 - 1, y0 + 2, 1, y1 - y0 - 3)])
+				for edgeX, edgeY, edgeWidth, edgeHeight in edges:
+					name = "ViewportMinimapOutlineEdge%d" % self.edgeCount
+					screen.addDDSGFCAt(name, OUTLINE, "Art/Interface/ViewportMinimap/CameraEdge.dds",
+						edgeX, edgeY, edgeWidth, edgeHeight, WidgetTypes.WIDGET_GENERAL, -1, -1, False)
+					screen.setHitTest(name, HitTestTypes.HITTEST_NOHIT)
+					self.edgeCount += 1
+
 		if self.pending:
-			drawWidth, drawHeight = self.rect[2:]
-			x, y = projectPlot((0, 0, drawWidth, drawHeight), width, height, self.pending[0], self.pending[1])
-			color = self.gc.getInfoTypeForString("COLOR_YELLOW")
-			for i, line in enumerate([(max(0, x - 3), y, min(drawWidth - 1, x + 3), y),
-				(x, max(0, y - 3), x, min(drawHeight - 1, y + 3))]):
-				screen.addLineGFC(OUTLINE, "ViewportMinimapOutlineLine%d" % i, line[0], line[1], line[2], line[3], color)
-			self.lineCount = 2
+			x, y = projectPlot(raster, width, height, self.pending[0], self.pending[1])
+			yellow = self.gc.getInfoTypeForString("COLOR_YELLOW")
+			lines.extend([(max(0, x - 3), y, min(drawWidth - 1, x + 3), y, yellow),
+				(x, max(0, y - 3), x, min(drawHeight - 1, y + 3), yellow)])
+		for i, (x0, y0, x1, y1, color) in enumerate(lines):
+			screen.addLineGFC(OUTLINE, "ViewportMinimapOutlineLine%d" % i, x0, y0, x1, y1, color)
+		self.lineCount = len(lines)
 
 	def drawCamera(self, screen, width, height, x, y):
 		drawWidth, drawHeight = self.rect[2:]
