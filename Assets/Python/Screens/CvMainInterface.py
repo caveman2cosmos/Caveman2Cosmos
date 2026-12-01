@@ -51,7 +51,6 @@ class CvMainInterface:
 		import InputData
 		self.InputData = InputData.instance
 		self.viewportMinimap = ViewportMinimap.ViewportMinimap()
-		self.stockMinimapSuppressed = False
 
 		self.bInitialize = True
 		self.bSetStartZoom = True
@@ -1441,7 +1440,6 @@ class CvMainInterface:
 	# Update the miscellaneous buttons
 	def updateMiscButtons(self, screen):
 		print "updateMiscButtons"
-		screen.updateMinimapVisibility()
 		self.updateViewportMinimap(screen, True)
 		CyPlayerAct = self.CyPlayer
 
@@ -6166,26 +6164,24 @@ class CvMainInterface:
 
 	def initMinimap(self):
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
-		screen.initMinimap(self.xMinimap, self.xRes - 3, self.yMinimap, self.yRes - 3, -0.1)
+		# The viewport overlay owns its controls, raster and map navigation.
+		# Creating the EXE minimap underneath it introduces a second widget lifecycle.
+		if not GC.getMap().viewportsEnabled():
+			screen.initMinimap(self.xMinimap, self.xRes - 3, self.yMinimap, self.yRes - 3, -0.1)
 		self.updateViewportMinimap(screen, True)
 
 	def updateViewportMinimap(self, screen, refreshStock=False):
-		show = (CyIF.getShowInterface() in (InterfaceVisibility.INTERFACE_SHOW, InterfaceVisibility.INTERFACE_MINIMAP_ONLY)
-			and not CyIF.isCityScreenUp() and not ENGINE.isGlobeviewUp())
-		self.viewportMinimap.update(screen, show)
-		suppress = self.viewportMinimap.visible
-		if (refreshStock and suppress) or suppress != self.stockMinimapSuppressed:
-			screen.setMinimapNoRender(suppress)
-			nativeMinimap = "_FXS_Screen_Bogus_Minimap_Name"
-			if suppress:
-				# The engine registers a GFC control for its native minimap.
-				screen.setHitTest(nativeMinimap, HitTestTypes.HITTEST_NOHIT)
-				screen.moveToBack(nativeMinimap)
-				screen.hide(nativeMinimap)
-			else:
-				screen.show(nativeMinimap)
-				screen.updateMinimapVisibility()
-			self.stockMinimapSuppressed = suppress
+		# Scene setup can pump HUD callbacks before native controls are ready.
+		if GC.getMap().isMidSwitch():
+			return
+		if GC.getMap().viewportsEnabled():
+			show = (CyIF.getShowInterface() in (InterfaceVisibility.INTERFACE_SHOW, InterfaceVisibility.INTERFACE_MINIMAP_ONLY)
+				and not CyIF.isCityScreenUp() and not ENGINE.isGlobeviewUp())
+			self.viewportMinimap.update(screen, show)
+			return
+		self.viewportMinimap.hide(screen)
+		if refreshStock:
+			screen.updateMinimapVisibility()
 
 # # # # # # #
 # Pop-Up Callbacks
