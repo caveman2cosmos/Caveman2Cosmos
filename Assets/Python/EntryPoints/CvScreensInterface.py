@@ -50,6 +50,7 @@ def reinitMainInterface():
 	print "reinitMainInterface"
 	global mainInterface
 	mainInterface = CvMainInterface.CvMainInterface()
+	screenMap[MAIN_INTERFACE] = mainInterface
 	mainInterface.interfaceScreen()
 
 def initMinimap():

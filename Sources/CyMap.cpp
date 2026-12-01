@@ -3,6 +3,10 @@
 
 #include "CvGameCoreDLL.h"
 #include "CvArea.h"
+#include "CvPlayerAI.h"
+#include "CvInfos.h"
+#include "CvDLLInterfaceIFaceBase.h"
+#include "CvCity.h"
 #include "CvViewport.h"
 #include "CvGameAI.h"
 #include "CvDLLEngineIFaceBase.h"
@@ -16,6 +20,51 @@
 #include "CyMap.h"
 #include "CyPlot.h"
 #include "CyUnit.h"
+
+namespace
+{
+	struct MinimapMemory
+	{
+		MinimapMemory() : team(NO_TEAM) {}
+		TeamTypes team;
+		std::vector<uint16_t> colors;
+	};
+
+	// Retain at most one viewer's last-known terrain/cities per map. A team
+	// change discards that map's raster so hotseat viewers never share it.
+	MinimapMemory minimapMemory[NUM_MAPS];
+	const uint16_t unknownMinimapColor = 0xffff;
+	// The viewport raster dims these water pixels in place, preserving their hue.
+	const uint16_t minimapWaterFogMask = 0x8000;
+
+	int minimapFogColor(int ownerColor, int cityColor, int fogCityColor)
+	{
+		const NiColorA& owner = GC.getColorInfo(static_cast<ColorTypes>(ownerColor)).getColor();
+		int closest = ownerColor;
+		float closestDistance = FLT_MAX;
+		// Lines require existing palette IDs. Choose a uniform dim owner color
+		// without using black (unexplored space) or the city marker IDs.
+		for (int i = 0; i < GC.getNumColorInfos(); ++i)
+		{
+			const NiColorA& candidate = GC.getColorInfo(static_cast<ColorTypes>(i)).getColor();
+			if (i == cityColor || i == fogCityColor || candidate.a < 1.0f
+				|| (candidate.r == 0.0f && candidate.g == 0.0f && candidate.b == 0.0f))
+			{
+				continue;
+			}
+			const float r = candidate.r - owner.r * 0.6f;
+			const float g = candidate.g - owner.g * 0.6f;
+			const float b = candidate.b - owner.b * 0.6f;
+			const float distance = r * r + g * g + b * b;
+			if (distance < closestDistance)
+			{
+				closest = i;
+				closestDistance = distance;
+			}
+		}
+		return closest;
+	}
+}
 
 //
 // Python wrapper class for CvMap
@@ -141,6 +190,155 @@ int	CyMap::getViewportYFromMapY(int iY)
 bool CyMap::isInViewport(int iX, int iY)
 {
 	return GC.getCurrentViewport()->isInViewport(iX, iY);
+}
+
+bool CyMap::navigateFromMinimap(int x, int y)
+{
+	return m_pMap == &GC.getMap() && GC.getCurrentViewport()->navigateFromMinimap(x, y);
+}
+
+bool CyMap::hasPendingMinimapNavigation() const
+{
+	return m_pMap == &GC.getMap() && GC.getCurrentViewport()->hasPendingMinimapNavigation();
+}
+
+python::tuple CyMap::getViewportMinimapView() const
+{
+	const CvViewport* const viewport = GC.getCurrentViewport();
+	int x, y;
+	viewport->getMapOffset(x, y);
+	const CvPlot* const camera = gDLL->getInterfaceIFace()->getLookAtPlot();
+	const bool hasCamera = camera && viewport->isInViewport(camera->getX(), camera->getY());
+	return python::make_tuple(x, y, viewport->getGridWidth(), viewport->getGridHeight(),
+		hasCamera ? camera->getX() : -1, hasCamera ? camera->getY() : -1);
+}
+
+void CyMap::resetViewportMinimap()
+{
+	for (int i = 0; i < NUM_MAPS; ++i)
+	{
+		minimapMemory[i].team = NO_TEAM;
+		std::vector<uint16_t>().swap(minimapMemory[i].colors);
+	}
+}
+
+python::str CyMap::getViewportMinimapColors(int team) const
+{
+	if (team < 0 || team != GC.getGame().getActiveTeam() || m_pMap != &GC.getMap()
+		|| !m_pMap->plotsInitialized() || m_pMap->getType() == NO_MAP
+		|| GC.getNumColorInfos() >= minimapWaterFogMask)
+	{
+		return python::str();
+	}
+
+	const TeamTypes activeTeam = static_cast<TeamTypes>(team);
+	const int black = GC.getInfoTypeForString("COLOR_BLACK");
+	const int cityColor = GC.getInfoTypeForString("COLOR_WHITE");
+	const int fogCityColor = GC.getInfoTypeForString("COLOR_LIGHT_GREY");
+	const int land = GC.getInfoTypeForString("COLOR_PLAYER_DARK_GREEN");
+	const int fogLand = GC.getInfoTypeForString("COLOR_PLAYER_DARK_DARK_GREEN");
+	const int highland = GC.getInfoTypeForString("COLOR_PLAYER_LIGHT_BROWN");
+	const int fogHighland = GC.getInfoTypeForString("COLOR_CITY_BROWN");
+	const int coast = GC.getInfoTypeForString("COLOR_STEELBLUE_4");
+	const int fogCoast = coast;
+	const int ocean = GC.getInfoTypeForString("COLOR_CITY_BLUE");
+	const int fogOcean = ocean;
+	// Space maps use land plots for empty space as well as for planetary surfaces.
+	const char* const spaceBackgroundTypes[] = {
+		"TERRAIN_NONE", "TERRAIN_ORBIT", "TERRAIN_CISLUNAR_SPACE", "TERRAIN_INNER_SOLAR_SYSTEM",
+		"TERRAIN_OUTER_SOLAR_SYSTEM", "TERRAIN_TRANSNEPTUNIAN_SPACE", "TERRAIN_TRANSTELLAR_SPACE",
+		"TERRAIN_ORION_ARM", "TERRAIN_MILKY_WAY", "TERRAIN_LOCAL_GROUP", "TERRAIN_VIRGO_SUPERCLUSTER",
+		"TERRAIN_OBSERVABLE_UNIVERSE", "TERRAIN_INTERGALACTIC_VOID", "TERRAIN_DISTANT_COSMOS", "TERRAIN_HYPERSPACE"
+	};
+	std::vector<bool> spaceBackground(GC.getNumTerrainInfos(), false);
+	foreach_(const char* type, spaceBackgroundTypes)
+	{
+		const int terrain = GC.getInfoTypeForString(type, true);
+		if (terrain >= 0 && terrain < GC.getNumTerrainInfos())
+		{
+			spaceBackground[terrain] = true;
+		}
+	}
+	const int count = m_pMap->numPlots();
+	MinimapMemory& memory = minimapMemory[m_pMap->getType()];
+	if (memory.team != activeTeam || memory.colors.size() != static_cast<size_t>(count))
+	{
+		memory.team = activeTeam;
+		memory.colors.assign(count, unknownMinimapColor);
+	}
+	int playerColors[MAX_PLAYERS];
+	int playerFogColors[MAX_PLAYERS];
+	std::fill_n(playerColors, MAX_PLAYERS, -1);
+	std::fill_n(playerFogColors, MAX_PLAYERS, -1);
+	std::string pixels(count * 2, '\0');
+	for (int index = 0; index < count; ++index)
+	{
+		const CvPlot& plot = *m_pMap->plotByIndex(index);
+		int color = black;
+		uint16_t& known = memory.colors[index];
+		if (!plot.isRevealed(activeTeam, false))
+		{
+			known = unknownMinimapColor;
+		}
+		else
+		{
+			const bool visible = plot.isVisible(activeTeam, false);
+			if (visible || known == unknownMinimapColor)
+			{
+				int fogColor;
+				const CvCity* city = plot.getPlotCity();
+				const PlayerTypes owner = plot.getRevealedOwner(activeTeam, false);
+				const TerrainTypes terrain = plot.getTerrainType();
+				if (city && city->isRevealed(activeTeam, false))
+				{
+					color = cityColor;
+					fogColor = fogCityColor;
+				}
+				else if (plot.isWater())
+				{
+					const bool shallow = terrain != NO_TERRAIN && GC.getTerrainInfo(terrain).getDistanceToLand() <= 2;
+					color = shallow ? coast : ocean;
+					fogColor = shallow ? fogCoast : fogOcean;
+				}
+				else
+				{
+					const bool raised = plot.isHills() || plot.isPeak();
+					const bool emptySpace = terrain != NO_TERRAIN && spaceBackground[terrain];
+					color = emptySpace ? black : (raised ? highland : land);
+					fogColor = emptySpace ? black : (raised ? fogHighland : fogLand);
+					if (owner >= 0 && owner < MAX_PLAYERS)
+					{
+						int& ownerColor = playerColors[owner];
+						if (ownerColor < 0)
+						{
+							const PlayerColorTypes playerColor = GET_PLAYER(owner).getPlayerColor();
+							if (playerColor != NO_PLAYERCOLOR)
+							{
+								ownerColor = GC.getPlayerColorInfo(playerColor).getColorTypePrimary();
+								if (ownerColor >= 0)
+								{
+									playerFogColors[owner] = minimapFogColor(ownerColor, cityColor, fogCityColor);
+								}
+							}
+						}
+						if (ownerColor >= 0)
+						{
+							color = ownerColor;
+							fogColor = playerFogColors[owner];
+						}
+					}
+				}
+				known = static_cast<uint16_t>(fogColor);
+			}
+			if (!visible)
+			{
+				color = known;
+			}
+		}
+		pixels[index * 2] = static_cast<char>(color & 0xff);
+		pixels[index * 2 + 1] = static_cast<char>((color >> 8) & 0xff);
+	}
+	return python::str(pixels.data(), pixels.size());
 }
 
 void CyMap::setViewportActionState(ViewportDeferredActionState newState)

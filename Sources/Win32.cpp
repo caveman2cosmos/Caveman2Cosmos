@@ -75,7 +75,7 @@ void Win32::update_hooks()
 HWND Win32::getToplevelWindow()
 {
 	EnumWindowsCallbackArgs args(::GetCurrentProcessId());
-	if (::EnumWindows(&EnumWindowsCallback, (LPARAM)&args) == FALSE)
+	if (::EnumWindows(&EnumWindowsCallback, (LPARAM)&args) == FALSE || args.handles.empty())
 	{
 		return NULL;
 	}
@@ -99,6 +99,24 @@ POINT Win32::getCursorPos()
 	::GetCursorPos(&p);
 	::ScreenToClient(getToplevelWindow(), &p);
 	return p;
+}
+
+POINT Win32::getCursorPosInRenderArea(int width, int height)
+{
+	const HWND window = getToplevelWindow();
+	POINT cursor;
+	RECT client;
+	if (!window || width <= 0 || height <= 0 || !::GetCursorPos(&cursor)
+		|| !::ScreenToClient(window, &cursor) || !::GetClientRect(window, &client)
+		|| client.right <= 0 || client.bottom <= 0 || !::PtInRect(&client, cursor))
+	{
+		const POINT invalid = { -1, -1 };
+		return invalid;
+	}
+	// The back buffer can be stretched to a different client area in windowed mode.
+	cursor.x = static_cast<LONG>(static_cast<long long>(cursor.x) * width / client.right);
+	cursor.y = static_cast<LONG>(static_cast<long long>(cursor.y) * height / client.bottom);
+	return cursor;
 }
 
 bool Win32::isLMB()
@@ -165,6 +183,8 @@ void Win32::pythonPublish()
 
 		.def("getCursorPos", &Win32::getCursorPos)
 		.staticmethod("getCursorPos")
+		.def("getCursorPosInRenderArea", &Win32::getCursorPosInRenderArea)
+		.staticmethod("getCursorPosInRenderArea")
 		.def("screenToClient", &Win32::screenToClient)
 		.staticmethod("screenToClient")
 

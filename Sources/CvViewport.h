@@ -83,6 +83,10 @@ public:
 	void setOffsetToShow(int iX, int iY);	//	Make this the centre or near as appropiate
 	void resizeForMap();
 	void bringIntoView(int iX, int iY, const CvUnit* pSelectionUnit = NULL, bool bForceCenter = false, bool bDisplayCityScreen = false, bool bSelectCity = false, bool bAddSelectedCity = false);
+	bool navigateFromMinimap(int x, int y);
+	bool hasPendingMinimapNavigation() const { return m_minimapNavigation || m_pendingMinimapX >= 0; }
+	bool isMinimapBrowsing() const { return m_minimapBrowsing; }
+	void stopMinimapBrowsing() { m_minimapBrowsing = false; }
 	void centerOnSelection();
 	void panLeft();
 	void panRight();
@@ -385,6 +389,9 @@ private:
 	ViewportDeferredActionState		m_state;
 	IDInfo							m_preservedHeadSelectedUnitId;
 	CvPlot* m_pLookatPlot;
+	bool m_minimapNavigation;
+	bool m_minimapBrowsing;
+	int m_pendingMinimapX, m_pendingMinimapY;
 	bool							m_inhibitSelection;
 	bool							m_bDisplayCityScreen;
 	bool							m_bSelectCity;
