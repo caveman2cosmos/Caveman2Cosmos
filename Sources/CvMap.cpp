@@ -1408,7 +1408,8 @@ void CvMap::beforeSwitch()
 	}
 #endif // THE_GREAT_WALL
 
-	gDLL->getEngineIFace()->setResourceLayer(false);
+	// The native call also disables unit indicators; leave their layer intact.
+	if (GC.getResourceLayer()) gDLL->getEngineIFace()->setResourceLayer(false);
 
 	for (int i = 0; i < MAX_PLAYERS; i++)
 	{
@@ -1548,7 +1549,8 @@ void CvMap::afterSwitch()
 	}
 #endif // THE_GREAT_WALL
 
-	gDLL->getEngineIFace()->setResourceLayer(GC.getResourceLayer());
+	if (GC.getResourceLayer()) gDLL->getEngineIFace()->setResourceLayer(true);
+	gDLL->getInterfaceIFace()->setDirty(GlobeLayer_DIRTY_BIT, true);
 
 	getCurrentViewport()->setActionState(VIEWPORT_ACTION_STATE_AFTER_SWITCH);
 

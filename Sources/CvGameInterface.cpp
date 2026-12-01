@@ -1920,6 +1920,9 @@ void CvGame::doControl(ControlTypes eControl)
 		}
 		case CONTROL_UNIT_ICONS:
 		{
+			// Resources and units share an exclusive native layer. Keep our saved
+			// resource flag in sync before a later viewport rebuild restores it.
+			if (GC.getResourceLayer()) GC.setResourceLayer(false);
 			gDLL->getEngineIFace()->toggleUnitLayer();
 			break;
 		}
