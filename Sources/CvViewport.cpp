@@ -14,6 +14,78 @@
 #include "CvPython.h"
 #include "CvUnit.h"
 #include "CvViewport.h"
+#include "CvPlayerAI.h"
+#include "ViewportUnitIndicatorGuard.h"
+
+namespace
+{
+	struct BrowsingSelection
+	{
+		const CvViewport* viewport;
+		int turn;
+		std::vector<IDInfo> units;
+		BrowsingSelection() : viewport(NULL), turn(-1) {}
+	} browsingSelection;
+
+	bool installViewportIndicatorGuard()
+	{
+#if defined(_M_IX86)
+		BYTE* const image = reinterpret_cast<BYTE*>(GetModuleHandleA(NULL));
+		const IMAGE_DOS_HEADER* const dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(image);
+		if (!image || dos->e_magic != IMAGE_DOS_SIGNATURE) return false;
+		const IMAGE_NT_HEADERS32* const nt = reinterpret_cast<const IMAGE_NT_HEADERS32*>(image + dos->e_lfanew);
+		if (nt->Signature != IMAGE_NT_SIGNATURE || nt->OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR32_MAGIC) return false;
+		const IMAGE_SECTION_HEADER* const sections = IMAGE_FIRST_SECTION(nt);
+		BYTE* function = NULL;
+		for (unsigned int i=0;i<nt->FileHeader.NumberOfSections;++i)
+		{
+			if (!(sections[i].Characteristics & IMAGE_SCN_MEM_EXECUTE)) continue;
+			const unsigned int start = sections[i].VirtualAddress;
+			const unsigned int size = sections[i].Misc.VirtualSize;
+			if (start > nt->OptionalHeader.SizeOfImage || size > nt->OptionalHeader.SizeOfImage-start) return false;
+			for (unsigned int offset=0;offset+ViewportUnitIndicatorGuard::ExitOffset+4<=size;++offset)
+			{
+				BYTE* const candidate = image+start+offset;
+				if (!ViewportUnitIndicatorGuard::matches(candidate)) continue;
+				if (function) return false; // Never patch an ambiguous/unsupported executable.
+				function=candidate;
+			}
+		}
+		if (!function) return false;
+		BYTE* const stub = static_cast<BYTE*>(VirtualAlloc(NULL,64,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));
+		if (!stub) return false;
+		const ViewportUnitIndicatorGuard::Plan patch = ViewportUnitIndicatorGuard::plan(
+			reinterpret_cast<unsigned int>(function),reinterpret_cast<unsigned int>(stub));
+		memcpy(stub,&patch.code[0],patch.code.size());
+		DWORD previous;
+		if (!VirtualProtect(stub,patch.code.size(),PAGE_EXECUTE_READ,&previous)
+			|| !FlushInstructionCache(GetCurrentProcess(),stub,patch.code.size()))
+		{
+			VirtualFree(stub,0,MEM_RELEASE);return false;
+		}
+		BYTE* const site = function+ViewportUnitIndicatorGuard::HookOffset;
+		if (!VirtualProtect(site,patch.entry.size(),PAGE_EXECUTE_READWRITE,&previous))
+		{
+			VirtualFree(stub,0,MEM_RELEASE);return false;
+		}
+		memcpy(site,&patch.entry[0],patch.entry.size());
+		DWORD ignored;
+		VirtualProtect(site,patch.entry.size(),previous,&ignored);
+		FlushInstructionCache(GetCurrentProcess(),site,patch.entry.size());
+		// Process-lifetime trampoline contains only native x86 instructions and
+		// EXE addresses; it does not reference this DLL. No on-disk EXE change.
+		return true;
+#else
+		return false;
+#endif
+	}
+
+	bool viewportIndicatorGuardReady()
+	{
+		static const bool guarded = installViewportIndicatorGuard();
+		return guarded;
+	}
+}
 
 CvViewport::CvViewport(CvMap* pMap)
 	: m_pMap(pMap)
@@ -43,6 +115,7 @@ CvViewport::CvViewport(CvMap* pMap)
 
 CvViewport::~CvViewport()
 {
+	clearBrowsingSelection();
 }
 
 void CvViewport::setMapOffset(int iX, int iY)
@@ -79,6 +152,8 @@ void CvViewport::setOffsetToShow(int iX, int iY)	//	Make this the centre or near
 
 void CvViewport::resizeForMap()
 {
+	// Native indicators may visit selected unit handles without a loaded model.
+	viewportIndicatorGuardReady();
 	if (m_pMap->getGridWidth() > 0 && !GC.bugInitCalled())
 	{
 		//	Force-load the main interface BUG module so we can get at the viewport BUG settings
@@ -103,6 +178,7 @@ void CvViewport::resizeForMap()
 void CvViewport::bringIntoView(int iX, int iY, const CvUnit* pSelectionUnit, bool bForceCenter, bool bDisplayCityScreen, bool bSelectCity, bool bAddSelectedCity)
 {
 	m_minimapNavigation = false;
+	m_minimapSelectedCity.reset();
 	stopMinimapBrowsing();
 	m_pLookatPlot = m_pMap->plot(iX, iY);
 	//OutputDebugString(CvString::format("bringIntoView: x=%d, y=%d\n", iX, iY).c_str());
@@ -150,13 +226,119 @@ bool CvViewport::navigateFromMinimap(int x, int y)
 		gDLL->getInterfaceIFace()->lookAt(m_pMap->plot(x, y)->getPoint(), CAMERALOOKAT_NORMAL);
 		return true;
 	}
-	// Reuse the existing static viewport rebuild. Do not auto-select another
-	// unit while the player is explicitly browsing the clicked map location.
+	browseToPlot(x, y);
+	return true;
+}
+
+void CvViewport::clearBrowsingSelection()
+{
+	if (browsingSelection.viewport == this)
+	{
+		browsingSelection.viewport = NULL;
+		browsingSelection.units.clear();
+		browsingSelection.turn = -1;
+	}
+}
+
+void CvViewport::captureBrowsingSelection()
+{
+	CvDLLInterfaceIFaceBase* const ui = gDLL->getInterfaceIFace();
+	const CvUnit* const head = ui->getHeadSelectedUnit();
+	if (!head) return; // A previous transition may already have cleared the UI.
+	const CvGame& game = GC.getGame();
+	const PlayerTypes player = game.getActivePlayer();
+	if (player == NO_PLAYER || head->getOwner() != player || head->isDead()
+		|| !GET_PLAYER(player).isHumanPlayer() || !GET_PLAYER(player).isTurnActive()
+		|| game.getAIAutoPlay(player) > 0 || !head->plot()
+		|| m_pMap->plot(head->getX(), head->getY()) != head->plot())
+	{
+		clearBrowsingSelection();
+		return;
+	}
+	browsingSelection.viewport = this;
+	browsingSelection.turn = GC.getGame().getGameTurn();
+	browsingSelection.units.clear();
+	browsingSelection.units.push_back(head->getIDInfo());
+	for (CLLNode<IDInfo>* node = ui->headSelectionListNode(); node; node = ui->nextSelectionListNode(node))
+	{
+		const CvUnit* unit = ::getUnit(node->m_data);
+		if (unit && !unit->isDead() && unit->getOwner() == player
+			&& std::find(browsingSelection.units.begin(), browsingSelection.units.end(), node->m_data) == browsingSelection.units.end())
+		{
+			browsingSelection.units.push_back(node->m_data);
+		}
+	}
+}
+
+void CvViewport::restoreBrowsingSelection()
+{
+	if (browsingSelection.viewport != this || browsingSelection.units.empty()
+		|| m_inhibitSelection || m_state != VIEWPORT_ACTION_STATE_NONE)
+	{
+		return;
+	}
+	CvDLLInterfaceIFaceBase* const ui = gDLL->getInterfaceIFace();
+	const CvGame& game = GC.getGame();
+	const PlayerTypes player = game.getActivePlayer();
+	CvUnit* const head = ::getUnit(browsingSelection.units.front());
+	if (GC.getCurrentViewport() != this || player == NO_PLAYER || !head || head->isDead()
+		|| head->getOwner() != player || !GET_PLAYER(player).isHumanPlayer()
+		|| !GET_PLAYER(player).isTurnActive() || game.getAIAutoPlay(player) > 0
+		|| browsingSelection.turn != GC.getGame().getGameTurn() || ui->getHeadSelectedUnit() || ui->getHeadSelectedCity())
+	{
+		// Never revive a dead selection, another player's unit, or a selection
+		// superseded by a deliberate unit/city click during the transition.
+		clearBrowsingSelection();
+		return;
+	}
+	const std::vector<IDInfo> units = browsingSelection.units;
+	clearBrowsingSelection(); // Consume before callbacks into the native UI.
+	if (!CvUnit::isRealEntity(head->getEntity())) head->reloadEntity(true);
+	if (!CvUnit::isRealEntity(head->getEntity())) return;
+	const bool inhibited = m_inhibitSelection;
+	m_inhibitSelection = true;
+	ui->selectionListPreChange();
+	foreach_(const IDInfo& id, units)
+	{
+		CvUnit* unit = ::getUnit(id);
+		if (!unit || unit->isDead() || unit->getOwner() != player) continue;
+		if (!CvUnit::isRealEntity(unit->getEntity())) unit->reloadEntity(true);
+		if (CvUnit::isRealEntity(unit->getEntity()))
+		{
+			// Restore the exact UI list, not its whole gameplay group. Calling
+			// selectUnit would bring an offscreen source back into view.
+			ui->insertIntoSelectionList(unit, false, false, false, false, true);
+		}
+	}
+	ui->selectionListPostChange();
+	foreach_(const IDInfo& id, units)
+	{
+		CvUnit* unit = ::getUnit(id);
+		if (unit && CvUnit::isRealEntity(unit->getEntity()) && !isInViewport(unit->getX(), unit->getY()))
+		{
+			// Native selection can make its empty scene handle visible again.
+			// Keep offscreen selection graphics out of recycled render slots.
+			unit->setVisible(false);
+		}
+	}
+	m_inhibitSelection = inhibited;
+	m_minimapBrowsing = !isInViewport(head->getX(), head->getY());
+	ui->makeSelectionListDirty();
+	ui->setDirty(ColoredPlots_DIRTY_BIT, true);
+	ui->setDirty(HighlightPlot_DIRTY_BIT, true);
+}
+
+void CvViewport::browseToPlot(int x, int y)
+{
+	CvDLLInterfaceIFaceBase* const ui = gDLL->getInterfaceIFace();
+	captureBrowsingSelection();
+	const CvCity* selectedCity = ui->getHeadSelectedCity();
+	const IDInfo selectedCityId = selectedCity ? selectedCity->getIDInfo() : IDInfo();
 	m_preservedHeadSelectedUnitId.reset();
-	bringIntoView(x, y, NULL, true);
+	bringIntoView(x, y, ui->getHeadSelectedUnit(), true);
+	m_minimapSelectedCity = selectedCityId;
 	m_minimapNavigation = true;
 	m_minimapBrowsing = true;
-	return true;
 }
 
 void CvViewport::centerOnSelection()
@@ -260,6 +442,11 @@ void CvViewport::setupGraphical()
 
 void CvViewport::reset(CvMapInitData* pInitData)
 {
+	clearBrowsingSelection();
+	stopMinimapBrowsing();
+	m_minimapNavigation = false;
+	m_pendingMinimapX = m_pendingMinimapY = -1;
+	m_minimapSelectedCity.reset();
 	OutputDebugString("Reseting Viewport: Start\n");
 	m_pMap->reset(pInitData);
 	OutputDebugString("Reseting Viewport: End\n");
@@ -414,6 +601,13 @@ void CvViewport::processActionState()
 				gDLL->getInterfaceIFace()->selectUnit(pUnit, true, true);
 			}
 
+			if (m_minimapNavigation)
+			{
+				CvCity* city = ::getCity(m_minimapSelectedCity);
+				if (city && city->getOwner() == GC.getGame().getActivePlayer() && city->isInViewport())
+					gDLL->getInterfaceIFace()->addSelectedCity(city, false);
+			}
+
 			m_pMap->updateFlagSymbolsInternal(true);
 
 			//m_countdown = 20;
@@ -504,6 +698,7 @@ void CvViewport::processActionState()
 		setActionState(VIEWPORT_ACTION_STATE_NONE);
 		break;
 	}
+	restoreBrowsingSelection();
 }
 
 //	Transition to a new action state

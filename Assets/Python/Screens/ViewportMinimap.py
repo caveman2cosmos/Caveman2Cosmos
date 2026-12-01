@@ -90,6 +90,36 @@ class ViewportMinimap:
 		self.cameraBounds = None
 		self.cameraStamp = None
 		self.sampleCameraAt = 0.0
+		self.hiddenSelectionCursor = None
+
+	def updateSelectionCursor(self):
+		game = self.gc.getGame()
+		if not game.isFinalInitialized():
+			return
+		mapId = game.getCurrentMap()
+		hide = False
+		if mapId >= 0:
+			world = self.gc.getMapByIndex(mapId)
+			# Do not restore the old circle while its scene is being replaced.
+			if world.isMidSwitch() or world.hasPendingMinimapNavigation():
+				return
+			unit = CyInterface().getHeadSelectedUnit()
+			hide = (world.viewportsEnabled() and unit
+				and not world.isInViewport(unit.getX(), unit.getY()))
+		engine = CyEngine()
+		if hide:
+			if self.hiddenSelectionCursor is None:
+				self.hiddenSelectionCursor = engine.getSelectionCursorVisibility()
+			if engine.getSelectionCursorVisibility():
+				engine.setSelectionCursorVisibility(False)
+		elif self.hiddenSelectionCursor is not None:
+			# A native return-to-unit click may restore the visibility flag before
+			# the replacement scene has its selection circle. Force a visibility
+			# transition once on return, rather than relying on an already-true flag.
+			if self.hiddenSelectionCursor:
+				engine.setSelectionCursorVisibility(False)
+			engine.setSelectionCursorVisibility(self.hiddenSelectionCursor)
+			self.hiddenSelectionCursor = None
 
 	def configure(self, screen, frame):
 		if self.rect:

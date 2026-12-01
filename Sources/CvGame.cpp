@@ -2260,8 +2260,10 @@ void CvGame::update()
 	const CvPlayerAI& playerAct = GET_PLAYER(getActivePlayer());
 
 	CvViewport* const viewport = GC.getCurrentViewport();
-	if (viewport->isMinimapBrowsing()
-		&& (gDLL->getInterfaceIFace()->getHeadSelectedUnit() || gDLL->getInterfaceIFace()->getHeadSelectedCity()))
+	const CvUnit* const selectedUnit = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
+	if (viewport->isMinimapBrowsing() && !viewport->hasPendingMinimapNavigation()
+		&& (selectedUnit || gDLL->getInterfaceIFace()->getHeadSelectedCity())
+		&& (!selectedUnit || (selectedUnit->plot() && selectedUnit->plot()->isInViewport())))
 	{
 		viewport->stopMinimapBrowsing();
 	}
@@ -4611,6 +4613,7 @@ void CvGame::setActivePlayer(PlayerTypes eNewValue, bool bForceHotSeat)
 
 		if (GC.IsGraphicsInitialized())
 		{
+			GC.getCurrentViewport()->stopMinimapBrowsing();
 #ifdef ENABLE_FOGWAR_DECAY
 			GC.getMap().InitFogDecay(true);
 			if (GC.getGame().isModderGameOption(MODDERGAMEOPTION_FOGWAR_DECAY))

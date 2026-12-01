@@ -7,7 +7,7 @@ states=header[header.index('enum ViewportDeferredActionState'):header.index('//\
 process=function(source,'void CvViewport::processActionState()')
 idle=process[process.index('\tcase VIEWPORT_ACTION_STATE_NONE:'):process.index('\tcase VIEWPORT_ACTION_STATE_LAUNCH_MILITARY_ADVISOR:')]
 completion=process[process.index('\tcase VIEWPORT_ACTION_STATE_BRING_INTO_VIEW:'):process.index('\tcase VIEWPORT_ACTION_STATE_LOADING:')]
-actual='\n'.join(function(source,s) for s in ('void CvViewport::bringIntoView(', 'bool CvViewport::navigateFromMinimap('))
+actual='\n'.join(function(source,s) for s in ('void CvViewport::bringIntoView(', 'bool CvViewport::navigateFromMinimap(', 'void CvViewport::browseToPlot('))
 fixture=r'''
 #include <cassert>
 #include <cstdio>
@@ -16,7 +16,8 @@ STATES
 enum {VIEWPORT_MODE_INITIALIZED,VIEWPORT_MODE_UNINITIALIZED,VIEWPORT_TRANSFORM_TYPE_WINDOW,VIEWPORT_TRANSFORM_TYPE_SCALE,CAMERALOOKAT_NORMAL,CAMERALOOKAT_IMMEDIATE};
 struct IDInfo {int id;IDInfo(int value=-1):id(value){}void reset(){id=-1;}};
 struct Point {int x,y;Point(int a=0,int b=0):x(a),y(b){}};
-struct CvCity {};
+struct CvCity {IDInfo getIDInfo()const{return IDInfo();}int getOwner(){return 0;}bool isInViewport(){return false;}};
+CvCity*getCity(IDInfo){return NULL;}
 struct CvPlot {
  int x,y;int getX()const{return x;}int getY()const{return y;}
  bool isInViewport()const;Point getPoint()const{return Point(x,y);}
@@ -33,8 +34,9 @@ struct UI {
  CvUnit*getHeadSelectedUnit(){return selected;}CvCity*getHeadSelectedCity(){return city;}
  bool isCityScreenUp(){return cityScreen;}void lookAt(Point point,int){camera=point;}
  void selectUnit(CvUnit*u,bool,bool){selected=u;++selects;}
- void addSelectedCity(CvCity*){}void selectCity(CvCity*,bool){}
+ void addSelectedCity(CvCity*,bool=false){}void selectCity(CvCity*,bool){}
 } ui;
+typedef UI CvDLLInterfaceIFaceBase;
 struct Engine{bool globe=false;bool isGlobeviewUp(){return globe;}}engine;
 struct DLL{bool wb=false;UI*getInterfaceIFace(){return &ui;}Engine*getEngineIFace(){return &engine;}bool GetWorldBuilderMode(){return wb;}}dll,*gDLL=&dll;
 struct Map {
@@ -48,6 +50,7 @@ struct Map {
 } world;
 struct Game {
  int cycles=0,updates=0;
+ int getActivePlayer(){return 0;}
  void cycleSelectionGroups(bool,bool,bool,bool,bool){++cycles;}
  void updateSelectionListInternal(int,bool,bool,bool){++updates;}
 } game;
@@ -61,13 +64,14 @@ struct CvViewport {
  Map*m_pMap=&world;int m_mode=VIEWPORT_MODE_INITIALIZED,m_transformType=VIEWPORT_TRANSFORM_TYPE_WINDOW;
  int m_iXOffset=0,m_iYOffset=0,m_iXSize=32,m_iYSize=24;
  ViewportDeferredActionState m_state=VIEWPORT_ACTION_STATE_NONE;
- CvPlot*m_pLookatPlot=NULL;IDInfo m_preservedHeadSelectedUnitId;
+ CvPlot*m_pLookatPlot=NULL;IDInfo m_preservedHeadSelectedUnitId,m_minimapSelectedCity;
  bool m_minimapNavigation=false,m_minimapBrowsing=false,m_inhibitSelection=false;
  bool m_bDisplayCityScreen=false,m_bSelectCity=false,m_bAddSelectedCity=false;
  int m_pendingMinimapX=-1,m_pendingMinimapY=-1,rebuilds=0;
  bool hasPendingAction(){return m_state!=VIEWPORT_ACTION_STATE_NONE;}
  bool isInViewport(int x,int y,int border=0){return x>=m_iXOffset+border&&x<m_iXOffset+m_iXSize-border&&y>=m_iYOffset+border&&y<m_iYOffset+m_iYSize-border;}
  void stopMinimapBrowsing(){m_minimapBrowsing=false;}
+ void captureBrowsingSelection(){}void browseToPlot(int,int);
  void setActionState(ViewportDeferredActionState state){m_state=state;}
  void setMapOffset(int x,int y){m_iXOffset=x;m_iYOffset=y;}
  void beforeSwitch(){ui.clearSelectionList();ui.clearSelectedCities();++rebuilds;}

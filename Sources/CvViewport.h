@@ -375,6 +375,10 @@ public:
 
 
 private:
+	void captureBrowsingSelection();
+	void restoreBrowsingSelection();
+	void clearBrowsingSelection();
+	void browseToPlot(int x, int y);
 	void beforeSwitch();
 	void afterSwitch();
 
@@ -389,6 +393,7 @@ private:
 	ViewportDeferredActionState		m_state;
 	IDInfo							m_preservedHeadSelectedUnitId;
 	CvPlot* m_pLookatPlot;
+	IDInfo m_minimapSelectedCity;
 	bool m_minimapNavigation;
 	bool m_minimapBrowsing;
 	int m_pendingMinimapX, m_pendingMinimapY;
