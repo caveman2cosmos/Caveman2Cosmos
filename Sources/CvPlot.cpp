@@ -3948,6 +3948,24 @@ CvUnit* CvPlot::getFirstDefender(PlayerTypes eOwner, PlayerTypes eAttackingPlaye
 	return NULL;
 }
 
+static bool isTargetCityDefender(const CvUnit& unit, const CvPlot& city, PlayerTypes attacker)
+{
+	const TeamTypes attackerTeam = GET_PLAYER(attacker).getTeam();
+	const TeamTypes cityTeam = city.getTeam();
+	const TeamTypes unitTeam = unit.getTeam();
+	if (unitTeam == attackerTeam || unit.isDead() || unit.isDelayedDeath() || !unit.canDefend(&city))
+	{
+		return false;
+	}
+	// Include the target's own team even during preparation, including when
+	// the target itself is a barbarian city. Other NPCs are not its allies.
+	if (unitTeam == cityTeam)
+	{
+		return true;
+	}
+	return !unit.isNPC() && atWar(unitTeam, attackerTeam) && !unit.isEnemy(cityTeam, &city);
+}
+
 // returns a sum of the strength (adjusted by firepower) of all the units on a plot
 int CvPlot::AI_sumStrength(PlayerTypes eOwner, PlayerTypes eAttackingPlayer, DomainTypes eDomainType, StrengthFlags::flags flags /*= StrengthFlags::DefensiveBonuses*/, int iRange) const
 {
@@ -3958,6 +3976,8 @@ int CvPlot::AI_sumStrength(PlayerTypes eOwner, PlayerTypes eAttackingPlayer, Dom
 	const bool bTestPotentialEnemy = flags & StrengthFlags::TestPotentialEnemy;
 	const bool bDefensiveBonuses = flags & StrengthFlags::DefensiveBonuses;
 	const bool bCollatoral = flags & StrengthFlags::CollatoralDamage;
+	const bool bTargetCityDefenders = (flags & StrengthFlags::TargetCityDefenders)
+		&& getPlotCity() != NULL && eAttackingPlayer != NO_PLAYER;
 	FAssertMsg(!bTestPotentialEnemy || eAttackingPlayer != NO_PLAYER, "Need to specify the attacking player to filter by enemies");
 
 	int	strSum = 0;
@@ -3967,6 +3987,7 @@ int CvPlot::AI_sumStrength(PlayerTypes eOwner, PlayerTypes eAttackingPlayer, Dom
 		foreach_(const CvUnit* pLoopUnit, pLoopPlot->units())
 		{
 			if ((eOwner == NO_PLAYER || pLoopUnit->getOwner() == eOwner)
+				&& (!bTargetCityDefenders || isTargetCityDefender(*pLoopUnit, *this, eAttackingPlayer))
 				&& (eAttackingPlayer == NO_PLAYER || !pLoopUnit->isInvisible(GET_PLAYER(eAttackingPlayer).getTeam(), false))
 				&& (!bTestAtWar || eAttackingPlayer == NO_PLAYER || atWar(GET_PLAYER(eAttackingPlayer).getTeam(), pLoopUnit->getTeam()))
 				&& (!bTestPotentialEnemy || eAttackingPlayer == NO_PLAYER || pLoopUnit->isPotentialEnemy(GET_PLAYER(eAttackingPlayer).getTeam(), this))
