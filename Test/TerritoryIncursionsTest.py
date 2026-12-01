@@ -237,6 +237,6 @@ assert 'MOVE_TRESPASS_CONFIRMED' in adapter and 'CvPath::const_iterator' in adap
 assert 'if (intruderAt(*unit,*next)' in adapter
 text=ET.parse(ROOT/'Assets/XML/GameText/TerritoryIncursions_CIV4GameText.xml').getroot()
 for e in text.iter():e.tag=e.tag.split('}')[-1]
-assert len(list(text.iter('TEXT')))==2
+assert len(list(text.iter('TEXT')))==6
 for e in text.iter('TEXT'):assert e.findtext('English') and e.findtext('Polish')
 print('PASS source integration, no global war/enemy changes, route warning, optional save field and bilingual text')

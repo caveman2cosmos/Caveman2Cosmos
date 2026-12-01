@@ -1592,7 +1592,8 @@ void CvPlot::verifyUnitValidPlot()
 		bool bErased = false;
 
 		if (unitX->atPlot(this) && !unitX->isCargo() && !unitX->isCombat()
-		&& (!isValidDomainForLocation(*unitX) || !unitX->canEnterArea(getTeam(), area())))
+		&& (!isValidDomainForLocation(*unitX) || (!unitX->canEnterArea(getTeam(), area())
+			&& !TerritoryIncursions::pendingBorderDecision(unitX->getTeam(), getTeam()))))
 		{
 			bAnyMoved = true;
 			if (!unitX->jumpToNearestValidPlot())

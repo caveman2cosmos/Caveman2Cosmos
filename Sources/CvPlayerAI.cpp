@@ -245,6 +245,7 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 		}
 	}
 
+	for (int iTeam = 0; iTeam < MAX_TEAMS; ++iTeam) m_abBorderDecisionPending[iTeam] = false;
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
 		m_aiSameReligionCounter[iI] = 0;
@@ -20879,6 +20880,7 @@ void CvPlayerAI::read(FDataStreamBase* pStream)
 			WRAPPER_READ_ARRAY_ALLOW_TRUNCATE(wrapper, "CvPlayerAI", MAX_PLAYERS*4, territoryIncursionState);
 			for(int i=0;i<MAX_PLAYERS;++i)m_territoryIncursions[i].load(territoryIncursionState+i*4);
 		}
+		WRAPPER_READ_ARRAY_ALLOW_TRUNCATE(wrapper, "CvPlayerAI", MAX_TEAMS, m_abBorderDecisionPending);
 
 		WRAPPER_READ_ARRAY(wrapper, "CvPlayerAI", MAX_PLAYERS, m_abFirstContact);
 
@@ -21007,6 +21009,7 @@ void CvPlayerAI::write(FDataStreamBase* pStream)
 			for(int i=0;i<MAX_PLAYERS;++i)m_territoryIncursions[i].store(territoryIncursionState+i*4);
 			WRAPPER_WRITE_ARRAY(wrapper, "CvPlayerAI", MAX_PLAYERS*4, territoryIncursionState);
 		}
+		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayerAI", MAX_TEAMS, m_abBorderDecisionPending);
 
 		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayerAI", MAX_PLAYERS, m_abFirstContact);
 

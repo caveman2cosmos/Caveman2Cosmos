@@ -2,4 +2,8 @@
 <Civ4GameText xmlns="http://www.firaxis.com">
 <TEXT><Tag>TXT_KEY_TRESPASS_WARNING</Tag><English>[COLOR_HIGHLIGHT_TEXT]%s1 Territory[COLOR_REVERT][NEWLINE][NEWLINE]Entering without permission will strain relations. Local forces may attack your troops and capture civilians here without declaring war.[NEWLINE][NEWLINE]Proceed?</English><Polish>[COLOR_HIGHLIGHT_TEXT]Terytorium: %s1[COLOR_REVERT][NEWLINE][NEWLINE]Wkroczenie bez zgody pogorszy stosunki. Miejscowe wojska mogą tu zaatakować Twoje oddziały i pojmać cywilów bez wypowiadania wojny.[NEWLINE][NEWLINE]Wkroczyć?</Polish></TEXT>
 <TEXT><Tag>TXT_KEY_TRESPASS_ATTITUDE</Tag><English>%d1: You have trespassed on our territory!</English><Polish>%d1: Naruszasz nasze terytorium!</Polish></TEXT>
+<TEXT><Tag>TXT_KEY_FIXED_BORDER_TITLE</Tag><English>%s1 Territory</English><Polish>Terytorium: %s1</Polish></TEXT>
+<TEXT><Tag>TXT_KEY_FIXED_BORDER_DECISION</Tag><English>%s1 has established fixed borders. Withdraw your troops or declare war.</English><Polish>%s1 ustanawia stałe granice. Wycofaj wojska lub wypowiedz wojnę.</Polish></TEXT>
+<TEXT><Tag>TXT_KEY_FIXED_BORDER_WITHDRAW</Tag><English>Respect their territory and withdraw</English><Polish>Uszanuj ich terytorium i wycofaj wojska</Polish></TEXT>
+<TEXT><Tag>TXT_KEY_FIXED_BORDER_WAR</Tag><English>That’s our territory, declare war</English><Polish>To nasze terytorium, wypowiedz wojnę</Polish></TEXT>
 </Civ4GameText>

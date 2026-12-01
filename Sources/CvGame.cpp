@@ -581,6 +581,7 @@ void CvGame::onFinalInitialized(const bool bNewGame)
 		GC.getInitCore().checkNativePromotionsOption();
 		GC.getInitCore().checkDoctrinePromotionsOption();
 		refreshNativePromotionBuildings();
+		TerritoryIncursions::restoreBorderDecisions();
 	}
 	// Set the unit/building filters to default state now that game is fully initialized.
 	UnitFilterList::setFilterActiveAll(UNIT_FILTER_HIDE_UNBUILDABLE, getBugOptionBOOL("CityScreen__HideUntrainableUnits", true));

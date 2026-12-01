@@ -7,6 +7,7 @@ class CvSelectionGroup;
 
 namespace TerritoryIncursions
 {
+    enum { BorderDecisionMessage = 0x46425244 };
     // Fixed-size, version-independent history. Serialized as an optional int array.
     struct State
     {
@@ -64,4 +65,8 @@ namespace TerritoryIncursions
     bool mayLeaveGarrison(const CvUnit& unit);
     bool localDefense(CvUnitAI& unit);
     bool warnMove(const CvSelectionGroup& group, const CvPlot& destination, int flags, bool shift);
+    bool pendingBorderDecision(TeamTypes visitor, TeamTypes host);
+    void bordersChanged(PlayerTypes host);
+    void restoreBorderDecisions();
+    void resolveBorderDecision(PlayerTypes player, PlayerTypes host, bool declareWar);
 }

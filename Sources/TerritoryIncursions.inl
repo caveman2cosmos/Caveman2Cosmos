@@ -101,6 +101,117 @@ namespace TerritoryIncursions
         return true;
     }
 
+    bool pendingBorderDecision(TeamTypes visitor, TeamTypes host)
+    {
+        if (host == NO_TEAM || !enabled() || !fixedTeam(host)) return false;
+        for (int i=0; i<MAX_PLAYERS; ++i)
+            if (GET_PLAYER((PlayerTypes)i).isAlive() && GET_PLAYER((PlayerTypes)i).getTeam()==visitor
+                && GET_PLAYER((PlayerTypes)i).AI_isBorderDecisionPending(host)) return true;
+        return false;
+    }
+
+    bool unauthorizedAt(const CvUnit& unit, TeamTypes host)
+    {
+        return unit.plot() && unit.plot()->getTeam()==host && !unit.isDead()
+            && !unit.isCargo() && !unit.isNPC() && unit.getDomainType()!=DOMAIN_AIR
+            && !legalPassage(unit,host);
+    }
+
+    void resolveBorderDecision(PlayerTypes player, PlayerTypes host, bool declareWar)
+    {
+        if (player<0 || player>=MAX_PLAYERS || host<0 || host>=MAX_PLAYERS) return;
+        CvPlayerAI& receiver=GET_PLAYER(player);
+        const TeamTypes hostTeam=GET_PLAYER(host).getTeam();
+        if (!receiver.AI_isBorderDecisionPending(hostTeam)) return;
+        receiver.AI_setBorderDecisionPending(hostTeam,false);
+        if (!enabled() || !receiver.isAlive() || !GET_PLAYER(host).isAlive() || !fixedTeam(hostTeam)) return;
+
+        // Recheck current permissions: borders or treaties may have changed while queued.
+        std::vector<CvUnit*> displaced;
+        for (int i=0; i<MAX_PLAYERS; ++i)
+            if (GET_PLAYER((PlayerTypes)i).isAlive() && GET_PLAYER((PlayerTypes)i).getTeam()==receiver.getTeam())
+                foreach_(CvUnit* unit,GET_PLAYER((PlayerTypes)i).units())
+                    if (unauthorizedAt(*unit,hostTeam)) displaced.push_back(unit);
+        if (displaced.empty()) return;
+        CvTeamAI& team=GET_TEAM(receiver.getTeam());
+        if (declareWar && team.canDeclareWar(hostTeam))
+        {
+            WarPlanTypes plan=team.AI_getWarPlan(hostTeam);
+            if (plan==WARPLAN_PREPARING_LIMITED) plan=WARPLAN_LIMITED;
+            if (plan==WARPLAN_PREPARING_TOTAL) plan=WARPLAN_TOTAL;
+            team.declareWar(hostTeam,true,plan);
+            return; // War permits the troops to remain; declaration also validates plots.
+        }
+        // Use the normal expulsion policy, including transports and their cargo.
+        for (size_t i=0; i<displaced.size(); ++i)
+            if (unauthorizedAt(*displaced[i],hostTeam)) displaced[i]->jumpToNearestValidPlot(true);
+    }
+
+    void queueBorderDecision(PlayerTypes player, PlayerTypes host)
+    {
+        CvPopupInfo* info=new CvPopupInfo(BUTTONPOPUP_DECLAREWARMOVE);
+        info->setText(L"FIXED_BORDER_DECISION");
+        info->setData1(player); info->setData2(host);
+        gDLL->getInterfaceIFace()->addPopup(info,player);
+    }
+
+    void restoreBorderDecisions()
+    {
+        // MP saves omit displayed popups. Recreate a missing prompt once after load.
+        for (int i=0; i<MAX_PLAYERS; ++i)
+        {
+            CvPlayerAI& receiver=GET_PLAYER((PlayerTypes)i);
+            for (int t=0; t<MAX_TEAMS; ++t)
+            {
+                const TeamTypes hostTeam=(TeamTypes)t;
+                if (!receiver.AI_isBorderDecisionPending(hostTeam)) continue;
+                if (!enabled() || !receiver.isAlive() || !fixedTeam(hostTeam))
+                { receiver.AI_setBorderDecisionPending(hostTeam,false); continue; }
+                const PlayerTypes host=GET_TEAM(hostTeam).getSecretaryID();
+                if (host==NO_PLAYER) continue;
+                if (!receiver.isHumanPlayer())
+                { resolveBorderDecision((PlayerTypes)i,host,GET_TEAM(receiver.getTeam()).AI_isChosenWar(hostTeam)); continue; }
+                bool queued=false;
+                foreach_(const CvPopupInfo* info,receiver.getPopups())
+                    if (info->getText()==L"FIXED_BORDER_DECISION" && info->getData2()>=0 && info->getData2()<MAX_PLAYERS
+                        && GET_PLAYER((PlayerTypes)info->getData2()).getTeam()==hostTeam) queued=true;
+                if (!queued) queueBorderDecision((PlayerTypes)i,host);
+            }
+        }
+    }
+
+    void bordersChanged(PlayerTypes host)
+    {
+        if (!enabled() || !GC.getGame().isFinalInitialized()) return;
+        const TeamTypes hostTeam=GET_PLAYER(host).getTeam();
+        if (!fixedTeam(hostTeam))
+        {
+            for (int i=0; i<MAX_PLAYERS; ++i) GET_PLAYER((PlayerTypes)i).AI_setBorderDecisionPending(hostTeam,false);
+            return;
+        }
+        // One decision for the entire visiting team; its secretary prefers a human.
+        for (int i=0; i<MAX_PLAYERS; ++i)
+        {
+            CvPlayerAI& visitor=GET_PLAYER((PlayerTypes)i);
+            if (!visitor.isAlive() || visitor.isNPC() || visitor.getTeam()==hostTeam
+                || pendingBorderDecision(visitor.getTeam(),hostTeam)) continue;
+            bool present=false;
+            foreach_(const CvUnit* unit,visitor.units())
+                if (unauthorizedAt(*unit,hostTeam)) { present=true; break; }
+            if (!present) continue;
+            const PlayerTypes player=GET_TEAM(visitor.getTeam()).getSecretaryID();
+            if (player==NO_PLAYER) continue;
+            CvPlayerAI& receiver=GET_PLAYER(player);
+            receiver.AI_setBorderDecisionPending(hostTeam,true);
+            if (!receiver.isHumanPlayer())
+            {
+                resolveBorderDecision(player,host,GET_TEAM(visitor.getTeam()).AI_isChosenWar(hostTeam));
+                continue;
+            }
+            queueBorderDecision(player,host);
+        }
+    }
+
     bool warnMove(const CvSelectionGroup& group, const CvPlot& destination, int flags, bool shift)
     {
         if (!enabled() || (flags&MOVE_TRESPASS_CONFIRMED) || !group.isHuman()) return false;

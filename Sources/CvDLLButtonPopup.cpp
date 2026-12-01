@@ -199,6 +199,14 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 		}
 		case BUTTONPOPUP_DECLAREWARMOVE:
 		{
+			if (info.getText()==L"FIXED_BORDER_DECISION")
+			{
+				const int button=pPopupReturn->getButtonClicked();
+				if (GC.getGame().getActivePlayer()==info.getData1())
+					CvMessageControl::getInstance().sendModNetMessage(TerritoryIncursions::BorderDecisionMessage,
+						info.getData1(),info.getData2(),button==1 ? 1 : 0,0);
+				break;
+			}
 			if (info.getText().find(L"TERRITORY_INCURSION\n")==0)
 			{
 				CvUnit* selected=gDLL->getInterfaceIFace()->getHeadSelectedUnit();
@@ -1695,6 +1703,21 @@ bool CvDLLButtonPopup::launchAlarmPopup(CvPopup* pPopup, CvPopupInfo &info)
 
 bool CvDLLButtonPopup::launchDeclareWarMovePopup(CvPopup* pPopup, CvPopupInfo &info)
 {
+	if (info.getText()==L"FIXED_BORDER_DECISION")
+	{
+		const PlayerTypes player=(PlayerTypes)info.getData1(), host=(PlayerTypes)info.getData2();
+		if (player<0 || player>=MAX_PLAYERS || host<0 || host>=MAX_PLAYERS) return false;
+		const TeamTypes hostTeam=GET_PLAYER(host).getTeam();
+		if (!GET_PLAYER(player).AI_isBorderDecisionPending(hostTeam) || !TerritoryIncursions::fixedTeam(hostTeam)) return false;
+		const wchar_t* name=GET_PLAYER(host).getCivilizationShortDescription();
+		gDLL->getInterfaceIFace()->popupSetHeaderString(pPopup,gDLL->getText("TXT_KEY_FIXED_BORDER_TITLE",name).c_str());
+		gDLL->getInterfaceIFace()->popupSetBodyString(pPopup,gDLL->getText("TXT_KEY_FIXED_BORDER_DECISION",name).c_str());
+		gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup,gDLL->getText("TXT_KEY_FIXED_BORDER_WITHDRAW").c_str(),NULL,0);
+		if (GET_TEAM(GET_PLAYER(player).getTeam()).canDeclareWar(hostTeam))
+			gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup,gDLL->getText("TXT_KEY_FIXED_BORDER_WAR").c_str(),NULL,1);
+		gDLL->getInterfaceIFace()->popupLaunch(pPopup,false,POPUPSTATE_IMMEDIATE);
+		return true;
+	}
 	if (info.getText().find(L"TERRITORY_INCURSION\n")==0)
 	{
 		gDLL->getInterfaceIFace()->popupSetBodyString(pPopup,info.getText().substr(20).c_str());
