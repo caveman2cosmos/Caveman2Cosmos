@@ -26271,6 +26271,9 @@ void CvPlayer::getUnitLayerColors(GlobeLayerUnitOptionTypes eOption, std::vector
 
 							CvPlotIndicatorData kIndicator;
 							kIndicator.m_pUnit = pUnit;
+							// A paged-out unit has a native handle but no 3D position.
+							// Supply its plot as the indicator fallback, as resource icons do.
+							kIndicator.m_Target = NiPoint2(pLoopPlot->getPointX(), pLoopPlot->getPointY());
 							kIndicator.m_strLabel = "UNITS";
 							kIndicator.m_strIcon = pUnit->getButton();
 
