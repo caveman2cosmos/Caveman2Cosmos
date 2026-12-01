@@ -10,6 +10,7 @@ MAP = "ViewportMinimapMap"
 OUTLINE = "ViewportMinimapOutline"
 CLICK = "ViewportMinimapClick"
 BACKGROUND = "ViewportMinimapBackground"
+WATER_FOG_FLAG = 0x8000
 
 
 def fitMap(frame, mapWidth, mapHeight):
@@ -50,6 +51,7 @@ class ViewportMinimap:
 		self.visible = False
 		self.pixels = None
 		self.rows = {}
+		self.waterShades = {}
 		self.outline = None
 		self.camera = None
 		self.lineCount = 0
@@ -77,6 +79,7 @@ class ViewportMinimap:
 		self.rect = rect
 		self.pixels = self.outline = self.camera = None
 		self.rows = {}
+		self.waterShades = {}
 		self.lineCount = 0
 		self.refreshOutlineAt = 0.0
 		x, y, width, height = rect
@@ -160,6 +163,9 @@ class ViewportMinimap:
 		black = self.gc.getInfoTypeForString("COLOR_BLACK")
 		city = self.gc.getInfoTypeForString("COLOR_WHITE")
 		fogCity = self.gc.getInfoTypeForString("COLOR_LIGHT_GREY")
+		# addLineGFC ignores palette alpha in the EXE. Opaque 50%-blue textures
+		# retain water hue without black scanlines or changing the XML palette.
+		coast = self.gc.getInfoTypeForString("COLOR_STEELBLUE_4")
 		# Keep city markers even when multiple plots share a HUD pixel.
 		markers = {}
 		for index, color in enumerate(colors):
@@ -178,18 +184,29 @@ class ViewportMinimap:
 			prefix = "ViewportMinimapRow%dRun" % y
 			for i in xrange(count):
 				screen.removeLineGFC(MAP, prefix + str(i))
-			start = count = 0
+			for i in xrange(self.waterShades.get(y, 0)):
+				screen.deleteWidget(prefix + "Shade" + str(i))
+			start = count = shades = 0
 			while start < drawWidth:
 				color = row[start]
 				end = start + 1
 				while end < drawWidth and row[end] == color:
 					end += 1
 				if color != black:
-					screen.addLineGFC(MAP, prefix + str(count), start, y, end, y, color)
+					screen.addLineGFC(MAP, prefix + str(count), start, y, end, y, color & ~WATER_FOG_FLAG)
 					count += 1
-
+					if color & WATER_FOG_FLAG:
+						texture = "Ocean"
+						if (color & ~WATER_FOG_FLAG) == coast:
+							texture = "Coast"
+						name = prefix + "Shade" + str(shades)
+						screen.addDDSGFCAt(name, MAP, "Art/Interface/ViewportMinimap/WaterFog" + texture + ".dds",
+							start, y, end - start, 1, WidgetTypes.WIDGET_GENERAL, -1, -1, False)
+						screen.setHitTest(name, HitTestTypes.HITTEST_NOHIT)
+						shades += 1
 				start = end
 			self.rows[y] = (row, count)
+			self.waterShades[y] = shades
 
 
 	def drawOutline(self, screen, world, width, height):

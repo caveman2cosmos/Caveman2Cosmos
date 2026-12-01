@@ -240,9 +240,9 @@ python::str CyMap::getViewportMinimapColors(int team) const
 	const int highland = GC.getInfoTypeForString("COLOR_PLAYER_LIGHT_BROWN");
 	const int fogHighland = GC.getInfoTypeForString("COLOR_CITY_BROWN");
 	const int coast = GC.getInfoTypeForString("COLOR_STEELBLUE_4");
-	const int fogCoast = coast;
+	const int fogCoast = coast | minimapWaterFogMask;
 	const int ocean = GC.getInfoTypeForString("COLOR_CITY_BLUE");
-	const int fogOcean = ocean;
+	const int fogOcean = ocean | minimapWaterFogMask;
 	// Space maps use land plots for empty space as well as for planetary surfaces.
 	const char* const spaceBackgroundTypes[] = {
 		"TERRAIN_NONE", "TERRAIN_ORBIT", "TERRAIN_CISLUNAR_SPACE", "TERRAIN_INNER_SOLAR_SYSTEM",
