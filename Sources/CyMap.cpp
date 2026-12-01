@@ -3,6 +3,9 @@
 
 #include "CvGameCoreDLL.h"
 #include "CvArea.h"
+#include "CvViewport.h"
+#include "CvGameAI.h"
+#include "CvDLLEngineIFaceBase.h"
 #include "CvInitCore.h"
 #include "CvGlobals.h"
 #include "CvMap.h"
@@ -56,6 +59,64 @@ int	CyMap::getViewportHeight()
 {
 	return GC.getCurrentViewport()->getGridHeight();
 }
+
+namespace
+{
+	bool viewportClientWindow(HWND& window, RECT& client)
+	{
+		window = GetForegroundWindow();
+		DWORD process = 0;
+		return window && GetWindowThreadProcessId(window, &process)
+			&& process == GetCurrentProcessId() && GetClientRect(window, &client);
+	}
+
+	bool viewportMousePosition(POINT& cursor)
+	{
+		HWND window;
+		RECT client;
+		return viewportClientWindow(window, client) && GetCursorPos(&cursor)
+			&& ScreenToClient(window, &cursor)
+			&& cursor.x >= client.left && cursor.x < client.right
+			&& cursor.y >= client.top && cursor.y < client.bottom;
+	}
+}
+
+python::tuple CyMap::getViewportMousePosition() const
+{
+	// Capture input pixels in the UI callback; no scene raycast is needed here.
+	POINT cursor;
+	if (!viewportMousePosition(cursor)) return python::make_tuple(-1, -1);
+	return python::make_tuple(cursor.x, cursor.y);
+}
+
+CyPlot* CyMap::pickViewportPlot(int x, int y) const
+{
+	// Resolve in gameUpdate, when the current scene is ready for picking.
+	if (m_pMap != &GC.getMap() || !m_pMap->plotsInitialized()
+		|| !GC.getGame().isFinalInitialized() || isMidSwitch()
+		|| GC.getCurrentViewport()->hasPendingAction()
+		|| GC.getCurrentViewport()->getTransformType() != VIEWPORT_TRANSFORM_TYPE_WINDOW)
+	{
+		return NULL;
+	}
+	HWND window;
+	RECT client;
+	if (!viewportClientWindow(window, client)
+		|| x < client.left || x >= client.right
+		|| y < client.top || y >= client.bottom) return NULL;
+
+	NiPoint3 worldPoint;
+	CvPlot* const plot = gDLL->getEngineIFace()->pickPlot(x, y, worldPoint);
+	return plot && plot->isInViewport() ? new CyPlot(plot) : NULL;
+}
+
+CyPlot* CyMap::getPlotUnderMouse() const
+{
+	// The EXE can retain getMouseOverPlot() across viewport/camera changes.
+	POINT cursor;
+	return viewportMousePosition(cursor) ? pickViewportPlot(cursor.x, cursor.y) : NULL;
+}
+
 
 int	CyMap::getMapXFromViewportX(int iX)
 {

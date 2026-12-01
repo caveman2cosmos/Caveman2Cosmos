@@ -3,6 +3,8 @@
 #ifndef CyMap_h
 #define CyMap_h
 
+#include <boost/python/tuple.hpp>
+
 //
 // Python wrapper class for CvMap
 //
@@ -33,6 +35,9 @@ public:
 	int	getViewportXFromMapX(int iX);
 	int	getViewportYFromMapY(int iY);
 	bool isInViewport(int X, int Y);
+	CyPlot* getPlotUnderMouse() const;
+	python::tuple getViewportMousePosition() const;
+	CyPlot* pickViewportPlot(int x, int y) const;
 	void setViewportActionState(ViewportDeferredActionState newState);
 	bool isMidSwitch() const;
 

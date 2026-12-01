@@ -352,6 +352,7 @@ public:
 	void closeAdvisor(int advisorWidth, int iMinimapLeft, int iMinimapRight, int iMinimapTop, int iMinimapBottom);
 	//	Process the current action state (which may include transitioning to another state)
 	void processActionState();
+	bool hasPendingAction() const { return m_state != VIEWPORT_ACTION_STATE_NONE; }
 	//	Transition to a new action state
 	void setActionState(ViewportDeferredActionState newState, bool bProcessImmediately = false);
 

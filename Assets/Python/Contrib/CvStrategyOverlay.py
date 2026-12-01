@@ -49,6 +49,9 @@ def init(paletteWidth=3, paletteColors=None):
 	# create layers
 	global g_DotMap
 	g_DotMap = DotMapLayer()
+	# Sample in the world-update phase, outside the EXE's 2D UI callbacks.
+	import CvEventInterface
+	CvEventInterface.eventManager.addEventHandler("gameUpdate", onGameUpdate)
 
 
 def getLayer(id):
@@ -92,6 +95,10 @@ def onModNetMessage(args):
 	return 1
 
 ## Base Strategy Layer Class
+def onGameUpdate(args):
+	if g_DotMap is not None and g_DotMap.editing and GC.getGame().isFinalInitialized() and not CyMap().isMidSwitch():
+		g_DotMap.sampleMousePlot()
+
 def updateViewport():
 	# Saved planning points use world coordinates; drawing uses the active view.
 	if g_DotMap is not None and g_DotMap.visible and GC.getGame().isFinalInitialized() and not CyMap().isMidSwitch():
@@ -278,11 +285,18 @@ class DotMapLayer(StrategyLayer):
 		super(DotMapLayer, self).reset()
 		self.cities = {}
 		self._viewportStamp = None
+		self._mousePoint = None
+		self._mouseStamp = None
+		self._pendingEdits = []
+		self.highlightedCity = None
 
 	def read(self):
 		data = SdToolKit.sdGetGlobal("StrategyOverlay", "CityDataDict")
 		self.clearCityLayers()
 		self._viewportStamp = None
+		self._mousePoint = None
+		self._mouseStamp = None
+		self._pendingEdits = []
 		self.highlightedCity = None
 		super(DotMapLayer, self).read()
 		if data:
@@ -306,10 +320,14 @@ class DotMapLayer(StrategyLayer):
 
 	def edit(self):
 		if super(DotMapLayer, self).edit():
+			self._mousePoint = None
+			self._mouseStamp = None
+			self._pendingEdits = []
 			CvScreensInterface.showOverlayScreen()
 
 	def freeze(self):
 		if super(DotMapLayer, self).freeze():
+			self._pendingEdits = []
 			self.unhighlightCity()
 			CvScreensInterface.hideOverlayScreen()
 
@@ -441,6 +459,56 @@ class DotMapLayer(StrategyLayer):
 		if hasattr(map, "getViewportMinimapView"):
 			stamp += tuple(map.getViewportMinimapView()[:4])
 		return stamp
+
+	def queueEdit(self, action, color):
+		map = CyMap()
+		if not hasattr(map, "getViewportMousePosition") or not hasattr(map, "pickViewportPlot"):
+			point = self.mousePoint()
+			if point is not None:
+				self.applyEdit(action, point, color)
+			return
+		pixels = tuple(map.getViewportMousePosition())
+		if pixels[0] >= 0 and pixels[1] >= 0:
+			self._pendingEdits.append((action, pixels, color, self.viewportStamp()))
+
+	def applyEdit(self, action, point, color):
+		self.unhighlightCity()
+		# Match the immediate editor behavior: do not re-highlight the just-edited
+		# point and erase its center merely because resolution was deferred.
+		CvScreensInterface.overlayScreen.currentPoint = point
+		if action == "add":
+			layer = self.FIRST_CROSS_LAYER + (point[X] % 6) * 6 + point[Y] % 6
+			self.addCityAt(point, color, layer)
+		else:
+			self.removeCityAt(point)
+
+	def sampleMousePlot(self):
+		map = CyMap()
+		pending = self._pendingEdits
+		self._pendingEdits = []
+		for action, pixels, color, stamp in pending:
+			if not self.editing or stamp != self.viewportStamp():
+				continue
+			plot = map.pickViewportPlot(pixels[0], pixels[1])
+			if plot and plot.isInViewport():
+				self.applyEdit(action, (plot.getX(), plot.getY()), color)
+
+		if hasattr(map, "getPlotUnderMouse"):
+			plot = map.getPlotUnderMouse()
+		else:
+			plot = CyInterface().getMouseOverPlot()
+		self._mousePoint = None
+		if plot and plot.isInViewport():
+			x, y = plot.getX(), plot.getY()
+			if x >= 0 and y >= 0:
+				self._mousePoint = (x, y)
+		self._mouseStamp = self.viewportStamp()
+
+	def mousePoint(self):
+		# Never reuse a pre-jump pick while the next scene sample is pending.
+		if self._mouseStamp == self.viewportStamp():
+			return self._mousePoint
+		return None
 
 	def updateViewport(self):
 		if self.viewportStamp() != self._viewportStamp:
