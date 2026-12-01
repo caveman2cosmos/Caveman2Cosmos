@@ -275,7 +275,7 @@ public:
 				{
 					iMapX -= m_pMap->getGridWidth();
 				}
-				else if ( m_iXOffset > m_pMap->getGridWidth() - m_iXSize && iMapX < m_iXOffset - m_iXSize )
+				else if ( m_iXOffset > m_pMap->getGridWidth() - m_iXSize && iMapX < m_iXOffset + m_iXSize - m_pMap->getGridWidth() )
 				{
 					iMapX += m_pMap->getGridWidth();
 				}
@@ -304,7 +304,7 @@ public:
 				{
 					iMapY -= m_pMap->getGridHeight();
 				}
-				else if ( m_iYOffset > m_pMap->getGridHeight() - m_iYSize && iMapY < m_iYOffset - m_iYSize )
+				else if ( m_iYOffset > m_pMap->getGridHeight() - m_iYSize && iMapY < m_iYOffset + m_iYSize - m_pMap->getGridHeight() )
 				{
 					iMapY += m_pMap->getGridHeight();
 				}
