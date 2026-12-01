@@ -92,6 +92,32 @@ def onModNetMessage(args):
 	return 1
 
 ## Base Strategy Layer Class
+def updateViewport():
+	# Saved planning points use world coordinates; drawing uses the active view.
+	if g_DotMap is not None and g_DotMap.visible and GC.getGame().isFinalInitialized() and not CyMap().isMidSwitch():
+		g_DotMap.updateViewport()
+
+def viewportPoint(point):
+	map = CyMap()
+	x, y = point
+	width, height = map.getGridWidth(), map.getGridHeight()
+	if width <= 0 or height <= 0:
+		return None
+	if map.isWrapX(): x %= width
+	if map.isWrapY(): y %= height
+	if x < 0 or x >= width or y < 0 or y >= height:
+		return None
+	if not map.viewportsEnabled():
+		return (x, y)
+	plot = map.plot(x, y)
+	if not plot or not plot.isInViewport():
+		return None
+	local = plot.cloneToViewport()
+	x, y = local.getX(), local.getY()
+	if x < 0 or x >= map.getViewportWidth() or y < 0 or y >= map.getViewportHeight():
+		return None
+	return (x, y)
+
 g_DotMap = None
 
 class StrategyLayer(object):
@@ -251,10 +277,14 @@ class DotMapLayer(StrategyLayer):
 	def reset(self):
 		super(DotMapLayer, self).reset()
 		self.cities = {}
+		self._viewportStamp = None
 
 	def read(self):
 		data = SdToolKit.sdGetGlobal("StrategyOverlay", "CityDataDict")
 		self.clearCityLayers()
+		self._viewportStamp = None
+		self.highlightedCity = None
+		super(DotMapLayer, self).read()
 		if data:
 			self.cities = data
 			self.dirty = False
@@ -402,10 +432,30 @@ class DotMapLayer(StrategyLayer):
 				self.drawCity(city, self.CROSS_ALPHA, self.DOT_ALPHA)
 			self.highlightedCity = None
 
+	def viewportStamp(self):
+		map = CyMap()
+		stamp = (map.getType(), GC.getGame().getActivePlayer(),
+			map.getViewportWidth(), map.getViewportHeight(),
+			map.getMapXFromViewportX(0), map.getMapYFromViewportY(0),
+			map.getMapXFromViewportX(1), map.getMapYFromViewportY(1))
+		if hasattr(map, "getViewportMinimapView"):
+			stamp += tuple(map.getViewportMinimapView()[:4])
+		return stamp
+
+	def updateViewport(self):
+		if self.viewportStamp() != self._viewportStamp:
+			self.redrawCities()
+
 	def redrawCities(self):
-		# Erases all city layers and draws all of the cities.
+		# Rebuild only after a view change, retaining canonical saved coordinates.
 		self.clearCityLayers()
-		self.drawCities()
+		skip = None
+		if self.highlightedCity is not None:
+			skip = self.highlightedCity.point
+		self.drawCities(skip)
+		if self.highlightedCity is not None:
+			self.drawCross(self.highlightedCity, self.HIGHLIGHT_CROSS_ALPHA)
+		self._viewportStamp = self.viewportStamp()
 
 	def redrawCrosses(self, layer, skip=None):
 		# Erases the given layer and draws all city crosses in that layer.
@@ -455,19 +505,27 @@ class DotMapLayer(StrategyLayer):
 		else:
 			aList = self.BFC_OFFSETS_STD
 		for dx, dy in aList:
-			CyEngine().fillAreaBorderPlotAlt(x + dx, y + dy, layer, color, alpha)
+			point = viewportPoint((x + dx, y + dy))
+			if point is not None:
+				CyEngine().fillAreaBorderPlotAlt(point[X], point[Y], layer, color, alpha)
 
 	def drawDot(self, city, alpha):
 		# Draws the dot for a single city.
 		if self.DRAW_DOTS:
-			x, y = city.point
+			point = viewportPoint(city.point)
+			if point is None:
+				return
+			x, y = point
 			colorInfo = GC.getColorInfo(city.color)
 			CyEngine().addColoredPlotAlt(x, y, self.DOT_STYLE, self.DOT_LAYER, colorInfo.getType(), alpha)
 
 	def eraseDot(self, city, alpha):
 		# Erases the dot for a single city.
 		if self.DRAW_DOTS:
-			x, y = city.point
+			point = viewportPoint(city.point)
+			if point is None:
+				return
+			x, y = point
 			CyEngine().addColoredPlotAlt(x, y, self.NO_DOT_STYLE, self.DOT_LAYER, "COLOR_BLACK", alpha)
 
 	def clearCityLayers(self):
