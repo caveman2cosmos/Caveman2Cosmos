@@ -14,6 +14,7 @@
 #include "FProfiler.h"
 #include "CvGameCoreUtils.h"
 #include "CvGameCoreDLL.h"
+#include "CultureMath.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
 #include "CvArtFileMgr.h"
@@ -34436,7 +34437,8 @@ void CvGameTextMgr::setEspionageCostHelp(CvWStringBuffer &szBuffer, EspionageMis
 					gDLL->getText(
 						"TXT_KEY_ESPIONAGE_HELP_INSERT_CULTURE",
 						pCity->getNameKey(),
-						std::max(1, kMission.getCityInsertCultureAmountFactor() *  pCity->countTotalCultureTimes100() / 10000),
+						std::max(1, CultureMath::scaledAmount(
+							pCity->countTotalCultureTimes100Wide(), kMission.getCityInsertCultureAmountFactor(), 10000)),
 						kMission.getCityInsertCultureAmountFactor()
 					)
 				);
