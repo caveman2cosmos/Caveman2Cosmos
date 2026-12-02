@@ -2,6 +2,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CultureMath.h"
 #include "CvArea.h"
 #include "CvArtFileMgr.h"
 #include "CvBuildingInfo.h"
@@ -3886,14 +3887,15 @@ int CvCity::getProductionTurnsLeft(ProjectTypes eProject, int orderIndex) const
 
 int CvCity::getProductionTurnsLeft(int totalRequiredProduction, int currentProduction, int nextTurnProduction, int perTurnProduction) const
 {
-	int remainingProduction = std::max(0, totalRequiredProduction - currentProduction - nextTurnProduction);
+	const int64_t remainingProduction = std::max<int64_t>(
+		0, static_cast<int64_t>(totalRequiredProduction) - currentProduction - nextTurnProduction);
 	// This doesn't look right...
 	if (perTurnProduction == 0)
 	{
-		return remainingProduction + 1;
+		return static_cast<int>(std::min<int64_t>(MAX_INT, remainingProduction + 1));
 	}
 
-	int turnsLeft = remainingProduction / perTurnProduction;
+	int64_t turnsLeft = remainingProduction / perTurnProduction;
 	if (turnsLeft * perTurnProduction < remainingProduction)
 	{
 		turnsLeft++;
@@ -3901,7 +3903,7 @@ int CvCity::getProductionTurnsLeft(int totalRequiredProduction, int currentProdu
 
 	turnsLeft++;
 
-	return std::max(1, turnsLeft);
+	return static_cast<int>(std::min<int64_t>(MAX_INT, std::max<int64_t>(1, turnsLeft)));
 }
 
 
@@ -5566,41 +5568,31 @@ int CvCity::getNoMilitaryPercentAnger() const
 int CvCity::getCulturePercentAnger() const
 {
 	PROFILE_EXTRA_FUNC();
-	const int iTotalCulture = plot()->countTotalCulture();
+	const int64_t iTotalCulture = plot()->countTotalCultureWide();
 
 	if (iTotalCulture == 0)
 	{
 		return 0;
 	}
-	int iAngryCulture = 0;
+	int64_t iAngryCulture = 0;
 
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getTeam(), false))
 		{
-			int iCulture = plot()->getCulture((PlayerTypes)iI);
+			int64_t iCulture = plot()->getCulture((PlayerTypes)iI);
 
 			if (iCulture > 0)
 			{
 				if (atWar(GET_PLAYER((PlayerTypes)iI).getTeam(), getTeam()))
 				{
-					if (iCulture > MAX_INT / 1000)
-					{
-						iCulture /= 100;
-						iCulture *= std::max(0, (GC.getAT_WAR_CULTURE_ANGER_MODIFIER() + 100));
-						iCulture *= 100;
-					}
-					else
-					{
-						iCulture *= std::max(0, (GC.getAT_WAR_CULTURE_ANGER_MODIFIER() + 100));
-						iCulture /= 100;
-					}
+					iCulture = iCulture * std::max<int64_t>(0, 100LL + GC.getAT_WAR_CULTURE_ANGER_MODIFIER()) / 100;
 				}
 				iAngryCulture += iCulture;
 			}
 		}
 	}
-	return GC.getCULTURE_PERCENT_ANGER() * iAngryCulture / iTotalCulture;
+	return CultureMath::clampToInt(GC.getCULTURE_PERCENT_ANGER() * iAngryCulture / iTotalCulture);
 }
 
 
@@ -13219,8 +13211,14 @@ int CvCity::getCultureTimes100(PlayerTypes eIndex) const
 
 int CvCity::countTotalCultureTimes100() const
 {
+	return CultureMath::clampToInt(countTotalCultureTimes100Wide());
+}
+
+
+int64_t CvCity::countTotalCultureTimes100Wide() const
+{
 	PROFILE_EXTRA_FUNC();
-	int iTotalCulture = 0;
+	int64_t iTotalCulture = 0;
 
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
@@ -13258,13 +13256,7 @@ PlayerTypes CvCity::findHighestCulture() const
 
 int CvCity::calculateCulturePercent(PlayerTypes eIndex) const
 {
-	const int iTotalCulture = countTotalCultureTimes100();
-
-	if (iTotalCulture > 0)
-	{
-		return getCultureTimes100(eIndex) * 100 / iTotalCulture;
-	}
-	return 0;
+	return CultureMath::percent(getCultureTimes100(eIndex), countTotalCultureTimes100Wide());
 }
 
 
@@ -13286,7 +13278,7 @@ int CvCity::calculateTeamCulturePercent(TeamTypes eIndex) const
 
 void CvCity::setCulture(PlayerTypes eIndex, int iNewValue, bool bPlots, bool bUpdatePlotGroups, bool bNationalSet)
 {
-	setCultureTimes100(eIndex, (iNewValue > MAX_INT / 100) ? MAX_INT : 100 * iNewValue, bPlots, bUpdatePlotGroups, bNationalSet);
+	setCultureTimes100(eIndex, CultureMath::clampToInt(100LL * iNewValue), bPlots, bUpdatePlotGroups, bNationalSet);
 }
 
 void CvCity::setCultureTimes100(PlayerTypes eIndex, int iNewValue, bool bPlots, bool bUpdatePlotGroups, bool bNationalSet)
@@ -13326,7 +13318,7 @@ void CvCity::setCultureTimes100(PlayerTypes eIndex, int iNewValue, bool bPlots, 
 
 void CvCity::changeCulture(PlayerTypes eIndex, int iChange, bool bPlots, bool bUpdatePlotGroups)
 {
-	changeCultureTimes100(eIndex, 100 * iChange, bPlots, bUpdatePlotGroups);
+	changeCultureTimes100(eIndex, CultureMath::clampToInt(100LL * iChange), bPlots, bUpdatePlotGroups);
 }
 
 void CvCity::changeCultureTimes100(PlayerTypes eIndex, int iChange, bool bPlots, bool bUpdatePlotGroups)
@@ -15165,6 +15157,9 @@ uint16_t CvCity::getFreeAreaBuildingCount(const short iIndex) const
 void CvCity::setFreeBuilding(const BuildingTypes eIndex, const bool bNewValue)
 {
 	FASSERT_BOUNDS(0, GC.getNumBuildingInfos(), eIndex);
+	// Restore entitlements first. Grants must wait until every destination and
+	// the team's technology-derived obsolescence have been reconstructed.
+	if (GC.getGame().isDeferringFreeBuildingGrants()) return;
 
 	std::vector<short>::iterator itr = find(m_vFreeBuildings.begin(), m_vFreeBuildings.end(), (short)eIndex);
 
@@ -15202,6 +15197,21 @@ bool CvCity::isFreeBuilding(const short iIndex) const
 void CvCity::checkFreeBuildings()
 {
 	PROFILE_EXTRA_FUNC();
+	if (GC.getGame().isRecalculatingModifiers())
+	{
+		// Keep the saved free/manual distinction while rebuilding. Reconcile
+		// only after all providers' entitlement counters have been restored.
+		const std::vector<short> previousFreeBuildings(m_vFreeBuildings);
+		foreach_(const short eType, previousFreeBuildings)
+		{
+			if (!hasBuilding((BuildingTypes)eType))
+			{
+				std::vector<short>::iterator stale = find(m_vFreeBuildings.begin(), m_vFreeBuildings.end(), eType);
+				if (stale != m_vFreeBuildings.end()) m_vFreeBuildings.erase(stale);
+			}
+			else setFreeBuilding((BuildingTypes)eType, false);
+		}
+	}
 	GET_PLAYER(getOwner()).checkFreeBuildings(this);
 
 	for (std::map<short, uint16_t>::const_iterator itr = m_freeAreaBuildingCount.begin(); itr != m_freeAreaBuildingCount.end(); ++itr)
@@ -19777,9 +19787,9 @@ PlayerTypes CvCity::getLiberationPlayer(bool bConquest) const
 		}
 	}
 
-	const int iTotalCultureTimes100 = countTotalCultureTimes100();
+	const int64_t iTotalCultureTimes100 = countTotalCultureTimes100Wide();
 	PlayerTypes eBestPlayer = NO_PLAYER;
-	int iBestValue = 0;
+	int64_t iBestValue = 0;
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; ++iI)
 	{
@@ -19796,7 +19806,7 @@ PlayerTypes CvCity::getLiberationPlayer(bool bConquest) const
 					iCapitalDistance *= 2;
 				}
 
-				int iCultureTimes100 = getCultureTimes100((PlayerTypes)iI);
+				int64_t iCultureTimes100 = getCultureTimes100((PlayerTypes)iI);
 
 				if (bConquest && iI == getOriginalOwner())
 				{
@@ -19812,7 +19822,7 @@ PlayerTypes CvCity::getLiberationPlayer(bool bConquest) const
 					iCultureTimes100 = (iCultureTimes100 + iTotalCultureTimes100) / 2;
 				}
 
-				const int iValue = std::max(100, iCultureTimes100) / std::max(1, iCapitalDistance);
+				const int64_t iValue = std::max<int64_t>(100, iCultureTimes100) / std::max(1, iCapitalDistance);
 
 				if (iValue > iBestValue)
 				{
@@ -21182,7 +21192,12 @@ void CvCity::checkBuildings(bool bAlertOwner)
 			}
 			break; // The while loop is not supposed to loop.
 		}
-		if (bIsReplaced) continue; // Replacement disabling/enabling is handled in changeHasBuilding(...).
+		if (bIsReplaced)
+		{
+			// Repair inconsistent loaded flags as well as newly added replacements.
+			if (!isDisabledBuilding(eType)) setDisabledBuilding(eType, true);
+			continue;
+		}
 
 		if (isDisabledBuilding(eType))
 		{
@@ -21566,6 +21581,9 @@ void CvCity::doVicinityBonus()
 				}
 			}
 		}
+		// This transition has been applied. A second dependency sweep must not
+		// apply the same vicinity gain/loss again before the next city turn.
+		m_pabHadVicinityBonus[iI] = bHasVicinityBonus;
 	}
 }
 
@@ -22626,7 +22644,8 @@ void CvCity::clearModifierTotals()
 	}
 
 	m_vDisabledBuildings.clear();
-	m_vFreeBuildings.clear();
+	// Preserve which owned buildings were free; final reconciliation restores
+	// entitlements without turning existing free grants into manual buildings.
 	m_freeAreaBuildingCount.clear();
 	m_aBuildingYieldChange.clear();
 	m_aBuildingCommerceChange.clear();
@@ -22836,6 +22855,116 @@ void CvCity::recalculateModifiers()
 
 	//ls612: Make Sure to keep the Air Unit capacity
 	changeAirUnitCapacity(GC.getCITY_AIR_UNIT_CAPACITY());
+}
+
+void CvCity::recalculateYieldTotals()
+{
+	PROFILE_EXTRA_FUNC();
+	const CvPlayer& owner = GET_PLAYER(getOwner());
+	const int buildingCount = GC.getNumBuildingInfos();
+	std::vector<int> changes(buildingCount * NUM_YIELD_TYPES, 0);
+	std::vector<EventTypes> events(m_aEventsOccured);
+	for (int i = 0; i < GC.getNumEventInfos(); ++i)
+	{
+		const CvEventInfo& event = GC.getEventInfo((EventTypes)i);
+		if (!event.isCityEffect() && !event.isOtherPlayerCityEffect()
+		&& owner.getEventOccured((EventTypes)i) != NULL)
+		{
+			events.push_back((EventTypes)i);
+		}
+	}
+	foreach_(const EventTypes eventType, events)
+	{
+		if (eventType == NO_EVENT) continue;
+		const CvEventInfo& event = GC.getEventInfo(eventType);
+		if (event.getNumBuildingYieldChanges() == 0) continue;
+		for (int b = 0; b < buildingCount; ++b)
+			for (int y = 0; y < NUM_YIELD_TYPES; ++y)
+				changes[b * NUM_YIELD_TYPES + y] += event.getBuildingYieldChange(b, y);
+	}
+	for (int v = 0; v < GC.getNumVoteSourceInfos(); ++v)
+	{
+		const VoteSourceTypes source = (VoteSourceTypes)v;
+		const ReligionTypes religion = GC.getGame().getVoteSourceReligion(source);
+		if (!owner.isLoyalMember(source) || !GC.getGame().isDiploVote(source)
+		|| religion == NO_RELIGION || !isHasReligion(religion)) continue;
+		for (int b = 0; b < buildingCount; ++b)
+		{
+			if (GC.getBuildingInfo((BuildingTypes)b).getReligionType() == religion)
+				for (int y = 0; y < NUM_YIELD_TYPES; ++y)
+					changes[b * NUM_YIELD_TYPES + y] += GC.getVoteSourceInfo(source).getReligionYield(y);
+		}
+	}
+
+	// Resource deltas during activation and deactivation used to share the
+	// event override vector. Rebuild its final values without replaying those
+	// temporary transitions or applying another round of modifiers.
+	std::vector<unsigned char> available(GC.getNumBonusInfos(), 0);
+	std::vector<unsigned char> nearby(GC.getNumBonusInfos(), 0);
+	for (int bonus = 0; bonus < GC.getNumBonusInfos(); ++bonus)
+	{
+		available[bonus] = hasBonus((BonusTypes)bonus);
+		nearby[bonus] = available[bonus] && hasVicinityBonus((BonusTypes)bonus);
+	}
+	foreach_(const BuildingTypes building, getHasBuildings())
+	{
+		if (!hasFullyActiveBuilding(building)) continue;
+		const CvBuildingInfo& info = GC.getBuildingInfo(building);
+		for (int bonus = 0; bonus < GC.getNumBonusInfos(); ++bonus)
+		{
+			if (!available[bonus]) continue;
+			for (int y = 0; y < NUM_YIELD_TYPES; ++y)
+				changes[building * NUM_YIELD_TYPES + y] += info.getBonusYieldChanges(bonus, y)
+					+ (nearby[bonus] ? info.getVicinityBonusYieldChanges(bonus, y) : 0);
+		}
+	}
+	m_aBuildingYieldChange.clear();
+	for (int b = 0; b < buildingCount; ++b)
+	{
+		for (int y = 0; y < NUM_YIELD_TYPES; ++y)
+		{
+			if (changes[b * NUM_YIELD_TYPES + y] == 0) continue;
+			BuildingYieldChange entry;
+			entry.eBuilding = (BuildingTypes)b;
+			entry.eYield = (YieldTypes)y;
+			entry.iChange = changes[b * NUM_YIELD_TYPES + y];
+			m_aBuildingYieldChange.push_back(entry);
+		}
+	}
+	for (int y = 0; y < NUM_YIELD_TYPES; ++y)
+	{
+		const YieldTypes yield = (YieldTypes)y;
+		int buildingYield100 = 0, perPop = 0, specialistYield = 0, extraSpecialistYield = 0, corporationYield = 0;
+		foreach_(const BuildingTypes building, getHasBuildings())
+		{
+			if (!hasFullyActiveBuilding(building)) continue;
+			const CvBuildingInfo& info = GC.getBuildingInfo(building);
+			buildingYield100 += 100 * (info.getYieldChange(y) + changes[building * NUM_YIELD_TYPES + y])
+				+ GET_TEAM(getTeam()).getBuildingYieldTechChange(yield, building);
+			perPop += info.getYieldPerPopChange(y);
+		}
+		for (int s = 0; s < GC.getNumSpecialistInfos(); ++s)
+		{
+			const SpecialistTypes specialist = (SpecialistTypes)s;
+			specialistYield += specialistCount(specialist) * (GC.getSpecialistInfo(specialist).getYieldChange(y)
+				+ owner.getSpecialistYieldPercentChanges(specialist, yield) / 100);
+			extraSpecialistYield += getExtraSpecialistYield(yield, specialist);
+		}
+		for (int c = 0; c < GC.getNumCorporationInfos(); ++c)
+			corporationYield += getCorporationYieldByCorporation(yield, (CorporationTypes)c);
+		m_buildingExtraYield100[y] = buildingYield100;
+		m_aiBaseYieldPerPopRate[y] = perPop;
+		m_aiExtraSpecialistYield[y] = extraSpecialistYield;
+		m_aiCorporationYield[y] = corporationYield;
+		m_aiExtraYield[y] = specialistYield + extraSpecialistYield + corporationYield;
+	}
+	// Use the baseline city's history arrays; no performance-cache dependency.
+	for (int bonus = 0; bonus < GC.getNumBonusInfos(); ++bonus)
+	{
+		m_pabHadVicinityBonus[bonus] = hasVicinityBonus((BonusTypes)bonus);
+		m_pabHadRawVicinityBonus[bonus] = hasRawVicinityBonus((BonusTypes)bonus);
+	}
+	onYieldChange();
 }
 
 void CvCity::setBuildingListInvalid()
