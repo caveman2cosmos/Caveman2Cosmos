@@ -20,8 +20,7 @@ def function(text, signature):
 def compile_and_run(source, name):
     out = ROOT/'Build/NativeAIRegression'
     out.mkdir(parents=True, exist_ok=True)
-    prefix = '#ifndef foreach_\n#define foreach_(decl, seq) for (decl : seq)\n#endif\n' if os.environ.get('C2C_CLANG23') else ''
-    (out/(name+'.cpp')).write_text(prefix+source, encoding='ascii')
+    (out/(name+'.cpp')).write_text(source, encoding='ascii')
     common = Path(subprocess.check_output(['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True).strip())
     if not common.is_absolute(): common = ROOT/common
     shared = common.resolve().parent

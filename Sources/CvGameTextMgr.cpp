@@ -30866,6 +30866,12 @@ void CvGameTextMgr::getAttitudeString(CvWStringBuffer& szBuffer, PlayerTypes ePl
 			}
 		}
 
+		iAttitudeChange=kPlayer.AI_getTrespassAttitude(eTargetPlayer);
+		if (iPass==1 && iAttitudeChange<0)
+		{
+			szTempBuffer.Format(SETCOLR L"%s" ENDCOLR,TEXT_COLOR("COLOR_NEGATIVE_TEXT"),gDLL->getText("TXT_KEY_TRESPASS_ATTITUDE",iAttitudeChange).GetCString());
+			szBuffer.append(NEWLINE); szBuffer.append(szTempBuffer);
+		}
 		for (iI = 0; iI < NUM_MEMORY_TYPES; ++iI)
 		{
 			iAttitudeChange = kPlayer.AI_getMemoryAttitude(eTargetPlayer, ((MemoryTypes)iI));
