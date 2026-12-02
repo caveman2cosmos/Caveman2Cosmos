@@ -91,8 +91,12 @@ class ViewportMinimap:
 		self.cameraStamp = None
 		self.sampleCameraAt = 0.0
 		self.hiddenSelectionCursor = None
+		self.renderEpoch = None
+		self.retryAt = 0.0
 
 	def updateSelectionCursor(self):
+		if not Win32.isRenderWindowReady():
+			return
 		game = self.gc.getGame()
 		if not game.isFinalInitialized():
 			return
@@ -120,8 +124,6 @@ class ViewportMinimap:
 				engine.setSelectionCursorVisibility(False)
 			engine.setSelectionCursorVisibility(self.hiddenSelectionCursor)
 			self.hiddenSelectionCursor = None
-		self.renderEpoch = None
-		self.retryAt = 0.0
 
 	def configure(self, screen, frame):
 		if self.rect:

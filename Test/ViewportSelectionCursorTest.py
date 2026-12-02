@@ -43,7 +43,12 @@ class GC:
         assert i==0
         return world
 engine=Engine();ui=UI();world=World();game=Game()
+class Win32:
+    ready=True
+    isRenderWindowReady=staticmethod(lambda:Win32.ready)
+    getRenderWindowEpoch=staticmethod(lambda:0)
 extension=types.ModuleType('CvPythonExtensions')
+extension.Win32=Win32
 for name,value in {'CyEngine':lambda:engine,'CyInterface':lambda:ui,'CyGlobalContext':GC,'CyArtFileMgr':object,'HitTestTypes':object,'WidgetTypes':object}.items():
     setattr(extension,name,value)
 sys.modules['CvPythonExtensions']=extension
@@ -52,6 +57,9 @@ spec=importlib.util.spec_from_file_location('selection_cursor_production',path)
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 view=module.ViewportMinimap()
 original=ui.head
+Win32.ready=False
+view.updateSelectionCursor();assert engine.visible and not engine.writes
+Win32.ready=True
 game.initialized=False
 view.updateSelectionCursor();assert engine.visible and not engine.writes
 game.initialized=True
