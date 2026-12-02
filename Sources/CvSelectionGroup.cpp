@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "TerritoryIncursions.h"
 #include "CvArea.h"
 #include "CvArtFileMgr.h"
 #include "CvCity.h"
@@ -3581,6 +3582,8 @@ bool CvSelectionGroup::groupDeclareWar(const CvPlot* pPlot, bool bForce)
 		return false;
 	}
 	TeamTypes ePlotTeam = pPlot->getTeam();
+	if (!bForce && getHeadUnit() && TerritoryIncursions::relaxedEntry(*getHeadUnit(),ePlotTeam)
+		&& !TerritoryIncursions::requiresWar(*getHeadUnit(),*pPlot)) return false;
 	const int iNumUnits = getNumUnits();
 
 	if (bForce || !canEnterArea(ePlotTeam, pPlot->area(), true))

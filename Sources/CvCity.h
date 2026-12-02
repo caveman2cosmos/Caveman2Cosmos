@@ -1017,6 +1017,7 @@ public:
 	int getCulture(PlayerTypes eIndex) const;
 	int getCultureTimes100(PlayerTypes eIndex) const;
 	int countTotalCultureTimes100() const;
+	int64_t countTotalCultureTimes100Wide() const;
 	PlayerTypes findHighestCulture() const;
 	int calculateCulturePercent(PlayerTypes eIndex) const;
 	int calculateTeamCulturePercent(TeamTypes eIndex) const;
@@ -1541,6 +1542,7 @@ public:
 
 	void clearModifierTotals();
 	void recalculateModifiers();
+	void recalculateYieldTotals();
 
 	void setBuildingListInvalid();
 	bool getBuildingListFilterActive(BuildingFilterTypes eFilter) const;
