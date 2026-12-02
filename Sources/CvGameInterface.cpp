@@ -2,6 +2,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "TerritoryIncursions.h"
 #include "CvBuildingInfo.h"
 #include "CvBugOptions.h"
 #include "CvCity.h"
@@ -1279,6 +1280,12 @@ void CvGame::selectionListGameNetMessageInternal(int eMessage, int iData2, int i
 						}
 						default: break;
 					}
+				}
+				if (iData2==MISSION_MOVE_TO)
+				{
+					CvPlot* destination=GC.getMap().plot(iData3,iData4);
+					const CvSelectionGroup* selected=pHeadSelectedUnit->getGroup();
+					if (destination && selected && TerritoryIncursions::warnMove(*selected,*destination,iFlags,bShift)) return;
 				}
 				CvMessageControl::getInstance().sendPushMission(pHeadSelectedUnit->getID(), (MissionTypes)iData2, iData3, iData4, iFlags, bShift);
 			}

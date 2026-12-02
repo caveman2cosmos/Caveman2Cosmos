@@ -472,7 +472,7 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_CULTURE_FIXED_BORDERS_HELP</Tag>
-		<English>With this option on, some Civics will enable Fixed Borders, which causes the Civilization's owned tiles to be far more influenced by military might than Culture.</English>
+		<English>Certain civics establish Fixed Borders, making military strength more important than culture in controlling territory. Civilizations without Fixed Borders allow unauthorized entry, which harms relations. Their forces may attack intruders and capture civilians on their own soil without declaring war.</English>
 		<French>Mécanisme de frontières fixes, provenant des doctrines ou d'autres origines</French>
 		<German>Es können festen Landesgrenzen festgelegt werden, durch Gesellschaftsformen oder auf anderem Weg.</German>
 		<Italian>Consente ad alcune civiltà di abilitare i confini fissi il che farà sì che le caselle possedute dalla civiltà siano molto più influenzate dalla potenza militare che dalla cultura</Italian>

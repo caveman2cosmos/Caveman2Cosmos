@@ -4,6 +4,8 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CultureMath.h"
+#include "TerritoryIncursions.h"
 #include "DoctrinePromotions.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
@@ -3815,7 +3817,8 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 				GET_PLAYER(pDefender->getOwner()).changeWinsVsBarbs(1);
 			}
 
-			if (!isHiddenNationality() && !pDefender->isHiddenNationality())
+			if (!isHiddenNationality() && !pDefender->isHiddenNationality()
+                && (!TerritoryIncursions::enabled() || GET_TEAM(getTeam()).isAtWar(pDefender->getTeam())))
 			{
 				const int attackerWarWearinessChangeTimes100 = std::max(1, 100 * GC.getDefineINT("WW_UNIT_KILLED_ATTACKING") * (getMaxHP() - getPreCombatDamage()) / getMaxHP());
 				GET_TEAM(getTeam()).changeWarWearinessTimes100(pDefender->getTeam(), *pPlot, attackerWarWearinessChangeTimes100);
@@ -3826,7 +3829,7 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 				GET_TEAM(pDefender->getTeam()).AI_changeWarSuccess(getTeam(), GC.getDefineINT("WAR_SUCCESS_DEFENDING"));
 			}
 
-			const int iInfluenceRatio = GC.isIDW_ENABLED() ? pDefender->doVictoryInfluence(this, false, false) : 0;
+			const int iInfluenceRatio = (GC.isIDW_ENABLED() && (!TerritoryIncursions::enabled() || GET_TEAM(getTeam()).isAtWar(pDefender->getTeam()))) ? pDefender->doVictoryInfluence(this, false, false) : 0;
 
 			if (bHuman)
 			{
@@ -4692,7 +4695,8 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 				GET_PLAYER(getOwner()).changeWinsVsBarbs(1);
 			}
 
-			if (!isHiddenNationality() && !pDefender->isHiddenNationality())
+			if (!isHiddenNationality() && !pDefender->isHiddenNationality()
+                && (!TerritoryIncursions::enabled() || GET_TEAM(getTeam()).isAtWar(pDefender->getTeam())))
 			{
 				const int defenderWarWearinessChangeTimes100 =
 				(
@@ -4718,7 +4722,7 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 				GET_TEAM(getTeam()).AI_changeWarSuccess(pDefender->getTeam(), GC.getDefineINT("WAR_SUCCESS_ATTACKING"));
 			}
 
-			const int iInfluenceRatio = GC.isIDW_ENABLED() ? doVictoryInfluence(pDefender, true, false) : 0;
+			const int iInfluenceRatio = (GC.isIDW_ENABLED() && (!TerritoryIncursions::enabled() || GET_TEAM(getTeam()).isAtWar(pDefender->getTeam()))) ? doVictoryInfluence(pDefender, true, false) : 0;
 
 			if (bHuman)
 			{
@@ -5851,7 +5855,7 @@ bool CvUnit::canEnterTerritory(TeamTypes eTeam, bool bIgnoreRightOfPassage) cons
 		return true;
 	}
 
-	return false;
+	return !bIgnoreRightOfPassage && TerritoryIncursions::relaxedEntry(*this,eTeam);
 }
 
 
@@ -5865,6 +5869,8 @@ bool CvUnit::canEnterArea(TeamTypes eTeam, const CvArea* pArea, bool bIgnoreRigh
 TeamTypes CvUnit::getDeclareWarMove(const CvPlot* pPlot) const
 {
 	FAssert(GET_PLAYER(getOwner()).isHumanPlayer(true));
+
+	if (TerritoryIncursions::requiresWar(*this,*pPlot) && GET_TEAM(getTeam()).canDeclareWar(pPlot->getTeam())) return pPlot->getTeam();
 
 	if (getDomainType() != DOMAIN_AIR)
 	{
@@ -5938,6 +5944,9 @@ bool CvUnit::canEnterPlot(const CvPlot* pPlot, MoveCheck::flags flags /*= MoveCh
 
 	const bool bAttack = flags & MoveCheck::Attack;
 	const bool bDeclareWar = flags & MoveCheck::DeclareWar;
+	// Passage does not authorize attacks on the host or entry to cities/forts.
+	if (TerritoryIncursions::requiresWar(*this,*pPlot)
+		&& (!bDeclareWar || !GET_TEAM(getTeam()).canDeclareWar(pPlot->getTeam()))) return false;
 	const bool bIgnoreLoad = flags & MoveCheck::IgnoreLoad;
 	const bool bIgnoreTileLimit = flags & MoveCheck::IgnoreTileLimit;
 	const bool bIgnoreAttack = flags & MoveCheck::IgnoreAttack;
@@ -10736,17 +10745,17 @@ bool CvUnit::greatWork()
 		pCity->setCultureUpdateTimer(0);
 		pCity->setOccupationTimer(0);
 
-		const int iCultureToAdd = 100 * getGreatWorkCulture();
+		const int64_t iCultureToAdd = 100LL * getGreatWorkCulture();
 		const int iNumTurnsApplied = GC.getDefineINT("GREAT_WORKS_CULTURE_TURNS") * GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getSpeedPercent() / 100;
-
-		for (int i = 0; i < iNumTurnsApplied; ++i)
-		{
-			pCity->changeCultureTimes100(getOwner(), iCultureToAdd / iNumTurnsApplied, true, true);
-		}
 
 		if (iNumTurnsApplied > 0)
 		{
-			pCity->changeCultureTimes100(getOwner(), iCultureToAdd % iNumTurnsApplied, false, true);
+			const int culturePerTurn = CultureMath::clampToInt(iCultureToAdd / iNumTurnsApplied);
+			for (int i = 0; i < iNumTurnsApplied; ++i)
+			{
+				pCity->changeCultureTimes100(getOwner(), culturePerTurn, true, true);
+			}
+			pCity->changeCultureTimes100(getOwner(), static_cast<int>(iCultureToAdd % iNumTurnsApplied), false, true);
 		}
 	}
 
@@ -12661,6 +12670,7 @@ bool CvUnit::canCoexistWithAttacker(const CvUnit& attacker, bool bStealthDefend,
 		|| !bStealthDefend && isInvisible(attackerTeam, false)
 		// War enemy, or just always hostile
 		|| !isEnemy(attackerTeam) && !alwaysHostile(*this, attacker)
+			&& !TerritoryIncursions::canDefendAgainst(attacker,*this)
 		// Checks for differing domains, transport status, amnesty game setting
 		|| canUnitCoexistWithArrivingUnit(attacker)
 	);
@@ -15745,7 +15755,7 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 				if (unitX->isDead())
 					continue;
 
-				if ((isEnemy(unitX->getTeam(), pNewPlot) || unitX->isEnemy(getTeam())) && !unitX->canCoexistWithAttacker(*this, true))
+				if ((isEnemy(unitX->getTeam(), pNewPlot) || unitX->isEnemy(getTeam()) || TerritoryIncursions::canDefendAgainst(*this,*unitX)) && !unitX->canCoexistWithAttacker(*this, true))
 				{
 					if (unitX->isArmedTrap())
 					{
@@ -16168,6 +16178,11 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 	// Upgrade placement precedes promotion copying; do not assign a new school there.
 	if (!bInit && isPromotionReady() && pNewPlot && pNewPlot->getPlotCity() && pNewPlot->getPlotCity()->getOwner() == getOwner())
 		DoctrinePromotions::train(*this);
+	if (!bInit && GC.getGame().isFinalInitialized() && TerritoryIncursions::enabled()
+		&& (!pOldPlot || !pNewPlot || pOldPlot->getOwner()!=pNewPlot->getOwner())
+		&& ((pOldPlot && TerritoryIncursions::relaxedEntry(*this,pOldPlot->getTeam()))
+			|| (pNewPlot && TerritoryIncursions::relaxedEntry(*this,pNewPlot->getTeam()))))
+		GET_PLAYER(getOwner()).AI_updateTerritoryIncursions(false);
 	/*GC.getGame().logOOSSpecial(5, getID(), iX, iY);*/
 }
 
@@ -28069,13 +28084,8 @@ int CvUnit::doVictoryInfluence(CvUnit* pLoserUnit, bool bAttacking, bool bWithdr
 	}
 
 	// calculate influence % in defended plot (to be displayed in game log)
-	const int iTotalCulture = pDefenderPlot->countTotalCulture();
-
-	if (iTotalCulture > 0)
-	{
-		return (pDefenderPlot->getCulture(getOwner()) - iWinnerCultureBefore) * 1000 / iTotalCulture;
-	}
-    return 0;
+	return CultureMath::percent(static_cast<int64_t>(pDefenderPlot->getCulture(getOwner())) - iWinnerCultureBefore,
+		pDefenderPlot->countTotalCultureWide(), 1);
 }
 
 // unit influences given plot and surounding area i.e. transfers culture from target civ to unit's owner
@@ -28137,7 +28147,8 @@ void CvUnit::influencePlots(CvPlot* pCentralPlot, const PlayerTypes eTargetPlaye
 					if (iMult < 1) continue;
 
 					// Removing a total of 1e6
-					int iCultureTransfer = iMult * iDistanceMultiplier / 100 * iTargetCulture / 10000;
+					int iCultureTransfer = CultureMath::clampToInt(
+						static_cast<int64_t>(iMult) * iDistanceMultiplier / 100 * iTargetCulture / 10000);
 
 					// Catch potential unlikely overflows?
 					if (iCultureTransfer < 0) iCultureTransfer = 0;
@@ -28202,7 +28213,7 @@ int CvUnit::doPillageInfluence()
 		FErrorMsg("iTargetCulture < 1; should not happen");
 		return 0;
 	}
-	int iCultureTransfer = GC.getIDW_BASE_PILLAGE_INFLUENCE() * iTargetCulture / 100;
+	int iCultureTransfer = CultureMath::scaledAmount(iTargetCulture, GC.getIDW_BASE_PILLAGE_INFLUENCE(), 100);
 	if (iCultureTransfer < 1)
 		iCultureTransfer = 1;
 	// cannot transfer more culture than remaining target culure
@@ -28219,7 +28230,8 @@ int CvUnit::doPillageInfluence()
 		pPlot->changeCulture(getOwner(), iCultureTransfer, true);
 
 		// calculate 10x influence % in pillaged plot (to be displayed in game log)
-		return (pPlot->getCulture(getOwner()) - iOurCultureBefore) * 1000 / pPlot->countTotalCulture();
+		return CultureMath::percent(static_cast<int64_t>(pPlot->getCulture(getOwner())) - iOurCultureBefore,
+			pPlot->countTotalCultureWide(), 1);
 	}
 	return 0;
 }
@@ -28579,6 +28591,8 @@ void CvUnit::spyNuke(int iX, int iY, bool bCaught)
 
 bool CvUnit::canClaimTerritory(const CvPlot* pPlot) const
 {
+    // Passage is not permission to annex the host's land.
+    if (pPlot && TerritoryIncursions::intruderAt(*this,*pPlot)) return false;
 	if (!GET_PLAYER(getOwner()).hasFixedBorders())
 	{
 		return false;
