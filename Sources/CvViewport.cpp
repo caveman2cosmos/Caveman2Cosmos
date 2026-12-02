@@ -86,6 +86,7 @@ namespace
 		return guarded;
 	}
 }
+#include "Win32.h"
 
 CvViewport::CvViewport(CvMap* pMap)
 	: m_pMap(pMap)
@@ -508,6 +509,8 @@ void CvViewport::closeAdvisor(int advisorWidth, int iMinimapLeft, int iMinimapRi
 //	Process the current action state (which may include transitioning to another state)
 void CvViewport::processActionState()
 {
+	// Never mutate the native scene while the render window is resetting.
+	if (GC.IsGraphicsInitialized() && GC.getGame().isFinalInitialized() && !Win32::isRenderWindowReady()) return;
 	PROFILE_EXTRA_FUNC();
 	/*
 	if (m_countdown > 0)

@@ -2,6 +2,11 @@ import sys,types,struct
 ROOT=globals().get('C2C_MINIMAP_TEST_ROOT')
 if not ROOT:ROOT=__file__.replace('\\','/').rsplit('/Test/',1)[0]
 ext=types.ModuleType('CvPythonExtensions');sys.modules['CvPythonExtensions']=ext
+class Win32:
+ ready=True
+ isRenderWindowReady=staticmethod(lambda:Win32.ready)
+ getRenderWindowEpoch=staticmethod(lambda:0)
+ext.Win32=Win32
 ext.CyEngine=ext.CyInterface=lambda:None
 class World:
  bounds=(90.5,40.5,110.5,50.5)
@@ -35,7 +40,8 @@ class Screen:
  def deleteWidget(self,name):del self.edges[name]
  def setHitTest(self,*args):pass
 screen=Screen();view=m.ViewportMinimap();view.rect=(0,0,300,200);view.context=(0,0,300,200);view.visible=True
-view.sampleCamera();view.drawOutline(screen,world,300,200)
+Win32.ready=False;view.sampleCamera();assert world.samples==0
+Win32.ready=True;view.sampleCamera();view.drawOutline(screen,world,300,200)
 first=[screen.lines['ViewportMinimapOutlineLine%d'%i] for i in xrange(4)]
 assert first[0][:4]==(90,149,110,149),first
 assert len(screen.lines)==6 # One white core and the existing center cross.

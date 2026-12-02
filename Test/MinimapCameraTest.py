@@ -14,6 +14,7 @@ HWND GetForegroundWindow(){return focus;}int GetWindowThreadProcessId(HWND,DWORD
 DWORD GetCurrentProcessId(){return 7;}bool GetClientRect(HWND,RECT*r){*r={0,0,screenW,screenH};return clientOK;}
 namespace python{typedef std::vector<double> tuple;tuple make_tuple(float a,float b,float c,float d){return {a,b,c,d};}}
 const int VIEWPORT_TRANSFORM_TYPE_WINDOW=0;
+struct Win32{static bool ready;static bool isRenderWindowReady(){return ready;}};bool Win32::ready=true;
 struct CvPlot{int x=96,y=44;bool inside=true;bool isInViewport()const{return inside;}int getX()const{return x;}int getY()const{return y;}} camera,picked;
 struct CvMap{bool initialized=true,wrapX=true,wrapY=false;bool plotsInitialized()const{return initialized;}bool isWrapX()const{return wrapX;}bool isWrapY()const{return wrapY;}int getGridWidth()const{return 100;}int getGridHeight()const{return 80;}} world,other;
 struct Game{bool final=true;bool isFinalInitialized()const{return final;}};
@@ -36,7 +37,7 @@ int main(){CyMap map;auto a=map.getMinimapCameraBounds();assert(a.size()==4&&clo
  engine.calls=0;engine.originX=95;auto shifted=map.getMinimapCameraBounds();assert(shifted==a); // Different render slots, same canonical footprint.
  engine.calls=0;engine.spanX=10;screenW=1600;b=map.getMinimapCameraBounds();assert(close(b[2]-b[0],10));
  engine.calls=0;engine.maxHits=3;assert(map.getMinimapCameraBounds().empty());engine.maxHits=10000;
- int old=engine.calls;world.initialized=false;assert(map.getMinimapCameraBounds().empty());world.initialized=true;
+ int old=engine.calls;Win32::ready=false;assert(map.getMinimapCameraBounds().empty());Win32::ready=true;world.initialized=false;assert(map.getMinimapCameraBounds().empty());world.initialized=true;
  GC.game.final=false;assert(map.getMinimapCameraBounds().empty());GC.game.final=true;
  map.m_pMap=&other;assert(map.getMinimapCameraBounds().empty());map.m_pMap=&world;
  map.switching=true;assert(map.getMinimapCameraBounds().empty());map.switching=false;

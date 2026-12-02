@@ -1,6 +1,7 @@
 
 #include "CvGameCoreDLL.h"
 #include "Win32.h"
+#include "RenderWindowReadiness.h"
 
 int g_nextHandle = 0;
 
@@ -15,6 +16,7 @@ struct MouseWheelInfo
 std::vector<MouseWheelInfo> g_mouse_wheel_cumulative;
 
 namespace {
+	unsigned int renderWindowEpoch = 0;
 	struct EnumWindowsCallbackArgs {
 		EnumWindowsCallbackArgs(DWORD p) : pid(p) { }
 		const DWORD pid;
@@ -41,6 +43,12 @@ LRESULT CALLBACK WndProcWrapper(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 {
 	switch (uMsg)
 	{
+	case WM_ACTIVATEAPP:
+	case WM_SIZE:
+	case WM_DISPLAYCHANGE:
+		// Do not call Python or manipulate graphics inside the native WndProc.
+		++renderWindowEpoch;
+		break;
 	case WM_MOUSEWHEEL:
 		float wheelDelta = GET_WHEEL_DELTA_WPARAM(wParam) / static_cast<float>(WHEEL_DELTA);
 		for (size_t i = 0; i < g_mouse_wheel_cumulative.size(); ++i)
@@ -90,6 +98,46 @@ bool Win32::isFocused()
 		return NULL;
 	}
 	return algo::any_of_equal(args.handles, GetFocus());
+}
+
+unsigned int Win32::getRenderWindowEpoch()
+{
+	return renderWindowEpoch;
+}
+
+bool Win32::isRenderWindowReady()
+{
+	static RenderWindowReadiness readiness;
+	HWND window = GetForegroundWindow();
+	if (window) window = GetAncestor(window, GA_ROOT);
+	DWORD process = 0;
+	RECT client = { 0, 0, 0, 0 };
+	const bool active = window && GetWindowThreadProcessId(window, &process)
+		&& process == GetCurrentProcessId() && !IsIconic(window) && GetClientRect(window, &client);
+	// A normal HUD may never register a technology-screen wheel listener.
+	// Install the existing native hook on the render window itself so an entire
+	// focus-loss/reset cycle is observed even when no frame callback runs in it.
+	if (active && GetPropA(window, "C2C.WorldView.WndProcIdentity.v1") != reinterpret_cast<HANDLE>(&WndProcWrapper))
+		update_hooks();
+	const bool ready = readiness.update(GetTickCount(), reinterpret_cast<size_t>(window),
+		client.right - client.left, client.bottom - client.top, renderWindowEpoch, active);
+	static int previous = -1;
+	static unsigned int previousEpoch = ~0u;
+	const int state = ready ? 2 : active ? 1 : 0;
+	if (state != previous || renderWindowEpoch != previousEpoch)
+	{
+		previous = state; previousEpoch = renderWindowEpoch;
+		char path[MAX_PATH];
+		const DWORD length = GetEnvironmentVariableA("C2C_RENDER_WINDOW_TRACE", path, sizeof(path));
+		if (length && length < sizeof(path))
+			if (FILE* file = fopen(path, "at"))
+			{
+				fprintf(file, "%lu\t%u\t%d\t%p\t%ld\t%ld\n", GetTickCount(), renderWindowEpoch,
+					state, window, client.right - client.left, client.bottom - client.top);
+				fclose(file);
+			}
+	}
+	return ready;
 }
 
 POINT Win32::getCursorPos()
@@ -180,6 +228,10 @@ void Win32::pythonPublish()
 {
 	using namespace boost::python;
 	class_<Win32>("Win32")
+		.def("isRenderWindowReady", &Win32::isRenderWindowReady)
+		.staticmethod("isRenderWindowReady")
+		.def("getRenderWindowEpoch", &Win32::getRenderWindowEpoch)
+		.staticmethod("getRenderWindowEpoch")
 
 		.def("getCursorPos", &Win32::getCursorPos)
 		.staticmethod("getCursorPos")

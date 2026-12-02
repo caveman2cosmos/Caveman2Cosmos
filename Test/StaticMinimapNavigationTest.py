@@ -5,6 +5,7 @@ source=(ROOT/'Sources/CvViewport.cpp').read_text()
 header=(ROOT/'Sources/CvViewport.h').read_text()
 states=header[header.index('enum ViewportDeferredActionState'):header.index('//\tGraphics have')]
 process=function(source,'void CvViewport::processActionState()')
+admission=process[process.index('\tif (GC.IsGraphicsInitialized()'):process.index('\tPROFILE_EXTRA_FUNC();')]
 idle=process[process.index('\tcase VIEWPORT_ACTION_STATE_NONE:'):process.index('\tcase VIEWPORT_ACTION_STATE_LAUNCH_MILITARY_ADVISOR:')]
 completion=process[process.index('\tcase VIEWPORT_ACTION_STATE_BRING_INTO_VIEW:'):process.index('\tcase VIEWPORT_ACTION_STATE_LOADING:')]
 actual='\n'.join(function(source,s) for s in ('void CvViewport::bringIntoView(', 'bool CvViewport::navigateFromMinimap(', 'void CvViewport::browseToPlot('))
@@ -48,7 +49,9 @@ struct Map {
  int getGridWidth(){return 80;}int getGridHeight(){return 64;}
  void updateFlagSymbolsInternal(bool){}
 } world;
+struct Win32{static bool ready;static bool isRenderWindowReady(){return ready;}};bool Win32::ready=true;
 struct Game {
+ bool isFinalInitialized(){return true;}
  int cycles=0,updates=0;
  int getActivePlayer(){return 0;}
  void cycleSelectionGroups(bool,bool,bool,bool,bool){++cycles;}
@@ -78,7 +81,7 @@ struct CvViewport {
  void afterSwitch(){}
  void bringIntoView(int,int,const CvUnit*=NULL,bool=false,bool=false,bool=false,bool=false);
  bool navigateFromMinimap(int,int);
- void tick(){switch(m_state){IDLE COMPLETION default:assert(false);}}
+ void tick(){ADMISSION switch(m_state){IDLE COMPLETION default:assert(false);}}
  void settle(){for(int i=0;i<30&&(hasPendingAction()||m_pendingMinimapX>=0);++i)tick();assert(!hasPendingAction()&&m_pendingMinimapX<0);}
 }view;
 bool CvPlot::isInViewport()const{return view.isInViewport(x,y);}
@@ -87,6 +90,7 @@ int main(){
  unit.location=world.plot(5,5);ui.selected=&unit;
  assert(view.navigateFromMinimap(10,10));assert(ui.selected==&unit&&view.rebuilds==0&&ui.camera.x==10&&ui.camera.y==10);
  assert(view.navigateFromMinimap(79,63));assert(view.m_minimapNavigation&&view.m_minimapBrowsing);
+ Win32::ready=false;view.tick();assert(view.rebuilds==0&&view.hasPendingAction());Win32::ready=true;
  view.settle();assert(view.isInViewport(79,63)&&ui.camera.x==79&&ui.camera.y==63);
  assert(view.m_iXOffset==48&&view.m_iYOffset==40&&view.rebuilds==1);
  assert(game.cycles==0&&game.updates==0&&ui.selects==0&&!view.m_inhibitSelection);
@@ -107,4 +111,4 @@ int main(){
 }
 '''
 fixture=fixture.replace('const CvUnit*=','const CvUnit* =')
-compile_and_run(fixture.replace('STATES',states).replace('IDLE',idle).replace('COMPLETION',completion).replace('ACTUAL',actual),'StaticMinimapNavigation')
+compile_and_run(fixture.replace('STATES',states).replace('ADMISSION',admission).replace('IDLE',idle).replace('COMPLETION',completion).replace('ACTUAL',actual),'StaticMinimapNavigation')
