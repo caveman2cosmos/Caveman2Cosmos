@@ -57,7 +57,8 @@ struct StrengthFlags
 		DefensiveBonuses = 1 << 0,
 		TestAtWar = 1 << 1,
 		TestPotentialEnemy = 1 << 2,
-		CollatoralDamage = 1 << 3
+		CollatoralDamage = 1 << 3,
+		TargetCityDefenders = 1 << 4
 	};
 };
 DECLARE_FLAGS(StrengthFlags::flags);
@@ -771,7 +772,8 @@ public:
 
 	int getCulture(PlayerTypes eIndex) const;
 	int countTotalCulture() const;
-	int countFriendlyCulture(TeamTypes eTeam) const;
+	int64_t countTotalCultureWide() const;
+	int64_t countFriendlyCulture(TeamTypes eTeam) const;
 	PlayerTypes findHighestCulturePlayer(const bool bCountLegacyCulture = true, const bool bCountLastTurn = true) const;
 	int calculateCulturePercent(PlayerTypes eIndex, int iExtraDigits = 0) const;
 	int calculateTeamCulturePercent(TeamTypes eIndex) const;

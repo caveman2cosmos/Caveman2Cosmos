@@ -603,6 +603,11 @@ void CvNetModNetMessage::Debug(char* szAddendum)
 
 void CvNetModNetMessage::Execute()
 {
+	if (m_iData1 == TerritoryIncursions::BorderDecisionMessage)
+	{
+		TerritoryIncursions::resolveBorderDecision((PlayerTypes)m_iData2, (PlayerTypes)m_iData3, m_iData4 == 1);
+		return;
+	}
 	GC.getGame().logNetMsgData("Executing CvNetModNetMessage message with payload [%d, %d, %d, %d, %d]\n", m_iData1, m_iData2, m_iData3, m_iData4, m_iData5);
 	CvEventReporter::getInstance().reportModNetMessage(m_iData1, m_iData2, m_iData3, m_iData4, m_iData5);
 	GC.getGame().logNetMsgData("Executed CvNetModNetMessage message with payload [%d, %d, %d, %d, %d]\n", m_iData1, m_iData2, m_iData3, m_iData4, m_iData5);

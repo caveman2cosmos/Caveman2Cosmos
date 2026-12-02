@@ -1,6 +1,8 @@
 // playerAI.cpp
 
 #include "CvGameCoreDLL.h"
+#include <limits.h>
+#include "TerritoryIncursions.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
 #include "CvBonusInfo.h"
@@ -27,6 +29,7 @@
 #include "CvSelectionGroup.h"
 #include "CvTeamAI.h"
 #include "CvUnit.h"
+#include "CvUnitAI.h"
 #include "CvUnitSelectionCriteria.h"
 #include "CvDLLFAStarIFaceBase.h"
 #include "CvDLLInterfaceIFaceBase.h"
@@ -243,6 +246,7 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 		}
 	}
 
+	for (int iTeam = 0; iTeam < MAX_TEAMS; ++iTeam) m_abBorderDecisionPending[iTeam] = false;
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
 		m_aiSameReligionCounter[iI] = 0;
@@ -253,6 +257,7 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 		m_aiPeacetimeGrantValue[iI] = 0;
 		m_aiGoldTradedTo[iI] = 0;
 		m_aiAttitudeExtra[iI] = 0;
+		m_territoryIncursions[iI] = TerritoryIncursions::State();
 		m_abFirstContact[iI] = false;
 		for (int iJ = 0; iJ < NUM_CONTACT_TYPES; iJ++)
 		{
@@ -275,6 +280,7 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 			kLoopPlayer.m_aiPeacetimeGrantValue[getID()] = 0;
 			kLoopPlayer.m_aiGoldTradedTo[getID()] = 0;
 			kLoopPlayer.m_aiAttitudeExtra[getID()] = 0;
+			kLoopPlayer.m_territoryIncursions[getID()] = TerritoryIncursions::State();
 			kLoopPlayer.m_abFirstContact[getID()] = false;
 			for (int iJ = 0; iJ < NUM_CONTACT_TYPES; iJ++)
 			{
@@ -466,6 +472,7 @@ void CvPlayerAI::AI_doTurnPre()
 	AI_invalidateCloseBordersAttitudeCache();
 
 	AI_doCounter();
+	AI_updateTerritoryIncursions(true);
 
 	AI_invalidateAttitudeCache();
 
@@ -2723,9 +2730,9 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 	// ! K-Mod
 
 	//iClaimThreshold is the culture required to pop the 2nd borders.
-	const int iClaimThreshold =
+	const int64_t iClaimThreshold =
 	(
-		std::max(1, GC.getGame().getCultureThreshold((CultureLevelTypes)std::min(2, GC.getNumCultureLevelInfos() - 1)))
+		static_cast<int64_t>(std::max(1, GC.getGame().getCultureThreshold((CultureLevelTypes)std::min(2, GC.getNumCultureLevelInfos() - 1))))
 		* (bEasyCulture ? 140 : 100)
 	);
 
@@ -2771,10 +2778,9 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 				bNeutralTerritory = false;
 				const int iOtherCulture = std::max(1, pLoopPlot->getCulture(pLoopPlot->getOwner()));
 
-				iCultureMultiplier = 100 * pLoopPlot->getCulture(getID()) + iClaimThreshold;
-				iCultureMultiplier /= (100 * iOtherCulture + iClaimThreshold) / 100;
-
-				iCultureMultiplier = std::min(100, iCultureMultiplier);
+				const int64_t claim = 100LL * pLoopPlot->getCulture(getID()) + iClaimThreshold;
+				const int64_t resistance = (100LL * iOtherCulture + iClaimThreshold) / 100;
+				iCultureMultiplier = static_cast<int>(std::min<int64_t>(100, claim / resistance));
 				//The multiplier is basically normalized...
 				//100% means we own (or rightfully own) the tile.
 				//50% means the hostile culture is fairly firmly entrenched.
@@ -5798,7 +5804,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 	int iBestLandBuildingValue = 0;
 	bool bIsCultureBuilding = false;
 #endif
-	int iValue = 0;
+	int64_t iValue = 0;
 	int iExistingCultureBuildingCount = 0;
 
 	bEnablesWonder = false;
@@ -5969,7 +5975,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 				}
 #endif
 				//	Now recalculate the new way
-				int iBuildingValue = 0;
+				int64_t iBuildingValue = 0;
 				int iEconomyFlags =
 					(
 						BUILDINGFOCUS_PRODUCTION |
@@ -5989,10 +5995,10 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 						BUILDINGFOCUS_ESPIONAGE
 					);
 				CvCity* pRepresentativeCity = NULL;
-				int	iBestValue = 0;
-				int iTotalValue = 0;
+				int64_t iBestValue = 0;
+				int64_t iTotalValue = 0;
 				int iTotalWeight = 0;
-				int iRepresentativeBuildingValueInCity = -1;
+				int64_t iRepresentativeBuildingValueInCity = -1;
 				bool bCanConstructCityFound = false;
 
 				foreach_(CvCity * pLoopCity, cities())
@@ -6026,7 +6032,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 
 					//	2/3rds factor applied here since the representative city we are using is likely to be large (early id)
 					//	and so over-represent a bit
-					iRepresentativeBuildingValueInCity = (2 * BUILDING_VALUE_TO_TECH_BUILDING_VALUE_MULTIPLIER * pRepresentativeCity->AI_buildingValue(eLoopBuilding, iEconomyFlags, true)) / 3;
+					iRepresentativeBuildingValueInCity = (2LL * BUILDING_VALUE_TO_TECH_BUILDING_VALUE_MULTIPLIER * pRepresentativeCity->AI_buildingValue(eLoopBuilding, iEconomyFlags, true)) / 3;
 				}
 
 				iBestValue = iRepresentativeBuildingValueInCity;
@@ -6050,7 +6056,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 
 				if (gPlayerLogLevel > 3)
 				{
-					logAiEvaluations(2, "\tPlayer %d evaluate TechBuilding %S new mechanism value: %d", getID(), kLoopBuilding.getDescription(), iBuildingValue);
+					logAiEvaluations(2, "\tPlayer %d evaluate TechBuilding %S new mechanism value: %I64d", getID(), kLoopBuilding.getDescription(), iBuildingValue);
 				}
 
 				iValue += iBuildingValue;
@@ -6067,7 +6073,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 
 				if (iNumExisting > 0)
 				{
-					int iTempValue = 0;
+					int64_t iTempValue = 0;
 
 					foreach_(const TechCommerceArray & pair, kLoopBuilding.getTechCommerceChanges100())
 					{
@@ -6075,7 +6081,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 						{
 							for (int iJ = 0; iJ < NUM_COMMERCE_TYPES; iJ++)
 							{
-								iTempValue += 4 * pair.second[iJ];
+								iTempValue += 4LL * pair.second[iJ];
 							}
 							break;
 						}
@@ -6086,7 +6092,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 						{
 							for (int iJ = 0; iJ < NUM_YIELD_TYPES; iJ++)
 							{
-								iTempValue += 4 * pair.second[iJ];
+								iTempValue += 4LL * pair.second[iJ];
 							}
 							break;
 						}
@@ -6100,7 +6106,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 								const int iCommerceModifier = pair.second[iJ];
 								if (iCommerceModifier != 0)
 								{
-									iTempValue += 4 * getCommerceRate((CommerceTypes)iJ) * iCommerceModifier / getNumCities();
+									iTempValue += 4LL * getCommerceRate((CommerceTypes)iJ) * iCommerceModifier / getNumCities();
 								}
 							}
 							break;
@@ -6115,7 +6121,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 								const int iYieldModifier = pair.second[iJ];
 								if (iYieldModifier != 0)
 								{
-									iTempValue += 4 * calculateTotalYield((YieldTypes)iJ) * iYieldModifier / getNumCities();
+									iTempValue += 4LL * calculateTotalYield((YieldTypes)iJ) * iYieldModifier / getNumCities();
 								}
 							}
 							break;
@@ -6128,7 +6134,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 
 						if (iSpecialistChange != 0)
 						{
-							iTempValue += 800 * iSpecialistChange;
+							iTempValue += 800LL * iSpecialistChange;
 						}
 					}
 
@@ -6139,7 +6145,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 						if (gPlayerLogLevel > 2)
 						{
 							logBBAI(
-								"\tBuilding %S is modified.  We have %d of them, total value: %d",
+								"\tBuilding %S is modified.  We have %d of them, total value: %I64d",
 								kLoopBuilding.getDescription(), iNumExisting, iTempValue
 							);
 						}
@@ -6149,7 +6155,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 			}
 		}
 	}
-	return iValue;
+	return static_cast<int>(std::max<int64_t>(INT_MIN, std::min<int64_t>(INT_MAX, iValue)));
 }
 
 // abstraction of the loop to check if civilization can already train a settler, and set a boolean if it can
@@ -7000,6 +7006,7 @@ int CvPlayerAI::AI_getAttitudeVal(PlayerTypes ePlayer, bool bForced) const
 	iAttitude += AI_getCivicShareAttitude(ePlayer);
 	iAttitude += AI_getEmbassyAttitude(ePlayer);
 	iAttitude += AI_getCivicAttitudeChange(ePlayer);
+	iAttitude += AI_getTrespassAttitude(ePlayer);
 
 	for (int iI = 0; iI < NUM_MEMORY_TYPES; iI++)
 	{
@@ -20868,6 +20875,12 @@ void CvPlayerAI::read(FDataStreamBase* pStream)
 		WRAPPER_READ_ARRAY(wrapper, "CvPlayerAI", MAX_PLAYERS, m_aiPeacetimeGrantValue);
 		WRAPPER_READ_ARRAY(wrapper, "CvPlayerAI", MAX_PLAYERS, m_aiGoldTradedTo);
 		WRAPPER_READ_ARRAY(wrapper, "CvPlayerAI", MAX_PLAYERS, m_aiAttitudeExtra);
+		{
+			int territoryIncursionState[MAX_PLAYERS*4]={0};
+			WRAPPER_READ_ARRAY_ALLOW_TRUNCATE(wrapper, "CvPlayerAI", MAX_PLAYERS*4, territoryIncursionState);
+			for(int i=0;i<MAX_PLAYERS;++i)m_territoryIncursions[i].load(territoryIncursionState+i*4);
+		}
+		WRAPPER_READ_ARRAY_ALLOW_TRUNCATE(wrapper, "CvPlayerAI", MAX_TEAMS, m_abBorderDecisionPending);
 
 		WRAPPER_READ_ARRAY(wrapper, "CvPlayerAI", MAX_PLAYERS, m_abFirstContact);
 
@@ -20991,6 +21004,12 @@ void CvPlayerAI::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayerAI", MAX_PLAYERS, m_aiPeacetimeGrantValue);
 		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayerAI", MAX_PLAYERS, m_aiGoldTradedTo);
 		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayerAI", MAX_PLAYERS, m_aiAttitudeExtra);
+		{
+			int territoryIncursionState[MAX_PLAYERS*4]={0};
+			for(int i=0;i<MAX_PLAYERS;++i)m_territoryIncursions[i].store(territoryIncursionState+i*4);
+			WRAPPER_WRITE_ARRAY(wrapper, "CvPlayerAI", MAX_PLAYERS*4, territoryIncursionState);
+		}
+		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayerAI", MAX_TEAMS, m_abBorderDecisionPending);
 
 		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayerAI", MAX_PLAYERS, m_abFirstContact);
 
@@ -25676,13 +25695,15 @@ void CvPlayerAI::AI_doEnemyUnitData()
 {
 	PROFILE_FUNC();
 
-	std::vector<int> aiUnitCounts(GC.getNumUnitInfos(), 0);
+	// C2C's large armies can overflow 32-bit strength totals and the 5000x
+	// normalization. Use the same wide arithmetic on x86 and x64.
+	std::vector<int64_t> aiUnitCounts(GC.getNumUnitInfos(), 0);
 
-	std::vector<int> aiDomainSums(NUM_DOMAIN_TYPES, 0);
+	std::vector<int64_t> aiDomainSums(NUM_DOMAIN_TYPES, 0);
 
 	int iI;
 
-	int iNewTotal = 0;
+	int64_t iNewTotal = 0;
 
 	// Count enemy land and sea units visible to us
 	for (iI = 0; iI < GC.getMap().numPlots(); iI++)
@@ -25695,7 +25716,7 @@ void CvPlayerAI::AI_doEnemyUnitData()
 			{
 				if (pLoopUnit->canFight())
 				{
-					int iUnitValue = 1;
+					int64_t iUnitValue = 1;
 
 					if (GET_TEAM(getTeam()).AI_getWarPlan(pLoopUnit->getTeam()) != NO_WARPLAN)
 					{
@@ -25751,10 +25772,8 @@ void CvPlayerAI::AI_doEnemyUnitData()
 	//Decay
 	for (iI = 0; iI < GC.getNumUnitInfos(); iI++)
 	{
-		m_aiUnitWeights[iI] -= 100;
-		m_aiUnitWeights[iI] *= 3;
-		m_aiUnitWeights[iI] /= 4;
-		m_aiUnitWeights[iI] = std::max(0, m_aiUnitWeights[iI]);
+		const int64_t iWeight = m_aiUnitWeights[iI];
+		m_aiUnitWeights[iI] = static_cast<int>(std::max<int64_t>(0, (iWeight - 100) * 3 / 4));
 	}
 
 	for (iI = 0; iI < GC.getNumUnitInfos(); iI++)
@@ -25771,8 +25790,9 @@ void CvPlayerAI::AI_doEnemyUnitData()
 				aiUnitCounts[iI] *= 3 - iEraDiff;
 				aiUnitCounts[iI] /= 3;
 			}
-			FAssert(aiDomainSums[GC.getUnitInfo((UnitTypes)iI).getDomainType()] > 0);
-			m_aiUnitWeights[iI] += (5000 * aiUnitCounts[iI]) / std::max(1, aiDomainSums[GC.getUnitInfo((UnitTypes)iI).getDomainType()]);
+			const int64_t iDomainSum = aiDomainSums[GC.getUnitInfo((UnitTypes)iI).getDomainType()];
+			FAssert(iDomainSum > 0);
+			m_aiUnitWeights[iI] += static_cast<int>(5000 * aiUnitCounts[iI] / std::max<int64_t>(1, iDomainSum));
 		}
 	}
 
@@ -36195,3 +36215,5 @@ void CvPlayerAI::AI_formArmies()
 }
 
 #endif
+
+#include "TerritoryIncursions.inl"
