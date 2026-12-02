@@ -1,6 +1,7 @@
 // playerAI.cpp
 
 #include "CvGameCoreDLL.h"
+#include <limits.h>
 #include "StackPromotions.h"
 #include "CvArea.h"
 #include "CvBonusInfo.h"
@@ -5798,7 +5799,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 	int iBestLandBuildingValue = 0;
 	bool bIsCultureBuilding = false;
 #endif
-	int iValue = 0;
+	int64_t iValue = 0;
 	int iExistingCultureBuildingCount = 0;
 
 	bEnablesWonder = false;
@@ -5969,7 +5970,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 				}
 #endif
 				//	Now recalculate the new way
-				int iBuildingValue = 0;
+				int64_t iBuildingValue = 0;
 				int iEconomyFlags =
 					(
 						BUILDINGFOCUS_PRODUCTION |
@@ -5989,10 +5990,10 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 						BUILDINGFOCUS_ESPIONAGE
 					);
 				CvCity* pRepresentativeCity = NULL;
-				int	iBestValue = 0;
-				int iTotalValue = 0;
+				int64_t iBestValue = 0;
+				int64_t iTotalValue = 0;
 				int iTotalWeight = 0;
-				int iRepresentativeBuildingValueInCity = -1;
+				int64_t iRepresentativeBuildingValueInCity = -1;
 				bool bCanConstructCityFound = false;
 
 				foreach_(CvCity * pLoopCity, cities())
@@ -6026,7 +6027,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 
 					//	2/3rds factor applied here since the representative city we are using is likely to be large (early id)
 					//	and so over-represent a bit
-					iRepresentativeBuildingValueInCity = (2 * BUILDING_VALUE_TO_TECH_BUILDING_VALUE_MULTIPLIER * pRepresentativeCity->AI_buildingValue(eLoopBuilding, iEconomyFlags, true)) / 3;
+					iRepresentativeBuildingValueInCity = (2LL * BUILDING_VALUE_TO_TECH_BUILDING_VALUE_MULTIPLIER * pRepresentativeCity->AI_buildingValue(eLoopBuilding, iEconomyFlags, true)) / 3;
 				}
 
 				iBestValue = iRepresentativeBuildingValueInCity;
@@ -6050,7 +6051,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 
 				if (gPlayerLogLevel > 3)
 				{
-					logAiEvaluations(2, "\tPlayer %d evaluate TechBuilding %S new mechanism value: %d", getID(), kLoopBuilding.getDescription(), iBuildingValue);
+					logAiEvaluations(2, "\tPlayer %d evaluate TechBuilding %S new mechanism value: %I64d", getID(), kLoopBuilding.getDescription(), iBuildingValue);
 				}
 
 				iValue += iBuildingValue;
@@ -6067,7 +6068,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 
 				if (iNumExisting > 0)
 				{
-					int iTempValue = 0;
+					int64_t iTempValue = 0;
 
 					foreach_(const TechCommerceArray & pair, kLoopBuilding.getTechCommerceChanges100())
 					{
@@ -6075,7 +6076,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 						{
 							for (int iJ = 0; iJ < NUM_COMMERCE_TYPES; iJ++)
 							{
-								iTempValue += 4 * pair.second[iJ];
+								iTempValue += 4LL * pair.second[iJ];
 							}
 							break;
 						}
@@ -6086,7 +6087,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 						{
 							for (int iJ = 0; iJ < NUM_YIELD_TYPES; iJ++)
 							{
-								iTempValue += 4 * pair.second[iJ];
+								iTempValue += 4LL * pair.second[iJ];
 							}
 							break;
 						}
@@ -6100,7 +6101,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 								const int iCommerceModifier = pair.second[iJ];
 								if (iCommerceModifier != 0)
 								{
-									iTempValue += 4 * getCommerceRate((CommerceTypes)iJ) * iCommerceModifier / getNumCities();
+									iTempValue += 4LL * getCommerceRate((CommerceTypes)iJ) * iCommerceModifier / getNumCities();
 								}
 							}
 							break;
@@ -6115,7 +6116,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 								const int iYieldModifier = pair.second[iJ];
 								if (iYieldModifier != 0)
 								{
-									iTempValue += 4 * calculateTotalYield((YieldTypes)iJ) * iYieldModifier / getNumCities();
+									iTempValue += 4LL * calculateTotalYield((YieldTypes)iJ) * iYieldModifier / getNumCities();
 								}
 							}
 							break;
@@ -6128,7 +6129,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 
 						if (iSpecialistChange != 0)
 						{
-							iTempValue += 800 * iSpecialistChange;
+							iTempValue += 800LL * iSpecialistChange;
 						}
 					}
 
@@ -6139,7 +6140,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 						if (gPlayerLogLevel > 2)
 						{
 							logBBAI(
-								"\tBuilding %S is modified.  We have %d of them, total value: %d",
+								"\tBuilding %S is modified.  We have %d of them, total value: %I64d",
 								kLoopBuilding.getDescription(), iNumExisting, iTempValue
 							);
 						}
@@ -6149,7 +6150,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 			}
 		}
 	}
-	return iValue;
+	return static_cast<int>(std::max<int64_t>(INT_MIN, std::min<int64_t>(INT_MAX, iValue)));
 }
 
 // abstraction of the loop to check if civilization can already train a settler, and set a boolean if it can
