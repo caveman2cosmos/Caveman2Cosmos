@@ -8,6 +8,7 @@
 #include "FProfiler.h"
 
 #include "CvPlayer.h"
+#include "TerritoryIncursions.h"
 #include "AI_defines.h"
 
 class CvArea;
@@ -243,6 +244,10 @@ public:
 	int AI_getTradeAttitude(PlayerTypes ePlayer) const;
 	int AI_getRivalTradeAttitude(PlayerTypes ePlayer) const;
 	int AI_getMemoryAttitude(PlayerTypes ePlayer, MemoryTypes eMemory) const;
+	int AI_getTrespassAttitude(PlayerTypes ePlayer) const;
+	void AI_updateTerritoryIncursions(bool advance);
+	bool AI_isBorderDecisionPending(TeamTypes team) const { return team>=0 && team<MAX_TEAMS && m_abBorderDecisionPending[team]; }
+	void AI_setBorderDecisionPending(TeamTypes team, bool pending) { m_abBorderDecisionPending[team] = pending; }
 	int AI_getColonyAttitude(PlayerTypes ePlayer) const;
 
 	// BEGIN: Show Hidden Attitude Mod 01/22/2010
@@ -711,6 +716,8 @@ protected:
 	int* m_aiPeacetimeGrantValue;
 	int* m_aiGoldTradedTo;
 	int* m_aiAttitudeExtra;
+	TerritoryIncursions::State m_territoryIncursions[MAX_PLAYERS];
+	bool m_abBorderDecisionPending[MAX_TEAMS];
 	int* m_aiBonusValue;
 	int* m_aiTradeBonusValue;
 	bool* m_abNonTradeBonusCalculated;

@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CultureMath.h"
 #include "DoctrinePromotions.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
@@ -14740,6 +14741,7 @@ void CvPlayer::setCivics(CivicOptionTypes eIndex, CivicTypes eNewValue)
 
 	if (eOldCivic != eNewValue)
 	{
+		const bool hadFixedBorders = TerritoryIncursions::fixedTeam(getTeam());
 		m_paeCivics[eIndex] = eNewValue;
 		if (isNPC()) return;
 
@@ -14751,6 +14753,8 @@ void CvPlayer::setCivics(CivicOptionTypes eIndex, CivicTypes eNewValue)
 		{
 			processCivics(getCivics(eIndex), 1);
 		}
+		if (hadFixedBorders != TerritoryIncursions::fixedTeam(getTeam()))
+			TerritoryIncursions::bordersChanged(getID());
 
 		// Afforess - Check Buildings, Clear Caches
 		bool bUpdateHealth = false;
@@ -16702,10 +16706,10 @@ int64_t CvPlayer::getEspionageMissionBaseCost(EspionageMissionTypes eMission, Pl
 		// Insert Culture into City
 		if (pPlot && pPlot->getCulture(getID()) > 0)
 		{
-			int iCultureAmount = kMission.getCityInsertCultureAmountFactor() *  pCity->countTotalCultureTimes100();
-			iCultureAmount /= 10000;
-			iCultureAmount = std::max(1, iCultureAmount);
-			iMissionCost = iBaseMissionCost + (kMission.getCityInsertCultureCostFactor() * iCultureAmount) / 100;
+			const int iCultureAmount = std::max(1, CultureMath::scaledAmount(
+				pCity->countTotalCultureTimes100Wide(), kMission.getCityInsertCultureAmountFactor(), 10000));
+			iMissionCost = iBaseMissionCost
+				+ static_cast<int64_t>(kMission.getCityInsertCultureCostFactor()) * iCultureAmount / 100;
 		}
 	}
 	else if (kMission.isDestroyImprovement())
@@ -17080,22 +17084,10 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 			{
 				szBuffer = gDLL->getText("TXT_KEY_ESPIONAGE_TARGET_CITY_CULTURE_INSERTED", pCity->getNameKey()).GetCString();
 
-				const int iCultureAmount = std::max(1, kMission.getCityInsertCultureAmountFactor() * pCity->countTotalCultureTimes100() / 10000);
-
-				int iPlotCulture = pCity->plot()->countTotalCulture();
-				int iPlotCultureAmount;
-
-				if (iPlotCulture > MAX_INT / 10000)
-				{
-					iPlotCulture /= 100;
-					iPlotCultureAmount = kMission.getCityInsertCultureAmountFactor() * iPlotCulture;
-				}
-				else
-				{
-					iPlotCultureAmount = kMission.getCityInsertCultureAmountFactor() * iPlotCulture * 100;
-					iPlotCultureAmount /= 10000;
-				}
-				iPlotCultureAmount = std::max(1, iPlotCultureAmount);
+				const int iCultureAmount = std::max(1, CultureMath::scaledAmount(
+					pCity->countTotalCultureTimes100Wide(), kMission.getCityInsertCultureAmountFactor(), 10000));
+				const int iPlotCultureAmount = std::max(1, CultureMath::scaledAmount(
+					pCity->plot()->countTotalCultureWide(), kMission.getCityInsertCultureAmountFactor(), 100));
 
 				const int iNumTurnsApplied = GC.getDefineINT("GREAT_WORKS_CULTURE_TURNS") * GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getSpeedPercent() / 100;
 
