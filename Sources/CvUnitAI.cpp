@@ -14730,9 +14730,14 @@ bool CvUnitAI::AI_join(int iMaxCount)
 		return false;
 	}
 
-	if (iMaxCount && GC.getGame().getSorenRandNum(11, "Settle GG") < iMaxCount + 5)
+	if (iMaxCount)
 	{
-		return false;
+		const int iSettleRoll = GC.getGame().getSorenRandNum(11, "Settle GG");
+		// MAX_INT is the unrestricted fallback. The roll only gates capped attempts.
+		if (iMaxCount != MAX_INT && iSettleRoll - 5 < iMaxCount)
+		{
+			return false;
+		}
 	}
 	const CvPlot* pBestPlot = NULL;
 	SpecialistTypes eBestSpecialist = NO_SPECIALIST;
