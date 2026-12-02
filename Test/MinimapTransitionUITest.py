@@ -36,6 +36,10 @@ class Enums:
  WIDGET_GENERAL=0
  HITTEST_NOHIT=0
  HITTEST_SOLID=1
+class Win32:
+ isRenderWindowReady=staticmethod(lambda:True)
+ getRenderWindowEpoch=staticmethod(lambda:0)
+ext.Win32=Win32
 ext.CyGlobalContext=GC;ext.CyArtFileMgr=Art
 ext.CyEngine=ext.CyInterface=lambda:None
 ext.HitTestTypes=ext.WidgetTypes=Enums

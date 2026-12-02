@@ -44,6 +44,7 @@ class GC:
         return world
 engine=Engine();ui=UI();world=World();game=Game()
 extension=types.ModuleType('CvPythonExtensions')
+extension.Win32=types.SimpleNamespace(isRenderWindowReady=lambda:True,getRenderWindowEpoch=lambda:0)
 for name,value in {'CyEngine':lambda:engine,'CyInterface':lambda:ui,'CyGlobalContext':GC,'CyArtFileMgr':object,'HitTestTypes':object,'WidgetTypes':object}.items():
     setattr(extension,name,value)
 sys.modules['CvPythonExtensions']=extension

@@ -1,7 +1,8 @@
 # Dynamic viewport on master
 
 Ported from `performanceFinal` at `453c79c5d93a9621c74f841354aa958182c08e83`
-onto master `208350262`.
+onto master `208350262`. The viewport fixes through `performanceFinal`
+`7f9e9c8f8` were ported on 2026-12-02, retaining master gameplay and VC71.
 
 Dynamic Viewport is enabled by default. BUG Options / General contains its
 enable switch, width and height in plots, and separate X/Y terrain preload
@@ -38,9 +39,11 @@ use a complete scene rebase.
 
 The shared `CvViewport` map interface remains: loading, minimap/selection
 jumps and advisor transitions still need coordinate conversion and scene
-lifecycle management. A dynamic rebase at a real world edge refreshes the
-EXE's camera bounds while preserving the camera; it is not a static scrolling
-mode. The scaled transform is retained for the military advisor's map.
+lifecycle management. Finite world edges now retain a stable render ring:
+periodic copies beyond the world are black, including their city/unit markers
+and culture borders. Returning inward restores terrain, fog and markers, and
+the camera stops at the physical edge. Scrolling at that edge does not rebase
+the whole scene. The scaled transform is retained for the military advisor's map.
 Scrolling respects the normal popup/focus/camera-lock guards; the scripted
 override has been removed. Frame updates and minimap redraws yield while a
 map scene is being rebuilt.
@@ -93,3 +96,27 @@ All new test filenames end in `Test`. Native C++ fixtures use `C2C_CLANG23`
 with Windows SDK `INCLUDE`/`LIB` configured; the Python UI fixtures require
 Python 2.4. The smoke test covers loading and camera movement, not a complete
 AI turn or every viewport size and graphics configuration.
+
+## Viewport fixes ported on 2026-12-02
+
+- Camera scrolling uses scale 0.7 and the existing 12-column / 6-row margins.
+- Visible seam work finishes before another strip is admitted; offscreen work
+  stays queued by slot with the 12-slot / 8 ms budget. Recycling cancels stale
+  work, and a pending scene transition prevents new strip admission.
+- Fullscreen activation/reset gates GUI and paging updates. HUD initialization
+  completes before optional controls are retried, and the viewport overlay
+  remains the only minimap owner.
+- The selected-unit edge indicator queues the unit's world position. Offscreen
+  path previews solve from the real unit and project the resident route suffix.
+  Their native x86 adapters retain the verified EXE signatures and conventions.
+- Independent axes, all four wrap combinations, restart-only BUG settings,
+  master save serialization and the VC71 build remain supported. The port does
+  not require the performance branch's world-turn/RPC runtime.
+
+Validation of this port: complete VC71 Release DLL build; 29 native Clang 23
+fixtures, including the real x86 callback bridges and actual EXE fingerprints;
+eight UI/camera fixtures and changed-module compilation under Python 2.4. The
+production topology fixture checks retained slots at finite edges and wrapped
+seams across more than three million coordinate round trips. Save read/write
+functions are unchanged. These checks do not constitute a new in-game smoke
+test of the port; the interactive approval was on performanceFinal.

@@ -15445,7 +15445,8 @@ CvCity* CvPlayer::nextCityExternal(int *pIterIdx, bool bRev) const
 	do
 	{
 		pResult = (!bRev ? m_cities[CURRENT_MAP]->nextIter(pIterIdx) : m_cities[CURRENT_MAP]->prevIter(pIterIdx));
-	} while(pResult && !pResult->isInViewport());
+	} while(pResult && (!pResult->isInViewport()
+		|| GC.getCurrentViewport()->isRollingWorldVoid(*pResult->plot())));
 
 	return pResult;
 }
@@ -15454,7 +15455,8 @@ CvCity* CvPlayer::firstCityExternal(int *pIterIdx, bool bRev) const
 {
 	CvCity* pResult = !bRev ? m_cities[CURRENT_MAP]->beginIter(pIterIdx) : m_cities[CURRENT_MAP]->endIter(pIterIdx);
 
-	if (pResult == NULL || pResult->isInViewport())
+	if (pResult == NULL || (pResult->isInViewport()
+		&& !GC.getCurrentViewport()->isRollingWorldVoid(*pResult->plot())))
 	{
 		return pResult;
 	}
@@ -15511,7 +15513,8 @@ CvUnit* CvPlayer::firstUnitExternal(int *pIterIdx, bool bRev) const
 {
 	CvUnit*	pResult = firstUnit(pIterIdx, bRev);
 
-	if(pResult && !pResult->isInViewport())
+	if(pResult && (!pResult->isInViewport()
+		|| GC.getCurrentViewport()->isRollingWorldVoid(*pResult->plot())))
 	{
 		pResult = nextUnitExternal(pIterIdx, bRev);
 	}
@@ -15525,7 +15528,8 @@ CvUnit* CvPlayer::nextUnitExternal(int *pIterIdx, bool bRev) const
 	PROFILE_EXTRA_FUNC();
 	CvUnit*	pResult = nextUnit(pIterIdx, bRev);
 
-	while(pResult && !pResult->isInViewport())
+	while(pResult && (!pResult->isInViewport()
+		|| GC.getCurrentViewport()->isRollingWorldVoid(*pResult->plot())))
 	{
 		pResult = nextUnit(pIterIdx, bRev);
 	}
@@ -26188,6 +26192,7 @@ void CvPlayer::getUnitLayerColors(GlobeLayerUnitOptionTypes eOption, std::vector
 			for (int iI = 0; iI < GC.getCurrentViewport()->numPlots(); ++iI)
 			{
 				CvPlot* pLoopPlot = GC.getCurrentViewport()->plotByIndex(iI);
+				if (GC.getCurrentViewport()->isRollingWorldVoid(*pLoopPlot)) continue;
 				int iNumUnits = pLoopPlot->getNumUnits();
 				float fPlotStrength = 0.0f;
 
@@ -26355,7 +26360,8 @@ void CvPlayer::getResourceLayerColors(GlobeLayerResourceOptionTypes eOption, std
 	{
 		const CvPlot* plotX = GC.getMap().plotByIndex(iI);
 
-		if (plotX->isRevealed(getTeam(), true) && plotX->isInViewport())
+		if (plotX->isRevealed(getTeam(), true) && plotX->isInViewport()
+			&& !GC.getCurrentViewport()->isRollingWorldVoid(*plotX))
 		{
 			const PlayerTypes eOwner = plotX->getRevealedOwner(getTeam(), true);
 			const BonusTypes eCurType = plotX->getBonusType((GC.getGame().isDebugMode()) ? NO_TEAM : getTeam());

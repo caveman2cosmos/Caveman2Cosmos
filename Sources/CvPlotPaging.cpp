@@ -15,6 +15,7 @@
 #include "CvViewport.h"
 #include "GraphicsPagingWindow.h"
 #include "DynamicViewportOptions.h"
+#include "Win32.h"
 
 #include <psapi.h>
 
@@ -1064,6 +1065,7 @@ static void updateLegacyPaging(const CvPlot* lookatPlot, PagingCounts* counts)
 void CvPlotPaging::UpdatePaging()
 {
 	PROFILE_EXTRA_FUNC();
+	if (GC.IsGraphicsInitialized() && GC.getGame().isFinalInitialized() && !Win32::isRenderWindowReady()) return;
 
 #if defined(_WIN32) && !defined(_WIN64)
 	static const bool trace = readPagingSwitch("C2C_PAGING_WINDOW_TRACE", false);

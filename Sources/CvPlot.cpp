@@ -53,12 +53,13 @@ namespace
 }
 
 namespace {
- bool useRollingTerrainPlaceholder(const CvPlot& plot)
- {
-  if (!GC.viewportsEnabled()) return false;
-  const CvViewport* viewport=GC.getCurrentViewport();
-  return viewport && viewport->usesRollingNeutralTerrain() && viewport->isRollingTerrainDeferred(plot);
- }
+	bool useRollingTerrainPlaceholder(const CvPlot& plot)
+	{
+		if (!GC.viewportsEnabled()) return false;
+		const CvViewport* const viewport = GC.getCurrentViewport();
+		return viewport && (viewport->isRollingWorldVoid(plot)
+			|| (viewport->usesRollingNeutralTerrain() && viewport->isRollingTerrainDeferred(plot)));
+	}
 }
 
 #define STANDARD_MINIMAP_ALPHA		(0.6f)
@@ -9599,6 +9600,18 @@ void CvPlot::changeBlockadedCount(TeamTypes eTeam, int iChange)
 	}
 }
 
+// Presentation-only EXE exports. Internal ownership/reveal queries must keep
+// returning the real world state, including while a render slot is masked.
+PlayerTypes CvPlot::getOwnerExternal() const
+{
+	return GC.viewportsEnabled() && GC.getCurrentViewport()->isRollingWorldVoid(*this) ? NO_PLAYER : getOwner();
+}
+
+bool CvPlot::isRevealedExternal(TeamTypes eTeam, bool bDebug) const
+{
+	return !(GC.viewportsEnabled() && GC.getCurrentViewport()->isRollingWorldVoid(*this)) && isRevealed(eTeam, bDebug);
+}
+
 PlayerTypes CvPlot::getRevealedOwner(TeamTypes eTeam, bool bDebug) const
 {
 	if (bDebug && GC.getGame().isDebugMode())
@@ -9608,6 +9621,11 @@ PlayerTypes CvPlot::getRevealedOwner(TeamTypes eTeam, bool bDebug) const
 	FASSERT_BOUNDS(0, MAX_TEAMS, eTeam);
 
 	return m_aiRevealedOwner ? (PlayerTypes)m_aiRevealedOwner[eTeam] : NO_PLAYER;
+}
+
+PlayerTypes CvPlot::getRevealedOwnerExternal(TeamTypes eTeam, bool bDebug) const
+{
+	return GC.viewportsEnabled() && GC.getCurrentViewport()->isRollingWorldVoid(*this) ? NO_PLAYER : getRevealedOwner(eTeam, bDebug);
 }
 
 

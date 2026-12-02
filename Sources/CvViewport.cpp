@@ -21,11 +21,15 @@
 #include "CvUnit.h"
 #include "CvViewport.h"
 #include "RollingCameraScroll.h"
+#include "RollingWorldEdge.h"
 #include "RollingUnitIndicatorGuard.h"
+#include "RollingUnitIndicatorReturn.h"
 #include "Stopwatch.h"
+#include "Win32.h"
 
 #include <cmath>
 #include <psapi.h>
+#include "OffscreenInterfacePath.inl"
 
 namespace DynamicViewportOptions
 {
@@ -69,11 +73,6 @@ namespace
 	const unsigned char ROLLING_BLACK_ART = 1 << 7;
 	typedef char RollingWorkFlagsMustBeDisjoint[((ROLLING_BLACK_ART | ROLLING_TERRAIN) & ECvPlotGraphics::ALL) == 0 ? 1 : -1];
 
-	bool rollingAtWorldEdge(int origin, int size, int worldSize)
-	{
-		return origin == 0 || origin + size == worldSize;
-	}
-
 	// Retain one-time option reads with the master branch's VC71 compiler.
 
 
@@ -94,6 +93,83 @@ namespace
 	{
 		static const bool enabled = rollingOption("C2C_ROLLING_TERRAIN_FOOTPRINT");
 		return enabled;
+	}
+
+	#if defined(_M_IX86)
+	// VC71 cannot name a free __thiscall pointer. One fastcall argument
+	// uses the same ECX receiver and zero stack arguments as this native method.
+	typedef bool (__fastcall *IndicatorClick)(void*);
+	IndicatorClick originalIndicatorClick = NULL;
+	bool __fastcall returnFromRollingIndicator(void* indicator, void*)
+	{
+		const CvUnit* const selected = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
+		const CvUnit* const indicated = *reinterpret_cast<const CvUnit* const*>(
+			reinterpret_cast<const BYTE*>(indicator) + RollingUnitIndicatorReturn::UnitOffset);
+		// Other indicators retain their native action. Never dereference an
+		// unverified native unit field, or mutate the scene on the widget stack.
+		if (selected && indicated == selected && GC.getCurrentViewport()->queueReturnToSelection(selected)) return true;
+		return originalIndicatorClick(indicator);
+	}
+	#endif
+
+	bool installRollingIndicatorReturn()
+	{
+#if defined(_M_IX86)
+		BYTE* const image = reinterpret_cast<BYTE*>(GetModuleHandleA(NULL));
+		if (!image) return false;
+		const IMAGE_DOS_HEADER* const dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(image);
+		if (dos->e_magic != IMAGE_DOS_SIGNATURE) return false;
+		const IMAGE_NT_HEADERS32* const nt = reinterpret_cast<const IMAGE_NT_HEADERS32*>(image + dos->e_lfanew);
+		if (nt->Signature != IMAGE_NT_SIGNATURE || nt->OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR32_MAGIC) return false;
+		const IMAGE_SECTION_HEADER* const sections = IMAGE_FIRST_SECTION(nt);
+		const unsigned int base = reinterpret_cast<unsigned int>(image), imageSize = nt->OptionalHeader.SizeOfImage;
+		BYTE* function = NULL;
+		for (unsigned int i=0; i<nt->FileHeader.NumberOfSections; ++i)
+		{
+			const unsigned int start = sections[i].VirtualAddress, size = sections[i].Misc.VirtualSize;
+			if (start>imageSize || size>imageSize-start) return false;
+			if (!(sections[i].Characteristics & IMAGE_SCN_MEM_EXECUTE)) continue;
+			for (unsigned int offset=0; offset+RollingUnitIndicatorReturn::ClickSize<=size; ++offset)
+				if (RollingUnitIndicatorReturn::matches(image+start+offset))
+				{
+					if (function) return false;
+					function = image+start+offset;
+				}
+		}
+		if (!function) return false;
+		DWORD* entry = NULL;
+		for (unsigned int i=0; i<nt->FileHeader.NumberOfSections; ++i)
+		{
+			if (!(sections[i].Characteristics & IMAGE_SCN_MEM_READ) || (sections[i].Characteristics & IMAGE_SCN_MEM_EXECUTE)) continue;
+			const unsigned int start = sections[i].VirtualAddress, size = sections[i].Misc.VirtualSize;
+			for (unsigned int offset=(RollingUnitIndicatorReturn::ClickSlot+1)*sizeof(DWORD); offset+sizeof(DWORD)<=size; offset+=sizeof(DWORD))
+			{
+				DWORD* const candidate = reinterpret_cast<DWORD*>(image+start+offset);
+				if (*candidate != reinterpret_cast<DWORD>(function)) continue;
+				const DWORD locator = candidate[-static_cast<int>(RollingUnitIndicatorReturn::ClickSlot)-1];
+				if (locator<base || locator-base>imageSize-20) continue;
+				const DWORD type = reinterpret_cast<const DWORD*>(locator)[3];
+				static const char name[] = ".?AVCvPlotIndicator@@";
+				if (type<base || type-base>imageSize-8-sizeof(name)
+					|| memcmp(reinterpret_cast<const void*>(type+8),name,sizeof(name))) continue;
+				if (entry) return false; // Fail closed on an ambiguous or unsupported EXE.
+				entry = candidate;
+			}
+		}
+		if (!entry) return false;
+		DWORD previous;
+		if (!VirtualProtect(entry,sizeof(DWORD),PAGE_READWRITE,&previous)) return false;
+		originalIndicatorClick = reinterpret_cast<IndicatorClick>(*entry);
+		*entry = reinterpret_cast<DWORD>(&returnFromRollingIndicator);
+		DWORD ignored; VirtualProtect(entry,sizeof(DWORD),previous,&ignored);
+		char path[MAX_PATH];
+		const DWORD length = GetEnvironmentVariableA("C2C_UNIT_RETURN_TRACE",path,sizeof(path));
+		if (length && length<sizeof(path))
+			if (FILE* file=fopen(path,"at")) {fprintf(file,"installed\t%p\t%p\n",function,entry);fclose(file);}
+		return true;
+#else
+		return false;
+#endif
 	}
 
 	bool installRollingIndicatorGuard()
@@ -863,7 +939,9 @@ void CvViewport::clearRollingWork()
         && m_iYSize <= DynamicViewportOptions::MaxSize ? m_iXSize * m_iYSize : 0;
     m_rollingPlotWork.assign(slots, 0);
     m_rollingUnrevealedTerrain.assign(slots, 0);
-    m_rollingSeamSlots.resize(std::max(m_iXSize, m_iYSize));
+	m_rollingWorldVoid.assign(slots, 0);
+	m_edgeCameraActive = false;
+    m_rollingSeamSlots.resize(slots);
 }
 
 namespace RollingCameraScroll
@@ -1003,7 +1081,7 @@ namespace RollingCameraScroll
 			if (FILE* const trace = fopen(path, "wt"))
 			{
 				fputs("horizontal_scale\tvertical_scale\tpatched_directions\n", trace);
-				fputs(supported ? "0.8\t0.8\t4\n" : "1.0\t1.0\t0\n", trace);
+				fputs(supported ? "0.7\t0.7\t4\n" : "1.0\t1.0\t0\n", trace);
 				fclose(trace);
 			}
 		}
@@ -1045,13 +1123,13 @@ namespace RollingCameraScroll
 			struct CachedValue { static bool read()
 		{
 				const bool installed = install();
-				if (installed) *scale = 0.8f;
+				if (installed) *scale = 0.7f;
 				traceInstallation(installed);
 				return installed;
 
 		} };
 		static const bool supported = CachedValue::read();
-			if (supported) *scale = 0.8f;
+			if (supported) *scale = 0.7f;
 		}
 		else if (scale)
 		{
@@ -1092,12 +1170,15 @@ void CvViewport::updateRollingFrame()
 {
 	// Scene setup pumps native frame callbacks; keep them out of its teardown/rebuild.
 	if (CvMap::isSwitchInProgress()) return;
+	if (GC.IsGraphicsInitialized() && GC.getGame().isFinalInitialized() && !Win32::isRenderWindowReady()) return;
 	if (GC.IsGraphicsInitialized() && GC.getGame().isFinalInitialized())
 	{
 		CvViewport* const viewport = GC.getCurrentViewport();
 		RollingCameraScroll::setActive(viewport && GC.viewportsEnabled()
 			&& viewport->m_mode == VIEWPORT_MODE_INITIALIZED && viewport->usesRollingViewport());
+		if (viewport && !viewport->hasPendingAction()) viewport->updateRollingWorldEdges();
 		if (viewport && (!viewport->hasPendingAction() || viewport->m_rollingSeamCount)) viewport->updateRollingX(true);
+		if (viewport && !viewport->hasPendingAction()) viewport->updateRollingWorldEdges();
 		if (viewport) updateUnpagedRollingGraphics(*viewport);
 		if (viewport) viewport->restoreBrowsingSelection();
 	}
@@ -1140,8 +1221,115 @@ ECvPlotGraphics::type CvViewport::takeRollingModelRequests(const CvPlot& plot, E
 	return ready;
 }
 
+bool CvViewport::isRollingWorldVoid(const CvPlot& plot) const
+{
+	if (!usesRollingViewport() || !isInViewport(plot.getX(), plot.getY())
+		|| m_pMap->plot(plot.getX(), plot.getY()) != &plot) return false;
+	const int index = plotNum(getViewportXFromMapX(plot.getX()), getViewportYFromMapY(plot.getY()));
+	return index >= 0 && index < static_cast<int>(m_rollingWorldVoid.size()) && m_rollingWorldVoid[index];
+}
+
+void CvViewport::updateRollingWorldEdges()
+{
+	if (!usesRollingViewport() || m_mode != VIEWPORT_MODE_INITIALIZED
+		|| gDLL->getEngineIFace()->isGlobeviewUp() || gDLL->getEngineIFace()->isCameraLocked()
+		|| gDLL->getInterfaceIFace()->isCityScreenUp()) return;
+	const int edgeX = RollingWorldEdge::side(m_pMap->isWrapX(), m_iXOffset, m_iXSize, m_pMap->getGridWidth());
+	const int edgeY = usesRollingY()
+		? RollingWorldEdge::side(m_pMap->isWrapY(), m_iYOffset, m_iYSize, m_pMap->getGridHeight()) : 0;
+	// The native scene wraps its resident slots even in the middle of the world.
+	// Keep the camera inside the resident buffer while strip/seam work catches up.
+	const int guardX = m_pMap->getGridWidth() > m_iXSize
+		? RollingWorldEdge::cameraGuard(m_iXSize, RollingViewport::HorizontalMargin, RollingViewport::HorizontalStep) : -1;
+	const int guardY = usesRollingY()
+		? RollingWorldEdge::cameraGuard(m_iYSize, RollingViewport::VerticalMargin, RollingViewport::VerticalStep) : -1;
+	CvDLLEngineIFaceBase* const engine = gDLL->getEngineIFace();
+	float width, height;
+	engine->GetLandscapeGameDimensions(width, height);
+	if (width <= 0.0f || height <= 0.0f) return;
+	bool succeeded = false;
+	const long encoded = Cy::call<long>("CvAppInterface", "clampViewportWorldCamera", Cy::Args()
+		<< plotXToPointX(m_rollingX.slot(0)) << plotYToPointY(m_rollingY.slot(0))
+		<< width << height << m_iXSize << m_iYSize << edgeX << edgeY << !m_edgeCameraActive
+		<< guardX << guardY, &succeeded);
+	if (!succeeded) return;
+	m_edgeCameraActive = true;
+	if (!edgeX && !edgeY && std::find(m_rollingWorldVoid.begin(), m_rollingWorldVoid.end(), 1) == m_rollingWorldVoid.end()) return;
+	const int cameraX = encoded % 256, cameraY = encoded / 256;
+	bool changed = false;
+	// Only change slots whose nearest rendered copy is beyond the real world.
+	// Gameplay terrain, ownership, exploration and map dimensions stay intact.
+	for (int y = 0; y < m_iYSize; ++y)
+	{
+		for (int x = 0; x < m_iXSize; ++x)
+		{
+			const int index = plotNum(x, y);
+			const bool empty = RollingWorldEdge::isVoid(m_rollingX.distance(x), cameraX, m_iXSize, edgeX)
+				|| RollingWorldEdge::isVoid(m_rollingY.distance(y), cameraY, m_iYSize, edgeY);
+			CvPlot& resident = *plot(x, y);
+			if (empty == (m_rollingWorldVoid[index] != 0))
+			{
+				if (empty) hideRollingModels(resident);
+				continue;
+			}
+			m_rollingWorldVoid[index] = empty;
+			changed = true;
+			if (m_rollingPlotWork[index] & ROLLING_TERRAIN)
+			{
+				m_rollingPlotWork[index] &= ~ROLLING_TERRAIN;
+				--m_rollingTerrainPending;
+			}
+			// Clear placeholders before RebuildPlot reads the exported terrain.
+			m_rollingUnrevealedTerrain[index] = false;
+			m_rollingPlotWork[index] &= ~ROLLING_BLACK_ART;
+			if (empty)
+			{
+				resident.destroyGraphics(false);
+				resident.setRequireGraphicsVisible(ECvPlotGraphics::ALL, false, false);
+				// These plots remain resident. The EXE iterates their cities and
+				// dereferences each entity even when its model is hidden.
+				hideRollingModels(resident);
+				engine->BlackenVisibility(resident.getFOWIndex());
+			}
+			engine->RebuildPlot(x, y, true, true);
+			engine->RebuildRiverPlotTile(x, y, true, false);
+			engine->RebuildTileArt(x, y);
+			if (!empty)
+			{
+				// A restored slot must expose real art and restore its native FOW.
+				// setupGraphical() restores models only; it does not undo BlackenVisibility.
+				const TeamTypes team = GC.getGame().getActiveTeam();
+				if (team != NO_TEAM && resident.isRevealed(team, false))
+				{
+					if (resident.isActiveVisible(false) || gDLL->getInterfaceIFace()->isBareMapMode())
+						engine->LightenVisibility(resident.getFOWIndex());
+					else engine->DarkenVisibility(resident.getFOWIndex());
+				}
+				if (CvCity* city = resident.getPlotCity())
+				{
+					city->setupGraphical();
+					city->updateVisibility();
+				}
+				foreach_(CvUnit* unit, resident.units()) unit->setupGraphical();
+				resident.setRequireGraphicsVisible(ECvPlotGraphics::ALL, true, false);
+				resident.setupGraphical();
+			}
+		}
+	}
+	if (changed)
+	{
+		engine->SetDirty(CultureBorders_DIRTY_BIT, true);
+		CvDLLInterfaceIFaceBase* const ui = gDLL->getInterfaceIFace();
+		ui->setDirty(GlobeLayer_DIRTY_BIT, true);
+		ui->setDirty(CityInfo_DIRTY_BIT, true);
+		ui->setDirty(ColoredPlots_DIRTY_BIT, true);
+		ui->setDirty(HighlightPlot_DIRTY_BIT, true);
+	}
+}
+
 bool CvViewport::isRollingTerrainDeferred(const CvPlot& plot) const
 {
+	if (isRollingWorldVoid(plot)) return true;
 	if (!rollingTerrainFootprint() || (!m_rollingTerrainPending && !skipRollingUnrevealedTerrain())
 		|| !usesRollingViewport() || !isInViewport(plot.getX(), plot.getY()) || m_pMap->plot(plot.getX(), plot.getY()) != &plot)
 	{
@@ -1153,7 +1341,7 @@ bool CvViewport::isRollingTerrainDeferred(const CvPlot& plot) const
 
 bool CvViewport::restoreRollingUnrevealedTerrain(CvPlot& plot)
 {
-	if (!skipRollingUnrevealedTerrain() || !rollingTerrainFootprint() || m_rollingXInProgress || !usesRollingViewport()
+	if (isRollingWorldVoid(plot) || !skipRollingUnrevealedTerrain() || !rollingTerrainFootprint() || m_rollingXInProgress || !usesRollingViewport()
 		|| !isInViewport(plot.getX(), plot.getY()) || m_pMap->plot(plot.getX(), plot.getY()) != &plot)
 	{
 		return false;
@@ -1325,12 +1513,12 @@ void CvViewport::updateRollingX(bool fromFrame)
 {
 	if (m_rollingXInProgress || CvMap::isSwitchInProgress() || !GC.getGame().isFinalInitialized() || !GC.viewportsEnabled()
 		|| !GC.IsGraphicsInitialized() || m_mode != VIEWPORT_MODE_INITIALIZED
-		|| m_transformType != VIEWPORT_TRANSFORM_TYPE_WINDOW || !usesRollingViewport())
+		|| m_transformType != VIEWPORT_TRANSFORM_TYPE_WINDOW || !usesRollingViewport() || !Win32::isRenderWindowReady())
 	{
 		return;
 	}
 
-	// Complete the trailing seam before another strip can change its local slots.
+	// Finish visible seams before admission; background work remains queued by slot.
 	if (m_rollingSeamCount)
 	{
 		const DWORD now = GetTickCount();
@@ -1343,8 +1531,8 @@ void CvViewport::updateRollingX(bool fromFrame)
 				m_rollingTerrainLeadX, m_rollingTerrainLeadY, rollingTerrainAheadTiles(), rollingTerrainAheadTiles(true));
 		}
 		finishRollingSeam(terrainView);
-		return;
 	}
+	if (hasPendingAction()) return;
 	const CvGame& game = GC.getGame();
 	const PlayerTypes player = game.getActivePlayer();
 	CvDLLInterfaceIFaceBase* const ui = gDLL->getInterfaceIFace();
@@ -1352,7 +1540,8 @@ void CvViewport::updateRollingX(bool fromFrame)
 		|| GET_PLAYER(player).isEndTurn() || gDLL->GetAutorun() || game.getAIAutoPlay(player) > 0
 		|| gDLL->GetWorldBuilderMode() || gDLL->getEngineIFace()->isGlobeviewUp() || ui->isCityScreenUp()
 		|| gDLL->getEngineIFace()->isCameraLocked() || ui->isDiploOrPopupWaiting()
-		|| ui->isFocused() || ui->isFocusedWidget() || ui->getInterfaceMode() != INTERFACEMODE_SELECTION)
+		|| (!fromFrame && (ui->isFocused() || ui->isFocusedWidget()))
+		|| ui->getInterfaceMode() != INTERFACEMODE_SELECTION)
 	{
 		return;
 	}
@@ -1369,17 +1558,7 @@ void CvViewport::updateRollingX(bool fromFrame)
 		RollingViewport::HorizontalStep, std::min<int>(RollingViewport::HorizontalMargin, (m_iXSize - RollingViewport::HorizontalStep) / 2), m_pMap->isWrapX());
 	const int deltaY = RollingViewport::shiftForAxis(camera->getY(), m_iYOffset, m_pMap->getGridHeight(), m_iYSize,
 		RollingViewport::VerticalStep, std::min<int>(RollingViewport::VerticalMargin, (m_iYSize - RollingViewport::VerticalStep) / 2), m_pMap->isWrapY());
-	if (RollingViewport::needsBoundaryRebase(m_iXOffset, delta, m_iXSize, m_pMap->getGridWidth(), m_pMap->isWrapX())
-		|| RollingViewport::needsBoundaryRebase(m_iYOffset, deltaY, m_iYSize, m_pMap->getGridHeight(), m_pMap->isWrapY()))
-	{
-		// At a real world edge, refresh the EXE's native wrap/bounds cache.
-		// This is a dynamic scene rebase, preserving the camera and pan target.
-		browseToPlot(camera->getX(), camera->getY());
-		m_rebaseOffsetX = m_pMap->isWrapX() ? RollingViewport::wrap(m_iXOffset + delta, m_pMap->getGridWidth()) : m_iXOffset + delta;
-		m_rebaseOffsetY = m_pMap->isWrapY() ? RollingViewport::wrap(m_iYOffset + deltaY, m_pMap->getGridHeight()) : m_iYOffset + deltaY;
-		m_boundaryRebase = true;
-		return;
-	}
+
 	CvPlotPaging::TerrainView terrainView;
 	const bool shiftPending = m_rollingColumns || delta || deltaY;
 	const bool visibleFirst = prioritizeRollingVisibleTerrain();
@@ -1446,14 +1625,15 @@ void CvViewport::updateRollingX(bool fromFrame)
 	win32::Stopwatch timer;
 	timer.Start();
 	m_rollingXInProgress = true;
-	const bool shifted = rollAxis(vertical, batch, true, *camera, measureTerrain ? &terrainView : NULL);
+	int deferredSeams = 0;
+	const bool shifted = rollAxis(vertical, batch, true, *camera, measureTerrain ? &terrainView : NULL, &deferredSeams);
 	m_rollingXInProgress = false;
 	if (!shifted) return;
 	queueUnpagedRollingGraphics(*this, vertical, batch);
 	m_rollingColumns -= batch;
 	const DWORD finished = GetTickCount();
 	const int rebuilt = (abs(batch) + 2 + (usesRollingNeutralTerrain() ? abs(batch) : 0))
-		* (vertical ? m_iXSize : m_iYSize) - m_rollingSeamCount;
+		* (vertical ? m_iXSize : m_iYSize) - deferredSeams;
 	const int next = vertical ? m_iYOffset : m_iXOffset;
 	m_rollingRebuilds += rebuilt;
 	logRollingBatch(m_rollingShiftId, m_rollingColumns ? "batch" : "ready", previous, next, *camera,
@@ -1466,6 +1646,22 @@ void CvViewport::updateRollingX(bool fromFrame)
 	if (measureTerrain && usesRollingNeutralTerrain()) refreshRollingTerrain(*camera, terrainView, true);
 }
 
+void CvViewport::queueRollingSeam(int index)
+{
+	short* const end = (&m_rollingSeamSlots[0]) + m_rollingSeamCount;
+	if (std::find((&m_rollingSeamSlots[0]), end, index) == end)
+	{
+		FAssert(m_rollingSeamCount < static_cast<int>(m_rollingSeamSlots.size()));
+		m_rollingSeamSlots[m_rollingSeamCount++] = static_cast<short>(index);
+	}
+}
+
+void CvViewport::cancelRollingSeam(int index)
+{
+	short* const end = (&m_rollingSeamSlots[0]) + m_rollingSeamCount;
+	m_rollingSeamCount = static_cast<int>(std::remove((&m_rollingSeamSlots[0]), end, index) - (&m_rollingSeamSlots[0]));
+}
+
 void CvViewport::finishRollingSeam(const CvPlotPaging::TerrainView& terrainView)
 {
 	if (!m_rollingSeamCount || m_rollingXInProgress) return;
@@ -1473,7 +1669,6 @@ void CvViewport::finishRollingSeam(const CvPlotPaging::TerrainView& terrainView)
 	win32::Stopwatch timer;
 	timer.Start();
 	CvDLLEngineIFaceBase* const engine = gDLL->getEngineIFace();
-
 	m_rollingXInProgress = true;
 	for (int i = 0; i < m_rollingSeamCount; ++i)
 	{
@@ -1481,37 +1676,39 @@ void CvViewport::finishRollingSeam(const CvPlotPaging::TerrainView& terrainView)
 		const CvPlot& resident = *plotByIndex(index);
 		// An incomplete projection treats all slots as visible. A fast camera move
 		// can also bring a previously offscreen slot into view before its turn.
-		if (terrainView.priority(*m_pMap, resident.getX(), resident.getY()) != CvPlotPaging::TERRAIN_BACKGROUND)
+		if (terrainView.priority(*m_pMap, resident.getX(), resident.getY()) == CvPlotPaging::TERRAIN_SCREEN)
 		{
 			engine->RebuildPlot(index % m_iXSize, index / m_iXSize, true,
-			!(m_rollingPlotWork[index] & ROLLING_TERRAIN) && !m_rollingUnrevealedTerrain[index]);
+				!(m_rollingPlotWork[index] & ROLLING_TERRAIN) && !m_rollingUnrevealedTerrain[index]);
 			m_rollingSeamSlots[i] = -1;
 		}
 	}
-	int remaining = 0;
 	int offscreenRebuilt = 0;
-	for (int i = 0; i < m_rollingSeamCount; ++i)
+	for (int pass = CvPlotPaging::TERRAIN_AHEAD; pass >= CvPlotPaging::TERRAIN_BACKGROUND; --pass)
 	{
-		const int index = m_rollingSeamSlots[i];
-		if (index < 0) continue;
-		if (offscreenRebuilt < 12 && timer.ElapsedMilliseconds() < 8.0)
+		for (int i = 0; i < m_rollingSeamCount && offscreenRebuilt < 12 && timer.ElapsedMilliseconds() < 8.0; ++i)
 		{
+			const int index = m_rollingSeamSlots[i];
+			if (index < 0) continue;
+			const CvPlot& resident = *plotByIndex(index);
+			if (terrainView.priority(*m_pMap, resident.getX(), resident.getY()) != pass) continue;
 			engine->RebuildPlot(index % m_iXSize, index / m_iXSize, true,
-			!(m_rollingPlotWork[index] & ROLLING_TERRAIN) && !m_rollingUnrevealedTerrain[index]);
+				!(m_rollingPlotWork[index] & ROLLING_TERRAIN) && !m_rollingUnrevealedTerrain[index]);
+			m_rollingSeamSlots[i] = -1;
 			++offscreenRebuilt;
 		}
-		else
-		{
-			m_rollingSeamSlots[remaining++] = index;
-		}
 	}
+	int remaining = 0;
+	for (int i = 0; i < m_rollingSeamCount; ++i)
+		if (m_rollingSeamSlots[i] >= 0) m_rollingSeamSlots[remaining++] = m_rollingSeamSlots[i];
 	m_rollingSeamCount = remaining;
 	m_rollingXInProgress = false;
 }
 
 bool CvViewport::rollAxis(bool vertical, int delta, bool deferModels, const CvPlot& camera,
-	const CvPlotPaging::TerrainView* terrainView)
+	const CvPlotPaging::TerrainView* terrainView, int* deferredSeams)
 {
+	if (deferredSeams) *deferredSeams = 0;
 	int& origin = vertical ? m_iYOffset : m_iXOffset;
 	RollingViewport& ring = vertical ? m_rollingY : m_rollingX;
 	const int previous = origin;
@@ -1603,6 +1800,7 @@ bool CvViewport::rollAxis(bool vertical, int delta, bool deferModels, const CvPl
 			const int y = vertical ? slot : cross;
 			CvPlot& departing = *plot(x, y);
 			const int index = plotNum(x, y);
+			cancelRollingSeam(index);
 			if (cleanTrees) outgoingTreeSlots[index] = exportsTreeTileArt(departing);
 			if (terrainView)
 			{
@@ -1626,6 +1824,7 @@ bool CvViewport::rollAxis(bool vertical, int delta, bool deferModels, const CvPl
 			}
 			m_rollingPlotWork[index] = 0;
 			m_rollingUnrevealedTerrain[index] = false;
+			m_rollingWorldVoid[index] = false;
 			const bool wasPaged = trace && departing.isGraphicPagingEnabled();
 			departing.destroyGraphics(false);
 			if (wasPaged)
@@ -1683,9 +1882,11 @@ bool CvViewport::rollAxis(bool vertical, int delta, bool deferModels, const CvPl
 				&& terrainView->priority(*m_pMap, incoming.getX(), incoming.getY()) == CvPlotPaging::TERRAIN_BACKGROUND)
 			{
 				// This trailing seam retained its world plot and native slot.
-				m_rollingSeamSlots[m_rollingSeamCount++] = static_cast<short>(index);
+				queueRollingSeam(index);
+				if (deferredSeams) ++*deferredSeams;
 				continue;
 			}
+			cancelRollingSeam(index);
 			const bool deepBlack = newOccupant && skipUnrevealed && !incoming.isRevealed(team, true)
 				&& !incoming.isAdjacentRevealed(team, true);
 			const bool deferTerrain = newOccupant && terrainView && !deepBlack && (neutralTerrain || (outsideScreen[index]
@@ -1833,7 +2034,10 @@ void CvViewport::setOffsetToShow(int iX, int iY)	//	Make this the centre or near
 void CvViewport::resizeForMap()
 {
 	// Full and rolling viewport changes can leave valid handles without models.
-	rollingIndicatorGuardReady();
+	static const bool returnInstalled = rollingIndicatorGuardReady() && installRollingIndicatorReturn();
+	(void)returnInstalled;
+	static const bool pathInstalled = OffscreenInterfacePath::install();
+	(void)pathInstalled;
 	if (m_pMap->getGridWidth() > 0 && !GC.bugInitCalled())
 	{
 		//	Force-load the main interface BUG module so we can get at the viewport BUG settings
@@ -1951,6 +2155,25 @@ bool CvViewport::restoreAutoplayCamera()
 	return true;
 }
 
+bool CvViewport::queueReturnToSelection(const CvUnit* unit)
+{
+	if (!unit || unit->isDead() || !unit->plot() || !GC.IsGraphicsInitialized() || !GC.viewportsEnabled()
+		|| !GC.getGame().isFinalInitialized() || m_mode != VIEWPORT_MODE_INITIALIZED
+		|| m_transformType != VIEWPORT_TRANSFORM_TYPE_WINDOW || gDLL->GetWorldBuilderMode()
+		|| gDLL->getEngineIFace()->isGlobeviewUp() || gDLL->getInterfaceIFace()->isCityScreenUp()
+		|| m_pMap->plot(unit->getX(),unit->getY()) != unit->plot()) return false;
+	// Capture world coordinates at the click. Native m_Target is a cached local
+	// scene point and can belong to a render slot now occupied by another plot.
+	// The existing navigation queue performs the rebase after the click returns.
+	m_pendingMinimapX = unit->getX();
+	m_pendingMinimapY = unit->getY();
+	char path[MAX_PATH];
+	const DWORD length = GetEnvironmentVariableA("C2C_UNIT_RETURN_TRACE",path,sizeof(path));
+	if (length && length<sizeof(path))
+		if (FILE* file=fopen(path,"at")) {fprintf(file,"queued\t%d\t%d\t%d\t%d\t%d\n",unit->getID(),m_pendingMinimapX,m_pendingMinimapY,m_iXOffset,m_iYOffset);fclose(file);}
+	return true;
+}
+
 bool CvViewport::navigateFromMinimap(int x, int y)
 {
 	if (!GC.IsGraphicsInitialized() || !GC.viewportsEnabled() || m_mode != VIEWPORT_MODE_INITIALIZED
@@ -1969,9 +2192,18 @@ bool CvViewport::navigateFromMinimap(int x, int y)
 	}
 	m_pendingMinimapX = m_pendingMinimapY = -1;
 	CvDLLInterfaceIFaceBase* ui = gDLL->getInterfaceIFace();
-	if (isInViewport(x, y))
+	const bool resident = isInViewport(x, y);
+	const bool cameraFits = resident && (!usesRollingX()
+		|| (RollingWorldEdge::cameraFits(m_rollingX.distance(getViewportXFromMapX(x)), m_iXSize,
+			m_pMap->getGridWidth() > m_iXSize ? RollingWorldEdge::cameraGuard(m_iXSize, RollingViewport::HorizontalMargin, RollingViewport::HorizontalStep) : -1,
+			RollingWorldEdge::side(m_pMap->isWrapX(), m_iXOffset, m_iXSize, m_pMap->getGridWidth()))
+		&& (!usesRollingY() || RollingWorldEdge::cameraFits(m_rollingY.distance(getViewportYFromMapY(y)), m_iYSize,
+			RollingWorldEdge::cameraGuard(m_iYSize, RollingViewport::VerticalMargin, RollingViewport::VerticalStep),
+			RollingWorldEdge::side(m_pMap->isWrapY(), m_iYOffset, m_iYSize, m_pMap->getGridHeight())))));
+	if (cameraFits)
 	{
-		// The viewport already contains the destination, including its margins.
+		// Reuse the scene only when its margins can contain the destination.
+		// A jump into a trailing buffer edge must be centered on fresh residency.
 		CvPlot& destination = *m_pMap->plot(x, y);
 		// A minimap jump can cross terrain that a gradual camera move would have warmed.
 		finishRollingSeam(CvPlotPaging::TerrainView());
@@ -2282,6 +2514,7 @@ void CvViewport::processActionState()
 	case VIEWPORT_ACTION_STATE_NONE:
 		if (m_pendingMinimapX >= 0)
 		{
+			if (!Win32::isRenderWindowReady()) break;
 			const int x = m_pendingMinimapX;
 			const int y = m_pendingMinimapY;
 			m_pendingMinimapX = m_pendingMinimapY = -1;
@@ -2626,7 +2859,7 @@ int CvViewport::pointYToPlotY(float fY) const
 	gDLL->getEngineIFace()->GetLandscapeGameDimensions(fWidth, fHeight);
 
 	const float fNormalizedY = fY + (fHeight/2.0f);
-	if (usesRollingY() && isWrapY())
+	if (usesRollingY())
 	{
 		if (fHeight <= 0.0f) return INVALID_PLOT_COORD;
 		return RollingViewport::wrap(static_cast<int>(std::floor(fNormalizedY * getGridHeight() / fHeight)), getGridHeight());
@@ -2663,14 +2896,16 @@ int CvViewport::getGridHeight() const
 
 bool CvViewport::isWrapX() const
 {
-	if (usesRollingX()) return m_pMap->isWrapX() || !rollingAtWorldEdge(m_iXOffset, m_iXSize, m_pMap->getGridWidth());
+	if (usesRollingX()) return m_pMap->isWrapX() || m_pMap->getGridWidth() > m_iXSize;
 	//	Viewports never map unles they cover the entire map and the map wraps
 	return (getGridWidth() == m_pMap->getGridWidth() ? m_pMap->isWrapX() : false);
 }
 
 bool CvViewport::isWrapY() const
 {
-	if (usesRollingY()) return m_pMap->isWrapY() || !rollingAtWorldEdge(m_iYOffset, m_iYSize, m_pMap->getGridHeight());
+	// Keep the render ring's topology stable at both world poles. World-space
+	// scrolling remains clipped by shiftOnClippedAxis, without a scene rebase.
+	if (usesRollingY()) return true;
 	//	Viewports never map unles they cover the entire map and the map wraps
 	return (getGridHeight() == m_pMap->getGridHeight() ? m_pMap->isWrapY() : false);
 }
@@ -2697,7 +2932,8 @@ CvPlot* CvViewport::plot(int iX, int iY) const
 
 CvPlot* CvViewport::pointToPlot(float fX, float fY) const
 {
-	return plot(pointXToPlotX(fX), pointYToPlotY(fY));
+	CvPlot* const result = plot(pointXToPlotX(fX), pointYToPlotY(fY));
+	return result && isRollingWorldVoid(*result) ? NULL : result;
 }
 
 void CvViewport::setSpoofHiddenGraphics(ViewportGraphicalSpoofingState eValue)

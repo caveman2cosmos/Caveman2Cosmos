@@ -20,7 +20,7 @@ struct CvPlot {bool visible=true;float px=120,py=240;std::vector<CvUnit*> member
 struct CvPlotIndicatorData {const CvUnit*m_pUnit=0;NiPoint2 m_Target;std::string m_strLabel,m_strIcon,m_strHelpText;NiColorA m_kColor;int m_eVisibility=0;bool m_bTestEnemyVisibility=false;};
 struct CvWStringBuffer {void clear(){}const char*getCString()const{return "unit tooltip";}};
 struct Text {void setPlotListHelp(CvWStringBuffer&,CvPlot*,bool,bool){}}GAMETEXT;
-struct Viewport {int numPlots()const{return 1;}CvPlot*plotByIndex(int i)const{assert(i==0);return &plot;}} viewport;
+struct Viewport {bool isRollingWorldVoid(const CvPlot&)const{return false;}int numPlots()const{return 1;}CvPlot*plotByIndex(int i)const{assert(i==0);return &plot;}} viewport;
 struct ColorInfo {NiColorA color;const NiColorA&getColor()const{return color;}}colorInfo;
 struct PlayerColorInfo {int getColorTypePrimary()const{return 0;}}playerColorInfo;
 struct Game {bool isDebugMode()const{return false;}}game;

@@ -1,4 +1,8 @@
 EXPORTS
+?getRevealedOwner@CvPlot@@QBE?AW4PlayerTypes@@W4TeamTypes@@_N@Z=?getRevealedOwnerExternal@CvPlot@@QBE?AW4PlayerTypes@@W4TeamTypes@@_N@Z
+?getOwner@CvPlot@@QBE?AW4PlayerTypes@@XZ=?getOwnerExternal@CvPlot@@QBE?AW4PlayerTypes@@XZ
+?isRevealed@CvPlot@@QBE_NW4TeamTypes@@_N@Z=?isRevealedExternal@CvPlot@@QBE_NW4TeamTypes@@_N@Z
+?isRevealed@CvCity@@QBE_NW4TeamTypes@@_N@Z=?isRevealedExternal@CvCity@@QBE_NW4TeamTypes@@_N@Z
 ?getX@CvPlot@@QBEHXZ=?getViewportX@CvPlot@@QBEHXZ
 ?getY@CvPlot@@QBEHXZ=?getViewportY@CvPlot@@QBEHXZ
 ?getTerrainType@CvPlot@@QBE?AW4TerrainTypes@@XZ=?getTerrainTypeExternal@CvPlot@@QBE?AW4TerrainTypes@@XZ

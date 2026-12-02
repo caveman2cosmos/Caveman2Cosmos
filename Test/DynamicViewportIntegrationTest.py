@@ -45,6 +45,8 @@ struct cvInternalGlobals {bool m_bResourceLayerOn,enabled,bug;int x,y;
  bool bugInitCalled(){return bug;}}GC;
 namespace Cy {int calls=0;void call(const char*,const char*){++calls;GC.bug=true;}}
 bool rollingIndicatorGuardReady(){return true;}
+bool installRollingIndicatorReturn(){return true;}
+namespace OffscreenInterfacePath {bool install(){return true;}}
 struct World {int x,y;int getGridWidth(){return x;}int getGridHeight(){return y;}}world;
 struct CvViewport {World*m_pMap;int m_iXSize,m_iYSize;RollingViewport m_rollingX,m_rollingY;
  CvViewport():m_iXSize(0),m_iYSize(0){}static void configureStartupOptions(){}void clearRollingWork(){}void resizeForMap();};

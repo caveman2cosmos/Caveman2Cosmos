@@ -7,6 +7,7 @@ cpp=r'''
 #include <cmath>
 #include <cfloat>
 #include <cassert>
+struct Win32 {static bool isRenderWindowReady(){return true;}};
 #include <cstdio>
 typedef int HWND;typedef unsigned long DWORD;struct RECT{int left,top,right,bottom;};struct NiPoint3{float x,y,z;};
 int screenW=1000,screenH=800,focus=1,pid=7;bool clientOK=true;

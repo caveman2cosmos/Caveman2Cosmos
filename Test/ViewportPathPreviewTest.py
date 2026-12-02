@@ -34,6 +34,7 @@ fixture = r'''
 #include <algorithm>
 #include <cstdlib>
 #include "RollingViewport.h"
+#include "OffscreenInterfacePath.h"
 #define PROFILE_FUNC()
 #define TRUE 1
 #define FALSE 0
@@ -144,6 +145,23 @@ bool search(int ax,int ay,int bx,int by,bool legacy=false) {
 }
 int main() {
  view.setupInterfacePathFinder();assert(native.w==40&&native.h==26&&native.wx&&native.wy);
+ // The scoped offscreen suffix permits only forward edges from the real
+ // world route, even when other nearby nodes appear in that same route.
+ {
+  CvSelectionGroup group;
+  OffscreenInterfacePath::Route route;
+  route.push_back(OffscreenInterfacePath::Node(view.plot(39,12),4,60));
+  route.push_back(OffscreenInterfacePath::Node(view.plot(0,12),4,0));
+  route.push_back(OffscreenInterfacePath::Node(view.plot(1,12),5,120));
+  OffscreenInterfacePath::Context context(&native,&group,route);
+  OffscreenInterfacePath::Scope scope(context);
+  FAStarNode a={39,12},b={0,12},c={1,12};
+  assert(pathValid(&a,&b,0,&group,&native));
+  assert(pathValid(&b,&c,0,&group,&native));
+  assert(!pathValid(&b,&a,0,&group,&native));
+  assert(!pathValid(&a,&c,0,&group,&native));
+ }
+ assert(!OffscreenInterfacePath::current());
  BASELINE
  assert(search(38,12,39,12));
  assert(search(39,12,0,12));assert(search(0,12,39,12));

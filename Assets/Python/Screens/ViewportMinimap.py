@@ -4,7 +4,7 @@ import struct
 import time
 import math
 
-from CvPythonExtensions import CyArtFileMgr, CyEngine, CyGlobalContext, CyInterface, HitTestTypes, WidgetTypes
+from CvPythonExtensions import CyArtFileMgr, CyEngine, CyGlobalContext, CyInterface, HitTestTypes, WidgetTypes, Win32
 
 
 MAP = "ViewportMinimapMap"
@@ -106,8 +106,12 @@ class ViewportMinimap:
 		self.cameraStamp = None
 		self.sampleCameraAt = 0.0
 		self.hiddenSelectionCursor = None
+		self.renderEpoch = None
+		self.retryAt = 0.0
 
 	def updateSelectionCursor(self):
+		if not Win32.isRenderWindowReady():
+			return
 		game = self.gc.getGame()
 		if not game.isFinalInitialized():
 			return
@@ -186,6 +190,27 @@ class ViewportMinimap:
 			screen.hide(name)
 
 	def update(self, screen, show):
+		if not Win32.isRenderWindowReady():
+			return
+		epoch = Win32.getRenderWindowEpoch()
+		if epoch != self.renderEpoch:
+			self.renderEpoch = epoch
+			self.visible = False
+			self.refreshAt = self.refreshOutlineAt = self.sampleCameraAt = 0.0
+			self.cameraBounds = self.cameraStamp = None
+		if time.clock() < self.retryAt:
+			return
+		try:
+			self.updateReady(screen, show)
+		except RuntimeError:
+			# A failed native widget call must not abort core HUD initialization.
+			# Recreate the partial overlay on a later ready frame, outside this call.
+			self.visible = False
+			self.context = None
+			self.retryAt = time.clock() + 0.25
+			print("ViewportMinimap: native UI call failed; retrying after HUD recovery")
+
+	def updateReady(self, screen, show):
 		if not self.frame or not show:
 			self.hide(screen)
 			return
@@ -210,9 +235,9 @@ class ViewportMinimap:
 		if context != self.context:
 			frame = self.frame
 			self.configure(screen, frame)
-			self.context = context
 			# Geometry depends only on the full map and HUD frame.
 			self.create(screen, fitMap(frame, width, height))
+			self.context = context
 		now = time.clock()
 		if now >= self.refreshAt:
 			data = world.getViewportMinimapColors(team)
@@ -288,6 +313,8 @@ class ViewportMinimap:
 			self.waterShades[y] = shades
 
 	def sampleCamera(self):
+		if not Win32.isRenderWindowReady():
+			return
 		if not self.visible or self.context is None:
 			return
 		now = time.clock()

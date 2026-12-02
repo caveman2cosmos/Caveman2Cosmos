@@ -210,6 +210,59 @@ def centerViewportCamera(args):
 	# GetLookAt may be outside the local ring after wrapping or zooming.
 	camera.Translate(NiPoint3(x - lookAt.x, y - lookAt.y, z - lookAt.z))
 
+g_worldEdgeCamera = None
+def clampViewportWorldCamera(args):
+	firstX, firstY, periodX, periodY, tilesX, tilesY, edgeX, edgeY, reset = args[:9]
+	# Older callers request physical-world clipping only. The rolling renderer
+	# also supplies resident margins so a slow strip update cannot expose a copy
+	# of the same cities/units through the native scene's periodic coordinates.
+	guardX, guardY = -1, -1
+	if len(args) > 9:
+		guardX, guardY = args[9:11]
+	global g_worldEdgeCamera
+	if not edgeX and not edgeY and guardX < 0 and guardY < 0:
+		g_worldEdgeCamera = None
+		return 0
+	camera = CyCamera()
+	look = NiPoint3()
+	camera.GetLookAt(look)
+	key = (firstX, firstY, periodX, periodY, tilesX, tilesY, edgeX, edgeY, guardX, guardY)
+	previous = None
+	if not reset and g_worldEdgeCamera is not None and g_worldEdgeCamera[0] == key:
+		previous = g_worldEdgeCamera[1]
+	distances = [0.0, 0.0]
+	deltas = [0.0, 0.0]
+	for axis, raw, first, period, tiles, edge, guard in (
+		(0, look.x, firstX, periodX, tilesX, edgeX, guardX),
+		(1, look.y, firstY, periodY, tilesY, edgeY, guardY)):
+		if (not edge and guard < 0) or period <= 0.0:
+			continue
+		cell = period / tiles
+		if previous is None:
+			distance = (raw - first + cell * .5) % period - cell * .5
+		else:
+			distance = previous[axis] + (raw - first - previous[axis] + period * .5) % period - period * .5
+		low, high = -1.0e30, 1.0e30
+		if edge < 0:
+			low = 0.0
+		elif guard >= 0:
+			low = guard * cell
+		if edge > 0:
+			high = period - cell
+		elif guard >= 0:
+			high = (tiles - 1 - guard) * cell
+		limited = max(low, min(high, distance))
+		distances[axis] = limited
+		deltas[axis] = limited - distance
+	if deltas[0] or deltas[1]:
+		# Translate eye and pan target together; never initialize the scene.
+		camera.Translate(NiPoint3(deltas[0], deltas[1], 0.0))
+	g_worldEdgeCamera = (key, distances)
+	# Integer result uses the existing native Python-return ABI.
+	x = int(max(0.0, min(tilesX - 1.0, distances[0] * tilesX / periodX)))
+	y = int(max(0.0, min(tilesY - 1.0, distances[1] * tilesY / periodY)))
+	return x + 256 * y
+
 g_viewportCamera = None
 def cacheViewportCamera():
 	global g_viewportCamera

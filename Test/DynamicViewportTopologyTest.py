@@ -49,7 +49,6 @@ struct CvViewport {
  CvPlot*plot(int,int)const;
 };
 '''
-code+=function(cpp,'bool rollingAtWorldEdge(')+'\n'
 for sig in ('bool CvViewport::usesRollingViewport(', 'bool CvViewport::usesRollingX(',
             'bool CvViewport::usesRollingY(', 'bool CvViewport::isWrapX(',
             'bool CvViewport::isWrapY(', 'CvPlot* CvViewport::plot('):
@@ -63,6 +62,7 @@ code+=r'''
 unsigned checks=0;
 void verify(CvViewport&v){
  World&w=*v.m_pMap;
+ assert(v.isWrapX()==(w.wx || w.w>v.m_iXSize));assert(v.isWrapY()==(w.wy || w.h>v.m_iYSize));
  assert(v.usesRollingX()==(w.w>v.m_iXSize));assert(v.usesRollingY()==(w.h>v.m_iYSize));
  std::set<CvPlot*> resident;
  for(int y=0;y<v.m_iYSize;++y)for(int x=0;x<v.m_iXSize;++x){
@@ -74,8 +74,8 @@ void verify(CvViewport&v){
  assert(resident.size()==unsigned(v.m_iXSize*v.m_iYSize));
  if(!w.wx)assert(v.m_iXOffset>=0&&v.m_iXOffset+v.m_iXSize<=w.w);
  if(!w.wy)assert(v.m_iYOffset>=0&&v.m_iYOffset+v.m_iYSize<=w.h);
- assert(v.isWrapX()==(w.wx||(v.usesRollingX()&&!rollingAtWorldEdge(v.m_iXOffset,v.m_iXSize,w.w))));
- assert(v.isWrapY()==(w.wy||(v.usesRollingY()&&!rollingAtWorldEdge(v.m_iYOffset,v.m_iYSize,w.h))));
+ assert(v.isWrapX()==(w.wx||v.usesRollingX()));
+ assert(v.isWrapY()==(w.wy||v.usesRollingY()));
  assert((v.plot(-1,0)!=NULL)==v.isWrapX());assert((v.plot(0,-1)!=NULL)==v.isWrapY());
 }
 int main(){
@@ -92,12 +92,10 @@ int main(){
    if(!delta)continue;
    std::vector<CvPlot*> before(v.m_iXSize*v.m_iYSize);
    for(int y=0;y<v.m_iYSize;++y)for(int x=0;x<v.m_iXSize;++x)before[y*v.m_iXSize+x]=v.plot(x,y);
-   bool rebase=RollingViewport::needsBoundaryRebase(origin,delta,size,worldSize,wraps);
    origin=wraps?RollingViewport::wrap(origin+delta,worldSize):origin+delta;
-   if(rebase){v.m_rollingX.reset();v.m_rollingY.reset();}
-   else (vertical?v.m_rollingY:v.m_rollingX).shift(delta);
+   (vertical?v.m_rollingY:v.m_rollingX).shift(delta);
    verify(v);
-   if(!rebase)for(int y=0;y<v.m_iYSize;++y)for(int x=0;x<v.m_iXSize;++x){
+   for(int y=0;y<v.m_iYSize;++y)for(int x=0;x<v.m_iXSize;++x){
     CvPlot*p=before[y*v.m_iXSize+x];
     if(v.isInViewportX(p->x)&&v.isInViewportY(p->y))assert(v.plot(x,y)==p);
    }

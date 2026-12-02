@@ -3,6 +3,7 @@ source=(ROOT/'Sources/CyMap.cpp').read_text('latin1')
 actual='\n'.join(function(source,sig) for sig in ('bool viewportClientWindow(', 'bool viewportMousePosition(', 'python::tuple CyMap::getViewportMousePosition() const', 'CyPlot* CyMap::pickViewportPlot(', 'CyPlot* CyMap::getPlotUnderMouse() const'))
 cpp=r'''
 #include <cassert>
+struct Win32 {static bool isRenderWindowReady(){return true;}};
 #include <cstdio>
 #include <utility>
 namespace python{typedef std::pair<int,int> tuple;inline tuple make_tuple(int x,int y){return tuple(x,y);}}

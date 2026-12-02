@@ -11,6 +11,8 @@ def method(name):
   if line.strip() and (not line.startswith('\t') or line.startswith('\tdef ')):break
   end+=1
  return ''.join(lines[:end])
+class Win32:
+ isRenderWindowReady=staticmethod(lambda:True)
 class World:
  viewport=True
  switching=False
@@ -53,7 +55,7 @@ class Overlay:
  def hide(self,target):
   assert target is screen
   self.calls.append(('hide',));self.visible=False
-scope={'GC':Context(),'CyIF':ui,'ENGINE':engine,'InterfaceVisibility':Visibility,'CvScreenEnums':Screens,'CyGInterfaceScreen':lambda name,index:screen}
+scope={'Win32':Win32,'GC':Context(),'CyIF':ui,'ENGINE':engine,'InterfaceVisibility':Visibility,'CvScreenEnums':Screens,'CyGInterfaceScreen':lambda name,index:screen}
 exec 'class Host:\n'+method('initMinimap')+method('updateViewportMinimap') in scope
 host=scope['Host']();host.viewportMinimap=Overlay()
 host.xMinimap=10;host.yMinimap=20;host.xRes=1280;host.yRes=800

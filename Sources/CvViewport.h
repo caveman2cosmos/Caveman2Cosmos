@@ -94,6 +94,7 @@ public:
 	void bringIntoView(int iX, int iY, const CvUnit* pSelectionUnit = NULL, bool bForceCenter = false, bool bDisplayCityScreen = false, bool bSelectCity = false, bool bAddSelectedCity = false);
 	void bringIntoViewForEvent(int x, int y, const CvUnit* selectionUnit = NULL, bool forceCenter = false);
 	bool navigateFromMinimap(int x, int y);
+	bool queueReturnToSelection(const CvUnit* unit);
 	static bool isRollingCameraZoomLimited();
 	bool hasPendingMinimapNavigation() const { return m_minimapNavigation || m_pendingMinimapX >= 0; }
 	bool isMinimapBrowsing() const { return m_minimapBrowsing; }
@@ -377,6 +378,7 @@ public:
 	ECvPlotGraphics::type takeRollingModelRequests(const CvPlot& plot, ECvPlotGraphics::type requested);
 	const std::vector<CvPlot*>& rollingModelCandidates() const { return m_rollingModelCandidates; }
 	bool isRollingTerrainDeferred(const CvPlot& plot) const;
+	bool isRollingWorldVoid(const CvPlot& plot) const;
 	bool isRollingGraphicsBusy() const { return m_rollingXInProgress; }
 	bool usesRollingNeutralTerrain() const;
 	bool usesRollingTerrainTreeCleanup() const;
@@ -419,8 +421,11 @@ private:
 	bool usesRollingX() const;
 	bool usesRollingY() const;
 	void updateRollingX(bool fromFrame = false);
+	void updateRollingWorldEdges();
 	bool rollAxis(bool vertical, int delta, bool deferModels, const CvPlot& camera,
-		const CvPlotPaging::TerrainView* terrainView = NULL);
+		const CvPlotPaging::TerrainView* terrainView = NULL, int* deferredSeams = NULL);
+	void queueRollingSeam(int index);
+	void cancelRollingSeam(int index);
 	void finishRollingSeam(const CvPlotPaging::TerrainView& terrainView);
 	void refreshRollingTerrain(const CvPlot& camera, const CvPlotPaging::TerrainView& view, bool visibleOnly = false);
 	void finishRollingTerrain(CvPlot& plot, int x, int y, int& lightened, int& darkened);
@@ -453,6 +458,8 @@ private:
 	int m_rollingTerrainLeadX;
 	int m_rollingTerrainLeadY;
 	std::vector<unsigned char> m_rollingUnrevealedTerrain;
+	std::vector<unsigned char> m_rollingWorldVoid;
+	bool m_edgeCameraActive;
 	std::vector<unsigned char> m_rollingPlotWork;
 	std::vector<CvPlot*> m_rollingModelCandidates;
 
