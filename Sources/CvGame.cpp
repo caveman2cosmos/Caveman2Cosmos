@@ -38,6 +38,7 @@
 #include "CvDLLUtilityIFaceBase.h"
 #include "CvBuildingFilters.h"
 #include "CvUnitFilters.h"
+#include "RecalculationConvergence.h"
 
 #ifdef NO_RANDOM
 	int iNumAlea;
@@ -11465,6 +11466,83 @@ void CvGame::loadPirateShip(CvUnit* pUnit)
 }
 
 
+namespace
+{
+	bool deferRecalculationFreeBuildings = false;
+
+	class RecalculationFreeBuildingDeferral
+	{
+		bool previous;
+	public:
+		RecalculationFreeBuildingDeferral() : previous(deferRecalculationFreeBuildings)
+		{
+			deferRecalculationFreeBuildings = true;
+		}
+		~RecalculationFreeBuildingDeferral() { finish(); }
+		void finish() { deferRecalculationFreeBuildings = previous; }
+	};
+
+	struct RecalculationBuildingWorld
+	{
+		typedef std::vector<int> State;
+		void capture(State& state) const
+		{
+			for (int owner = 0; owner < MAX_PLAYERS; ++owner)
+			{
+				const CvPlayer& player = GET_PLAYER((PlayerTypes)owner);
+				if (!player.isAlive()) continue;
+				foreach_(const CvCity* city, player.cities())
+				{
+					std::vector<BuildingTypes> buildings = city->getHasBuildings();
+					std::sort(buildings.begin(), buildings.end());
+					state.push_back(owner);
+					state.push_back(city->getID());
+					state.push_back(city->getNumBuildings());
+					state.push_back((int)buildings.size());
+					foreach_(const BuildingTypes building, buildings)
+					{
+						state.push_back(building);
+						state.push_back((city->isDisabledBuilding((short)building) ? 1 : 0)
+							| (city->isReligiouslyLimitedBuilding(building) ? 2 : 0)
+							| (city->isFreeBuilding((short)building) ? 4 : 0));
+					}
+					for (int b = 0; b < GC.getNumBonusInfos(); ++b)
+					{
+						const int local = city->getFreeBonus((BonusTypes)b);
+						const int corporation = city->getCorpBonusProduction((BonusTypes)b);
+						if (local == 0 && corporation == 0) continue;
+						state.push_back(b);
+						state.push_back(local);
+						state.push_back(corporation);
+					}
+					state.push_back(-1);
+				}
+			}
+		}
+		void update() const
+		{
+			for (int owner = 0; owner < MAX_PLAYERS; ++owner)
+			{
+				CvPlayer& player = GET_PLAYER((PlayerTypes)owner);
+				if (!player.isAlive()) continue;
+				foreach_(CvCity* city, player.cities())
+				{
+					city->invalidateVicinityCache();
+					city->checkFreeBuildings();
+					city->updateCorporation();
+					city->doVicinityBonus();
+					city->checkBuildings(false);
+				}
+			}
+		}
+	};
+}
+
+bool CvGame::isDeferringFreeBuildingGrants() const
+{
+	return isRecalculatingModifiers() && deferRecalculationFreeBuildings;
+}
+
 void CvGame::refreshNativePromotionBuildings()
 {
 	for (int i = 0; i < MAX_PLAYERS; ++i)
@@ -11486,6 +11564,7 @@ void CvGame::recalculateModifiers()
 	PROFILE_FUNC();
 
 	m_bRecalculatingModifiers = true;
+	RecalculationFreeBuildingDeferral freeBuildingDeferral;
 
 	//establish improvement costs
 	//for (int iI = 0; iI < GC.getNumImprovementInfos(); iI++)
@@ -11590,21 +11669,17 @@ void CvGame::recalculateModifiers()
 	updatePlotGroups(true);
 	updateTradeRoutes();
 
-	//	Recheck for disabled buildings everywhere (this has to be done after plot group establishment
-	//	or else resource dependencies will mean it gets the wrong answer, which will in turn force
-	//	(automatic) recalculation the following turn (which is very inefficient)
-	for (int iPlayer = 0; iPlayer < MAX_PLAYERS; ++iPlayer)
+	// Every destination city, technology-derived obsolescence and the initial
+	// resource network are ready. Grant deferred buildings once, then revisit
+	// consumers when a later producer loses its inputs.
+	freeBuildingDeferral.finish();
+	RecalculationBuildingWorld buildingWorld;
+	if (!settleRecalculationBuildings(buildingWorld))
 	{
-		const CvPlayer& kLoopPlayer = GET_PLAYER((PlayerTypes)iPlayer);
-		if (kLoopPlayer.isAlive())
-		{
-			foreach_(CvCity* pLoopCity, kLoopPlayer.cities())
-			{
-				pLoopCity->doVicinityBonus();
-				pLoopCity->checkBuildings(false);
-			}
-		}
+		gDLL->logMsg("Recalculation.log", "Building requirements form a cycle; modifier recalculation did not converge");
+		FErrorMsg("Building requirements form a cycle during modifier recalculation");
 	}
+	updateTradeRoutes();
 
 	GC.getMap().updateSight(true, false);
 
@@ -11619,6 +11694,12 @@ void CvGame::recalculateModifiers()
 #else
 	GC.getMap().updateFog();
 #endif
+	for (int owner = 0; owner < MAX_PLAYERS; ++owner)
+	{
+		CvPlayer& player = GET_PLAYER((PlayerTypes)owner);
+		if (player.isAlive())
+			foreach_(CvCity* city, player.cities()) city->recalculateYieldTotals();
+	}
 	Cy::call_optional(PYCivModule, "recalculateModifiers");
 
 	m_bRecalculatingModifiers = false;
