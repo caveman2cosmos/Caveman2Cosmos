@@ -9,6 +9,7 @@ namespace python{typedef std::pair<int,int> tuple;inline tuple make_tuple(int x,
 #define NULL 0
 typedef unsigned long DWORD;typedef int HWND;
 const int VIEWPORT_TRANSFORM_TYPE_WINDOW=0;
+struct Win32{static bool ready;static bool isRenderWindowReady(){return ready;}};bool Win32::ready=true;
 struct POINT{int x,y;};struct RECT{int left,top,right,bottom;};struct NiPoint3{};
 struct CvPlot{bool visible=true;bool isInViewport()const{return visible;}} fresh;
 struct CyPlot{CvPlot* value;explicit CyPlot(CvPlot* p):value(p){}};
@@ -35,6 +36,7 @@ int main(){
  pixels=map.getViewportMousePosition();assert(pixels.first==-1&&pixels.second==-1);mouse={500,400};
  assert(!map.pickViewportPlot(-1,0)&&!map.pickViewportPlot(800,0)&&!map.pickViewportPlot(0,600));
  int calls=engine.calls;
+ Win32::ready=false;assert(!map.getPlotUnderMouse());Win32::ready=true;
  map.m_pMap=0;assert(!map.getPlotUnderMouse());map.m_pMap=&other;assert(!map.getPlotUnderMouse());map.m_pMap=&world;
  world.initialized=false;assert(!map.getPlotUnderMouse());world.initialized=true;
  game.final=false;assert(!map.getPlotUnderMouse());game.final=true;

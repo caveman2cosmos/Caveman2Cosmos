@@ -18,6 +18,7 @@
 #include "CvSelectionGroup.h"
 #include "CyArea.h"
 #include "CyMap.h"
+#include "Win32.h"
 #include "CyPlot.h"
 #include "CyUnit.h"
 
@@ -142,7 +143,7 @@ CyPlot* CyMap::pickViewportPlot(int x, int y) const
 {
 	// Resolve in gameUpdate, when the current scene is ready for picking.
 	if (m_pMap != &GC.getMap() || !m_pMap->plotsInitialized()
-		|| !GC.getGame().isFinalInitialized() || isMidSwitch()
+		|| !GC.getGame().isFinalInitialized() || isMidSwitch() || !Win32::isRenderWindowReady()
 		|| GC.getCurrentViewport()->hasPendingAction()
 		|| GC.getCurrentViewport()->getTransformType() != VIEWPORT_TRANSFORM_TYPE_WINDOW)
 	{
@@ -220,7 +221,7 @@ python::tuple CyMap::getMinimapCameraBounds() const
 	HWND window;
 	RECT client;
 	if (m_pMap != &GC.getMap() || !m_pMap->plotsInitialized()
-		|| !GC.getGame().isFinalInitialized() || isMidSwitch()
+		|| !GC.getGame().isFinalInitialized() || isMidSwitch() || !Win32::isRenderWindowReady()
 		|| !viewport || viewport->hasPendingAction() || viewport->getTransformType() != VIEWPORT_TRANSFORM_TYPE_WINDOW
 		|| !viewportClientWindow(window, client) || client.right < 5 || client.bottom < 5)
 	{
