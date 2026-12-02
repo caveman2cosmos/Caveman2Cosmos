@@ -37,6 +37,10 @@ class Enums:
  HITTEST_NOHIT=0
  HITTEST_SOLID=1
 ext.CyGlobalContext=GC;ext.CyArtFileMgr=Art
+class Win32:
+ isRenderWindowReady=staticmethod(lambda:True)
+ getRenderWindowEpoch=staticmethod(lambda:0)
+ext.Win32=Win32
 ext.CyEngine=ext.CyInterface=lambda:None
 ext.HitTestTypes=ext.WidgetTypes=Enums
 m=types.ModuleType('ViewportMinimap');execfile(ROOT+'/Assets/Python/Screens/ViewportMinimap.py',m.__dict__)

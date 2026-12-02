@@ -3,7 +3,7 @@
 import struct
 import time
 
-from CvPythonExtensions import CyArtFileMgr, CyEngine, CyGlobalContext, CyInterface, HitTestTypes, WidgetTypes
+from CvPythonExtensions import CyArtFileMgr, CyEngine, CyGlobalContext, CyInterface, HitTestTypes, WidgetTypes, Win32
 
 
 MAP = "ViewportMinimapMap"
@@ -58,7 +58,8 @@ class ViewportMinimap:
 		self.pending = None
 		self.refreshAt = 0.0
 		self.refreshOutlineAt = 0.0
-
+		self.renderEpoch = None
+		self.retryAt = 0.0
 
 	def configure(self, screen, frame):
 		if self.rect:
@@ -107,6 +108,25 @@ class ViewportMinimap:
 			screen.hide(name)
 
 	def update(self, screen, show):
+		if not Win32.isRenderWindowReady():
+			return
+		epoch = Win32.getRenderWindowEpoch()
+		if epoch != self.renderEpoch:
+			self.renderEpoch = epoch
+			self.visible = False
+			self.refreshAt = self.refreshOutlineAt = 0.0
+		if time.clock() < self.retryAt:
+			return
+		try:
+			self.updateReady(screen, show)
+		except RuntimeError:
+			# Retry optional native widgets after core HUD initialization completes.
+			self.visible = False
+			self.context = None
+			self.retryAt = time.clock() + 0.25
+			print("ViewportMinimap: native UI call failed; retrying after HUD recovery")
+
+	def updateReady(self, screen, show):
 		if not self.frame or not show:
 			self.hide(screen)
 			return
@@ -131,9 +151,9 @@ class ViewportMinimap:
 		if context != self.context:
 			frame = self.frame
 			self.configure(screen, frame)
-			self.context = context
 			# Geometry depends only on the full map and HUD frame.
 			self.create(screen, fitMap(frame, width, height))
+			self.context = context
 		now = time.clock()
 		if now >= self.refreshAt:
 			data = world.getViewportMinimapColors(team)
