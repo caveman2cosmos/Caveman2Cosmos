@@ -1542,6 +1542,7 @@ public:
 
 	void clearModifierTotals();
 	void recalculateModifiers();
+	void recalculateYieldTotals();
 
 	void setBuildingListInvalid();
 	bool getBuildingListFilterActive(BuildingFilterTypes eFilter) const;
