@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CultureMath.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
 #include "CvBuildingInfo.h"
@@ -3588,7 +3589,7 @@ void CvTeam::changeWarWeariness(TeamTypes eIndex, int iChange)
 void CvTeam::changeWarWearinessTimes100(TeamTypes eIndex, int iChange)
 {
 	FASSERT_BOUNDS(0, MAX_TEAMS, eIndex);
-	setWarWearinessTimes100(eIndex, getWarWearinessTimes100(eIndex) + iChange);
+	setWarWearinessTimes100(eIndex, CultureMath::clampToInt(static_cast<int64_t>(getWarWearinessTimes100(eIndex)) + iChange));
 }
 
 void CvTeam::changeWarWeariness(TeamTypes eOtherTeam, const CvPlot& kPlot, int iFactor)
@@ -3600,13 +3601,13 @@ void CvTeam::changeWarWearinessTimes100(TeamTypes eOtherTeam, const CvPlot& kPlo
 {
 	PROFILE_FUNC();
 
-	const int iOurCulture = kPlot.countFriendlyCulture(getID());
-	const int iTheirCulture = kPlot.countFriendlyCulture(eOtherTeam);
+	const int64_t iOurCulture = kPlot.countFriendlyCulture(getID());
+	const int64_t iTheirCulture = kPlot.countFriendlyCulture(eOtherTeam);
 
 	int iRatio = 100;
-	if (0 != iOurCulture + iTheirCulture)
+	if (iOurCulture + iTheirCulture > 0)
 	{
-		iRatio = 100 * iTheirCulture / (iOurCulture + iTheirCulture);
+		iRatio = CultureMath::percent(iTheirCulture, iOurCulture + iTheirCulture);
 	}
 	// Rebels don't feel as if they are fighting on foreign soil
 	if (isRebelAgainst(eOtherTeam))
@@ -3617,7 +3618,7 @@ void CvTeam::changeWarWearinessTimes100(TeamTypes eOtherTeam, const CvPlot& kPlo
 	{
 		iRatio = std::min(60, iRatio);
 	}
-	changeWarWearinessTimes100(eOtherTeam, iRatio * iFactor);
+	changeWarWearinessTimes100(eOtherTeam, CultureMath::clampToInt(static_cast<int64_t>(iRatio) * iFactor));
 }
 
 
