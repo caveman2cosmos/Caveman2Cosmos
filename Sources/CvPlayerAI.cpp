@@ -4463,7 +4463,7 @@ struct TechResearchDist
 
 	bool operator<(const TechResearchDist& other) const
 	{
-		return dist < other.dist;
+		return dist != other.dist ? dist < other.dist : tech < other.tech;
 	}
 
 	TechTypes tech;
