@@ -1,4 +1,5 @@
 #include "CvGameCoreDLL.h"
+#include "BackgroundAutoSave.h"
 #include "CvCity.h"
 #include "CvGameAI.h"
 #include "CvGlobals.h"
@@ -1094,7 +1095,7 @@ void CyGame::saveGame(std::string fileName) const
 {
 	if (fileName.empty())
 	{
-		gDLL->getEngineIFace()->AutoSave(true);
+		BackgroundAutoSave::request(true);
 	}
 	else gDLL->getEngineIFace()->SaveGame((CvString &)fileName, SAVEGAME_NORMAL);
 }
