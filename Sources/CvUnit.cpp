@@ -12664,8 +12664,11 @@ bool CvUnit::canCoexistWithAttacker(const CvUnit& attacker, bool bStealthDefend,
 		getTeam() == attackerTeam
 		// Always invisible
 		|| alwaysInvisible() || attacker.alwaysInvisible()
-		// Coexists due to blending into a city (nullified by assassination, or by the city being the attacker's own)
-		|| !bAssassinate && plot()->isCity(false) && plot()->getTeam() != attackerTeam && (isBlendIntoCity() || attacker.isBlendIntoCity())
+		// Coexists due to blending into a city (nullified by assassination). canHunt()/canAttack()
+		// route through this same check, so a Hunter must be excepted here, not just in canHunt(),
+		// or animals become unattackable entirely rather than merely safe from incidental movement.
+		|| !bAssassinate && plot()->isCity(false) && (isBlendIntoCity() || attacker.isBlendIntoCity())
+			&& !(plot()->getTeam() == attackerTeam && isAnimal() && attacker.AI_getUnitAIType() == UNITAI_HUNTER)
 		// Invisibility to the attacking team (nullified by stealthDefend)
 		|| !bStealthDefend && isInvisible(attackerTeam, false)
 		// War enemy, or just always hostile
@@ -12754,7 +12757,8 @@ bool CvUnit::canUnitCoexistWithArrivingUnit(const CvUnit& enemyUnit) const
 			}
 		}
 
-		if (plot()->isCity(false) && plot()->getTeam() != enemyUnit.getTeam() && (isBlendIntoCity() || enemyUnit.isBlendIntoCity()))
+		if (plot()->isCity(false) && (isBlendIntoCity() || enemyUnit.isBlendIntoCity())
+			&& !(plot()->getTeam() == enemyUnit.getTeam() && isAnimal() && enemyUnit.AI_getUnitAIType() == UNITAI_HUNTER))
 		{
 			return true;
 		}

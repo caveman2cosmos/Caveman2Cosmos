@@ -36,10 +36,10 @@ class CvDiplomacy:
 			# if you are on different teams and NOT at war, give the user the option to declare war
 			if GC.getTeam(GC.getGame().getActiveTeam()).canDeclareWar(GC.getPlayer(self.diploScreen.getWhoTradingWith()).getTeam()):
 				self.addUserComment("USER_DIPLOCOMMENT_WAR")
-			# We say hi and begin our peace
-			self.addUserComment("USER_DIPLOCOMMENT_PEACE")
 			# Or we tell them to get lost - snubs them, mutes them, and costs us a point of attitude
 			self.addUserComment("USER_DIPLOCOMMENT_SNUB", GC.getGame().getActivePlayer())
+			# We say hi and begin our peace - added last so it stays the Escape/default option
+			self.addUserComment("USER_DIPLOCOMMENT_PEACE")
 			self.diploScreen.endTrade()
 
 		# After we snub them, show their reaction and let them exit
