@@ -292,6 +292,7 @@ void CvPathGenerator::ValidatePlotInfo(CvPathGeneratorPlotInfo* pPlotInfo)
 
 CvPathGenerator::CvPathGenerator(CvMap* pMap)
 	: m_map(pMap)
+	, m_nextQueueOrder(0)
 	, m_plotInfo(new CvPathPlotInfoStore(pMap, 0))
 	, m_nodeAllocationPool(new CvAllocationPool<CvPathNode>())
 	, m_bFoundRoute(false)
@@ -320,6 +321,12 @@ CvPathGenerator::~CvPathGenerator()
 	//SAFE_DELETE(m_priorityQueue);
 	SAFE_DELETE(m_plotInfo);
 	SAFE_DELETE(m_nodeAllocationPool);
+}
+
+void CvPathGenerator::enqueuePathNode(CvPathNode* node, int queuedCost)
+{
+	const priorityQueueEntry entry = { node, queuedCost, m_nextQueueOrder++ };
+	m_priorityQueue.push(entry);
 }
 
 void CvPathGenerator::reset()
@@ -491,14 +498,9 @@ void CvPathGenerator::AdjustChildTreeCosts(CvPathNode* node, int iAmount, bool b
 				{
 					OutputDebugString(CvString::format("Requeue in cost adjustment (%d,%d) with new cost %d\n", node->m_plot->getX(), node->m_plot->getY(), node->m_iCostTo).c_str());
 				}
-				priorityQueueEntry entry;
-
 				node->m_iPathSeq = m_iSeq;
 
-				entry.node = node;
-				entry.iQueuedCost = node->m_iCostTo;
-
-				m_priorityQueue.push(entry);
+				enqueuePathNode(node, node->m_iCostTo);
 
 				bHasQueued = true;
 			}
@@ -597,14 +599,9 @@ void CvPathGenerator::DeleteChildTree(CvPathNode* node, bool bIsDeletionRoot)
 					{
 						OutputDebugString(CvString::format("Requeue after subtree deletion (%d,%d) with cost %d\n", pAdjacentInfo->pNode->m_plot->getX(), pAdjacentInfo->pNode->m_plot->getY(), pAdjacentInfo->pNode->m_iCostTo).c_str());
 					}
-					priorityQueueEntry entry;
-
 					node->m_iPathSeq = m_iSeq;
 
-					entry.node = pAdjacentInfo->pNode;
-					entry.iQueuedCost = pAdjacentInfo->pNode->m_iCostTo;
-
-					m_priorityQueue.push(entry);
+					enqueuePathNode(pAdjacentInfo->pNode, pAdjacentInfo->pNode->m_iCostTo);
 				}
 				pAdjacentInfo->pNode->m_iEdgesIncluded &= ~(1 << iI);
 			}
@@ -1038,12 +1035,7 @@ bool CvPathGenerator::generatePath(const CvPlot* pFrom, const CvPlot* pTo, CvSel
 					if (!m_pBestTerminalNode || !m_pBestTerminalNode->m_bIsKnownRoute)
 					{
 
-						priorityQueueEntry entry;
-
-						entry.node = root;
-						entry.iQueuedCost = 0;
-
-						m_priorityQueue.push(entry);
+						enqueuePathNode(root, 0);
 #ifdef DYNAMIC_PATH_STRUCTURE_VALIDATION
 						root->m_bIsQueued = true;
 #endif
@@ -1623,12 +1615,7 @@ bool CvPathGenerator::generatePath(const CvPlot* pFrom, const CvPlot* pTo, CvSel
 #endif
 												newNode->m_iPathSeq = m_iSeq;
 
-												priorityQueueEntry entry;
-
-												entry.node = newNode;
-												entry.iQueuedCost = newNode->m_iCostTo;
-
-												m_priorityQueue.push(entry);
+												enqueuePathNode(newNode, newNode->m_iCostTo);
 											}
 										}
 									}
@@ -1811,10 +1798,8 @@ bool CvPathGenerator::newgeneratePath(const CvPlot* pFrom, const CvPlot* pTo, Cv
 
 	// Priority queue setup
 	while (!m_priorityQueue.empty()) m_priorityQueue.pop();
-	priorityQueueEntry entry;
-	entry.node = root;
-	entry.iQueuedCost = 0;
-	m_priorityQueue.push(entry);
+	m_nextQueueOrder = 0;
+	enqueuePathNode(root, 0);
 
 	const bool bTurnEndValidCheckNeeded = m_TurnEndValidCheckNeeded(pGroup, iFlags);
 	int iIterations = 0;
@@ -2012,10 +1997,7 @@ bool CvPathGenerator::newgeneratePath(const CvPlot* pFrom, const CvPlot* pTo, Cv
 				if (newNode->m_iPathSeq != m_iSeq)
 				{
 					newNode->m_iPathSeq = m_iSeq;
-					priorityQueueEntry newEntry;
-					newEntry.node = newNode;
-					newEntry.iQueuedCost = newNode->m_iCostTo;
-					m_priorityQueue.push(newEntry);
+					enqueuePathNode(newNode, newNode->m_iCostTo);
 				}
 			}
 		}
