@@ -14,6 +14,7 @@
 #include "FProfiler.h"
 #include "CvGameCoreUtils.h"
 #include "CvGameCoreDLL.h"
+#include "PeaceEnforcement.h"
 #include "CultureMath.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
@@ -663,12 +664,13 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, 
 
 	for (int iI = 0; iI < GC.getNumPromotionInfos(); ++iI)
 	{
-		if ((pUnit->isHasPromotion((PromotionTypes)iI) || StackPromotions::has(*pUnit, (PromotionTypes)iI)) && !pUnit->isPromotionOverriden((PromotionTypes)iI))
+		if ((pUnit->isHasPromotion((PromotionTypes)iI) || StackPromotions::has(*pUnit, (PromotionTypes)iI) || PeaceEnforcement::hasPromotion(*pUnit, (PromotionTypes)iI)) && !pUnit->isPromotionOverriden((PromotionTypes)iI))
 		{
 			szTempBuffer.Format(L"<img=%S size=16 />", GC.getPromotionInfo((PromotionTypes)iI).getButton());
 			szString.append(szTempBuffer);
 		}
 	}
+	PeaceEnforcement::unitHelp(szString, *pUnit);
 	if (bAlt && bDebugMode)
 	{
 		CvSelectionGroup* eGroup = pUnit->getGroup();

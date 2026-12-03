@@ -147,6 +147,10 @@ public:
 	bool isDiploVote(VoteSourceTypes eVoteSource) const;
 	void changeDiploVote(VoteSourceTypes eVoteSource, int iChange);
 	bool isDebugMode() const;
+    int debugPeaceEnforcementVote(int source, int aggressor, int host, const std::string& ballot);
+    int getPeaceEnforcementCount() const;
+    int getPeaceEnforcementState(int index) const;
+    void debugResolvePeaceEnforcement(int index, bool accept);
 	void toggleDebugMode();
 
 	int getPitbossTurnTime() const;

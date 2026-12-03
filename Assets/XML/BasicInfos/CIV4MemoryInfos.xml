@@ -178,5 +178,9 @@
 			<Type>MEMORY_USED_NUKE</Type>
 			<Description>TXT_KEY_MEMORY_USED_NUKE</Description>
 		</MemoryInfo>
+        <MemoryInfo>
+            <Type>MEMORY_DEFIED_PEACE_RESOLUTION</Type>
+            <Description>TXT_KEY_MEMORY_DEFIED_PEACE_RESOLUTION</Description>
+        </MemoryInfo>
 	</MemoryInfos>
 </Civ4MemoryInfos>

@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "PeaceEnforcement.h"
 #include "CvArea.h"
 #include "CvArtFileMgr.h"
 #include "CvBuildingInfo.h"
@@ -199,6 +200,14 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 		}
 		case BUTTONPOPUP_DECLAREWARMOVE:
 		{
+            if (info.getText() == L"PEACE_ENFORCEMENT_DECISION")
+            {
+                if (pPopupReturn->getButtonClicked() >= 0 && pPopupReturn->getButtonClicked() < 2)
+                    CvMessageControl::getInstance().sendModNetMessage(PeaceEnforcement::DecisionMessage,
+                        GC.getGame().getActivePlayer(), info.getData1(), pPopupReturn->getButtonClicked() == 0, 0);
+                else PeaceEnforcement::postpone(info.getData1());
+                break;
+            }
 			if (info.getText()==L"FIXED_BORDER_DECISION")
 			{
 				const int button=pPopupReturn->getButtonClicked();
@@ -1703,6 +1712,15 @@ bool CvDLLButtonPopup::launchAlarmPopup(CvPopup* pPopup, CvPopupInfo &info)
 
 bool CvDLLButtonPopup::launchDeclareWarMovePopup(CvPopup* pPopup, CvPopupInfo &info)
 {
+    if (info.getText() == L"PEACE_ENFORCEMENT_DECISION")
+    {
+        if (!PeaceEnforcement::pending(info.getData1())) return false;
+        gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, PeaceEnforcement::decisionHelp(info.getData1()).c_str());
+        gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_PEACE_ENFORCEMENT_COMPLY").c_str(), NULL, 0);
+        gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_PEACE_ENFORCEMENT_REFUSE").c_str(), NULL, 1);
+        gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
+        return true;
+    }
 	if (info.getText()==L"FIXED_BORDER_DECISION")
 	{
 		const PlayerTypes player=(PlayerTypes)info.getData1(), host=(PlayerTypes)info.getData2();

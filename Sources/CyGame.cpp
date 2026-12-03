@@ -1,4 +1,5 @@
 #include "CvGameCoreDLL.h"
+#include "PeaceEnforcement.h"
 #include "CvCity.h"
 #include "CvGameAI.h"
 #include "CvGlobals.h"
@@ -521,6 +522,12 @@ void CyGame::changeDiploVote(VoteSourceTypes eVoteSource, int iChange)
 {
 	m_pGame.changeDiploVote((VoteSourceTypes)eVoteSource, iChange);
 }
+
+int CyGame::debugPeaceEnforcementVote(int source, int aggressor, int host, const std::string& ballot)
+{ return m_pGame.debugPeaceEnforcementVote(source, aggressor, host, ballot); }
+int CyGame::getPeaceEnforcementCount() const { return PeaceEnforcement::count(); }
+int CyGame::getPeaceEnforcementState(int index) const { return PeaceEnforcement::state(index); }
+void CyGame::debugResolvePeaceEnforcement(int index, bool accept) { PeaceEnforcement::debugResolve(index, accept); }
 
 bool CyGame::isDebugMode() const
 {

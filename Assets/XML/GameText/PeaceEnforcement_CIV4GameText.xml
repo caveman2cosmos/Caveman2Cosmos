@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Civ4GameText xmlns="http://www.firaxis.com">
+    <TEXT>
+        <Tag>TXT_KEY_GAMEOPTION_PEACE_ENFORCEMENT</Tag>
+        <English>Peace Enforcement</English>
+        <Polish>Wymuszanie pokoju</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_GAMEOPTION_PEACE_ENFORCEMENT_HELP</Tag>
+        <English>A rejected peace resolution of the United Nations, Apostolic Palace or Congress of Vienna authorizes nations that voted YES to intervene against the named aggressor within the protected nation's current territory. Land units participate automatically while in the protected territory. The protected nation must vote YES. Refusal causes the usual unrest and a non-stacking -1 attitude penalty from supporters. [NEWLINE]This option requires, and thus will force, Enable - United Nations to be ON!</English>
+        <Polish>Odrzucenie rezolucji pokojowej ONZ, Pałacu Apostolskiego lub Kongresu Wiedeńskiego upoważnia państwa głosujące ZA do interwencji przeciw wskazanemu agresorowi na aktualnym terytorium chronionego państwa. Jednostki lądowe uczestniczą automatycznie na chronionym terytorium. Chronione państwo musi zagłosować ZA. Odmowa powoduje dotychczasowe niepokoje i niekumulowaną karę -1 do relacji ze zwolennikami uchwały. [NEWLINE]Wymaga i automatycznie włącza opcję Enable - United Nations.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_MISSION_UN</Tag>
+        <English>UN Peacekeeping Mission</English>
+        <Polish>Misja pokojowa ONZ</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_MISSION_FAITH</Tag>
+        <English>Defender of the Faith</English>
+        <Polish>Obrońca Wiary</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_MISSION_CONGRESS</Tag>
+        <English>Congressional Intervention</English>
+        <Polish>Interwencja kongresowa</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_MEMORY_DEFIED_PEACE_RESOLUTION</Tag>
+        <English>You rejected a peace resolution we supported</English>
+        <Polish>Odrzuciłeś popartą przez nas rezolucję pokojową</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_ENFORCEMENT_RESOLUTION</Tag>
+        <English>Demand that %s1 end its war against %s2. Refusal authorizes intervention in territory controlled by %s3. Requires %d4 of %d5 votes and the protected nation's consent.</English>
+        <Polish>Zażądać, aby %s1 zakończyło wojnę przeciw %s2. Odmowa upoważnia do interwencji na terytorium %s3. Wymaga %d4 z %d5 głosów oraz zgody chronionego państwa.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_ENFORCEMENT_DECISION</Tag>
+        <English>%s1 has demanded that you end your war against %s2.[NEWLINE][NEWLINE]Accept: conclude a peace treaty with %s3 only.[NEWLINE]Refuse: nations that voted YES may fight your land forces within territory currently controlled by %s4 without declaring a full war. Your forces may fight them there in return. Refusal causes the usual unrest and a -1 attitude penalty from supporters.</English>
+        <Polish>%s1 żąda zakończenia twojej wojny przeciw %s2.[NEWLINE][NEWLINE]Przyjmij: zawrzyj pokój tylko z %s3.[NEWLINE]Odmów: państwa głosujące ZA mogą walczyć z twoimi wojskami lądowymi na aktualnym terytorium %s4 bez wypowiadania pełnej wojny. Ty możesz atakować je na tym obszarze. Odmowa powoduje dotychczasowe niepokoje i karę -1 do relacji ze zwolennikami uchwały.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_ENFORCEMENT_COMPLY</Tag>
+        <English>Accept the peace resolution</English>
+        <Polish>Przyjmij rezolucję pokojową</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_ENFORCEMENT_REFUSE</Tag>
+        <English>Refuse: continue the war and face intervention</English>
+        <Polish>Odmów: kontynuuj wojnę i licz się z interwencją</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_ENFORCEMENT_ACCEPTED</Tag>
+        <English>%s1 accepted the peace demand concerning %s2 from %s3.</English>
+        <Polish>%s1 przyjęło żądanie pokoju z %s2 wystosowane przez %s3.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_ENFORCEMENT_REFUSED</Tag>
+        <English>%s1 rejected the peace demand of %s3. Supporters may now intervene in defence of %s2.</English>
+        <Polish>%s1 odrzuciło żądanie pokoju wystosowane przez %s3. Zwolennicy uchwały mogą interweniować w obronie %s2.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_ENFORCEMENT_ENDED</Tag>
+        <English>The %s3 intervention mandate protecting %s2 against %s1 has ended.</English>
+        <Polish>Wygasł mandat %s3 dotyczący ochrony %s2 przed %s1.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_ENFORCEMENT_UNIT_HELP</Tag>
+        <English>[NEWLINE][COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]: protecting %s2 against %s3. These forces and %s4 may attack each other only within territory currently controlled by %s5.</English>
+        <Polish>[NEWLINE][COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]: ochrona %s2 przed %s3. Te wojska oraz %s4 mogą wzajemnie się atakować tylko na aktualnym terytorium %s5.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_ENFORCEMENT_CONDEMNED</Tag>
+        <English>[NEWLINE][COLOR_WARNING_TEXT]Condemned by %s1[COLOR_REVERT]: supporters of its resolution may fight these forces within %s2 territory.</English>
+        <Polish>[NEWLINE][COLOR_WARNING_TEXT]Potępiony przez %s1[COLOR_REVERT]: zwolennicy rezolucji mogą walczyć z tymi wojskami na terytorium %s2.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_ENFORCEMENT_PROMOTION_HELP</Tag>
+        <English>Authorized intervention in the protected nation's current territory. Only land units belonging to nations that voted YES may participate. Both sides may fight there without declaring a full war.</English>
+        <Polish>Interwencja na aktualnym terytorium chronionego państwa. Uczestniczą wyłącznie jednostki lądowe państw głosujących ZA. Obie strony mogą tam walczyć bez wypowiadania pełnej wojny.</Polish>
+    </TEXT>
+</Civ4GameText>

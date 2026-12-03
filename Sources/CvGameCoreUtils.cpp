@@ -1,4 +1,5 @@
 #include "CvGameCoreDLL.h"
+#include "PeaceEnforcement.h"
 #include "TerritoryIncursions.h"
 #include "CvBuildingInfo.h"
 #include "CvCity.h"
@@ -1282,7 +1283,8 @@ bool PUF_isEnemy(const CvUnit* pUnit, int otherPlayer, int otherUnitAlwaysHostil
 
 	const TeamTypes eOurTeam = GET_PLAYER(pUnit->getCombatOwner(eOtherTeam, pUnit->plot())).getTeam();
 
-	return TerritoryIncursions::targetFor(*pUnit,eOtherTeam)
+	return pUnit->isEnemy(eOtherTeam, pUnit->plot(), otherUnit)
+        || TerritoryIncursions::targetFor(*pUnit,eOtherTeam)
 		|| (otherUnitAlwaysHostile ? eOtherTeam != eOurTeam : atWar(eOtherTeam, eOurTeam));
 }
 
@@ -1304,7 +1306,8 @@ bool PUF_isEnemyTarget(const CvUnit* pUnit, int iData1, int iData2, const CvUnit
 
 	const TeamTypes eOurTeam = GET_PLAYER(pUnit->getCombatOwner(eOtherTeam, pUnit->plot())).getTeam();
 
-	return TerritoryIncursions::targetFor(*pUnit,eOtherTeam)
+	return PeaceEnforcement::hostile(*pUnit, eOtherTeam, *pUnit->plot(), pThis)
+        || TerritoryIncursions::targetFor(*pUnit,eOtherTeam)
 		|| (iData2 ? eOtherTeam != eOurTeam : atWar(eOtherTeam, eOurTeam));
 }
 
@@ -1361,7 +1364,8 @@ bool PUF_isPotentialEnemy(const CvUnit* pDefender, int pAttackerTeam, int pAttac
 	}
 	const TeamTypes eAttackerTeam = GET_PLAYER((PlayerTypes)pAttackerTeam).getTeam();
 	const TeamTypes eOurTeam = GET_PLAYER(pDefender->getCombatOwner(eAttackerTeam, pDefender->plot())).getTeam();
-	return TerritoryIncursions::canDefendAgainst(*pAttacker,*pDefender)
+	return PeaceEnforcement::hostile(*pAttacker, *pDefender, *pDefender->plot())
+        || TerritoryIncursions::canDefendAgainst(*pAttacker,*pDefender)
 		|| (pAttackerAlwaysHostile ? eAttackerTeam != eOurTeam : isPotentialEnemy(eAttackerTeam, eOurTeam));
 }
 
@@ -1379,6 +1383,7 @@ bool PUF_canDeclareWar( const CvUnit* pUnit, int iData1, int iData2, const CvUni
 
 	const TeamTypes eOurTeam = GET_PLAYER(pUnit->getCombatOwner(eOtherTeam, pUnit->plot())).getTeam();
 
+	if (PeaceEnforcement::hostile(*pUnit, eOtherTeam, *pUnit->plot(), pThis)) return false;
 	return (iData2 ? false : GET_TEAM(eOtherTeam).canDeclareWar(eOurTeam));
 }
 

@@ -1,6 +1,7 @@
 // unitAI.cpp
 
 #include "CvGameCoreDLL.h"
+#include "PeaceEnforcement.h"
 #include "TerritoryIncursions.h"
 #include "DoctrinePromotions.h"
 #include "StackPromotions.h"
@@ -275,6 +276,7 @@ bool CvUnitAI::AI_update()
 	}
 
 	if (TerritoryIncursions::localDefense(*this)) return false;
+	if (PeaceEnforcement::AI_update(*this)) return false;
 
 	if (AI_afterAttack())
 	{

@@ -77,7 +77,7 @@ struct CvUnit{
  bool isNPC()const{return players[owner].npc;}bool isRivalTerritory()const{return rival;}
  bool alwaysInvisible()const{return invisible;}bool isHiddenNationality()const{return hidden;}
  bool isOnlyDefensive()const{return defensive;}bool canFight()const{return fight;}bool isPassage()const{return passage;}
- bool isEnemy(int t)const{return t>=0&&teams[getTeam()].war[t];}
+ bool isEnemy(int t,const CvPlot* =NULL,const CvUnit* =NULL)const{return t>=0&&teams[getTeam()].war[t];}
  bool isInvisible(int,bool)const{return invisible;}bool isBlendIntoCity()const{return false;}
  bool isHuman()const{return human;}bool canMove()const{return movable;}bool canAttack()const{return attacking;}
  bool isAssassin()const{return false;}CvPlot*plot()const{return where;}CvSelectionGroup*getGroup()const{return group;}
@@ -94,6 +94,7 @@ bool isPotentialEnemy(int a,int b){return atWar(a,b);}
 struct CvUnitAI: CvUnit{int odds;CvUnitAI(int o=0):CvUnit(o),odds(75){}
  int AI_attackOdds(CvPlot*,bool){return odds;}};
 '''
+fixture+='namespace PeaceEnforcement { bool mayEnter(const CvUnit&,int){return false;} bool hostile(const CvUnit&,const CvUnit&,const CvPlot&){return false;} }\n'
 names=('enabled','fixedTeam','legalPassage','relaxedEntry','intruderAt','targetFor',
        'canDefendAgainst','requiresWar','localTarget','mayLeaveGarrison','localDefense')
 fixture+='\nnamespace TerritoryIncursions {\n'+'\n'.join(function(adapter,'bool '+n+'(') for n in names)+'\n}\n'

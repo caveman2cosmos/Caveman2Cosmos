@@ -115,6 +115,7 @@ struct CvEventReporter {static CvEventReporter&getInstance(){static CvEventRepor
 struct CvNetModNetMessage {int m_iData1,m_iData2,m_iData3,m_iData4,m_iData5;
  CvNetModNetMessage(){m_iData1=messages.data[0];m_iData2=messages.data[1];m_iData3=messages.data[2];m_iData4=messages.data[3];m_iData5=messages.data[4];}void Execute();};
 '''
+code += 'namespace PeaceEnforcement { enum {DecisionMessage=0x50454143}; bool mayEnter(const CvUnit&,int){return false;} void resolve(int,int,bool){CHECK(false);} }\n'
 code += function((ROOT/'Sources/CvTeamAI.cpp').read_text(), 'bool CvTeamAI::AI_isChosenWar(') + '\n'
 code += 'namespace TerritoryIncursions {\n'
 for name in ('enabled', 'fixedTeam', 'legalPassage', 'pendingBorderDecision', 'unauthorizedAt',

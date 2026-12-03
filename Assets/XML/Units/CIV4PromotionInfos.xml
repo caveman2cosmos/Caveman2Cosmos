@@ -25571,5 +25571,29 @@
 			<iInterceptChange>5</iInterceptChange>
 			<Button>,Art/Interface/Buttons/Promotions/Security5BuildUp.dds</Button>
 		</PromotionInfo>
+        <PromotionInfo>
+            <Type>PROMOTION_PEACEKEEPING_UN</Type>
+            <Description>TXT_KEY_PEACE_MISSION_UN</Description>
+            <Help>TXT_KEY_PEACE_ENFORCEMENT_PROMOTION_HELP</Help>
+            <Sound>AS2D_IF_LEVELUP</Sound>
+            <TechPrereq>TECH_DUMMY</TechPrereq>
+            <Button>Art/Interface/Buttons/Great_Wonders/united_nations.dds</Button>
+        </PromotionInfo>
+        <PromotionInfo>
+            <Type>PROMOTION_DEFENDER_OF_THE_FAITH</Type>
+            <Description>TXT_KEY_PEACE_MISSION_FAITH</Description>
+            <Help>TXT_KEY_PEACE_ENFORCEMENT_PROMOTION_HELP</Help>
+            <Sound>AS2D_IF_LEVELUP</Sound>
+            <TechPrereq>TECH_DUMMY</TechPrereq>
+            <Button>Art/Interface/Buttons/Great_Wonders/apostolic_palace.dds</Button>
+        </PromotionInfo>
+        <PromotionInfo>
+            <Type>PROMOTION_CONGRESSIONAL_INTERVENTION</Type>
+            <Description>TXT_KEY_PEACE_MISSION_CONGRESS</Description>
+            <Help>TXT_KEY_PEACE_ENFORCEMENT_PROMOTION_HELP</Help>
+            <Sound>AS2D_IF_LEVELUP</Sound>
+            <TechPrereq>TECH_DUMMY</TechPrereq>
+            <Button>Art/Interface/Buttons/Great_Wonders/cvienna.dds</Button>
+        </PromotionInfo>
 	</PromotionInfos>
 </Civ4PromotionInfos>
