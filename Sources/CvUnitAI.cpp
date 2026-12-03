@@ -15681,18 +15681,16 @@ namespace scoring {
 	{
 		typedef detail::ItemTraits<ItemTy_> item_traits;
 
-		ItemScore(ItemTy_* item = nullptr, int score = 0) : item(item), score(score) {}
+		ItemScore(ItemTy_* item = nullptr, int score = 0, size_t order = 0) : item(item), score(score), order(order) {}
 		const CvPlot* plot() const { return item_traits::plot(item); }
-
-		bool operator<(const ItemScore<ItemTy_>& other) const { return score < other.score; }
-		bool operator>(const ItemScore<ItemTy_>& other) const { return score > other.score; }
 
 		ItemTy_* item;
 		int score;
+		size_t order;
 	};
 
-	struct GreatestScore {};
-	struct LeastScore {};
+	struct GreatestScore : std::greater<int> {};
+	struct LeastScore : std::less<int> {};
 
 	namespace detail {
 		template < class ItemTy_ >
@@ -15701,19 +15699,13 @@ namespace scoring {
 			return validationFn(itemScore.item);
 		}
 
-		template < class Ty_, class CompareTag_ >
-		struct ScoringTraits {};
-
-		template < class Ty_ >
-		struct ScoringTraits<Ty_, GreatestScore>
+		template < class Ty_, class Compare_ >
+		struct ScoreOrder
 		{
-			typedef std::greater<Ty_> compare;
-		};
-
-		template < class Ty_ >
-		struct ScoringTraits<Ty_, LeastScore>
-		{
-			typedef std::less<Ty_> compare;
+			bool operator()(const Ty_& lhs, const Ty_& rhs) const
+			{
+				return lhs.score != rhs.score ? Compare_()(lhs.score, rhs.score) : lhs.order < rhs.order;
+			}
 		};
 	}
 
@@ -15745,11 +15737,11 @@ namespace scoring {
 		// Calculate scores
 		for (Itr_ itr = begin; itr != end; ++itr)
 		{
-			scores.push_back(ItemScore<ItemTy_>(*itr, scoreFn(*itr)));
+			scores.push_back(ItemScore<ItemTy_>(*itr, scoreFn(*itr), scores.size()));
 		}
 
 		// Sort scores
-		algo::sort(scores, ScoringTraits<ItemScore<ItemTy_>, Compare_>::compare());
+		algo::sort(scores, ScoreOrder<ItemScore<ItemTy_>, Compare_>());
 
 		// Find the first city we can path to safely
 		std::vector< ItemScore<ItemTy_> >::iterator foundItr = std::find_if(scores.begin(), scores.end(), bind(validationFnUnwrap<ItemTy_>, validationFn, _1));
