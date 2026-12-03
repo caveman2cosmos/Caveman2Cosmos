@@ -28944,6 +28944,16 @@ CvUnit* CvUnit::getCommander() const
 	return getCommanderSlow();
 }
 
+static bool preferCommandLeader(const CvUnit& candidate, int distance, int experience,
+	const CvUnit* best, int bestDistance, int bestExperience)
+{
+	if (best == NULL) return true;
+	if (distance != bestDistance) return distance < bestDistance;
+	// The unit's own tile takes precedence. Away from it, experience breaks distance ties.
+	if (distance != 0 && experience != bestExperience) return experience > bestExperience;
+	return candidate.getID() < best->getID();
+}
+
 CvUnit* CvUnit::getCommanderSlow() const
 {
 	PROFILE_FUNC();
@@ -29000,16 +29010,11 @@ CvUnit* CvUnit::getCommanderSlow() const
 			continue;
 
 		const int iXP = com->getExperience();
-		if (
-			pBestCommander == NULL ||
-			iDistance < iBestCommanderDistance ||
-			(iDistance == iBestCommanderDistance && iXP > iBestCommanderXP)
-		)
+		if (preferCommandLeader(*com, iDistance, iXP, pBestCommander, iBestCommanderDistance, iBestCommanderXP))
 		{
 			pBestCommander = com;
 			iBestCommanderDistance = iDistance;
 			iBestCommanderXP = iXP;
-			if (iDistance == 0) break; // Early exit: best possible
 		}
 	}
 	m_iCommanderID = pBestCommander ? pBestCommander->getID() : -1;
@@ -29188,16 +29193,11 @@ CvUnit* CvUnit::getCommodoreSlow() const
 			continue;
 
 		const int iXP = com->getExperience();
-		if (
-			pBestCommodore == NULL ||
-			iDistance < iBestCommodoreDistance ||
-			(iDistance == iBestCommodoreDistance && iXP > iBestCommodoreXP)
-		)
+		if (preferCommandLeader(*com, iDistance, iXP, pBestCommodore, iBestCommodoreDistance, iBestCommodoreXP))
 		{
 			pBestCommodore = com;
 			iBestCommodoreDistance = iDistance;
 			iBestCommodoreXP = iXP;
-			if (iDistance == 0) break; // Early exit: best possible
 		}
 	}
 	m_iCommodoreID = pBestCommodore ? pBestCommodore->getID() : -1;
