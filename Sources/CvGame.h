@@ -826,6 +826,7 @@ public:
 	bool pythonIsBonusIgnoreLatitudes() const;
 
 	inline bool isRecalculatingModifiers() const { return m_bRecalculatingModifiers; }
+	bool isDeferringFreeBuildingGrants() const;
 
 	DllExport void getGlobeLayers(std::vector<CvGlobeLayerData>& aLayers) const;
 	DllExport void startFlyoutMenu(const CvPlot* pPlot, std::vector<CvFlyoutMenuData>& aFlyoutItems) const;
@@ -870,6 +871,7 @@ public:
 	DllExport void handleDiplomacySetAIComment(DiploCommentTypes eComment) const;
 
 	void recalculateModifiers();
+	void refreshNativePromotionBuildings();
 
 	void ensureChokePointsEvaluated();
 	int getBaseAirUnitIncrementsbyCargoVolume() const;

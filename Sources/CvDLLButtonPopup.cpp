@@ -199,6 +199,22 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 		}
 		case BUTTONPOPUP_DECLAREWARMOVE:
 		{
+			if (info.getText()==L"FIXED_BORDER_DECISION")
+			{
+				const int button=pPopupReturn->getButtonClicked();
+				if (GC.getGame().getActivePlayer()==info.getData1())
+					CvMessageControl::getInstance().sendModNetMessage(TerritoryIncursions::BorderDecisionMessage,
+						info.getData1(),info.getData2(),button==1 ? 1 : 0,0);
+				break;
+			}
+			if (info.getText().find(L"TERRITORY_INCURSION\n")==0)
+			{
+				CvUnit* selected=gDLL->getInterfaceIFace()->getHeadSelectedUnit();
+				if (pPopupReturn->getButtonClicked()==0 && selected && selected->getID()==info.getData1()
+					&& selected->getOwner()==GC.getGame().getActivePlayer())
+					GC.getGame().selectionListGameNetMessageInternal(GAMEMESSAGE_PUSH_MISSION,MISSION_MOVE_TO,info.getData2(),info.getData3(),info.getFlags(),false,info.getOption1(),false);
+				break;
+			}
 			if (pPopupReturn->getButtonClicked() == 0)
 			{
 				CvMessageControl::getInstance().sendChangeWar((TeamTypes)info.getData1(), true);
@@ -737,6 +753,24 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 			}
 			break;
 		}
+		case BUTTONPOPUP_NATIVE_PROMOTIONS_MIGRATION:
+		{
+			if (1 == pPopupReturn->getButtonClicked())
+			{
+				Cy::call(PYCivModule, "enableNativePromotionsFromLegacySave");
+			}
+			break;
+		}
+		case BUTTONPOPUP_MILITARY_DOCTRINES_MIGRATION:
+		{
+			if (1 == pPopupReturn->getButtonClicked() && !GC.getGame().isNetworkMultiPlayer())
+			{
+				GC.getGame().setOption(GAMEOPTION_COMBAT_MILITARY_DOCTRINES, true);
+				gDLL->getInterfaceIFace()->setDirty(InfoPane_DIRTY_BIT, true);
+				gDLL->getInterfaceIFace()->setDirty(SelectionButtons_DIRTY_BIT, true);
+			}
+			break;
+		}
 		case BUTTONPOPUP_STACK_PROMOTIONS_MIGRATION:
 		{
 			if (1 == pPopupReturn->getButtonClicked() && !GC.getGame().isNetworkMultiPlayer())
@@ -943,6 +977,29 @@ void CvDLLButtonPopup::OnFocus(CvPopup* pPopup, CvPopupInfo &info)
 			}
 			break;
 		}
+		case BUTTONPOPUP_EVENT:
+		{
+			const CvPlayer& kActivePlayer = GET_PLAYER(GC.getGame().getActivePlayer());
+			const EventTriggeredData* pTriggeredData = kActivePlayer.getEventTriggered(info.getData1());
+
+			if (pTriggeredData != NULL && pTriggeredData->m_eTrigger != NO_EVENTTRIGGER
+			&& GC.getEventTriggerInfo(pTriggeredData->m_eTrigger).isPickCity())
+			{
+				const CvCity* pCity = kActivePlayer.getCity(pTriggeredData->m_iCityId);
+				if (pCity != NULL)
+				{
+					if (GC.getCurrentViewport()->isInViewport(pCity->getX(), pCity->getY(), GC.getVIEWPORT_FOCUS_BORDER()))
+					{
+						gDLL->getInterfaceIFace()->lookAtCityOffset(pCity->getID());
+					}
+					else
+					{
+						GC.getCurrentViewport()->bringIntoView(pCity->getX(), pCity->getY(), NULL, true);
+					}
+				}
+			}
+			break;
+		}
 		case BUTTONPOPUP_CHANGECIVIC:
 		{
 			if (!(GET_PLAYER(GC.getGame().getActivePlayer()).canRevolution(NULL)) || (GC.getGame().getGameState() == GAMESTATE_OVER))
@@ -1133,6 +1190,12 @@ bool CvDLLButtonPopup::launchButtonPopup(CvPopup* pPopup, CvPopupInfo &info)
 		{
 			return launchStackPromotionsMigrationPopup(pPopup, info);
 		}
+		case BUTTONPOPUP_NATIVE_PROMOTIONS_MIGRATION:
+		{
+			return launchNativePromotionsMigrationPopup(pPopup, info);
+		}
+		case BUTTONPOPUP_MILITARY_DOCTRINES_MIGRATION:
+			return launchMilitaryDoctrinesMigrationPopup(pPopup, info);
 		case BUTTONPOPUP_NAME_LIST:
 		{
 			return launchNameListPopup(pPopup, info);
@@ -1640,6 +1703,29 @@ bool CvDLLButtonPopup::launchAlarmPopup(CvPopup* pPopup, CvPopupInfo &info)
 
 bool CvDLLButtonPopup::launchDeclareWarMovePopup(CvPopup* pPopup, CvPopupInfo &info)
 {
+	if (info.getText()==L"FIXED_BORDER_DECISION")
+	{
+		const PlayerTypes player=(PlayerTypes)info.getData1(), host=(PlayerTypes)info.getData2();
+		if (player<0 || player>=MAX_PLAYERS || host<0 || host>=MAX_PLAYERS) return false;
+		const TeamTypes hostTeam=GET_PLAYER(host).getTeam();
+		if (!GET_PLAYER(player).AI_isBorderDecisionPending(hostTeam) || !TerritoryIncursions::fixedTeam(hostTeam)) return false;
+		const wchar_t* name=GET_PLAYER(host).getCivilizationShortDescription();
+		gDLL->getInterfaceIFace()->popupSetHeaderString(pPopup,gDLL->getText("TXT_KEY_FIXED_BORDER_TITLE",name).c_str());
+		gDLL->getInterfaceIFace()->popupSetBodyString(pPopup,gDLL->getText("TXT_KEY_FIXED_BORDER_DECISION",name).c_str());
+		gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup,gDLL->getText("TXT_KEY_FIXED_BORDER_WITHDRAW").c_str(),NULL,0);
+		if (GET_TEAM(GET_PLAYER(player).getTeam()).canDeclareWar(hostTeam))
+			gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup,gDLL->getText("TXT_KEY_FIXED_BORDER_WAR").c_str(),NULL,1);
+		gDLL->getInterfaceIFace()->popupLaunch(pPopup,false,POPUPSTATE_IMMEDIATE);
+		return true;
+	}
+	if (info.getText().find(L"TERRITORY_INCURSION\n")==0)
+	{
+		gDLL->getInterfaceIFace()->popupSetBodyString(pPopup,info.getText().substr(20).c_str());
+		gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup,gDLL->getText("TXT_KEY_POPUP_YES").c_str(),NULL,0);
+		gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup,gDLL->getText("TXT_KEY_POPUP_NO").c_str());
+		gDLL->getInterfaceIFace()->popupLaunch(pPopup,false,POPUPSTATE_IMMEDIATE);
+		return true;
+	}
 	const TeamTypes eRivalTeam = (TeamTypes)info.getData1();
 
 	FAssert(eRivalTeam != NO_TEAM);
@@ -2598,6 +2684,27 @@ bool CvDLLButtonPopup::launchStackPromotionsMigrationPopup(CvPopup* pPopup, CvPo
 	return true;
 }
 
+bool CvDLLButtonPopup::launchNativePromotionsMigrationPopup(CvPopup* pPopup, CvPopupInfo &info)
+{
+	gDLL->getInterfaceIFace()->popupSetHeaderString(pPopup, gDLL->getText("TXT_KEY_POPUP_NATIVE_PROMOTIONS_MIGRATION"));
+	gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, gDLL->getText("TXT_KEY_POPUP_NATIVE_PROMOTIONS_MIGRATION_BODY"));
+	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_YES"), NULL, 1, WIDGET_GENERAL);
+	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_NO"), NULL, 0, WIDGET_GENERAL);
+	gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
+	return true;
+}
+
+bool CvDLLButtonPopup::launchMilitaryDoctrinesMigrationPopup(CvPopup* pPopup, CvPopupInfo &info)
+{
+	if (GC.getGame().isNetworkMultiPlayer() || GC.getGame().isOption(GAMEOPTION_COMBAT_MILITARY_DOCTRINES)) return false;
+	gDLL->getInterfaceIFace()->popupSetHeaderString(pPopup, gDLL->getText("TXT_KEY_POPUP_MILITARY_DOCTRINES_MIGRATION"));
+	gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, gDLL->getText("TXT_KEY_POPUP_MILITARY_DOCTRINES_MIGRATION_BODY"));
+	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_YES"), NULL, 1, WIDGET_GENERAL);
+	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_NO"), NULL, 0, WIDGET_GENERAL);
+	gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
+	return true;
+}
+
 bool CvDLLButtonPopup::launchNameListPopup(CvPopup* pPopup, CvPopupInfo &info)
 {
 	gDLL->getInterfaceIFace()->popupSetHeaderString(pPopup, "List Name");
@@ -3155,11 +3262,11 @@ bool CvDLLButtonPopup::launchConfirmAmbushPopup(CvPopup* pPopup, CvPopupInfo &in
 			if (!pUnit)
 				continue;
 
-			// Filtrer par propriétaire si nécessaire
+			// Filtrer par propriï¿½taire si nï¿½cessaire
 			if (pUnit->getOwner() == NO_PLAYER || pUnit->getOwner() == GC.getGame().getActivePlayer())
 				continue;
 
-			// Vérifie si l’unité peut défendre contre l’attaquant
+			// Vï¿½rifie si lï¿½unitï¿½ peut dï¿½fendre contre lï¿½attaquant
 			if (pUnit->canDefend(pPlot))
 			{
 				if (!pUnit->isInvisible(pAttacker->getTeam(), false))

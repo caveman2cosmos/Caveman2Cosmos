@@ -562,6 +562,8 @@ void CvInitCore::reopenInactiveSlots()
 void CvInitCore::resetGame()
 {
 	m_bStackPromotionsMissingFromSave = false;
+	m_bNativePromotionsMissingFromSave = false;
+	m_bDoctrinePromotionsMissingFromSave = false;
 	PROFILE_EXTRA_FUNC();
 	OutputDebugString("Reseting Game: Start\n");
 
@@ -673,6 +675,8 @@ void CvInitCore::resetGame(CvInitCore * pSource, bool bClear, bool bSaveGameType
 
 		// Standard game options
 		m_bStackPromotionsMissingFromSave = pSource->m_bStackPromotionsMissingFromSave;
+		m_bNativePromotionsMissingFromSave = pSource->m_bNativePromotionsMissingFromSave;
+		m_bDoctrinePromotionsMissingFromSave = pSource->m_bDoctrinePromotionsMissingFromSave;
 		int i;
 		for (i = 0; i < GC.getNumGameOptionInfos(); ++i)
 		{
@@ -1769,6 +1773,11 @@ void CvInitCore::read(FDataStreamBase* pStream)
 
 	WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvInitCore", REMAPPED_CLASS_TYPE_GAMEOPTIONS, GC.getNumGameOptionInfos(), m_abOptions);
 	readStackPromotionsOption(wrapper);
+	readDoctrinePromotionsOption(wrapper);
+	// A saved false value is an explicit choice, not a missing option.
+	// Capture presence before onFinalInitialized closes the save wrapper.
+	m_bNativePromotionsMissingFromSave = wrapper.isUsingTaggedFormat()
+		&& !wrapper.hasSavedClassEnumValue(REMAPPED_CLASS_TYPE_GAMEOPTIONS, GAMEOPTION_PROMOTIONS_NATIVE);
 /************************************************************************************************/
 /* MODULAR_LOADING_CONTROL                 END                                                  */
 /************************************************************************************************/
@@ -2260,6 +2269,47 @@ void CvInitCore::checkStackPromotionsOption()
 		{
 			gDLL->getInterfaceIFace()->addPopup(info, player, false, true);
 			m_bStackPromotionsMissingFromSave = false;
+		}
+	}
+}
+
+void CvInitCore::checkNativePromotionsOption()
+{
+	const PlayerTypes ePlayer = GC.getGame().getActivePlayer();
+	if (m_bNativePromotionsMissingFromSave && !getOption(GAMEOPTION_PROMOTIONS_NATIVE)
+		&& !GC.getGame().isNetworkMultiPlayer()
+		&& ePlayer != NO_PLAYER && GET_PLAYER(ePlayer).isAlive() && GET_PLAYER(ePlayer).isHumanPlayer())
+	{
+		CvPopupInfo* pInfo = new CvPopupInfo(BUTTONPOPUP_NATIVE_PROMOTIONS_MIGRATION);
+		if (pInfo != NULL)
+		{
+			gDLL->getInterfaceIFace()->addPopup(pInfo, ePlayer, false, true);
+			m_bNativePromotionsMissingFromSave = false;
+		}
+	}
+}
+
+void CvInitCore::readDoctrinePromotionsOption(CvTaggedSaveFormatWrapper& wrapper)
+{
+	// Offer only genuinely older saves; saved OFF is an intentional choice.
+	m_bDoctrinePromotionsMissingFromSave = wrapper.isUsingTaggedFormat()
+		&& !wrapper.hasSavedClassEnumValue(REMAPPED_CLASS_TYPE_GAMEOPTIONS, GAMEOPTION_COMBAT_MILITARY_DOCTRINES);
+	if (m_bDoctrinePromotionsMissingFromSave)
+		setOption(GAMEOPTION_COMBAT_MILITARY_DOCTRINES, false);
+}
+
+void CvInitCore::checkDoctrinePromotionsOption()
+{
+	const PlayerTypes player = GC.getGame().getActivePlayer();
+	if (m_bDoctrinePromotionsMissingFromSave && !getOption(GAMEOPTION_COMBAT_MILITARY_DOCTRINES)
+	&& !GC.getGame().isNetworkMultiPlayer() && player != NO_PLAYER
+	&& GET_PLAYER(player).isAlive() && GET_PLAYER(player).isHumanPlayer())
+	{
+		CvPopupInfo* info = new CvPopupInfo(BUTTONPOPUP_MILITARY_DOCTRINES_MIGRATION);
+		if (info)
+		{
+			gDLL->getInterfaceIFace()->addPopup(info, player, false, true);
+			m_bDoctrinePromotionsMissingFromSave = false;
 		}
 	}
 }

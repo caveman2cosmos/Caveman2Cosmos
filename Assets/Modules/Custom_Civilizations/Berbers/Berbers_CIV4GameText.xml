@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+	<!-- Sid Meier's Civilization 4 Beyond the Sword -->
+	<!-- -->
+	<!-- -->
+<Civ4GameText xmlns="http://www.firaxis.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.firaxis.com ../../../Xml/Schema/Civ4Gametext.xsd">
+	<TEXT>
+		<Tag>TXT_KEY_CIV_BERBERS_DESC</Tag>
+		<English>Berber Empire</English>
+		<French>Berber Empire</French>
+		<German>Berber Empire</German>
+		<Italian>Berber Empire</Italian>
+		<Spanish>Berber Empire</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_CIV_BERBERS_SHORT_DESC</Tag>
+		<English>Berbers</English>
+		<French>Berbers</French>
+		<German>Berbers</German>
+		<Italian>Berbers</Italian>
+		<Spanish>Berbers</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_CIV_BERBERS_ADJECTIVE</Tag>
+		<English>Berber</English>
+		<French>Berber</French>
+		<German>Berber</German>
+		<Italian>Berber</Italian>
+		<Spanish>Berber</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_CIV_BERBERS_PEDIA</Tag>
+		<English>[BOLD]Strategy:[\BOLD][NEWLINE][TAB]The Berbers are truly a varied and innovative Empire that 
+will suit any playstyle. Per example, Zakariya's "Charismatic" and "Imperialistic" traits is perfect 
+for any empire builder, providing both faster production of settlers and a happiness bonus in all your 
+cities. If an aggressive playstayle however suits you more, Al-Kahina with her "Aggressive" and "Spiritual" 
+trait the perfect choice. Now you can engage in revolutions and still pump out proffesional military 
+units at the same time. If you however are a builder, Masinissa is your choice. With his "Expansive" 
+and "Charismatic" traits he will have healthy and happy cities all along, enusuring production and prosperity. 
+Combine with the [COLOR_UNIT_TEXT]Numidian Cavalry[COLOR_REVERT] UU with a bonus against Melee Units 
+and the all-round profitable granary replacement [COLOR_BUILDING_TEXT]Ksar[COLOR_REVERT], and everyone 
+will look in awe upon your great Berber Empire.[PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Berbers 
+are the indigenous peoples of North Africa west of the Nile Valley. They are discontinuously distributed 
+from the Atlantic to the Siwa oasis, in Egypt, and from the Mediterranean to the Niger River. Historically 
+they spoke various Berber languages, which together form a branch of the Afro-Asiatic language family. 
+Today Arabic is spoken almost universally by Berbers, along with Darija, as well as French (in Morocco, 
+Tunisia and Algeria) and some Spanish (in Western Sahara and parts of Morocco), due to European colonisation 
+of the Maghreb. Today most Berber-speaking people live in Morocco, Algeria, Libya, Mali and Niger.[PARAGRAPH:1]Probably 
+the best known Ancient Berber were Masinissa, the first King of Numidia. Numidia was an ancient Berber 
+kingdom in present-day Algeria and part of Tunisia that later alternated between being a Roman province 
+and being a Roman client state. It was located on the eastern border of modern Algeria, bordered by the 
+Roman province of Mauretania (in modern day Algeria and Morocco) to the west, the Roman province of Africa 
+(modern day Tunisia) to the east, the Mediterranean Sea to the north, and the Sahara Desert to the south. 
+Its people were the Numidians. They are perhaps most famous for providing the Numidian Cavalry, the light 
+cavalry that served in Hannibals armies during the Second Punic War.[PARAGRAPH:1]During the Muslim Conquest, 
+the Arabs met stiff resistance in al-Kahina, a female Berber religious and military leader. However, 
+the Berbers were conquered, and the Arabization began. The new faith, in its various forms, would penetrate 
+nearly all segments of society, bringing with it armies, learned men, and fervent mystics, and in large 
+part replacing tribal practices and loyalties with new social norms and political idioms. This period 
+was dominated by vassal kingdoms who ruled on behalf of the Arab Caliphates. The most famous Berber state 
+is perhaps the Caliphate of Cordoba, a state that borke off the Abbasid Caliphate in 750 AD. When the 
+Arabs began to lose power in the region around 1000 AD, new Berber kingdoms eventually formed, such as 
+the Almoravid and Almohad dynasties of Morocco, or the Hafsids of Tunisia.[PARAGRAPH:1]When the Ottomans 
+conquered most of North Africa in the 16th Century, the area became famous for its piracy. The Ottoman 
+hired privateers was based primarlyin the prts of Algiers, Tripoli and Tunis. This area was known in 
+Europe as the Barbary Coast, a term derived from the name of its Berber inhabitants. Their predation 
+extended throughout the Mediterranean, south along West Africa's Atlantic seaboard and even South America, 
+and into the North Atlantic as far north as Iceland, but they primarily operated in the western Mediterranean. 
+In addition to seizing ships, they engaged in Razzias, raids on European coastal towns and villages, 
+mainly in Italy, France, Spain, and Portugal, but also in England, Scotland, the Netherlands, Ireland, 
+and as far away as Iceland. The main purpose of their attacks was to capture Christian slaves for the 
+Islamic market in North Africa and the Middle East.[PARAGRAPH:1]</English>
+		<French>[BOLD]Strategy:[\BOLD][NEWLINE][TAB]The Berbers are truly a varied and innovative Empire that 
+will suit any playstyle. Per example, Zakariya's "Charismatic" and "Imperialistic" traits is perfect 
+for any empire builder, providing both faster production of settlers and a happiness bonus in all your 
+cities. If an aggressive playstayle however suits you more, Al-Kahina with her "Aggressive" and "Spiritual" 
+trait the perfect choice. Now you can engage in revolutions and still pump out proffesional military 
+units at the same time. If you however are a builder, Masinissa is your choice. With his "Expansive" 
+and "Charismatic" traits he will have healthy and happy cities all along, enusuring production and prosperity. 
+Combine with the [COLOR_UNIT_TEXT]Numidian Cavalry[COLOR_REVERT] UU with a bonus against Melee Units 
+and the all-round profitable granary replacement [COLOR_BUILDING_TEXT]Ksar[COLOR_REVERT], and everyone 
+will look in awe upon your great Berber Empire.[PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Berbers 
+are the indigenous peoples of North Africa west of the Nile Valley. They are discontinuously distributed 
+from the Atlantic to the Siwa oasis, in Egypt, and from the Mediterranean to the Niger River. Historically 
+they spoke various Berber languages, which together form a branch of the Afro-Asiatic language family. 
+Today Arabic is spoken almost universally by Berbers, along with Darija, as well as French (in Morocco, 
+Tunisia and Algeria) and some Spanish (in Western Sahara and parts of Morocco), due to European colonisation 
+of the Maghreb. Today most Berber-speaking people live in Morocco, Algeria, Libya, Mali and Niger.[PARAGRAPH:1]Probably 
+the best known Ancient Berber were Masinissa, the first King of Numidia. Numidia was an ancient Berber 
+kingdom in present-day Algeria and part of Tunisia that later alternated between being a Roman province 
+and being a Roman client state. It was located on the eastern border of modern Algeria, bordered by the 
+Roman province of Mauretania (in modern day Algeria and Morocco) to the west, the Roman province of Africa 
+(modern day Tunisia) to the east, the Mediterranean Sea to the north, and the Sahara Desert to the south. 
+Its people were the Numidians. They are perhaps most famous for providing the Numidian Cavalry, the light 
+cavalry that served in Hannibals armies during the Second Punic War.[PARAGRAPH:1]During the Muslim Conquest, 
+the Arabs met stiff resistance in al-Kahina, a female Berber religious and military leader. However, 
+the Berbers were conquered, and the Arabization began. The new faith, in its various forms, would penetrate 
+nearly all segments of society, bringing with it armies, learned men, and fervent mystics, and in large 
+part replacing tribal practices and loyalties with new social norms and political idioms. This period 
+was dominated by vassal kingdoms who ruled on behalf of the Arab Caliphates. The most famous Berber state 
+is perhaps the Caliphate of Cordoba, a state that borke off the Abbasid Caliphate in 750 AD. When the 
+Arabs began to lose power in the region around 1000 AD, new Berber kingdoms eventually formed, such as 
+the Almoravid and Almohad dynasties of Morocco, or the Hafsids of Tunisia.[PARAGRAPH:1]When the Ottomans 
+conquered most of North Africa in the 16th Century, the area became famous for its piracy. The Ottoman 
+hired privateers was based primarlyin the prts of Algiers, Tripoli and Tunis. This area was known in 
+Europe as the Barbary Coast, a term derived from the name of its Berber inhabitants. Their predation 
+extended throughout the Mediterranean, south along West Africa's Atlantic seaboard and even South America, 
+and into the North Atlantic as far north as Iceland, but they primarily operated in the western Mediterranean. 
+In addition to seizing ships, they engaged in Razzias, raids on European coastal towns and villages, 
+mainly in Italy, France, Spain, and Portugal, but also in England, Scotland, the Netherlands, Ireland, 
+and as far away as Iceland. The main purpose of their attacks was to capture Christian slaves for the 
+Islamic market in North Africa and the Middle East.[PARAGRAPH:1]</French>
+		<German>[BOLD]Strategy:[\BOLD][NEWLINE][TAB]The Berbers are truly a varied and innovative Empire that 
+will suit any playstyle. Per example, Zakariya's "Charismatic" and "Imperialistic" traits is perfect 
+for any empire builder, providing both faster production of settlers and a happiness bonus in all your 
+cities. If an aggressive playstayle however suits you more, Al-Kahina with her "Aggressive" and "Spiritual" 
+trait the perfect choice. Now you can engage in revolutions and still pump out proffesional military 
+units at the same time. If you however are a builder, Masinissa is your choice. With his "Expansive" 
+and "Charismatic" traits he will have healthy and happy cities all along, enusuring production and prosperity. 
+Combine with the [COLOR_UNIT_TEXT]Numidian Cavalry[COLOR_REVERT] UU with a bonus against Melee Units 
+and the all-round profitable granary replacement [COLOR_BUILDING_TEXT]Ksar[COLOR_REVERT], and everyone 
+will look in awe upon your great Berber Empire.[PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Berbers 
+are the indigenous peoples of North Africa west of the Nile Valley. They are discontinuously distributed 
+from the Atlantic to the Siwa oasis, in Egypt, and from the Mediterranean to the Niger River. Historically 
+they spoke various Berber languages, which together form a branch of the Afro-Asiatic language family. 
+Today Arabic is spoken almost universally by Berbers, along with Darija, as well as French (in Morocco, 
+Tunisia and Algeria) and some Spanish (in Western Sahara and parts of Morocco), due to European colonisation 
+of the Maghreb. Today most Berber-speaking people live in Morocco, Algeria, Libya, Mali and Niger.[PARAGRAPH:1]Probably 
+the best known Ancient Berber were Masinissa, the first King of Numidia. Numidia was an ancient Berber 
+kingdom in present-day Algeria and part of Tunisia that later alternated between being a Roman province 
+and being a Roman client state. It was located on the eastern border of modern Algeria, bordered by the 
+Roman province of Mauretania (in modern day Algeria and Morocco) to the west, the Roman province of Africa 
+(modern day Tunisia) to the east, the Mediterranean Sea to the north, and the Sahara Desert to the south. 
+Its people were the Numidians. They are perhaps most famous for providing the Numidian Cavalry, the light 
+cavalry that served in Hannibals armies during the Second Punic War.[PARAGRAPH:1]During the Muslim Conquest, 
+the Arabs met stiff resistance in al-Kahina, a female Berber religious and military leader. However, 
+the Berbers were conquered, and the Arabization began. The new faith, in its various forms, would penetrate 
+nearly all segments of society, bringing with it armies, learned men, and fervent mystics, and in large 
+part replacing tribal practices and loyalties with new social norms and political idioms. This period 
+was dominated by vassal kingdoms who ruled on behalf of the Arab Caliphates. The most famous Berber state 
+is perhaps the Caliphate of Cordoba, a state that borke off the Abbasid Caliphate in 750 AD. When the 
+Arabs began to lose power in the region around 1000 AD, new Berber kingdoms eventually formed, such as 
+the Almoravid and Almohad dynasties of Morocco, or the Hafsids of Tunisia.[PARAGRAPH:1]When the Ottomans 
+conquered most of North Africa in the 16th Century, the area became famous for its piracy. The Ottoman 
+hired privateers was based primarlyin the prts of Algiers, Tripoli and Tunis. This area was known in 
+Europe as the Barbary Coast, a term derived from the name of its Berber inhabitants. Their predation 
+extended throughout the Mediterranean, south along West Africa's Atlantic seaboard and even South America, 
+and into the North Atlantic as far north as Iceland, but they primarily operated in the western Mediterranean. 
+In addition to seizing ships, they engaged in Razzias, raids on European coastal towns and villages, 
+mainly in Italy, France, Spain, and Portugal, but also in England, Scotland, the Netherlands, Ireland, 
+and as far away as Iceland. The main purpose of their attacks was to capture Christian slaves for the 
+Islamic market in North Africa and the Middle East.[PARAGRAPH:1]</German>
+		<Italian>[BOLD]Strategy:[\BOLD][NEWLINE][TAB]The Berbers are truly a varied and innovative Empire that 
+will suit any playstyle. Per example, Zakariya's "Charismatic" and "Imperialistic" traits is perfect 
+for any empire builder, providing both faster production of settlers and a happiness bonus in all your 
+cities. If an aggressive playstayle however suits you more, Al-Kahina with her "Aggressive" and "Spiritual" 
+trait the perfect choice. Now you can engage in revolutions and still pump out proffesional military 
+units at the same time. If you however are a builder, Masinissa is your choice. With his "Expansive" 
+and "Charismatic" traits he will have healthy and happy cities all along, enusuring production and prosperity. 
+Combine with the [COLOR_UNIT_TEXT]Numidian Cavalry[COLOR_REVERT] UU with a bonus against Melee Units 
+and the all-round profitable granary replacement [COLOR_BUILDING_TEXT]Ksar[COLOR_REVERT], and everyone 
+will look in awe upon your great Berber Empire.[PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Berbers 
+are the indigenous peoples of North Africa west of the Nile Valley. They are discontinuously distributed 
+from the Atlantic to the Siwa oasis, in Egypt, and from the Mediterranean to the Niger River. Historically 
+they spoke various Berber languages, which together form a branch of the Afro-Asiatic language family. 
+Today Arabic is spoken almost universally by Berbers, along with Darija, as well as French (in Morocco, 
+Tunisia and Algeria) and some Spanish (in Western Sahara and parts of Morocco), due to European colonisation 
+of the Maghreb. Today most Berber-speaking people live in Morocco, Algeria, Libya, Mali and Niger.[PARAGRAPH:1]Probably 
+the best known Ancient Berber were Masinissa, the first King of Numidia. Numidia was an ancient Berber 
+kingdom in present-day Algeria and part of Tunisia that later alternated between being a Roman province 
+and being a Roman client state. It was located on the eastern border of modern Algeria, bordered by the 
+Roman province of Mauretania (in modern day Algeria and Morocco) to the west, the Roman province of Africa 
+(modern day Tunisia) to the east, the Mediterranean Sea to the north, and the Sahara Desert to the south. 
+Its people were the Numidians. They are perhaps most famous for providing the Numidian Cavalry, the light 
+cavalry that served in Hannibals armies during the Second Punic War.[PARAGRAPH:1]During the Muslim Conquest, 
+the Arabs met stiff resistance in al-Kahina, a female Berber religious and military leader. However, 
+the Berbers were conquered, and the Arabization began. The new faith, in its various forms, would penetrate 
+nearly all segments of society, bringing with it armies, learned men, and fervent mystics, and in large 
+part replacing tribal practices and loyalties with new social norms and political idioms. This period 
+was dominated by vassal kingdoms who ruled on behalf of the Arab Caliphates. The most famous Berber state 
+is perhaps the Caliphate of Cordoba, a state that borke off the Abbasid Caliphate in 750 AD. When the 
+Arabs began to lose power in the region around 1000 AD, new Berber kingdoms eventually formed, such as 
+the Almoravid and Almohad dynasties of Morocco, or the Hafsids of Tunisia.[PARAGRAPH:1]When the Ottomans 
+conquered most of North Africa in the 16th Century, the area became famous for its piracy. The Ottoman 
+hired privateers was based primarlyin the prts of Algiers, Tripoli and Tunis. This area was known in 
+Europe as the Barbary Coast, a term derived from the name of its Berber inhabitants. Their predation 
+extended throughout the Mediterranean, south along West Africa's Atlantic seaboard and even South America, 
+and into the North Atlantic as far north as Iceland, but they primarily operated in the western Mediterranean. 
+In addition to seizing ships, they engaged in Razzias, raids on European coastal towns and villages, 
+mainly in Italy, France, Spain, and Portugal, but also in England, Scotland, the Netherlands, Ireland, 
+and as far away as Iceland. The main purpose of their attacks was to capture Christian slaves for the 
+Islamic market in North Africa and the Middle East.[PARAGRAPH:1]</Italian>
+		<Spanish>[BOLD]Strategy:[\BOLD][NEWLINE][TAB]The Berbers are truly a varied and innovative Empire that 
+will suit any playstyle. Per example, Zakariya's "Charismatic" and "Imperialistic" traits is perfect 
+for any empire builder, providing both faster production of settlers and a happiness bonus in all your 
+cities. If an aggressive playstayle however suits you more, Al-Kahina with her "Aggressive" and "Spiritual" 
+trait the perfect choice. Now you can engage in revolutions and still pump out proffesional military 
+units at the same time. If you however are a builder, Masinissa is your choice. With his "Expansive" 
+and "Charismatic" traits he will have healthy and happy cities all along, enusuring production and prosperity. 
+Combine with the [COLOR_UNIT_TEXT]Numidian Cavalry[COLOR_REVERT] UU with a bonus against Melee Units 
+and the all-round profitable granary replacement [COLOR_BUILDING_TEXT]Ksar[COLOR_REVERT], and everyone 
+will look in awe upon your great Berber Empire.[PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Berbers 
+are the indigenous peoples of North Africa west of the Nile Valley. They are discontinuously distributed 
+from the Atlantic to the Siwa oasis, in Egypt, and from the Mediterranean to the Niger River. Historically 
+they spoke various Berber languages, which together form a branch of the Afro-Asiatic language family. 
+Today Arabic is spoken almost universally by Berbers, along with Darija, as well as French (in Morocco, 
+Tunisia and Algeria) and some Spanish (in Western Sahara and parts of Morocco), due to European colonisation 
+of the Maghreb. Today most Berber-speaking people live in Morocco, Algeria, Libya, Mali and Niger.[PARAGRAPH:1]Probably 
+the best known Ancient Berber were Masinissa, the first King of Numidia. Numidia was an ancient Berber 
+kingdom in present-day Algeria and part of Tunisia that later alternated between being a Roman province 
+and being a Roman client state. It was located on the eastern border of modern Algeria, bordered by the 
+Roman province of Mauretania (in modern day Algeria and Morocco) to the west, the Roman province of Africa 
+(modern day Tunisia) to the east, the Mediterranean Sea to the north, and the Sahara Desert to the south. 
+Its people were the Numidians. They are perhaps most famous for providing the Numidian Cavalry, the light 
+cavalry that served in Hannibals armies during the Second Punic War.[PARAGRAPH:1]During the Muslim Conquest, 
+the Arabs met stiff resistance in al-Kahina, a female Berber religious and military leader. However, 
+the Berbers were conquered, and the Arabization began. The new faith, in its various forms, would penetrate 
+nearly all segments of society, bringing with it armies, learned men, and fervent mystics, and in large 
+part replacing tribal practices and loyalties with new social norms and political idioms. This period 
+was dominated by vassal kingdoms who ruled on behalf of the Arab Caliphates. The most famous Berber state 
+is perhaps the Caliphate of Cordoba, a state that borke off the Abbasid Caliphate in 750 AD. When the 
+Arabs began to lose power in the region around 1000 AD, new Berber kingdoms eventually formed, such as 
+the Almoravid and Almohad dynasties of Morocco, or the Hafsids of Tunisia.[PARAGRAPH:1]When the Ottomans 
+conquered most of North Africa in the 16th Century, the area became famous for its piracy. The Ottoman 
+hired privateers was based primarlyin the prts of Algiers, Tripoli and Tunis. This area was known in 
+Europe as the Barbary Coast, a term derived from the name of its Berber inhabitants. Their predation 
+extended throughout the Mediterranean, south along West Africa's Atlantic seaboard and even South America, 
+and into the North Atlantic as far north as Iceland, but they primarily operated in the western Mediterranean. 
+In addition to seizing ships, they engaged in Razzias, raids on European coastal towns and villages, 
+mainly in Italy, France, Spain, and Portugal, but also in England, Scotland, the Netherlands, Ireland, 
+and as far away as Iceland. The main purpose of their attacks was to capture Christian slaves for the 
+Islamic market in North Africa and the Middle East.[PARAGRAPH:1]</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_LEADER_MASSINISSA</Tag>
+		<English>Masinissa</English>
+		<French>Masinissa</French>
+		<German>Masinissa</German>
+		<Italian>Masinissa</Italian>
+		<Spanish>Masinissa</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_LEADER_MASSINISSA_PEDIA</Tag>
+		<English>[H1]Masinissa[\H1][NEWLINE][BOLD]First King of Numidia[\BOLD][NEWLINE][BOLD]Lived: [\BOLD] 
+c. 240 or 238 BC - c. 148 BC[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Massena was the 
+son of the chieftain Gala (King of the Massylii) of a Numidian tribal group, the Massylii. Brought up 
+in Carthage, of which his father was an ally, he fought for Carthage against the Romans in Spain from 
+211 to 206. When the Carthaginians were defeated at Ilipa (near modern Sevilla) by Scipio in 206, Masinissa 
+switched sides and promised to assist Scipio in the invasion of Carthaginian territory in Africa. Meanwhile, 
+his father had died; the Romans thereafter supported his claim to the Numidian throne against Syphax, 
+pro-Carthaginian ruler of the Masaesyli tribe. Syphax was successful in driving Masinissa from power 
+until Scipio invaded Africa in 204. Masinissa joined the Roman forces and participated in the victorious 
+Battle of the Great Plains, after which Syphax was captured. His Numidian cavalry were essential in Scipio’s 
+victory at Zama, which ended the Second Punic War and Carthage’s power.[PARAGRAPH:1]After the defeat 
+of Syphax and the Carthaginians, Masinissa became king of both the Massylii and the Masaesyli. He showed 
+unconditional loyalty to Rome, and his position in Africa was strengthened by a clause in the peace treaty 
+of 201 between Rome and Carthage prohibiting the latter from going to war even in self-defense without 
+Roman permission. This enabled Masinissa to encroach on the remaining Carthaginian territory as long 
+as he judged that Rome wished to see Carthage weakened.[PARAGRAPH:1]Masinissa’s chief aim was to build 
+a strong and unified state from the seminomadic Numidian tribes. To this end he introduced Carthaginian 
+agricultural techniques and forced many Numidians to settle as peasant farmers. Any hopes he may have 
+had of extending his rule across North Africa were dashed when a Roman commission headed by the elderly 
+Marcus Porcius Cato came to Africa about 155 to decide a territorial dispute between Masinissa and Carthage. 
+Animated probably by an irrational fear of a Carthaginian revival, but possibly by suspicion of Masinissa’s 
+ambitions, Cato thenceforward advocated, finally with success, the destruction of Carthage. Masinissa 
+showed his displeasure when the Roman army arrived in Africa in 149, but he died early in 148 without 
+a breach in the alliance.[PARAGRAPH:1]</English>
+		<French>[H1]Masinissa[\H1][NEWLINE][BOLD]First King of Numidia[\BOLD][NEWLINE][BOLD]Lived: [\BOLD] 
+c. 240 or 238 BC - c. 148 BC[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Massena was the 
+son of the chieftain Gala (King of the Massylii) of a Numidian tribal group, the Massylii. Brought up 
+in Carthage, of which his father was an ally, he fought for Carthage against the Romans in Spain from 
+211 to 206. When the Carthaginians were defeated at Ilipa (near modern Sevilla) by Scipio in 206, Masinissa 
+switched sides and promised to assist Scipio in the invasion of Carthaginian territory in Africa. Meanwhile, 
+his father had died; the Romans thereafter supported his claim to the Numidian throne against Syphax, 
+pro-Carthaginian ruler of the Masaesyli tribe. Syphax was successful in driving Masinissa from power 
+until Scipio invaded Africa in 204. Masinissa joined the Roman forces and participated in the victorious 
+Battle of the Great Plains, after which Syphax was captured. His Numidian cavalry were essential in Scipio’s 
+victory at Zama, which ended the Second Punic War and Carthage’s power.[PARAGRAPH:1]After the defeat 
+of Syphax and the Carthaginians, Masinissa became king of both the Massylii and the Masaesyli. He showed 
+unconditional loyalty to Rome, and his position in Africa was strengthened by a clause in the peace treaty 
+of 201 between Rome and Carthage prohibiting the latter from going to war even in self-defense without 
+Roman permission. This enabled Masinissa to encroach on the remaining Carthaginian territory as long 
+as he judged that Rome wished to see Carthage weakened.[PARAGRAPH:1]Masinissa’s chief aim was to build 
+a strong and unified state from the seminomadic Numidian tribes. To this end he introduced Carthaginian 
+agricultural techniques and forced many Numidians to settle as peasant farmers. Any hopes he may have 
+had of extending his rule across North Africa were dashed when a Roman commission headed by the elderly 
+Marcus Porcius Cato came to Africa about 155 to decide a territorial dispute between Masinissa and Carthage. 
+Animated probably by an irrational fear of a Carthaginian revival, but possibly by suspicion of Masinissa’s 
+ambitions, Cato thenceforward advocated, finally with success, the destruction of Carthage. Masinissa 
+showed his displeasure when the Roman army arrived in Africa in 149, but he died early in 148 without 
+a breach in the alliance.[PARAGRAPH:1]</French>
+		<German>[H1]Masinissa[\H1][NEWLINE][BOLD]First King of Numidia[\BOLD][NEWLINE][BOLD]Lived: [\BOLD] 
+c. 240 or 238 BC - c. 148 BC[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Massena was the 
+son of the chieftain Gala (King of the Massylii) of a Numidian tribal group, the Massylii. Brought up 
+in Carthage, of which his father was an ally, he fought for Carthage against the Romans in Spain from 
+211 to 206. When the Carthaginians were defeated at Ilipa (near modern Sevilla) by Scipio in 206, Masinissa 
+switched sides and promised to assist Scipio in the invasion of Carthaginian territory in Africa. Meanwhile, 
+his father had died; the Romans thereafter supported his claim to the Numidian throne against Syphax, 
+pro-Carthaginian ruler of the Masaesyli tribe. Syphax was successful in driving Masinissa from power 
+until Scipio invaded Africa in 204. Masinissa joined the Roman forces and participated in the victorious 
+Battle of the Great Plains, after which Syphax was captured. His Numidian cavalry were essential in Scipio’s 
+victory at Zama, which ended the Second Punic War and Carthage’s power.[PARAGRAPH:1]After the defeat 
+of Syphax and the Carthaginians, Masinissa became king of both the Massylii and the Masaesyli. He showed 
+unconditional loyalty to Rome, and his position in Africa was strengthened by a clause in the peace treaty 
+of 201 between Rome and Carthage prohibiting the latter from going to war even in self-defense without 
+Roman permission. This enabled Masinissa to encroach on the remaining Carthaginian territory as long 
+as he judged that Rome wished to see Carthage weakened.[PARAGRAPH:1]Masinissa’s chief aim was to build 
+a strong and unified state from the seminomadic Numidian tribes. To this end he introduced Carthaginian 
+agricultural techniques and forced many Numidians to settle as peasant farmers. Any hopes he may have 
+had of extending his rule across North Africa were dashed when a Roman commission headed by the elderly 
+Marcus Porcius Cato came to Africa about 155 to decide a territorial dispute between Masinissa and Carthage. 
+Animated probably by an irrational fear of a Carthaginian revival, but possibly by suspicion of Masinissa’s 
+ambitions, Cato thenceforward advocated, finally with success, the destruction of Carthage. Masinissa 
+showed his displeasure when the Roman army arrived in Africa in 149, but he died early in 148 without 
+a breach in the alliance.[PARAGRAPH:1]</German>
+		<Italian>[H1]Masinissa[\H1][NEWLINE][BOLD]First King of Numidia[\BOLD][NEWLINE][BOLD]Lived: [\BOLD] 
+c. 240 or 238 BC - c. 148 BC[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Massena was the 
+son of the chieftain Gala (King of the Massylii) of a Numidian tribal group, the Massylii. Brought up 
+in Carthage, of which his father was an ally, he fought for Carthage against the Romans in Spain from 
+211 to 206. When the Carthaginians were defeated at Ilipa (near modern Sevilla) by Scipio in 206, Masinissa 
+switched sides and promised to assist Scipio in the invasion of Carthaginian territory in Africa. Meanwhile, 
+his father had died; the Romans thereafter supported his claim to the Numidian throne against Syphax, 
+pro-Carthaginian ruler of the Masaesyli tribe. Syphax was successful in driving Masinissa from power 
+until Scipio invaded Africa in 204. Masinissa joined the Roman forces and participated in the victorious 
+Battle of the Great Plains, after which Syphax was captured. His Numidian cavalry were essential in Scipio’s 
+victory at Zama, which ended the Second Punic War and Carthage’s power.[PARAGRAPH:1]After the defeat 
+of Syphax and the Carthaginians, Masinissa became king of both the Massylii and the Masaesyli. He showed 
+unconditional loyalty to Rome, and his position in Africa was strengthened by a clause in the peace treaty 
+of 201 between Rome and Carthage prohibiting the latter from going to war even in self-defense without 
+Roman permission. This enabled Masinissa to encroach on the remaining Carthaginian territory as long 
+as he judged that Rome wished to see Carthage weakened.[PARAGRAPH:1]Masinissa’s chief aim was to build 
+a strong and unified state from the seminomadic Numidian tribes. To this end he introduced Carthaginian 
+agricultural techniques and forced many Numidians to settle as peasant farmers. Any hopes he may have 
+had of extending his rule across North Africa were dashed when a Roman commission headed by the elderly 
+Marcus Porcius Cato came to Africa about 155 to decide a territorial dispute between Masinissa and Carthage. 
+Animated probably by an irrational fear of a Carthaginian revival, but possibly by suspicion of Masinissa’s 
+ambitions, Cato thenceforward advocated, finally with success, the destruction of Carthage. Masinissa 
+showed his displeasure when the Roman army arrived in Africa in 149, but he died early in 148 without 
+a breach in the alliance.[PARAGRAPH:1]</Italian>
+		<Spanish>[H1]Masinissa[\H1][NEWLINE][BOLD]First King of Numidia[\BOLD][NEWLINE][BOLD]Lived: [\BOLD] 
+c. 240 or 238 BC - c. 148 BC[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Massena was the 
+son of the chieftain Gala (King of the Massylii) of a Numidian tribal group, the Massylii. Brought up 
+in Carthage, of which his father was an ally, he fought for Carthage against the Romans in Spain from 
+211 to 206. When the Carthaginians were defeated at Ilipa (near modern Sevilla) by Scipio in 206, Masinissa 
+switched sides and promised to assist Scipio in the invasion of Carthaginian territory in Africa. Meanwhile, 
+his father had died; the Romans thereafter supported his claim to the Numidian throne against Syphax, 
+pro-Carthaginian ruler of the Masaesyli tribe. Syphax was successful in driving Masinissa from power 
+until Scipio invaded Africa in 204. Masinissa joined the Roman forces and participated in the victorious 
+Battle of the Great Plains, after which Syphax was captured. His Numidian cavalry were essential in Scipio’s 
+victory at Zama, which ended the Second Punic War and Carthage’s power.[PARAGRAPH:1]After the defeat 
+of Syphax and the Carthaginians, Masinissa became king of both the Massylii and the Masaesyli. He showed 
+unconditional loyalty to Rome, and his position in Africa was strengthened by a clause in the peace treaty 
+of 201 between Rome and Carthage prohibiting the latter from going to war even in self-defense without 
+Roman permission. This enabled Masinissa to encroach on the remaining Carthaginian territory as long 
+as he judged that Rome wished to see Carthage weakened.[PARAGRAPH:1]Masinissa’s chief aim was to build 
+a strong and unified state from the seminomadic Numidian tribes. To this end he introduced Carthaginian 
+agricultural techniques and forced many Numidians to settle as peasant farmers. Any hopes he may have 
+had of extending his rule across North Africa were dashed when a Roman commission headed by the elderly 
+Marcus Porcius Cato came to Africa about 155 to decide a territorial dispute between Masinissa and Carthage. 
+Animated probably by an irrational fear of a Carthaginian revival, but possibly by suspicion of Masinissa’s 
+ambitions, Cato thenceforward advocated, finally with success, the destruction of Carthage. Masinissa 
+showed his displeasure when the Roman army arrived in Africa in 149, but he died early in 148 without 
+a breach in the alliance.[PARAGRAPH:1]</Spanish>
+	</TEXT>
+	<!-- Diplotexts -->
+	<TEXT>
+		<Tag>AI_DIPLO_FIRST_CONTACT_LEADER_MASINISSA</Tag>
+		<English>I am [OUR_NAME] of the [OUR_EMPIRE]. Now tell me, who are you?</English>
+		<French>INSERT</French>
+		<German>INSERT</German>
+		<Italian>INSERT</Italian>
+		<Spanish>INSERT</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>AI_DIPLO_REFUSE_TO_TALK_LEADER_MASINISSA</Tag>
+		<English>Blahblahblah.... GO AWAY!</English>
+		<French>INSERT</French>
+		<German>INSERT</German>
+		<Italian>INSERT</Italian>
+		<Spanish>INSERT</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>AI_DIPLO_NO_PEACE_LEADER_MASINISSA</Tag>
+		<English>I am sorry, but the [OUR_EMPIRE] have no intentions for peace.</English>
+		<French>INSERT</French>
+		<German>INSERT</German>
+		<Italian>INSERT</Italian>
+		<Spanish>INSERT</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>AI_DIPLO_GREETINGS_ATT_FR_LEADER_MASINISSA</Tag>
+		<English>Hail and well met, [CT_NAME]. What to discuss this time?</English>
+		<French>INSERT</French>
+		<German>INSERT</German>
+		<Italian>INSERT</Italian>
+		<Spanish>INSERT</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>AI_DIPLO_GREETINGS_ATT_FUR_LEADER_MASINISSA</Tag>
+		<English>Hmpf! Not you again.</English>
+		<French>INSERT</French>
+		<German>INSERT</German>
+		<Italian>INSERT</Italian>
+		<Spanish>INSERT</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>AI_DIPLO_DEMAND_TRIBUTE_POWER_WEAKER_MASINISSA</Tag>
+		<English>Help us now, and we will help you later on.</English>
+		<French>INSERT</French>
+		<German>INSERT</German>
+		<Italian>INSERT</Italian>
+		<Spanish>INSERT</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>AI_DIPLO_DEMAND_TRIBUTE_POWER_EQUAL_MASINISSA</Tag>
+		<English>Let's help each other and build mutual bonds as allies, [CT_NAME]. We start by this.</English>
+		<French>INSERT</French>
+		<German>INSERT</German>
+		<Italian>INSERT</Italian>
+		<Spanish>INSERT</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>AI_DIPLO_DEMAND_TRIBUTE_POWER_STRONGER_MASINISSA</Tag>
+		<English>I need! Give me!</English>
+		<French>INSERT</French>
+		<German>INSERT</German>
+		<Italian>INSERT</Italian>
+		<Spanish>INSERT</Spanish>
+	</TEXT>
+</Civ4GameText>

@@ -158,7 +158,9 @@ int CyTeam::countNumCitiesByArea(const CyArea* pArea) const
 
 int CyTeam::getResearchCost(int /*TechTypes*/ eTech) const
 {
-	return m_pTeam->getResearchCost((TechTypes)eTech);
+	// CvTeam::getResearchCost is int64_t internally; clamp rather than silently wrap at this
+	// Python-facing boundary (unchanged behavior from before this value was widened).
+	return static_cast<int>(std::min<int64_t>(m_pTeam->getResearchCost((TechTypes)eTech), MAX_INT));
 }
 
 bool CyTeam::hasHolyCity(int /*ReligionTypes*/ eReligion) const
@@ -651,7 +653,8 @@ bool CyTeam::isObsoleteBuilding(int /*BuildingTypes*/ eIndex) const
 
 int CyTeam::getResearchProgress(int /*TechTypes*/ eIndex) const
 {
-	return m_pTeam->getResearchProgress((TechTypes)eIndex);
+	// See CyTeam::getResearchCost comment: clamp, don't wrap, at this Python-facing boundary.
+	return static_cast<int>(std::min<int64_t>(m_pTeam->getResearchProgress((TechTypes)eIndex), MAX_INT));
 }
 
 void CyTeam::setResearchProgress(int /*TechTypes*/ eIndex, int iNewValue, int /*PlayerTypes*/ ePlayer)

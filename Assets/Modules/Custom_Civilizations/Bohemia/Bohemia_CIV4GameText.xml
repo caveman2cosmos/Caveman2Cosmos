@@ -1,0 +1,696 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+	<!-- Sid Meier's Civilization 4 Beyond the Sword -->
+	<!-- Modified by the Civ Gold Team -->
+	<!-- -->
+	<!-- -->
+<Civ4GameText xmlns="http://www.firaxis.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.firaxis.com ../../../Xml/Schema/Civ4Gametext.xsd">
+	<TEXT>
+		<Tag>TXT_KEY_CIV_BOHEMIA_DESC</Tag>
+		<English>Bohemian Empire</English>
+		<French>Bohemian Empire</French>
+		<German>Bohemian Empire</German>
+		<Italian>Bohemian Empire</Italian>
+		<Spanish>Bohemian Empire</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_CIV_BOHEMIA_SHORT_DESC</Tag>
+		<English>Bohemia</English>
+		<French>Bohemia</French>
+		<German>Bohemia</German>
+		<Italian>Bohemia</Italian>
+		<Spanish>Bohemia</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_CIV_BOHEMIA_ADJECTIVE</Tag>
+		<English>Bohemian</English>
+		<French>Bohemian</French>
+		<German>Bohemian</German>
+		<Italian>Bohemian</Italian>
+		<Spanish>Bohemian</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_CIV_BOHEMIA_PEDIA</Tag>
+		<English>[TAB]The Duchy of Bohemia emerged in the late 9th century, when it was unified by the Premyslid 
+dynasty. In 10th century Boleslaus I, Duke of Bohemia conquered Moravia, Silesia and expanded farther 
+to the east. The Kingdom of Bohemia was, as the only kingdom in the Holy Roman Empire, a significant 
+regional power during the Middle Ages. It was part of the Empire from 1002 till 1806, with the exception 
+of the years 1440-1526. In 1212, King Premysl Ottokar I (bearing the title "king" since 1198) extracted 
+the Golden Bull of Sicily (a formal edict) from the emperor, confirming Ottokar and his descendants' 
+royal status; the Duchy of Bohemia was raised to a Kingdom. The bull declared that the Czech king would 
+be exempt from all future obligations to the Holy Roman Empire except for participation in imperial councils. 
+German immigrants settled in the Bohemian periphery in 13th century. Germans populated towns and mining 
+districts and, in some cases, formed German colonies in the interior of Bohemia. In 1235, the Mongols 
+launched an invasion of Europe. After the Battle of Legnica, the Mongols carried their raids into Moravia, 
+but were beaten by the Czech royal army in the battle of Olomouc, where Genghis Khan's grandson Baidar 
+was killed. The Mongols subsequently invaded and defeated Hungary.[PARAGRAPH:1]King Premysl Ottokar II 
+earned the nickname "Iron and Golden King" because of his military power and wealth. He acquired Austria, 
+Styria, Carinthia and Carniola, thus spreading the Bohemian territory to the Adriatic Sea. He met his 
+death at the Battle on the Marchfeld in 1278 in a war with his rival, King Rudolph I of Germany. Ottokar's 
+son Wenceslaus II acquired the Polish crown in 1300 for himself and the Hungarian crown for his son. 
+He built a great empire stretching from the Danube river to the Baltic Sea. In 1306, the last king of 
+Premyslid line was murdered in mysterious circumstances in Olomouc while he was resting. After a series 
+of dynastic wars, the House of Luxembourg gained the Bohemian throne.[PARAGRAPH:1]The 14th century, in 
+particular, the reign of the Czech king Charles IV (1316-1378), who also became the King of Italy, King 
+of the Romans and Holy Roman Emperor, is considered the Golden Age of Czech history. Of particular significance 
+was the founding of Charles University in Prague in 1348, Charles Bridge, Charles Square. Much of Prague 
+Castle and the cathedral of Saint Vitus in Gothic style were completed during his reign. He unified Brandenburg 
+(until 1415), Lusatia (until 1635), and Silesia (until 1742) under the Czech crown. The Black Death, 
+which had raged in Europe from 1347 to 1352, decimated the Kingdom of Bohemia in 1380 killing about 10% 
+of the population.[PARAGRAPH:1]In the 15th century, the religious and social reformer Jan Hus formed 
+a movement later named after him. Although Hus was named a heretic and burnt in Constance in 1415, his 
+followers seceded from the Catholic Church and in the Hussite Wars (1419-1434) defeated five crusades 
+organized against them by the Holy Roman Emperor Sigismund. Petr Chelcický continued with the Czech Hussite 
+Reformation movement. During the next two centuries, 90% of the inhabitants became adherents of the Hussite 
+Christian movement.[PARAGRAPH:1]After 1526 Bohemia came increasingly under Habsburg control as the Habsburgs 
+became first the elected and then the hereditary rulers of Bohemia. The Defenestration of Prague and 
+subsequent revolt against the Habsburgs in 1618 marked the start of the Thirty Years' War, which quickly 
+spread throughout Central Europe. In 1620, the rebellion in Bohemia was crushed at the Battle of White 
+Mountain, and the ties between Bohemia and the Habsburgs' hereditary lands in Austria were strengthened. 
+The war had a devastating effect on the local population; the people were given the choice either to 
+convert to Catholicism or leave the country.[PARAGRAPH:1]The following period, from 1620 to the late 
+18th century, had colloquially often been called the "Dark Age". The population of the Czech lands declined 
+by a third through war, disease, famine and the expulsion of Protestant Czechs. The Habsburgs prohibited 
+all other religions than Catholicism, which was expressed by baroque architecture. The flowering of baroque 
+culture shows the ambiquity of this historical period. Ottoman Turks and Tatars invaded Moravia in 1663. 
+In 1679-1680 the Czech lands faced a devastating plague and an uprising of serfs.[PARAGRAPH:1]The reigns 
+of Maria Theresa of Austria and her son Joseph II, Holy Roman Emperor and co-regent from 1765, were characterized 
+by enlightened absolutism. In 1742, most of Silesia (except the southernmost area), at that time the 
+possession of the Bohemian crown, was seized by King Frederick II of Prussia in the Silesian Wars. In 
+1757 Prusians invaded the Bohemia and after the Battle of Prague (1757) occupied the city. Destroyed 
+were more than one quarter of Prague and heavy damage suffered also the St. Vitus Cathedral. However, 
+soon in the Battle of Kolín Frederick lost and had to vacate the Prague and retreat from Bohemia. The 
+Great Famine, which lasted from 1770 until 1771, killed about one tenth of the Czech population, or 250,000 
+inhabitants, and radicalized countrysides leading to peasant uprisings.[PARAGRAPH:1]After the fall of 
+the Holy Roman Empire, Bohemia became part of the Austrian Empire and later of Austria-Hungary. Serfdom 
+was not completely abolished until 1848. After the Revolutions of 1848, Emperor Franz Josef I of Austria 
+instituted an absolute monarchy in an effort to balance competing ethnic interests in the empire.</English>
+		<French>[TAB]The Duchy of Bohemia emerged in the late 9th century, when it was unified by the Premyslid 
+dynasty. In 10th century Boleslaus I, Duke of Bohemia conquered Moravia, Silesia and expanded farther 
+to the east. The Kingdom of Bohemia was, as the only kingdom in the Holy Roman Empire, a significant 
+regional power during the Middle Ages. It was part of the Empire from 1002 till 1806, with the exception 
+of the years 1440-1526. In 1212, King Premysl Ottokar I (bearing the title "king" since 1198) extracted 
+the Golden Bull of Sicily (a formal edict) from the emperor, confirming Ottokar and his descendants' 
+royal status; the Duchy of Bohemia was raised to a Kingdom. The bull declared that the Czech king would 
+be exempt from all future obligations to the Holy Roman Empire except for participation in imperial councils. 
+German immigrants settled in the Bohemian periphery in 13th century. Germans populated towns and mining 
+districts and, in some cases, formed German colonies in the interior of Bohemia. In 1235, the Mongols 
+launched an invasion of Europe. After the Battle of Legnica, the Mongols carried their raids into Moravia, 
+but were beaten by the Czech royal army in the battle of Olomouc, where Genghis Khan's grandson Baidar 
+was killed. The Mongols subsequently invaded and defeated Hungary.[PARAGRAPH:1]King Premysl Ottokar II 
+earned the nickname "Iron and Golden King" because of his military power and wealth. He acquired Austria, 
+Styria, Carinthia and Carniola, thus spreading the Bohemian territory to the Adriatic Sea. He met his 
+death at the Battle on the Marchfeld in 1278 in a war with his rival, King Rudolph I of Germany. Ottokar's 
+son Wenceslaus II acquired the Polish crown in 1300 for himself and the Hungarian crown for his son. 
+He built a great empire stretching from the Danube river to the Baltic Sea. In 1306, the last king of 
+Premyslid line was murdered in mysterious circumstances in Olomouc while he was resting. After a series 
+of dynastic wars, the House of Luxembourg gained the Bohemian throne.[PARAGRAPH:1]The 14th century, in 
+particular, the reign of the Czech king Charles IV (1316-1378), who also became the King of Italy, King 
+of the Romans and Holy Roman Emperor, is considered the Golden Age of Czech history. Of particular significance 
+was the founding of Charles University in Prague in 1348, Charles Bridge, Charles Square. Much of Prague 
+Castle and the cathedral of Saint Vitus in Gothic style were completed during his reign. He unified Brandenburg 
+(until 1415), Lusatia (until 1635), and Silesia (until 1742) under the Czech crown. The Black Death, 
+which had raged in Europe from 1347 to 1352, decimated the Kingdom of Bohemia in 1380 killing about 10% 
+of the population.[PARAGRAPH:1]In the 15th century, the religious and social reformer Jan Hus formed 
+a movement later named after him. Although Hus was named a heretic and burnt in Constance in 1415, his 
+followers seceded from the Catholic Church and in the Hussite Wars (1419-1434) defeated five crusades 
+organized against them by the Holy Roman Emperor Sigismund. Petr Chelcický continued with the Czech Hussite 
+Reformation movement. During the next two centuries, 90% of the inhabitants became adherents of the Hussite 
+Christian movement.[PARAGRAPH:1]After 1526 Bohemia came increasingly under Habsburg control as the Habsburgs 
+became first the elected and then the hereditary rulers of Bohemia. The Defenestration of Prague and 
+subsequent revolt against the Habsburgs in 1618 marked the start of the Thirty Years' War, which quickly 
+spread throughout Central Europe. In 1620, the rebellion in Bohemia was crushed at the Battle of White 
+Mountain, and the ties between Bohemia and the Habsburgs' hereditary lands in Austria were strengthened. 
+The war had a devastating effect on the local population; the people were given the choice either to 
+convert to Catholicism or leave the country.[PARAGRAPH:1]The following period, from 1620 to the late 
+18th century, had colloquially often been called the "Dark Age". The population of the Czech lands declined 
+by a third through war, disease, famine and the expulsion of Protestant Czechs. The Habsburgs prohibited 
+all other religions than Catholicism, which was expressed by baroque architecture. The flowering of baroque 
+culture shows the ambiquity of this historical period. Ottoman Turks and Tatars invaded Moravia in 1663. 
+In 1679-1680 the Czech lands faced a devastating plague and an uprising of serfs.[PARAGRAPH:1]The reigns 
+of Maria Theresa of Austria and her son Joseph II, Holy Roman Emperor and co-regent from 1765, were characterized 
+by enlightened absolutism. In 1742, most of Silesia (except the southernmost area), at that time the 
+possession of the Bohemian crown, was seized by King Frederick II of Prussia in the Silesian Wars. In 
+1757 Prusians invaded the Bohemia and after the Battle of Prague (1757) occupied the city. Destroyed 
+were more than one quarter of Prague and heavy damage suffered also the St. Vitus Cathedral. However, 
+soon in the Battle of Kolín Frederick lost and had to vacate the Prague and retreat from Bohemia. The 
+Great Famine, which lasted from 1770 until 1771, killed about one tenth of the Czech population, or 250,000 
+inhabitants, and radicalized countrysides leading to peasant uprisings.[PARAGRAPH:1]After the fall of 
+the Holy Roman Empire, Bohemia became part of the Austrian Empire and later of Austria-Hungary. Serfdom 
+was not completely abolished until 1848. After the Revolutions of 1848, Emperor Franz Josef I of Austria 
+instituted an absolute monarchy in an effort to balance competing ethnic interests in the empire.</French>
+		<German>[TAB]The Duchy of Bohemia emerged in the late 9th century, when it was unified by the Premyslid 
+dynasty. In 10th century Boleslaus I, Duke of Bohemia conquered Moravia, Silesia and expanded farther 
+to the east. The Kingdom of Bohemia was, as the only kingdom in the Holy Roman Empire, a significant 
+regional power during the Middle Ages. It was part of the Empire from 1002 till 1806, with the exception 
+of the years 1440-1526. In 1212, King Premysl Ottokar I (bearing the title "king" since 1198) extracted 
+the Golden Bull of Sicily (a formal edict) from the emperor, confirming Ottokar and his descendants' 
+royal status; the Duchy of Bohemia was raised to a Kingdom. The bull declared that the Czech king would 
+be exempt from all future obligations to the Holy Roman Empire except for participation in imperial councils. 
+German immigrants settled in the Bohemian periphery in 13th century. Germans populated towns and mining 
+districts and, in some cases, formed German colonies in the interior of Bohemia. In 1235, the Mongols 
+launched an invasion of Europe. After the Battle of Legnica, the Mongols carried their raids into Moravia, 
+but were beaten by the Czech royal army in the battle of Olomouc, where Genghis Khan's grandson Baidar 
+was killed. The Mongols subsequently invaded and defeated Hungary.[PARAGRAPH:1]King Premysl Ottokar II 
+earned the nickname "Iron and Golden King" because of his military power and wealth. He acquired Austria, 
+Styria, Carinthia and Carniola, thus spreading the Bohemian territory to the Adriatic Sea. He met his 
+death at the Battle on the Marchfeld in 1278 in a war with his rival, King Rudolph I of Germany. Ottokar's 
+son Wenceslaus II acquired the Polish crown in 1300 for himself and the Hungarian crown for his son. 
+He built a great empire stretching from the Danube river to the Baltic Sea. In 1306, the last king of 
+Premyslid line was murdered in mysterious circumstances in Olomouc while he was resting. After a series 
+of dynastic wars, the House of Luxembourg gained the Bohemian throne.[PARAGRAPH:1]The 14th century, in 
+particular, the reign of the Czech king Charles IV (1316-1378), who also became the King of Italy, King 
+of the Romans and Holy Roman Emperor, is considered the Golden Age of Czech history. Of particular significance 
+was the founding of Charles University in Prague in 1348, Charles Bridge, Charles Square. Much of Prague 
+Castle and the cathedral of Saint Vitus in Gothic style were completed during his reign. He unified Brandenburg 
+(until 1415), Lusatia (until 1635), and Silesia (until 1742) under the Czech crown. The Black Death, 
+which had raged in Europe from 1347 to 1352, decimated the Kingdom of Bohemia in 1380 killing about 10% 
+of the population.[PARAGRAPH:1]In the 15th century, the religious and social reformer Jan Hus formed 
+a movement later named after him. Although Hus was named a heretic and burnt in Constance in 1415, his 
+followers seceded from the Catholic Church and in the Hussite Wars (1419-1434) defeated five crusades 
+organized against them by the Holy Roman Emperor Sigismund. Petr Chelcický continued with the Czech Hussite 
+Reformation movement. During the next two centuries, 90% of the inhabitants became adherents of the Hussite 
+Christian movement.[PARAGRAPH:1]After 1526 Bohemia came increasingly under Habsburg control as the Habsburgs 
+became first the elected and then the hereditary rulers of Bohemia. The Defenestration of Prague and 
+subsequent revolt against the Habsburgs in 1618 marked the start of the Thirty Years' War, which quickly 
+spread throughout Central Europe. In 1620, the rebellion in Bohemia was crushed at the Battle of White 
+Mountain, and the ties between Bohemia and the Habsburgs' hereditary lands in Austria were strengthened. 
+The war had a devastating effect on the local population; the people were given the choice either to 
+convert to Catholicism or leave the country.[PARAGRAPH:1]The following period, from 1620 to the late 
+18th century, had colloquially often been called the "Dark Age". The population of the Czech lands declined 
+by a third through war, disease, famine and the expulsion of Protestant Czechs. The Habsburgs prohibited 
+all other religions than Catholicism, which was expressed by baroque architecture. The flowering of baroque 
+culture shows the ambiquity of this historical period. Ottoman Turks and Tatars invaded Moravia in 1663. 
+In 1679-1680 the Czech lands faced a devastating plague and an uprising of serfs.[PARAGRAPH:1]The reigns 
+of Maria Theresa of Austria and her son Joseph II, Holy Roman Emperor and co-regent from 1765, were characterized 
+by enlightened absolutism. In 1742, most of Silesia (except the southernmost area), at that time the 
+possession of the Bohemian crown, was seized by King Frederick II of Prussia in the Silesian Wars. In 
+1757 Prusians invaded the Bohemia and after the Battle of Prague (1757) occupied the city. Destroyed 
+were more than one quarter of Prague and heavy damage suffered also the St. Vitus Cathedral. However, 
+soon in the Battle of Kolín Frederick lost and had to vacate the Prague and retreat from Bohemia. The 
+Great Famine, which lasted from 1770 until 1771, killed about one tenth of the Czech population, or 250,000 
+inhabitants, and radicalized countrysides leading to peasant uprisings.[PARAGRAPH:1]After the fall of 
+the Holy Roman Empire, Bohemia became part of the Austrian Empire and later of Austria-Hungary. Serfdom 
+was not completely abolished until 1848. After the Revolutions of 1848, Emperor Franz Josef I of Austria 
+instituted an absolute monarchy in an effort to balance competing ethnic interests in the empire.</German>
+		<Italian>[TAB]The Duchy of Bohemia emerged in the late 9th century, when it was unified by the Premyslid 
+dynasty. In 10th century Boleslaus I, Duke of Bohemia conquered Moravia, Silesia and expanded farther 
+to the east. The Kingdom of Bohemia was, as the only kingdom in the Holy Roman Empire, a significant 
+regional power during the Middle Ages. It was part of the Empire from 1002 till 1806, with the exception 
+of the years 1440-1526. In 1212, King Premysl Ottokar I (bearing the title "king" since 1198) extracted 
+the Golden Bull of Sicily (a formal edict) from the emperor, confirming Ottokar and his descendants' 
+royal status; the Duchy of Bohemia was raised to a Kingdom. The bull declared that the Czech king would 
+be exempt from all future obligations to the Holy Roman Empire except for participation in imperial councils. 
+German immigrants settled in the Bohemian periphery in 13th century. Germans populated towns and mining 
+districts and, in some cases, formed German colonies in the interior of Bohemia. In 1235, the Mongols 
+launched an invasion of Europe. After the Battle of Legnica, the Mongols carried their raids into Moravia, 
+but were beaten by the Czech royal army in the battle of Olomouc, where Genghis Khan's grandson Baidar 
+was killed. The Mongols subsequently invaded and defeated Hungary.[PARAGRAPH:1]King Premysl Ottokar II 
+earned the nickname "Iron and Golden King" because of his military power and wealth. He acquired Austria, 
+Styria, Carinthia and Carniola, thus spreading the Bohemian territory to the Adriatic Sea. He met his 
+death at the Battle on the Marchfeld in 1278 in a war with his rival, King Rudolph I of Germany. Ottokar's 
+son Wenceslaus II acquired the Polish crown in 1300 for himself and the Hungarian crown for his son. 
+He built a great empire stretching from the Danube river to the Baltic Sea. In 1306, the last king of 
+Premyslid line was murdered in mysterious circumstances in Olomouc while he was resting. After a series 
+of dynastic wars, the House of Luxembourg gained the Bohemian throne.[PARAGRAPH:1]The 14th century, in 
+particular, the reign of the Czech king Charles IV (1316-1378), who also became the King of Italy, King 
+of the Romans and Holy Roman Emperor, is considered the Golden Age of Czech history. Of particular significance 
+was the founding of Charles University in Prague in 1348, Charles Bridge, Charles Square. Much of Prague 
+Castle and the cathedral of Saint Vitus in Gothic style were completed during his reign. He unified Brandenburg 
+(until 1415), Lusatia (until 1635), and Silesia (until 1742) under the Czech crown. The Black Death, 
+which had raged in Europe from 1347 to 1352, decimated the Kingdom of Bohemia in 1380 killing about 10% 
+of the population.[PARAGRAPH:1]In the 15th century, the religious and social reformer Jan Hus formed 
+a movement later named after him. Although Hus was named a heretic and burnt in Constance in 1415, his 
+followers seceded from the Catholic Church and in the Hussite Wars (1419-1434) defeated five crusades 
+organized against them by the Holy Roman Emperor Sigismund. Petr Chelcický continued with the Czech Hussite 
+Reformation movement. During the next two centuries, 90% of the inhabitants became adherents of the Hussite 
+Christian movement.[PARAGRAPH:1]After 1526 Bohemia came increasingly under Habsburg control as the Habsburgs 
+became first the elected and then the hereditary rulers of Bohemia. The Defenestration of Prague and 
+subsequent revolt against the Habsburgs in 1618 marked the start of the Thirty Years' War, which quickly 
+spread throughout Central Europe. In 1620, the rebellion in Bohemia was crushed at the Battle of White 
+Mountain, and the ties between Bohemia and the Habsburgs' hereditary lands in Austria were strengthened. 
+The war had a devastating effect on the local population; the people were given the choice either to 
+convert to Catholicism or leave the country.[PARAGRAPH:1]The following period, from 1620 to the late 
+18th century, had colloquially often been called the "Dark Age". The population of the Czech lands declined 
+by a third through war, disease, famine and the expulsion of Protestant Czechs. The Habsburgs prohibited 
+all other religions than Catholicism, which was expressed by baroque architecture. The flowering of baroque 
+culture shows the ambiquity of this historical period. Ottoman Turks and Tatars invaded Moravia in 1663. 
+In 1679-1680 the Czech lands faced a devastating plague and an uprising of serfs.[PARAGRAPH:1]The reigns 
+of Maria Theresa of Austria and her son Joseph II, Holy Roman Emperor and co-regent from 1765, were characterized 
+by enlightened absolutism. In 1742, most of Silesia (except the southernmost area), at that time the 
+possession of the Bohemian crown, was seized by King Frederick II of Prussia in the Silesian Wars. In 
+1757 Prusians invaded the Bohemia and after the Battle of Prague (1757) occupied the city. Destroyed 
+were more than one quarter of Prague and heavy damage suffered also the St. Vitus Cathedral. However, 
+soon in the Battle of Kolín Frederick lost and had to vacate the Prague and retreat from Bohemia. The 
+Great Famine, which lasted from 1770 until 1771, killed about one tenth of the Czech population, or 250,000 
+inhabitants, and radicalized countrysides leading to peasant uprisings.[PARAGRAPH:1]After the fall of 
+the Holy Roman Empire, Bohemia became part of the Austrian Empire and later of Austria-Hungary. Serfdom 
+was not completely abolished until 1848. After the Revolutions of 1848, Emperor Franz Josef I of Austria 
+instituted an absolute monarchy in an effort to balance competing ethnic interests in the empire.</Italian>
+		<Spanish>[TAB]The Duchy of Bohemia emerged in the late 9th century, when it was unified by the Premyslid 
+dynasty. In 10th century Boleslaus I, Duke of Bohemia conquered Moravia, Silesia and expanded farther 
+to the east. The Kingdom of Bohemia was, as the only kingdom in the Holy Roman Empire, a significant 
+regional power during the Middle Ages. It was part of the Empire from 1002 till 1806, with the exception 
+of the years 1440-1526. In 1212, King Premysl Ottokar I (bearing the title "king" since 1198) extracted 
+the Golden Bull of Sicily (a formal edict) from the emperor, confirming Ottokar and his descendants' 
+royal status; the Duchy of Bohemia was raised to a Kingdom. The bull declared that the Czech king would 
+be exempt from all future obligations to the Holy Roman Empire except for participation in imperial councils. 
+German immigrants settled in the Bohemian periphery in 13th century. Germans populated towns and mining 
+districts and, in some cases, formed German colonies in the interior of Bohemia. In 1235, the Mongols 
+launched an invasion of Europe. After the Battle of Legnica, the Mongols carried their raids into Moravia, 
+but were beaten by the Czech royal army in the battle of Olomouc, where Genghis Khan's grandson Baidar 
+was killed. The Mongols subsequently invaded and defeated Hungary.[PARAGRAPH:1]King Premysl Ottokar II 
+earned the nickname "Iron and Golden King" because of his military power and wealth. He acquired Austria, 
+Styria, Carinthia and Carniola, thus spreading the Bohemian territory to the Adriatic Sea. He met his 
+death at the Battle on the Marchfeld in 1278 in a war with his rival, King Rudolph I of Germany. Ottokar's 
+son Wenceslaus II acquired the Polish crown in 1300 for himself and the Hungarian crown for his son. 
+He built a great empire stretching from the Danube river to the Baltic Sea. In 1306, the last king of 
+Premyslid line was murdered in mysterious circumstances in Olomouc while he was resting. After a series 
+of dynastic wars, the House of Luxembourg gained the Bohemian throne.[PARAGRAPH:1]The 14th century, in 
+particular, the reign of the Czech king Charles IV (1316-1378), who also became the King of Italy, King 
+of the Romans and Holy Roman Emperor, is considered the Golden Age of Czech history. Of particular significance 
+was the founding of Charles University in Prague in 1348, Charles Bridge, Charles Square. Much of Prague 
+Castle and the cathedral of Saint Vitus in Gothic style were completed during his reign. He unified Brandenburg 
+(until 1415), Lusatia (until 1635), and Silesia (until 1742) under the Czech crown. The Black Death, 
+which had raged in Europe from 1347 to 1352, decimated the Kingdom of Bohemia in 1380 killing about 10% 
+of the population.[PARAGRAPH:1]In the 15th century, the religious and social reformer Jan Hus formed 
+a movement later named after him. Although Hus was named a heretic and burnt in Constance in 1415, his 
+followers seceded from the Catholic Church and in the Hussite Wars (1419-1434) defeated five crusades 
+organized against them by the Holy Roman Emperor Sigismund. Petr Chelcický continued with the Czech Hussite 
+Reformation movement. During the next two centuries, 90% of the inhabitants became adherents of the Hussite 
+Christian movement.[PARAGRAPH:1]After 1526 Bohemia came increasingly under Habsburg control as the Habsburgs 
+became first the elected and then the hereditary rulers of Bohemia. The Defenestration of Prague and 
+subsequent revolt against the Habsburgs in 1618 marked the start of the Thirty Years' War, which quickly 
+spread throughout Central Europe. In 1620, the rebellion in Bohemia was crushed at the Battle of White 
+Mountain, and the ties between Bohemia and the Habsburgs' hereditary lands in Austria were strengthened. 
+The war had a devastating effect on the local population; the people were given the choice either to 
+convert to Catholicism or leave the country.[PARAGRAPH:1]The following period, from 1620 to the late 
+18th century, had colloquially often been called the "Dark Age". The population of the Czech lands declined 
+by a third through war, disease, famine and the expulsion of Protestant Czechs. The Habsburgs prohibited 
+all other religions than Catholicism, which was expressed by baroque architecture. The flowering of baroque 
+culture shows the ambiquity of this historical period. Ottoman Turks and Tatars invaded Moravia in 1663. 
+In 1679-1680 the Czech lands faced a devastating plague and an uprising of serfs.[PARAGRAPH:1]The reigns 
+of Maria Theresa of Austria and her son Joseph II, Holy Roman Emperor and co-regent from 1765, were characterized 
+by enlightened absolutism. In 1742, most of Silesia (except the southernmost area), at that time the 
+possession of the Bohemian crown, was seized by King Frederick II of Prussia in the Silesian Wars. In 
+1757 Prusians invaded the Bohemia and after the Battle of Prague (1757) occupied the city. Destroyed 
+were more than one quarter of Prague and heavy damage suffered also the St. Vitus Cathedral. However, 
+soon in the Battle of Kolín Frederick lost and had to vacate the Prague and retreat from Bohemia. The 
+Great Famine, which lasted from 1770 until 1771, killed about one tenth of the Czech population, or 250,000 
+inhabitants, and radicalized countrysides leading to peasant uprisings.[PARAGRAPH:1]After the fall of 
+the Holy Roman Empire, Bohemia became part of the Austrian Empire and later of Austria-Hungary. Serfdom 
+was not completely abolished until 1848. After the Revolutions of 1848, Emperor Franz Josef I of Austria 
+instituted an absolute monarchy in an effort to balance competing ethnic interests in the empire.</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_LEADER_WENCESLAUS</Tag>
+		<English>Wenceslaus</English>
+		<French>
+			<Text>Wenceslaus</Text>
+			<Gender>Male</Gender>
+			<Plural>0</Plural>
+		</French>
+		<German>
+			<Text>Wenceslaus</Text>
+			<Gender>Male</Gender>
+			<Plural>0</Plural>
+		</German>
+		<Italian>
+			<Text>Wenceslaus</Text>
+			<Gender>Male</Gender>
+			<Plural>0</Plural>
+		</Italian>
+		<Spanish>
+			<Text>Wenceslaus</Text>
+			<Gender>Male</Gender>
+			<Plural>0</Plural>
+		</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_LEADER_WENCESLAUS_PEDIA</Tag>
+		<English>[H1]Wenceslaus I[\H1][NEWLINE][BOLD]Duke of Bohemia and Roman Catholic Saint[\BOLD][NEWLINE][BOLD]Lived: 
+[\BOLD] c. 907 - 935[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Wenceslaus was son of 
+Vratislaus I, Duke of Bohemia from the Premyslid dynasty. His father was raised in a Christian milieu 
+through his own father, Borivoj I of Bohemia, who was purportedly converted by Saints Cyril and Methodius. 
+His mother Drahomíra was the daughter of a pagan tribal chief of Havolans and was baptized at the time 
+of her marriage.[PARAGRAPH:1]In 921, when Wenceslaus was thirteen, his father died and he was brought 
+up by his grandmother, Saint Ludmila, who raised him as a Christian. A dispute between the fervently 
+Christian regent and her daughter-in-law drove Ludmila to seek sanctuary at Tetín Castle near Beroun. 
+Drahomíra, who was trying to garner support from the nobility, was furious about losing influence on 
+her son and arranged to have Ludmila strangled at Tetín on September 15, 921. Wenceslaus is usually described 
+as exceptionally pious and humble, and a very educated and intelligent young man for his time.[PARAGRAPH:1]According 
+to some legends, having regained control of her son, Drahomíra set out to convert him to the old pagan 
+religion. According to other legends, she was a Christian herself; however, very little is known about 
+her rule.[PARAGRAPH:1]After the fall of Great Moravia, the rulers of the Bohemian duchy had to deal both 
+with continuous raids by the Magyars and the forces of the Saxon duke and East Frankish king Henry the 
+Fowler, who had started several eastern campaigns into the adjacent lands of the Polabian Slavs, homeland 
+of Wenceslaus's mother. To withstand Saxon overlordship Wenceslaus's father Vratislaus had forged an 
+alliance with the Bavarian duke Arnulf the Bad, then a fierce opponent of King Henry; however, it became 
+worthless when Arnulf and Henry reconciled at Regensburg in 921.[PARAGRAPH:1]In 924 or 925 Wenceslaus 
+assumed government for himself and had Drahomíra exiled.[citation needed] After gaining the throne at 
+the age of eighteen, he defeated a rebellious duke of Kourim named Radslav.[citation needed] He also 
+founded a rotunda consecrated to St Vitus at Prague Castle in Prague, which exists as present-day St 
+Vitus Cathedral.[PARAGRAPH:1]Early in 929 the joint forces of Duke Arnulf of Bavaria and King Henry I 
+the Fowler reached Prague in a sudden attack, which forced Wenceslaus to resume the payment of a tribute 
+which had been first imposed by the East Frankish king Arnulf of Carinthia in 895. Henry had been forced 
+to pay a huge tribute to the Magyars in 926 and he therefore needed the Bohemian tribute which Wenceslaus 
+probably refused to pay any longer after the reconciliation between Arnulf and Henry. One of the possible 
+reasons for Henry's attack was also the formation of the anti-Saxon alliance between Bohemia, the Polabian 
+Slavs and the Magyars.[PARAGRAPH:1]In September 935 (in older sources 929) a group of nobles-allied with 
+Wenceslaus' younger brother Boleslav-plotted to kill the Duke. After Boleslav invited Wenceslaus to the 
+feast of Saints Cosmas and Damian in Stará Boleslav, three of Boleslav's companions - Tira, Cesta and 
+Hnevsa - murdered Wenceslaus on his way to church after a quarrel between him and his brother. Boleslav 
+thus succeeded him as the Duke of Bohemia.[PARAGRAPH:1]Wenceslas was considered a martyr and a saint 
+immediately after his death, when a cult of Wenceslas grew up in Bohemia and in England. Within a few 
+decades of Wenceslas's death four biographies of him were in circulation. These hagiographies had a powerful 
+influence on the High Middle Ages conceptualization of the rex justus, or "righteous king"-that is, a 
+monarch whose power stems mainly from his great piety, as well as from his princely vigor.[PARAGRAPH:1]Wenceslaus 
+is the subject of the popular Saint Stephen's Day Carol, "Good King Wenceslas". It was published by John 
+Mason Neale in 1853, and may be a translation of a poem by Czech poet Václav Alois Svoboda.</English>
+		<French>[H1]Wenceslaus I[\H1][NEWLINE][BOLD]Duke of Bohemia and Roman Catholic Saint[\BOLD][NEWLINE][BOLD]Lived: 
+[\BOLD] c. 907 - 935[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Wenceslaus was son of 
+Vratislaus I, Duke of Bohemia from the Premyslid dynasty. His father was raised in a Christian milieu 
+through his own father, Borivoj I of Bohemia, who was purportedly converted by Saints Cyril and Methodius. 
+His mother Drahomíra was the daughter of a pagan tribal chief of Havolans and was baptized at the time 
+of her marriage.[PARAGRAPH:1]In 921, when Wenceslaus was thirteen, his father died and he was brought 
+up by his grandmother, Saint Ludmila, who raised him as a Christian. A dispute between the fervently 
+Christian regent and her daughter-in-law drove Ludmila to seek sanctuary at Tetín Castle near Beroun. 
+Drahomíra, who was trying to garner support from the nobility, was furious about losing influence on 
+her son and arranged to have Ludmila strangled at Tetín on September 15, 921. Wenceslaus is usually described 
+as exceptionally pious and humble, and a very educated and intelligent young man for his time.[PARAGRAPH:1]According 
+to some legends, having regained control of her son, Drahomíra set out to convert him to the old pagan 
+religion. According to other legends, she was a Christian herself; however, very little is known about 
+her rule.[PARAGRAPH:1]After the fall of Great Moravia, the rulers of the Bohemian duchy had to deal both 
+with continuous raids by the Magyars and the forces of the Saxon duke and East Frankish king Henry the 
+Fowler, who had started several eastern campaigns into the adjacent lands of the Polabian Slavs, homeland 
+of Wenceslaus's mother. To withstand Saxon overlordship Wenceslaus's father Vratislaus had forged an 
+alliance with the Bavarian duke Arnulf the Bad, then a fierce opponent of King Henry; however, it became 
+worthless when Arnulf and Henry reconciled at Regensburg in 921.[PARAGRAPH:1]In 924 or 925 Wenceslaus 
+assumed government for himself and had Drahomíra exiled.[citation needed] After gaining the throne at 
+the age of eighteen, he defeated a rebellious duke of Kourim named Radslav.[citation needed] He also 
+founded a rotunda consecrated to St Vitus at Prague Castle in Prague, which exists as present-day St 
+Vitus Cathedral.[PARAGRAPH:1]Early in 929 the joint forces of Duke Arnulf of Bavaria and King Henry I 
+the Fowler reached Prague in a sudden attack, which forced Wenceslaus to resume the payment of a tribute 
+which had been first imposed by the East Frankish king Arnulf of Carinthia in 895. Henry had been forced 
+to pay a huge tribute to the Magyars in 926 and he therefore needed the Bohemian tribute which Wenceslaus 
+probably refused to pay any longer after the reconciliation between Arnulf and Henry. One of the possible 
+reasons for Henry's attack was also the formation of the anti-Saxon alliance between Bohemia, the Polabian 
+Slavs and the Magyars.[PARAGRAPH:1]In September 935 (in older sources 929) a group of nobles-allied with 
+Wenceslaus' younger brother Boleslav-plotted to kill the Duke. After Boleslav invited Wenceslaus to the 
+feast of Saints Cosmas and Damian in Stará Boleslav, three of Boleslav's companions - Tira, Cesta and 
+Hnevsa - murdered Wenceslaus on his way to church after a quarrel between him and his brother. Boleslav 
+thus succeeded him as the Duke of Bohemia.[PARAGRAPH:1]Wenceslas was considered a martyr and a saint 
+immediately after his death, when a cult of Wenceslas grew up in Bohemia and in England. Within a few 
+decades of Wenceslas's death four biographies of him were in circulation. These hagiographies had a powerful 
+influence on the High Middle Ages conceptualization of the rex justus, or "righteous king"-that is, a 
+monarch whose power stems mainly from his great piety, as well as from his princely vigor.[PARAGRAPH:1]Wenceslaus 
+is the subject of the popular Saint Stephen's Day Carol, "Good King Wenceslas". It was published by John 
+Mason Neale in 1853, and may be a translation of a poem by Czech poet Václav Alois Svoboda.</French>
+		<German>[H1]Wenceslaus I[\H1][NEWLINE][BOLD]Duke of Bohemia and Roman Catholic Saint[\BOLD][NEWLINE][BOLD]Lived: 
+[\BOLD] c. 907 - 935[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Wenceslaus was son of 
+Vratislaus I, Duke of Bohemia from the Premyslid dynasty. His father was raised in a Christian milieu 
+through his own father, Borivoj I of Bohemia, who was purportedly converted by Saints Cyril and Methodius. 
+His mother Drahomíra was the daughter of a pagan tribal chief of Havolans and was baptized at the time 
+of her marriage.[PARAGRAPH:1]In 921, when Wenceslaus was thirteen, his father died and he was brought 
+up by his grandmother, Saint Ludmila, who raised him as a Christian. A dispute between the fervently 
+Christian regent and her daughter-in-law drove Ludmila to seek sanctuary at Tetín Castle near Beroun. 
+Drahomíra, who was trying to garner support from the nobility, was furious about losing influence on 
+her son and arranged to have Ludmila strangled at Tetín on September 15, 921. Wenceslaus is usually described 
+as exceptionally pious and humble, and a very educated and intelligent young man for his time.[PARAGRAPH:1]According 
+to some legends, having regained control of her son, Drahomíra set out to convert him to the old pagan 
+religion. According to other legends, she was a Christian herself; however, very little is known about 
+her rule.[PARAGRAPH:1]After the fall of Great Moravia, the rulers of the Bohemian duchy had to deal both 
+with continuous raids by the Magyars and the forces of the Saxon duke and East Frankish king Henry the 
+Fowler, who had started several eastern campaigns into the adjacent lands of the Polabian Slavs, homeland 
+of Wenceslaus's mother. To withstand Saxon overlordship Wenceslaus's father Vratislaus had forged an 
+alliance with the Bavarian duke Arnulf the Bad, then a fierce opponent of King Henry; however, it became 
+worthless when Arnulf and Henry reconciled at Regensburg in 921.[PARAGRAPH:1]In 924 or 925 Wenceslaus 
+assumed government for himself and had Drahomíra exiled.[citation needed] After gaining the throne at 
+the age of eighteen, he defeated a rebellious duke of Kourim named Radslav.[citation needed] He also 
+founded a rotunda consecrated to St Vitus at Prague Castle in Prague, which exists as present-day St 
+Vitus Cathedral.[PARAGRAPH:1]Early in 929 the joint forces of Duke Arnulf of Bavaria and King Henry I 
+the Fowler reached Prague in a sudden attack, which forced Wenceslaus to resume the payment of a tribute 
+which had been first imposed by the East Frankish king Arnulf of Carinthia in 895. Henry had been forced 
+to pay a huge tribute to the Magyars in 926 and he therefore needed the Bohemian tribute which Wenceslaus 
+probably refused to pay any longer after the reconciliation between Arnulf and Henry. One of the possible 
+reasons for Henry's attack was also the formation of the anti-Saxon alliance between Bohemia, the Polabian 
+Slavs and the Magyars.[PARAGRAPH:1]In September 935 (in older sources 929) a group of nobles-allied with 
+Wenceslaus' younger brother Boleslav-plotted to kill the Duke. After Boleslav invited Wenceslaus to the 
+feast of Saints Cosmas and Damian in Stará Boleslav, three of Boleslav's companions - Tira, Cesta and 
+Hnevsa - murdered Wenceslaus on his way to church after a quarrel between him and his brother. Boleslav 
+thus succeeded him as the Duke of Bohemia.[PARAGRAPH:1]Wenceslas was considered a martyr and a saint 
+immediately after his death, when a cult of Wenceslas grew up in Bohemia and in England. Within a few 
+decades of Wenceslas's death four biographies of him were in circulation. These hagiographies had a powerful 
+influence on the High Middle Ages conceptualization of the rex justus, or "righteous king"-that is, a 
+monarch whose power stems mainly from his great piety, as well as from his princely vigor.[PARAGRAPH:1]Wenceslaus 
+is the subject of the popular Saint Stephen's Day Carol, "Good King Wenceslas". It was published by John 
+Mason Neale in 1853, and may be a translation of a poem by Czech poet Václav Alois Svoboda.</German>
+		<Italian>[H1]Wenceslaus I[\H1][NEWLINE][BOLD]Duke of Bohemia and Roman Catholic Saint[\BOLD][NEWLINE][BOLD]Lived: 
+[\BOLD] c. 907 - 935[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Wenceslaus was son of 
+Vratislaus I, Duke of Bohemia from the Premyslid dynasty. His father was raised in a Christian milieu 
+through his own father, Borivoj I of Bohemia, who was purportedly converted by Saints Cyril and Methodius. 
+His mother Drahomíra was the daughter of a pagan tribal chief of Havolans and was baptized at the time 
+of her marriage.[PARAGRAPH:1]In 921, when Wenceslaus was thirteen, his father died and he was brought 
+up by his grandmother, Saint Ludmila, who raised him as a Christian. A dispute between the fervently 
+Christian regent and her daughter-in-law drove Ludmila to seek sanctuary at Tetín Castle near Beroun. 
+Drahomíra, who was trying to garner support from the nobility, was furious about losing influence on 
+her son and arranged to have Ludmila strangled at Tetín on September 15, 921. Wenceslaus is usually described 
+as exceptionally pious and humble, and a very educated and intelligent young man for his time.[PARAGRAPH:1]According 
+to some legends, having regained control of her son, Drahomíra set out to convert him to the old pagan 
+religion. According to other legends, she was a Christian herself; however, very little is known about 
+her rule.[PARAGRAPH:1]After the fall of Great Moravia, the rulers of the Bohemian duchy had to deal both 
+with continuous raids by the Magyars and the forces of the Saxon duke and East Frankish king Henry the 
+Fowler, who had started several eastern campaigns into the adjacent lands of the Polabian Slavs, homeland 
+of Wenceslaus's mother. To withstand Saxon overlordship Wenceslaus's father Vratislaus had forged an 
+alliance with the Bavarian duke Arnulf the Bad, then a fierce opponent of King Henry; however, it became 
+worthless when Arnulf and Henry reconciled at Regensburg in 921.[PARAGRAPH:1]In 924 or 925 Wenceslaus 
+assumed government for himself and had Drahomíra exiled.[citation needed] After gaining the throne at 
+the age of eighteen, he defeated a rebellious duke of Kourim named Radslav.[citation needed] He also 
+founded a rotunda consecrated to St Vitus at Prague Castle in Prague, which exists as present-day St 
+Vitus Cathedral.[PARAGRAPH:1]Early in 929 the joint forces of Duke Arnulf of Bavaria and King Henry I 
+the Fowler reached Prague in a sudden attack, which forced Wenceslaus to resume the payment of a tribute 
+which had been first imposed by the East Frankish king Arnulf of Carinthia in 895. Henry had been forced 
+to pay a huge tribute to the Magyars in 926 and he therefore needed the Bohemian tribute which Wenceslaus 
+probably refused to pay any longer after the reconciliation between Arnulf and Henry. One of the possible 
+reasons for Henry's attack was also the formation of the anti-Saxon alliance between Bohemia, the Polabian 
+Slavs and the Magyars.[PARAGRAPH:1]In September 935 (in older sources 929) a group of nobles-allied with 
+Wenceslaus' younger brother Boleslav-plotted to kill the Duke. After Boleslav invited Wenceslaus to the 
+feast of Saints Cosmas and Damian in Stará Boleslav, three of Boleslav's companions - Tira, Cesta and 
+Hnevsa - murdered Wenceslaus on his way to church after a quarrel between him and his brother. Boleslav 
+thus succeeded him as the Duke of Bohemia.[PARAGRAPH:1]Wenceslas was considered a martyr and a saint 
+immediately after his death, when a cult of Wenceslas grew up in Bohemia and in England. Within a few 
+decades of Wenceslas's death four biographies of him were in circulation. These hagiographies had a powerful 
+influence on the High Middle Ages conceptualization of the rex justus, or "righteous king"-that is, a 
+monarch whose power stems mainly from his great piety, as well as from his princely vigor.[PARAGRAPH:1]Wenceslaus 
+is the subject of the popular Saint Stephen's Day Carol, "Good King Wenceslas". It was published by John 
+Mason Neale in 1853, and may be a translation of a poem by Czech poet Václav Alois Svoboda.</Italian>
+		<Spanish>[H1]Wenceslaus I[\H1][NEWLINE][BOLD]Duke of Bohemia and Roman Catholic Saint[\BOLD][NEWLINE][BOLD]Lived: 
+[\BOLD] c. 907 - 935[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Wenceslaus was son of 
+Vratislaus I, Duke of Bohemia from the Premyslid dynasty. His father was raised in a Christian milieu 
+through his own father, Borivoj I of Bohemia, who was purportedly converted by Saints Cyril and Methodius. 
+His mother Drahomíra was the daughter of a pagan tribal chief of Havolans and was baptized at the time 
+of her marriage.[PARAGRAPH:1]In 921, when Wenceslaus was thirteen, his father died and he was brought 
+up by his grandmother, Saint Ludmila, who raised him as a Christian. A dispute between the fervently 
+Christian regent and her daughter-in-law drove Ludmila to seek sanctuary at Tetín Castle near Beroun. 
+Drahomíra, who was trying to garner support from the nobility, was furious about losing influence on 
+her son and arranged to have Ludmila strangled at Tetín on September 15, 921. Wenceslaus is usually described 
+as exceptionally pious and humble, and a very educated and intelligent young man for his time.[PARAGRAPH:1]According 
+to some legends, having regained control of her son, Drahomíra set out to convert him to the old pagan 
+religion. According to other legends, she was a Christian herself; however, very little is known about 
+her rule.[PARAGRAPH:1]After the fall of Great Moravia, the rulers of the Bohemian duchy had to deal both 
+with continuous raids by the Magyars and the forces of the Saxon duke and East Frankish king Henry the 
+Fowler, who had started several eastern campaigns into the adjacent lands of the Polabian Slavs, homeland 
+of Wenceslaus's mother. To withstand Saxon overlordship Wenceslaus's father Vratislaus had forged an 
+alliance with the Bavarian duke Arnulf the Bad, then a fierce opponent of King Henry; however, it became 
+worthless when Arnulf and Henry reconciled at Regensburg in 921.[PARAGRAPH:1]In 924 or 925 Wenceslaus 
+assumed government for himself and had Drahomíra exiled.[citation needed] After gaining the throne at 
+the age of eighteen, he defeated a rebellious duke of Kourim named Radslav.[citation needed] He also 
+founded a rotunda consecrated to St Vitus at Prague Castle in Prague, which exists as present-day St 
+Vitus Cathedral.[PARAGRAPH:1]Early in 929 the joint forces of Duke Arnulf of Bavaria and King Henry I 
+the Fowler reached Prague in a sudden attack, which forced Wenceslaus to resume the payment of a tribute 
+which had been first imposed by the East Frankish king Arnulf of Carinthia in 895. Henry had been forced 
+to pay a huge tribute to the Magyars in 926 and he therefore needed the Bohemian tribute which Wenceslaus 
+probably refused to pay any longer after the reconciliation between Arnulf and Henry. One of the possible 
+reasons for Henry's attack was also the formation of the anti-Saxon alliance between Bohemia, the Polabian 
+Slavs and the Magyars.[PARAGRAPH:1]In September 935 (in older sources 929) a group of nobles-allied with 
+Wenceslaus' younger brother Boleslav-plotted to kill the Duke. After Boleslav invited Wenceslaus to the 
+feast of Saints Cosmas and Damian in Stará Boleslav, three of Boleslav's companions - Tira, Cesta and 
+Hnevsa - murdered Wenceslaus on his way to church after a quarrel between him and his brother. Boleslav 
+thus succeeded him as the Duke of Bohemia.[PARAGRAPH:1]Wenceslas was considered a martyr and a saint 
+immediately after his death, when a cult of Wenceslas grew up in Bohemia and in England. Within a few 
+decades of Wenceslas's death four biographies of him were in circulation. These hagiographies had a powerful 
+influence on the High Middle Ages conceptualization of the rex justus, or "righteous king"-that is, a 
+monarch whose power stems mainly from his great piety, as well as from his princely vigor.[PARAGRAPH:1]Wenceslaus 
+is the subject of the popular Saint Stephen's Day Carol, "Good King Wenceslas". It was published by John 
+Mason Neale in 1853, and may be a translation of a poem by Czech poet Václav Alois Svoboda.</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>AI_DIPLO_FIRST_CONTACT_LEADER_WENCESLAUS_1</Tag>
+		<English>Fear not, stranger, for I am Duke [OUR_NAME], and I shall see that no stranger freeze in the cold [OUR_CIV_ADJ] winters. Come, page, bring me flesh, and bring me wine, bring me pine logs hither, let us dine together in my palace.</English>
+		<French>Fear not, stranger, for I am Duke [OUR_NAME], and I shall see that no stranger freeze in the cold [OUR_CIV_ADJ] winters. Come, page, bring me flesh, and bring me wine, bring me pine logs hither, let us dine together in my palace.</French>
+		<German>Fear not, stranger, for I am Duke [OUR_NAME], and I shall see that no stranger freeze in the cold [OUR_CIV_ADJ] winters. Come, page, bring me flesh, and bring me wine, bring me pine logs hither, let us dine together in my palace.</German>
+		<Italian>Fear not, stranger, for I am Duke [OUR_NAME], and I shall see that no stranger freeze in the cold [OUR_CIV_ADJ] winters. Come, page, bring me flesh, and bring me wine, bring me pine logs hither, let us dine together in my palace.</Italian>
+		<Spanish>Fear not, stranger, for I am Duke [OUR_NAME], and I shall see that no stranger freeze in the cold [OUR_CIV_ADJ] winters. Come, page, bring me flesh, and bring me wine, bring me pine logs hither, let us dine together in my palace.</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_LEADER_MASARYK</Tag>
+		<English>Masaryk</English>
+		<French>
+			<Text>Masaryk</Text>
+			<Gender>Male</Gender>
+			<Plural>0</Plural>
+		</French>
+		<German>
+			<Text>Masaryk</Text>
+			<Gender>Male</Gender>
+			<Plural>0</Plural>
+		</German>
+		<Italian>
+			<Text>Masaryk</Text>
+			<Gender>Male</Gender>
+			<Plural>0</Plural>
+		</Italian>
+		<Spanish>
+			<Text>Masaryk</Text>
+			<Gender>Male</Gender>
+			<Plural>0</Plural>
+		</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_LEADER_MASARYK_PEDIA</Tag>
+		<English>[H1]Tomás Garrigue Masaryk[\H1][NEWLINE][BOLD]was a Czechoslovak politician, sociologist and 
+philosopher[\BOLD][NEWLINE][BOLD]Lived: [\BOLD] 14 November 1918 - 14 December 1935[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Masaryk 
+was born to a poor working-class family in the predominantly Catholic city of Hodonín, Moravia (in the 
+region of Moravian Slovakia, today in the Czech Republic). He grew up in the village of Cejkovice, in 
+South Moravia, later moving to Brno to study. His father Jozef Masaryk (Masárik), an illiterate carter 
+(later steward), was a Slovak from the Hungarian part of Austria-Hungary (after 1918 became the eastern 
+province of Slovakia in Czechoslovakia), his mother Teresie Masaryková (née Kropácková) was a Moravian 
+of Slavic origin but with German education. They married on 15 August 1849. "After grammar school in 
+Brno and Vienna," from 1872-1876 Masaryk attended the University of Vienna, where he was a student of 
+Franz Brentano. He received his Ph.D. at the University of Vienna in 1876, and completed his habilitation 
+thesis at the same university in 1879. The thesis was entitled, Der Selbstmord als sociale Massenerscheinung 
+der modernen Civilisation ("Suicide as a Social Mass Phenomenon of Modern Civilzation"). Between 1876 
+and 1879, he studied in Leipzig (with Wilhelm Wundt). In 1882, he was appointed Professor of Philosophy 
+in the Czech part of the University of Prague. The following year he founded Athenaeum, a magazine devoted 
+to Czech culture and science. Athenaeum issued in October 15, 1883. He challenged the validity of the 
+epic poems Rukopisy královedvorský a zelenohorský, supposedly dating from the early Middle Ages, and 
+providing a false nationalistic basis of Czech chauvinism to which he was continuously opposed. Further 
+enraging Czech sentiment, he fought against the old superstition of Jewish blood libel during the Hilsner 
+Trial of 1899. With the fall of the Austro-Hungarian Empire in 1918, the Allies recognized Masaryk as 
+head of the Provisional Czechoslovak government (on October 14-th), and on November 14, 1918, he was 
+elected President of the Czechoslovak republic by the National Assembly in Prague (Masaryk was last two 
+days in New York in this time). He came back to the Prague Castle in December 21, 1918. Masaryk was re-elected 
+as president three times: in May 1920, 1927, and 1934. A provision in the 1920 constitution exempted 
+him from the two-term limit. He visited England, Egypt and Israel (and other countries as well) in 1923 
+and 1927. After the rise of Hitler, he was one of the first political figures in Europe to voice concern. 
+He resigned from office on December 14, 1935 on the grounds of old age and poor health, and Edvard Benes 
+succeeded him.</English>
+		<French>[H1]Tomás Garrigue Masaryk[\H1][NEWLINE][BOLD]was a Czechoslovak politician, sociologist and 
+philosopher[\BOLD][NEWLINE][BOLD]Lived: [\BOLD] 14 November 1918 - 14 December 1935[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Masaryk 
+was born to a poor working-class family in the predominantly Catholic city of Hodonín, Moravia (in the 
+region of Moravian Slovakia, today in the Czech Republic). He grew up in the village of Cejkovice, in 
+South Moravia, later moving to Brno to study. His father Jozef Masaryk (Masárik), an illiterate carter 
+(later steward), was a Slovak from the Hungarian part of Austria-Hungary (after 1918 became the eastern 
+province of Slovakia in Czechoslovakia), his mother Teresie Masaryková (née Kropácková) was a Moravian 
+of Slavic origin but with German education. They married on 15 August 1849. "After grammar school in 
+Brno and Vienna," from 1872-1876 Masaryk attended the University of Vienna, where he was a student of 
+Franz Brentano. He received his Ph.D. at the University of Vienna in 1876, and completed his habilitation 
+thesis at the same university in 1879. The thesis was entitled, Der Selbstmord als sociale Massenerscheinung 
+der modernen Civilisation ("Suicide as a Social Mass Phenomenon of Modern Civilzation"). Between 1876 
+and 1879, he studied in Leipzig (with Wilhelm Wundt). In 1882, he was appointed Professor of Philosophy 
+in the Czech part of the University of Prague. The following year he founded Athenaeum, a magazine devoted 
+to Czech culture and science. Athenaeum issued in October 15, 1883. He challenged the validity of the 
+epic poems Rukopisy královedvorský a zelenohorský, supposedly dating from the early Middle Ages, and 
+providing a false nationalistic basis of Czech chauvinism to which he was continuously opposed. Further 
+enraging Czech sentiment, he fought against the old superstition of Jewish blood libel during the Hilsner 
+Trial of 1899. With the fall of the Austro-Hungarian Empire in 1918, the Allies recognized Masaryk as 
+head of the Provisional Czechoslovak government (on October 14-th), and on November 14, 1918, he was 
+elected President of the Czechoslovak republic by the National Assembly in Prague (Masaryk was last two 
+days in New York in this time). He came back to the Prague Castle in December 21, 1918. Masaryk was re-elected 
+as president three times: in May 1920, 1927, and 1934. A provision in the 1920 constitution exempted 
+him from the two-term limit. He visited England, Egypt and Israel (and other countries as well) in 1923 
+and 1927. After the rise of Hitler, he was one of the first political figures in Europe to voice concern. 
+He resigned from office on December 14, 1935 on the grounds of old age and poor health, and Edvard Benes 
+succeeded him.</French>
+		<German>[H1]Tomás Garrigue Masaryk[\H1][NEWLINE][BOLD]was a Czechoslovak politician, sociologist and 
+philosopher[\BOLD][NEWLINE][BOLD]Lived: [\BOLD] 14 November 1918 - 14 December 1935[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Masaryk 
+was born to a poor working-class family in the predominantly Catholic city of Hodonín, Moravia (in the 
+region of Moravian Slovakia, today in the Czech Republic). He grew up in the village of Cejkovice, in 
+South Moravia, later moving to Brno to study. His father Jozef Masaryk (Masárik), an illiterate carter 
+(later steward), was a Slovak from the Hungarian part of Austria-Hungary (after 1918 became the eastern 
+province of Slovakia in Czechoslovakia), his mother Teresie Masaryková (née Kropácková) was a Moravian 
+of Slavic origin but with German education. They married on 15 August 1849. "After grammar school in 
+Brno and Vienna," from 1872-1876 Masaryk attended the University of Vienna, where he was a student of 
+Franz Brentano. He received his Ph.D. at the University of Vienna in 1876, and completed his habilitation 
+thesis at the same university in 1879. The thesis was entitled, Der Selbstmord als sociale Massenerscheinung 
+der modernen Civilisation ("Suicide as a Social Mass Phenomenon of Modern Civilzation"). Between 1876 
+and 1879, he studied in Leipzig (with Wilhelm Wundt). In 1882, he was appointed Professor of Philosophy 
+in the Czech part of the University of Prague. The following year he founded Athenaeum, a magazine devoted 
+to Czech culture and science. Athenaeum issued in October 15, 1883. He challenged the validity of the 
+epic poems Rukopisy královedvorský a zelenohorský, supposedly dating from the early Middle Ages, and 
+providing a false nationalistic basis of Czech chauvinism to which he was continuously opposed. Further 
+enraging Czech sentiment, he fought against the old superstition of Jewish blood libel during the Hilsner 
+Trial of 1899. With the fall of the Austro-Hungarian Empire in 1918, the Allies recognized Masaryk as 
+head of the Provisional Czechoslovak government (on October 14-th), and on November 14, 1918, he was 
+elected President of the Czechoslovak republic by the National Assembly in Prague (Masaryk was last two 
+days in New York in this time). He came back to the Prague Castle in December 21, 1918. Masaryk was re-elected 
+as president three times: in May 1920, 1927, and 1934. A provision in the 1920 constitution exempted 
+him from the two-term limit. He visited England, Egypt and Israel (and other countries as well) in 1923 
+and 1927. After the rise of Hitler, he was one of the first political figures in Europe to voice concern. 
+He resigned from office on December 14, 1935 on the grounds of old age and poor health, and Edvard Benes 
+succeeded him.</German>
+		<Italian>[H1]Tomás Garrigue Masaryk[\H1][NEWLINE][BOLD]was a Czechoslovak politician, sociologist and 
+philosopher[\BOLD][NEWLINE][BOLD]Lived: [\BOLD] 14 November 1918 - 14 December 1935[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Masaryk 
+was born to a poor working-class family in the predominantly Catholic city of Hodonín, Moravia (in the 
+region of Moravian Slovakia, today in the Czech Republic). He grew up in the village of Cejkovice, in 
+South Moravia, later moving to Brno to study. His father Jozef Masaryk (Masárik), an illiterate carter 
+(later steward), was a Slovak from the Hungarian part of Austria-Hungary (after 1918 became the eastern 
+province of Slovakia in Czechoslovakia), his mother Teresie Masaryková (née Kropácková) was a Moravian 
+of Slavic origin but with German education. They married on 15 August 1849. "After grammar school in 
+Brno and Vienna," from 1872-1876 Masaryk attended the University of Vienna, where he was a student of 
+Franz Brentano. He received his Ph.D. at the University of Vienna in 1876, and completed his habilitation 
+thesis at the same university in 1879. The thesis was entitled, Der Selbstmord als sociale Massenerscheinung 
+der modernen Civilisation ("Suicide as a Social Mass Phenomenon of Modern Civilzation"). Between 1876 
+and 1879, he studied in Leipzig (with Wilhelm Wundt). In 1882, he was appointed Professor of Philosophy 
+in the Czech part of the University of Prague. The following year he founded Athenaeum, a magazine devoted 
+to Czech culture and science. Athenaeum issued in October 15, 1883. He challenged the validity of the 
+epic poems Rukopisy královedvorský a zelenohorský, supposedly dating from the early Middle Ages, and 
+providing a false nationalistic basis of Czech chauvinism to which he was continuously opposed. Further 
+enraging Czech sentiment, he fought against the old superstition of Jewish blood libel during the Hilsner 
+Trial of 1899. With the fall of the Austro-Hungarian Empire in 1918, the Allies recognized Masaryk as 
+head of the Provisional Czechoslovak government (on October 14-th), and on November 14, 1918, he was 
+elected President of the Czechoslovak republic by the National Assembly in Prague (Masaryk was last two 
+days in New York in this time). He came back to the Prague Castle in December 21, 1918. Masaryk was re-elected 
+as president three times: in May 1920, 1927, and 1934. A provision in the 1920 constitution exempted 
+him from the two-term limit. He visited England, Egypt and Israel (and other countries as well) in 1923 
+and 1927. After the rise of Hitler, he was one of the first political figures in Europe to voice concern. 
+He resigned from office on December 14, 1935 on the grounds of old age and poor health, and Edvard Benes 
+succeeded him.</Italian>
+		<Spanish>[H1]Tomás Garrigue Masaryk[\H1][NEWLINE][BOLD]was a Czechoslovak politician, sociologist and 
+philosopher[\BOLD][NEWLINE][BOLD]Lived: [\BOLD] 14 November 1918 - 14 December 1935[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Masaryk 
+was born to a poor working-class family in the predominantly Catholic city of Hodonín, Moravia (in the 
+region of Moravian Slovakia, today in the Czech Republic). He grew up in the village of Cejkovice, in 
+South Moravia, later moving to Brno to study. His father Jozef Masaryk (Masárik), an illiterate carter 
+(later steward), was a Slovak from the Hungarian part of Austria-Hungary (after 1918 became the eastern 
+province of Slovakia in Czechoslovakia), his mother Teresie Masaryková (née Kropácková) was a Moravian 
+of Slavic origin but with German education. They married on 15 August 1849. "After grammar school in 
+Brno and Vienna," from 1872-1876 Masaryk attended the University of Vienna, where he was a student of 
+Franz Brentano. He received his Ph.D. at the University of Vienna in 1876, and completed his habilitation 
+thesis at the same university in 1879. The thesis was entitled, Der Selbstmord als sociale Massenerscheinung 
+der modernen Civilisation ("Suicide as a Social Mass Phenomenon of Modern Civilzation"). Between 1876 
+and 1879, he studied in Leipzig (with Wilhelm Wundt). In 1882, he was appointed Professor of Philosophy 
+in the Czech part of the University of Prague. The following year he founded Athenaeum, a magazine devoted 
+to Czech culture and science. Athenaeum issued in October 15, 1883. He challenged the validity of the 
+epic poems Rukopisy královedvorský a zelenohorský, supposedly dating from the early Middle Ages, and 
+providing a false nationalistic basis of Czech chauvinism to which he was continuously opposed. Further 
+enraging Czech sentiment, he fought against the old superstition of Jewish blood libel during the Hilsner 
+Trial of 1899. With the fall of the Austro-Hungarian Empire in 1918, the Allies recognized Masaryk as 
+head of the Provisional Czechoslovak government (on October 14-th), and on November 14, 1918, he was 
+elected President of the Czechoslovak republic by the National Assembly in Prague (Masaryk was last two 
+days in New York in this time). He came back to the Prague Castle in December 21, 1918. Masaryk was re-elected 
+as president three times: in May 1920, 1927, and 1934. A provision in the 1920 constitution exempted 
+him from the two-term limit. He visited England, Egypt and Israel (and other countries as well) in 1923 
+and 1927. After the rise of Hitler, he was one of the first political figures in Europe to voice concern. 
+He resigned from office on December 14, 1935 on the grounds of old age and poor health, and Edvard Benes 
+succeeded him.</Spanish>
+	</TEXT>
+</Civ4GameText>

@@ -77,6 +77,7 @@ public:
 	int getX() const;
 	int getY() const;
 	int getLatitude() const;
+	int getLatitudeRaw() const;
 	int getLongitude() const;
 	CyArea* area() const;
 	CyArea* waterArea() const;

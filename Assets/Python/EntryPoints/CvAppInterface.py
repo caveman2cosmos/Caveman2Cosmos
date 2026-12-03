@@ -58,6 +58,12 @@ def preGameStart():
 def recalculateModifiers():
 	import CvRandomEventInterface
 	CvRandomEventInterface.recalculateModifiers()
+	import NativePromotions
+	NativePromotions.recalculateModifiers()
+
+def enableNativePromotionsFromLegacySave():
+	import NativePromotions
+	NativePromotions.enableFromLegacySave()
 
 def backgroundAutoSave(argsList):
 	import BackgroundAutoSave

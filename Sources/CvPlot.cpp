@@ -4,6 +4,9 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CultureMath.h"
+#include "TerritoryIncursions.h"
+#include "DoctrinePromotions.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
 #include "CvArtFileMgr.h"
@@ -1590,7 +1593,8 @@ void CvPlot::verifyUnitValidPlot()
 		bool bErased = false;
 
 		if (unitX->atPlot(this) && !unitX->isCargo() && !unitX->isCombat()
-		&& (!isValidDomainForLocation(*unitX) || !unitX->canEnterArea(getTeam(), area())))
+		&& (!isValidDomainForLocation(*unitX) || (!unitX->canEnterArea(getTeam(), area())
+			&& !TerritoryIncursions::pendingBorderDecision(unitX->getTeam(), getTeam()))))
 		{
 			bAnyMoved = true;
 			if (!unitX->jumpToNearestValidPlot())
@@ -3801,6 +3805,7 @@ namespace {
 			return 0;
 		}
 		const CvPlot* plotX = unitX->plot();
+		const bool territorialDefense=eAttackingPlayer!=NO_PLAYER && TerritoryIncursions::targetFor(*unitX,GET_PLAYER(eAttackingPlayer).getTeam());
 
 		CvChecksum checksum;
 		if (cacheAccess != ECacheAccess::None)
@@ -3813,6 +3818,7 @@ namespace {
 			checksum.add((int)unitX->getOwner());
 			checksum.add(unitX->getID());
 			checksum.add((int)bTestAtWar);
+			checksum.add((int)territorialDefense);
 			checksum.add((int)bTestPotentialEnemy * 10);
 			checksum.add((int)bTestCanMove * 100);
 			checksum.add((int)eAttackingPlayer);
@@ -3842,6 +3848,7 @@ namespace {
 			&& (
 					!bTestAtWar
 				||	eAttackingPlayer == NO_PLAYER
+				||	territorialDefense
 				||	unitX->isEnemy(GET_PLAYER(eAttackingPlayer).getTeam(), plotX)
 				||	(pAttacker && pAttacker->isEnemy(GET_PLAYER(unitX->getOwner()).getTeam(), plotX, unitX))
 			)
@@ -3849,6 +3856,7 @@ namespace {
 			&& (
 					!bTestPotentialEnemy
 				||	eAttackingPlayer == NO_PLAYER
+				||	territorialDefense
 				||	unitX->isPotentialEnemy(GET_PLAYER(eAttackingPlayer).getTeam(), plotX)
 				||	pAttacker && pAttacker->isPotentialEnemy(GET_PLAYER(unitX->getOwner()).getTeam(), plotX, unitX)
 			)
@@ -3947,6 +3955,24 @@ CvUnit* CvPlot::getFirstDefender(PlayerTypes eOwner, PlayerTypes eAttackingPlaye
 	return NULL;
 }
 
+static bool isTargetCityDefender(const CvUnit& unit, const CvPlot& city, PlayerTypes attacker)
+{
+	const TeamTypes attackerTeam = GET_PLAYER(attacker).getTeam();
+	const TeamTypes cityTeam = city.getTeam();
+	const TeamTypes unitTeam = unit.getTeam();
+	if (unitTeam == attackerTeam || unit.isDead() || unit.isDelayedDeath() || !unit.canDefend(&city))
+	{
+		return false;
+	}
+	// Include the target's own team even during preparation, including when
+	// the target itself is a barbarian city. Other NPCs are not its allies.
+	if (unitTeam == cityTeam)
+	{
+		return true;
+	}
+	return !unit.isNPC() && atWar(unitTeam, attackerTeam) && !unit.isEnemy(cityTeam, &city);
+}
+
 // returns a sum of the strength (adjusted by firepower) of all the units on a plot
 int CvPlot::AI_sumStrength(PlayerTypes eOwner, PlayerTypes eAttackingPlayer, DomainTypes eDomainType, StrengthFlags::flags flags /*= StrengthFlags::DefensiveBonuses*/, int iRange) const
 {
@@ -3957,6 +3983,8 @@ int CvPlot::AI_sumStrength(PlayerTypes eOwner, PlayerTypes eAttackingPlayer, Dom
 	const bool bTestPotentialEnemy = flags & StrengthFlags::TestPotentialEnemy;
 	const bool bDefensiveBonuses = flags & StrengthFlags::DefensiveBonuses;
 	const bool bCollatoral = flags & StrengthFlags::CollatoralDamage;
+	const bool bTargetCityDefenders = (flags & StrengthFlags::TargetCityDefenders)
+		&& getPlotCity() != NULL && eAttackingPlayer != NO_PLAYER;
 	FAssertMsg(!bTestPotentialEnemy || eAttackingPlayer != NO_PLAYER, "Need to specify the attacking player to filter by enemies");
 
 	int	strSum = 0;
@@ -3966,6 +3994,7 @@ int CvPlot::AI_sumStrength(PlayerTypes eOwner, PlayerTypes eAttackingPlayer, Dom
 		foreach_(const CvUnit* pLoopUnit, pLoopPlot->units())
 		{
 			if ((eOwner == NO_PLAYER || pLoopUnit->getOwner() == eOwner)
+				&& (!bTargetCityDefenders || isTargetCityDefender(*pLoopUnit, *this, eAttackingPlayer))
 				&& (eAttackingPlayer == NO_PLAYER || !pLoopUnit->isInvisible(GET_PLAYER(eAttackingPlayer).getTeam(), false))
 				&& (!bTestAtWar || eAttackingPlayer == NO_PLAYER || atWar(GET_PLAYER(eAttackingPlayer).getTeam(), pLoopUnit->getTeam()))
 				&& (!bTestPotentialEnemy || eAttackingPlayer == NO_PLAYER || pLoopUnit->isPotentialEnemy(GET_PLAYER(eAttackingPlayer).getTeam(), this))
@@ -8554,8 +8583,14 @@ int CvPlot::getCulture(PlayerTypes eIndex) const
 
 int CvPlot::countTotalCulture() const
 {
+	return CultureMath::clampToInt(countTotalCultureWide());
+}
+
+
+int64_t CvPlot::countTotalCultureWide() const
+{
 	PROFILE_EXTRA_FUNC();
-	int iTotalCulture = 0;
+	int64_t iTotalCulture = 0;
 
 	for (int iI = 0; iI < MAX_PLAYERS; ++iI)
 	{
@@ -8610,14 +8645,7 @@ PlayerTypes CvPlot::findHighestCulturePlayer(const bool bCountLegacyCulture, con
 int CvPlot::calculateCulturePercent(PlayerTypes eIndex, int iExtraDigits) const
 {
 	PROFILE_FUNC();
-
-	const int iTotalCulture = countTotalCulture();
-
-	if (iTotalCulture > 0)
-	{
-		return intPow(10, iExtraDigits) * 100 * getCulture(eIndex) / iTotalCulture;
-	}
-	return 0;
+	return CultureMath::percent(getCulture(eIndex), countTotalCultureWide(), iExtraDigits);
 }
 
 
@@ -8738,7 +8766,8 @@ void CvPlot::changeCulture(PlayerTypes eIndex, int iChange, bool bUpdate)
 {
 	if (0 != iChange)
 	{
-		setCulture(eIndex, std::max(0, getCulture(eIndex) + iChange), bUpdate, true);
+		const int64_t culture = static_cast<int64_t>(getCulture(eIndex)) + iChange;
+		setCulture(eIndex, std::max(0, CultureMath::clampToInt(culture)), bUpdate, true);
 	}
 }
 
@@ -12673,10 +12702,10 @@ bool CvPlot::canTrain(UnitTypes eUnit, bool bTestVisible) const
 	return true;
 }
 
-int CvPlot::countFriendlyCulture(TeamTypes eTeam) const
+int64_t CvPlot::countFriendlyCulture(TeamTypes eTeam) const
 {
 	PROFILE_EXTRA_FUNC();
-	int iTotalCulture = 0;
+	int64_t iTotalCulture = 0;
 
 	for (int iPlayer = 0; iPlayer < MAX_PLAYERS; ++iPlayer)
 	{
@@ -12937,7 +12966,7 @@ bool CvPlot::hasDefender(
 				||
 				eAttacker == NO_PLAYER
 				||
-				unitX->isEnemy(GET_PLAYER(eAttacker).getTeam(), this)
+				(unitX->isEnemy(GET_PLAYER(eAttacker).getTeam(), this) || TerritoryIncursions::targetFor(*unitX,GET_PLAYER(eAttacker).getTeam()))
 				||
 				pAttacker
 				&&
@@ -12949,7 +12978,7 @@ bool CvPlot::hasDefender(
 				||
 				eAttacker == NO_PLAYER
 				||
-				unitX->isPotentialEnemy(GET_PLAYER(eAttacker).getTeam(), this)
+				(unitX->isPotentialEnemy(GET_PLAYER(eAttacker).getTeam(), this) || TerritoryIncursions::targetFor(*unitX,GET_PLAYER(eAttacker).getTeam()))
 				||
 				pAttacker
 				&& pAttacker->isPotentialEnemy(GET_PLAYER(unitX->getOwner()).getTeam(), this, unitX)
@@ -13353,7 +13382,7 @@ int CvPlot::getFeatureTurnDamage() const
 
 int CvPlot::getTotalTurnDamage(const CvUnit* pUnit) const
 {
-	return getTerrainTurnDamage(pUnit) + getFeatureTurnDamage();
+	return getTerrainTurnDamage(pUnit) + (pUnit ? DoctrinePromotions::featureDamage(*pUnit, getFeatureType(), getFeatureTurnDamage()) : getFeatureTurnDamage());
 }
 
 CvUnit* CvPlot::getWorstDefender(PlayerTypes eOwner, PlayerTypes eAttackingPlayer, const CvUnit* pAttacker, bool bTestAtWar, bool bTestPotentialEnemy, bool bTestCanMove, bool bAssassinate) const

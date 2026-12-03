@@ -4,6 +4,8 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CultureMath.h"
+#include "DoctrinePromotions.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
 #include "CvArtFileMgr.h"
@@ -6195,7 +6197,7 @@ void CvPlayer::receiveGoody(CvPlot* pPlot, GoodyTypes eGoody, CvUnit* pUnit)
 	int iResearch = GC.getGoodyInfo(eGoody).getResearch();
 	if (iResearch != 0)
 	{
-		int iTotalResearch = 0;
+		int64_t iTotalResearch = 0;
 		const TechTypes eTech = getCurrentResearch();
 
 		if (eTech != NO_TECH)
@@ -6205,7 +6207,8 @@ void CvPlayer::receiveGoody(CvPlot* pPlot, GoodyTypes eGoody, CvUnit* pUnit)
 			iTotalResearch = GET_TEAM(getTeam()).getResearchCost(eTech) * iResearch / 100;
 			GET_TEAM(getTeam()).changeResearchProgress(eTech, iTotalResearch, getID());
 
-			szBuffer += gDLL->getText("TXT_KEY_MISC_RECEIVED_RESEARCH", iTotalResearch, GC.getTechInfo(eTech).getTextKeyWide());
+			// Message text display stays 32-bit-safe; the actual progress update above is not clamped.
+			szBuffer += gDLL->getText("TXT_KEY_MISC_RECEIVED_RESEARCH", static_cast<int>(std::min<int64_t>(iTotalResearch, MAX_INT)), GC.getTechInfo(eTech).getTextKeyWide());
 		}
 	}
 
@@ -7679,7 +7682,8 @@ void CvPlayer::processBuilding(BuildingTypes eBuilding, int iChange, CvArea* pAr
 	changeBuildingHappiness(kBuilding.getGlobalHappiness() * iChange);
 	changeWorkerSpeedModifier(kBuilding.getWorkerSpeedModifier() * iChange);
 	changeSpaceProductionModifier(kBuilding.getGlobalSpaceProductionModifier() * iChange);
-	changeCityDefenseModifier(kBuilding.getAllCityDefenseModifier() * iChange);
+	if (!DoctrinePromotions::isFoundation(eBuilding) || DoctrinePromotions::enabled())
+		changeCityDefenseModifier(kBuilding.getAllCityDefenseModifier() * iChange);
 
 	changeUnitUpgradePriceModifier(kBuilding.getUnitUpgradePriceModifier() * iChange);
 	changeRevIdxNational(kBuilding.getRevIdxNational() * iChange);
@@ -8657,8 +8661,10 @@ int CvPlayer::getResearchTurnsLeftTimes100(TechTypes eTech, bool bOverflow) cons
 		}
 	}
 
-	// Mainly just so debug display shows sensible value
-	int iResearchLeft = GET_TEAM(getTeam()).getResearchLeft(eTech);
+	// Mainly just so debug display shows sensible value.
+	// This is a turns-left estimate, not the raw accumulator: clamp to MAX_INT ("a great many turns
+	// left") rather than widen, so the overflow-avoidance arithmetic below (already written for int) stays correct.
+	int iResearchLeft = static_cast<int>(std::min<int64_t>(GET_TEAM(getTeam()).getResearchLeft(eTech), MAX_INT));
 
 	if (bOverflow)
 	{
@@ -11959,8 +11965,19 @@ void CvPlayer::setCombatExperience(int iExperience, UnitTypes eGGType)
 
 		if (m_iCombatExperience >= iExperienceThreshold)
 		{
-			// create great person
-			CvCity* pBestCity = scoring::min_score(cities(), bind(calculateGreatGeneralSpawnCityScore, _1, getNumCities())).get_value_or(nullptr);
+			// Score each city once because the score consumes a random draw.
+			const int iNumCities = getNumCities();
+			CvCity* pBestCity = NULL;
+			int iBestScore = 0;
+			foreach_(CvCity* pCity, cities())
+			{
+				const int iScore = calculateGreatGeneralSpawnCityScore(pCity, iNumCities);
+				if (pBestCity == NULL || iScore < iBestScore)
+				{
+					pBestCity = pCity;
+					iBestScore = iScore;
+				}
+			}
 			if (pBestCity)
 			{
 				const UnitTypes eGGTypetoAssign = getGreatGeneralTypetoAssign();
@@ -14724,6 +14741,7 @@ void CvPlayer::setCivics(CivicOptionTypes eIndex, CivicTypes eNewValue)
 
 	if (eOldCivic != eNewValue)
 	{
+		const bool hadFixedBorders = TerritoryIncursions::fixedTeam(getTeam());
 		m_paeCivics[eIndex] = eNewValue;
 		if (isNPC()) return;
 
@@ -14735,6 +14753,8 @@ void CvPlayer::setCivics(CivicOptionTypes eIndex, CivicTypes eNewValue)
 		{
 			processCivics(getCivics(eIndex), 1);
 		}
+		if (hadFixedBorders != TerritoryIncursions::fixedTeam(getTeam()))
+			TerritoryIncursions::bordersChanged(getID());
 
 		// Afforess - Check Buildings, Clear Caches
 		bool bUpdateHealth = false;
@@ -15110,13 +15130,13 @@ int CvPlayer::findPathLength(TechTypes eTech, bool bCost) const
 
 		constructTechPathSet(eTech, possiblePaths, *possiblePaths[0]);
 
-		int iBestValue = MAX_INT;
+		int64_t iBestValue = MAX_INT;
 		for (size_t i = 0; i < possiblePaths.size(); ++i)
 		{
 			techPath* pathPtr = possiblePaths[i];
 			const techPath& path = *pathPtr;
 
-			int iValue = 0;
+			int64_t iValue = 0;
 			if (bCost)
 			{
 				for (size_t j = 0; j < path.size(); ++j)
@@ -15127,7 +15147,7 @@ int CvPlayer::findPathLength(TechTypes eTech, bool bCost) const
 			}
 			else
 			{
-				iValue = static_cast<int>(path.size());
+				iValue = static_cast<int64_t>(path.size());
 			}
 
 
@@ -15144,7 +15164,9 @@ int CvPlayer::findPathLength(TechTypes eTech, bool bCost) const
 			delete possiblePaths[i];
 		}
 		possiblePaths.clear();
-		cache = iBestValue;
+		// This path-cost cache stays 32-bit (see m_aiCostPathLengthCache); clamp this AI heuristic
+		// rather than widening the cache array through every caller.
+		cache = static_cast<int>(std::min<int64_t>(iBestValue, MAX_INT));
 	}
 	return cache;
 }
@@ -16510,7 +16532,7 @@ int64_t CvPlayer::getEspionageMissionBaseCost(EspionageMissionTypes eMission, Pl
 	{
 		// Buy (Steal) Tech
 		TechTypes eTech = (TechTypes)iExtraData;
-		int iProdCost = MAX_INT;
+		int64_t iProdCost = MAX_INT;
 
 		if (NO_TECH == eTech)
 		{
@@ -16518,7 +16540,7 @@ int64_t CvPlayer::getEspionageMissionBaseCost(EspionageMissionTypes eMission, Pl
 			{
 				if (canStealTech(eTargetPlayer, (TechTypes)iTech))
 				{
-					int iCost = GET_TEAM(getTeam()).getResearchCost((TechTypes)iTech);
+					int64_t iCost = GET_TEAM(getTeam()).getResearchCost((TechTypes)iTech);
 					if (iCost < iProdCost)
 					{
 						iProdCost = iCost;
@@ -16684,10 +16706,10 @@ int64_t CvPlayer::getEspionageMissionBaseCost(EspionageMissionTypes eMission, Pl
 		// Insert Culture into City
 		if (pPlot && pPlot->getCulture(getID()) > 0)
 		{
-			int iCultureAmount = kMission.getCityInsertCultureAmountFactor() *  pCity->countTotalCultureTimes100();
-			iCultureAmount /= 10000;
-			iCultureAmount = std::max(1, iCultureAmount);
-			iMissionCost = iBaseMissionCost + (kMission.getCityInsertCultureCostFactor() * iCultureAmount) / 100;
+			const int iCultureAmount = std::max(1, CultureMath::scaledAmount(
+				pCity->countTotalCultureTimes100Wide(), kMission.getCityInsertCultureAmountFactor(), 10000));
+			iMissionCost = iBaseMissionCost
+				+ static_cast<int64_t>(kMission.getCityInsertCultureCostFactor()) * iCultureAmount / 100;
 		}
 	}
 	else if (kMission.isDestroyImprovement())
@@ -16988,7 +17010,7 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 	CvWString szBuffer;
 	const int iMissionCost = getEspionageMissionCost(eMission, eTargetPlayer, pPlot, iExtraData, pSpyUnit);
 
-	CvCity* pCity;
+	CvCity* pCity = NULL;
 
 	if (pPlot)
 	{
@@ -17048,31 +17070,24 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 					GET_TEAM(pCity->getTeam()).declareWar(getTeam(), true, WARPLAN_TOTAL);
 				}
 				strcpy(szSound, "AS2D_REVOLTSTART");
+				const CvWString szPurchasedCityName(pCity->getNameKey());
 				acquireCity(pCity, false, true, true);
+				pCity = pPlot->getPlotCity();
 				bSomethingHappened = true;
-				szBuffer = gDLL->getText("TXT_KEY_ESPIONAGE_TARGET_CITY_BOUGHT", pCity->getNameKey()).GetCString();
+				szBuffer = gDLL->getText("TXT_KEY_ESPIONAGE_TARGET_CITY_BOUGHT", szPurchasedCityName.GetCString()).GetCString();
 			}
+		}
+		if (pCity)
+		{
 			// Insert Culture into City
 			if (kMission.getCityInsertCultureCostFactor() > 0)
 			{
 				szBuffer = gDLL->getText("TXT_KEY_ESPIONAGE_TARGET_CITY_CULTURE_INSERTED", pCity->getNameKey()).GetCString();
 
-				const int iCultureAmount = std::max(1, kMission.getCityInsertCultureAmountFactor() * pCity->countTotalCultureTimes100() / 10000);
-
-				int iPlotCulture = pCity->plot()->countTotalCulture();
-				int iPlotCultureAmount;
-
-				if (iPlotCulture > MAX_INT / 10000)
-				{
-					iPlotCulture /= 100;
-					iPlotCultureAmount = kMission.getCityInsertCultureAmountFactor() * iPlotCulture;
-				}
-				else
-				{
-					iPlotCultureAmount = kMission.getCityInsertCultureAmountFactor() * iPlotCulture * 100;
-					iPlotCultureAmount /= 10000;
-				}
-				iPlotCultureAmount = std::max(1, iPlotCultureAmount);
+				const int iCultureAmount = std::max(1, CultureMath::scaledAmount(
+					pCity->countTotalCultureTimes100Wide(), kMission.getCityInsertCultureAmountFactor(), 10000));
+				const int iPlotCultureAmount = std::max(1, CultureMath::scaledAmount(
+					pCity->plot()->countTotalCultureWide(), kMission.getCityInsertCultureAmountFactor(), 100));
 
 				const int iNumTurnsApplied = GC.getDefineINT("GREAT_WORKS_CULTURE_TURNS") * GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getSpeedPercent() / 100;
 
@@ -18460,11 +18475,13 @@ int CvPlayer::getAdvancedStartTechCost(TechTypes eTech, bool bAdd) const
 		return -1;
 	}
 
-	int iCost = GET_TEAM(getTeam()).getResearchCost(eTech);
-	if (iCost < 0)
+	const int64_t iCost64 = GET_TEAM(getTeam()).getResearchCost(eTech);
+	if (iCost64 < 0)
 	{
 		return -1;
 	}
+	// Advanced Start cost in gold; this scenario-setup budget stays 32-bit.
+	const int iCost = static_cast<int>(std::min<int64_t>(iCost64, MAX_INT));
 
 	if (!bAdd)
 	{
@@ -21840,7 +21857,7 @@ EventTriggeredData* CvPlayer::initTriggeredData(EventTriggerTypes eEventTrigger,
 				{
 					if (kTrigger.getBuildingRequired(i) != NO_BUILDING)
 					{
-						iNumBuildings += getBuildingCount((BuildingTypes)kTrigger.getBuildingRequired(i));
+						iNumBuildings += kLoopPlayer.getBuildingCount((BuildingTypes)kTrigger.getBuildingRequired(i));
 					}
 				}
 			}
@@ -22139,19 +22156,21 @@ bool CvPlayer::canDoEvent(EventTypes eEvent, const EventTriggeredData& kTriggere
 		}
 	}
 
-	if (kTriggeredData.m_iPlotX > -1 && kTriggeredData.m_iPlotY > -1)
+	const CvPlot* pPlot = (kTriggeredData.m_iPlotX >= 0 && kTriggeredData.m_iPlotY >= 0)
+		? GC.getMap().plot(kTriggeredData.m_iPlotX, kTriggeredData.m_iPlotY) : NULL;
+	if ((pPlot && !pPlot->canApplyEvent(eEvent))
+	|| (!pPlot && GC.getEventTriggerInfo(kTriggeredData.m_eTrigger).getNumPlotsRequired() > 0))
 	{
-		const CvPlot* pPlot = GC.getMap().plot(kTriggeredData.m_iPlotX, kTriggeredData.m_iPlotY);
-		if (pPlot && !pPlot->canApplyEvent(eEvent))
+		return false;
+	}
+
+	if (kTriggeredData.m_iUnitId != -1)
+	{
+		const CvUnit* pUnit = getUnit(kTriggeredData.m_iUnitId);
+		if (!pUnit || pUnit->isDead() || !pUnit->plot() || !pUnit->canApplyEvent(eEvent))
 		{
 			return false;
 		}
-	}
-
-	const CvUnit* pUnit = getUnit(kTriggeredData.m_iUnitId);
-	if (pUnit && !pUnit->canApplyEvent(eEvent))
-	{
-		return false;
 	}
 
 	if (NO_BONUS != kEvent.getBonusRevealed())
@@ -22397,7 +22416,7 @@ void CvPlayer::applyEvent(EventTypes eEvent, int iEventTriggeredId, bool bUpdate
 
 			if (eBestTech != NO_TECH)
 			{
-				const int iBeakers  = GET_TEAM(getTeam()).changeResearchProgressPercent(eBestTech, kEvent.getTechPercent(), getID());
+				const int64_t iBeakers = GET_TEAM(getTeam()).changeResearchProgressPercent(eBestTech, kEvent.getTechPercent(), getID());
 
 				if (iBeakers > 0)
 				{
@@ -22409,7 +22428,7 @@ void CvPlayer::applyEvent(EventTypes eEvent, int iEventTriggeredId, bool bUpdate
 								(PlayerTypes)iI, false, GC.getEVENT_MESSAGE_TIME(),
 								gDLL->getText(
 									"TXT_KEY_MISC_PROGRESS_TOWARDS_TECH",
-									iBeakers, GC.getTechInfo(eBestTech).getTextKeyWide()
+									static_cast<int>(std::min<int64_t>(iBeakers, MAX_INT)), GC.getTechInfo(eBestTech).getTextKeyWide()
 								),
 								NULL, MESSAGE_TYPE_MINOR_EVENT, NULL,
 								(ColorTypes)GC.getInfoTypeForString("COLOR_TECH_TEXT")
@@ -23196,7 +23215,10 @@ int CvPlayer::getEventCost(EventTypes eEvent, PlayerTypes eOtherPlayer, bool bRa
 
 	if (NO_TECH != eBestTech)
 	{
-		iGold -= kEvent.getTechCostPercent() * GET_TEAM(getTeam()).getResearchCost(eBestTech) / 100;
+		// This event's gold cost stays 32-bit; clamp the tech-cost-derived term rather than
+		// truncating it silently through the -= below.
+		const int64_t iTechCostTerm = kEvent.getTechCostPercent() * GET_TEAM(getTeam()).getResearchCost(eBestTech) / 100;
+		iGold -= static_cast<int>(std::max<int64_t>(-MAX_INT, std::min<int64_t>(iTechCostTerm, MAX_INT)));
 	}
 
 	return iGold;
@@ -23275,9 +23297,11 @@ void CvPlayer::doEvents()
 
 		if (pTriggeredData && iTurn >= pTriggeredData->m_iTurn)
 		{
-			applyEvent((EventTypes)i, pTriggeredData->m_iId);
+			const int iTriggeredId = pTriggeredData->m_iId;
 			resetEventCountdown((EventTypes)i);
-			aCleanup.push_back(pTriggeredData->m_iId);
+			// Other countdowns may still need the same trigger data.
+			applyEvent((EventTypes)i, iTriggeredId, false);
+			aCleanup.push_back(iTriggeredId);
 		}
 	}
 
@@ -27560,13 +27584,15 @@ int CvPlayer::doMultipleResearch(int iOverflow)
 	}
 
 	while (eCurrentTech != NO_TECH
-	&& getModifiedIntValue(GET_TEAM(getTeam()).getResearchCost(eCurrentTech) - GET_TEAM(getTeam()).getResearchProgress(eCurrentTech), -calculateResearchModifier(eCurrentTech)) <= iOverflow)
+	// Clamp rather than let a huge cost-minus-progress silently wrap into something small/negative
+	// and wrongly look "affordable" with a single turn's (32-bit) overflow.
+	&& getModifiedIntValue(static_cast<int>(std::min<int64_t>(GET_TEAM(getTeam()).getResearchCost(eCurrentTech) - GET_TEAM(getTeam()).getResearchProgress(eCurrentTech), MAX_INT)), -calculateResearchModifier(eCurrentTech)) <= iOverflow)
 	{
 		//The Future Tech can cause strange infinite loops
 		if (GC.getTechInfo(eCurrentTech).isRepeat()) break;
 
 		iOverflow -= getModifiedIntValue(
-			GET_TEAM(getTeam()).getResearchCost(eCurrentTech) - GET_TEAM(getTeam()).getResearchProgress(eCurrentTech),
+			static_cast<int>(std::min<int64_t>(GET_TEAM(getTeam()).getResearchCost(eCurrentTech) - GET_TEAM(getTeam()).getResearchProgress(eCurrentTech), MAX_INT)),
 			calculateResearchModifier(eCurrentTech)
 		);
 		GET_TEAM(getTeam()).setHasTech(eCurrentTech, true, getID(), true, true);

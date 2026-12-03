@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<!-- edited with XMLSPY v2004 rel. 2 U (http://www.xmlspy.com) by Jesse Smith (Firaxis Games) -->
+<!-- Sid Meier's Civilization 4 -->
+<!-- Copyright Firaxis Games 2005 -->
+<!-- ReModified by the StrategyOnly -->
+<!-- -->
+<!-- Game Text Infos -->
+<Civ4GameText xmlns="http://www.firaxis.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.firaxis.com ../../../Xml/Schema/Civ4Gametext.xsd">
+	<TEXT>
+		<Tag>TXT_KEY_CIV_CIMMERIA_DESC</Tag>
+		<English>Cimmerian Empire</English>
+		<French>Cimmerian Empire</French>
+		<German>Cimmerian Empire</German>
+		<Italian>Cimmerian Empire</Italian>
+		<Spanish>Cimmerian Empire</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_CIV_CIMMERIA_SHORT_DESC</Tag>
+		<English>Cimmeria</English>
+		<French>Cimmeria</French>
+		<German>Cimmeria</German>
+		<Italian>Cimmeria</Italian>
+		<Spanish>Cimmeria</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_CIV_CIMMERIA_ADJECTIVE</Tag>
+		<English>Cimmerian</English>
+		<French>Cimmerian</French>
+		<German>Cimmerian</German>
+		<Italian>Cimmerian</Italian>
+		<Spanish>Cimmerian</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_CIV_CIMMERIA_PEDIA</Tag>
+		<English>[TAB]The origins of the Cimmerians stretch back to the Thurian Age. The Cimmerians are the descendants of colonists from Atlantis. Living on the main Thurian continent, the colonists survived the great cataclysm which submerged Atlantis and destroyed most of the Thurian civilizations. The survivors, at this point reduced to a stone-age level of sophistication, eventually found themselves locked in multigenerational warfare with survivors of a Pictish colony. This prolonged conflict caused the Atlanteans to further devolve into little more than ape-men. With no memory of their history or even of language and civilization itself, these beings eventually redeveloped into a people known as Cimmerians. In his essay The Hyborian Age, Howard states that "the Gaels, ancestors of the Irish and Highland Scotch, descended from pure-blooded Cimmerian clans," and he names Conan with a Celtic name, and portrays him cursing by Celtic gods, so obviously there is meant to be a strong cultural connection between his Cimmerians and the historical Gaelic people.</English>
+		<French>[TAB]The origins of the Cimmerians stretch back to the Thurian Age. The Cimmerians are the descendants of colonists from Atlantis. Living on the main Thurian continent, the colonists survived the great cataclysm which submerged Atlantis and destroyed most of the Thurian civilizations. The survivors, at this point reduced to a stone-age level of sophistication, eventually found themselves locked in multigenerational warfare with survivors of a Pictish colony. This prolonged conflict caused the Atlanteans to further devolve into little more than ape-men. With no memory of their history or even of language and civilization itself, these beings eventually redeveloped into a people known as Cimmerians. In his essay The Hyborian Age, Howard states that "the Gaels, ancestors of the Irish and Highland Scotch, descended from pure-blooded Cimmerian clans," and he names Conan with a Celtic name, and portrays him cursing by Celtic gods, so obviously there is meant to be a strong cultural connection between his Cimmerians and the historical Gaelic people.</French>
+		<German>[TAB]The origins of the Cimmerians stretch back to the Thurian Age. The Cimmerians are the descendants of colonists from Atlantis. Living on the main Thurian continent, the colonists survived the great cataclysm which submerged Atlantis and destroyed most of the Thurian civilizations. The survivors, at this point reduced to a stone-age level of sophistication, eventually found themselves locked in multigenerational warfare with survivors of a Pictish colony. This prolonged conflict caused the Atlanteans to further devolve into little more than ape-men. With no memory of their history or even of language and civilization itself, these beings eventually redeveloped into a people known as Cimmerians. In his essay The Hyborian Age, Howard states that "the Gaels, ancestors of the Irish and Highland Scotch, descended from pure-blooded Cimmerian clans," and he names Conan with a Celtic name, and portrays him cursing by Celtic gods, so obviously there is meant to be a strong cultural connection between his Cimmerians and the historical Gaelic people.</German>
+		<Italian>[TAB]The origins of the Cimmerians stretch back to the Thurian Age. The Cimmerians are the descendants of colonists from Atlantis. Living on the main Thurian continent, the colonists survived the great cataclysm which submerged Atlantis and destroyed most of the Thurian civilizations. The survivors, at this point reduced to a stone-age level of sophistication, eventually found themselves locked in multigenerational warfare with survivors of a Pictish colony. This prolonged conflict caused the Atlanteans to further devolve into little more than ape-men. With no memory of their history or even of language and civilization itself, these beings eventually redeveloped into a people known as Cimmerians. In his essay The Hyborian Age, Howard states that "the Gaels, ancestors of the Irish and Highland Scotch, descended from pure-blooded Cimmerian clans," and he names Conan with a Celtic name, and portrays him cursing by Celtic gods, so obviously there is meant to be a strong cultural connection between his Cimmerians and the historical Gaelic people.</Italian>
+		<Spanish>[TAB]The origins of the Cimmerians stretch back to the Thurian Age. The Cimmerians are the descendants of colonists from Atlantis. Living on the main Thurian continent, the colonists survived the great cataclysm which submerged Atlantis and destroyed most of the Thurian civilizations. The survivors, at this point reduced to a stone-age level of sophistication, eventually found themselves locked in multigenerational warfare with survivors of a Pictish colony. This prolonged conflict caused the Atlanteans to further devolve into little more than ape-men. With no memory of their history or even of language and civilization itself, these beings eventually redeveloped into a people known as Cimmerians. In his essay The Hyborian Age, Howard states that "the Gaels, ancestors of the Irish and Highland Scotch, descended from pure-blooded Cimmerian clans," and he names Conan with a Celtic name, and portrays him cursing by Celtic gods, so obviously there is meant to be a strong cultural connection between his Cimmerians and the historical Gaelic people.</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_LEADER_CONAN</Tag>
+		<English>Conan</English>
+		<French>Conan</French>
+		<German>Conan</German>
+		<Italian>Conan</Italian>
+		<Spanish>Conan</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_LEADER_CONAN_PEDIA</Tag>
+		<English>[H1]Conan the Barbarian [\H1][NEWLINE][BOLD]King of Cimmeria[\BOLD][NEWLINE][BOLD]Lived: [\BOLD] ?[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Conan the Barbarian (also known as Conan the Cimmerian) is a fictional sword and sorcery hero who originated in pulp fiction magazines and has since been adapted to books, comics, several films (including Conan the Barbarian and Conan the Destroyer), television programs (cartoon and live-action), video games, role-playing games and other media. The character was created by writer Robert E. Howard in 1932 via a series of fantasy stories published in Weird Tales magazine.</English>
+		<French>[H1]Conan the Barbarian [\H1][NEWLINE][BOLD]King of Cimmeria[\BOLD][NEWLINE][BOLD]Lived: [\BOLD] ?[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Conan the Barbarian (also known as Conan the Cimmerian) is a fictional sword and sorcery hero who originated in pulp fiction magazines and has since been adapted to books, comics, several films (including Conan the Barbarian and Conan the Destroyer), television programs (cartoon and live-action), video games, role-playing games and other media. The character was created by writer Robert E. Howard in 1932 via a series of fantasy stories published in Weird Tales magazine.</French>
+		<German>[H1]Conan the Barbarian [\H1][NEWLINE][BOLD]King of Cimmeria[\BOLD][NEWLINE][BOLD]Lived: [\BOLD] ?[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Conan the Barbarian (also known as Conan the Cimmerian) is a fictional sword and sorcery hero who originated in pulp fiction magazines and has since been adapted to books, comics, several films (including Conan the Barbarian and Conan the Destroyer), television programs (cartoon and live-action), video games, role-playing games and other media. The character was created by writer Robert E. Howard in 1932 via a series of fantasy stories published in Weird Tales magazine.</German>
+		<Italian>[H1]Conan the Barbarian [\H1][NEWLINE][BOLD]King of Cimmeria[\BOLD][NEWLINE][BOLD]Lived: [\BOLD] ?[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Conan the Barbarian (also known as Conan the Cimmerian) is a fictional sword and sorcery hero who originated in pulp fiction magazines and has since been adapted to books, comics, several films (including Conan the Barbarian and Conan the Destroyer), television programs (cartoon and live-action), video games, role-playing games and other media. The character was created by writer Robert E. Howard in 1932 via a series of fantasy stories published in Weird Tales magazine.</Italian>
+		<Spanish>[H1]Conan the Barbarian [\H1][NEWLINE][BOLD]King of Cimmeria[\BOLD][NEWLINE][BOLD]Lived: [\BOLD] ?[NEWLINE][PARAGRAPH:2][BOLD]Background:[\BOLD][NEWLINE][TAB]Conan the Barbarian (also known as Conan the Cimmerian) is a fictional sword and sorcery hero who originated in pulp fiction magazines and has since been adapted to books, comics, several films (including Conan the Barbarian and Conan the Destroyer), television programs (cartoon and live-action), video games, role-playing games and other media. The character was created by writer Robert E. Howard in 1932 via a series of fantasy stories published in Weird Tales magazine.</Spanish>
+	</TEXT>
+</Civ4GameText>

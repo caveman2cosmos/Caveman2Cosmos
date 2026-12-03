@@ -2836,7 +2836,6 @@
 		<EventInfo>
 			<Type>EVENT_GREAT_DEPRESSION_1</Type>
 			<Description>TXT_KEY_EVENT_GREAT_DEPRESSION_1</Description>
-			<bPickCity>1</bPickCity>
 			<PythonCallback>applyGreatDepression</PythonCallback>
 			<PythonHelp>getHelpGreatDepression</PythonHelp>
 			<Button>,Art/Interface/Buttons/Process/Blank.dds,Art/Interface/Buttons/Beyond_the_Sword_Atlas.dds,8,5</Button>
@@ -3549,6 +3548,7 @@
 		<EventInfo>
 			<Type>EVENT_INDEPENDENTFILMS_1</Type>
 			<Description>TXT_KEY_EVENT_INDEPENDENTFILMS_1</Description>
+			<bPickCity>1</bPickCity>
 			<PythonCallback>doIndependentFilms</PythonCallback>
 			<PythonHelp>getHelpIndependentFilms</PythonHelp>
 			<Button>,Art/Interface/Buttons/Process/Blank.dds,Art/Interface/Buttons/Beyond_the_Sword_Atlas.dds,8,5</Button>
@@ -5254,6 +5254,7 @@
 				</EventChance>
 			</ClearEvents>
 			<PythonCallback>applyGreedDone1</PythonCallback>
+			<PythonCanDo>canApplyGreedDone1</PythonCanDo>
 			<PythonHelp>getHelpGreedDone1</PythonHelp>
 			<Button>,Art/Interface/Buttons/Process/Blank.dds,Art/Interface/Buttons/Beyond_the_Sword_Atlas.dds,8,5</Button>
 			<iAIValue>1</iAIValue>
@@ -9629,6 +9630,7 @@
 		<EventInfo>
 			<Type>EVENT_SUPER_VIRUS_1</Type>
 			<Description>TXT_KEY_EVENT_SUPER_VIRUS_1</Description>
+			<bPickCity>1</bPickCity>
 			<PythonCallback>TriggerSuperVirus1</PythonCallback>
 			<PythonHelp>getHelpSuperVirus1</PythonHelp>
 			<Button>,Art/Interface/Buttons/Process/Blank.dds,Art/Interface/Buttons/Beyond_the_Sword_Atlas.dds,8,5</Button>
@@ -9664,6 +9666,7 @@
 		<EventInfo>
 			<Type>EVENT_SUPER_VIRUS_4</Type>
 			<Description>TXT_KEY_EVENT_SUPER_VIRUS_4</Description>
+			<bPickCity>1</bPickCity>
 			<PythonCallback>TriggerSuperVirus4</PythonCallback>
 			<PythonHelp>getHelpSuperVirus4</PythonHelp>
 			<Button>,Art/Interface/Buttons/Process/Blank.dds,Art/Interface/Buttons/Beyond_the_Sword_Atlas.dds,8,5</Button>
@@ -10434,7 +10437,6 @@
 			<bPickCity>1</bPickCity>
 			<FreeUnit>UNIT_PRIVATEER</FreeUnit>
 			<iNumFreeUnits>1</iNumFreeUnits>
-			<iUnitExperience>2</iUnitExperience>
 			<Button>,Art/Interface/Buttons/Process/Blank.dds,Art/Interface/Buttons/Beyond_the_Sword_Atlas.dds,8,5</Button>
 			<iAIValue>1</iAIValue>
 		</EventInfo>

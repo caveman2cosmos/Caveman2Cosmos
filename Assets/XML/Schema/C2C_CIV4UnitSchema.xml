@@ -2239,6 +2239,8 @@
 	<ElementType name="AutomateInfos" content="eltOnly">
 		<element type="AutomateInfo" maxOccurs="*"/>
 	</ElementType>
+	<ElementType name="NativePrereqPromotion" content="textOnly"/>
+	<ElementType name="bNative" content="textOnly" dt:type="boolean"/>
 	<ElementType name="PromotionPrereq" content="textOnly"/>
 	<ElementType name="PromotionPrereqOr1" content="textOnly"/>
 	<ElementType name="PromotionPrereqOr2" content="textOnly"/>
@@ -2363,6 +2365,8 @@
 		<element type="Sound" minOccurs="0"/>
 		<element type="LayerAnimationPath" minOccurs="0"/>
 		<element type="PromotionPrereq" minOccurs="0"/>
+		<element type="NativePrereqPromotion" minOccurs="0"/>
+		<element type="bNative" minOccurs="0"/>
 		<element type="PromotionPrereqOr1" minOccurs="0"/>
 		<element type="PromotionPrereqOr2" minOccurs="0"/>
 		<element type="TechPrereq" minOccurs="0"/>

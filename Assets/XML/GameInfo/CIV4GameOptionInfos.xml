@@ -559,6 +559,13 @@
             <bVisible>1</bVisible>
         </GameOptionInfo>
         <GameOptionInfo>
+            <Type>GAMEOPTION_PROMOTIONS_NATIVE</Type>
+            <Description>TXT_KEY_GAMEOPTION_PROMOTIONS_NATIVE</Description>
+            <Help>TXT_KEY_GAMEOPTION_PROMOTIONS_NATIVE_HELP</Help>
+            <bDefault>0</bDefault>
+            <bVisible>1</bVisible>
+        </GameOptionInfo>
+        <GameOptionInfo>
             <Type>GAMEOPTION_COMBAT_NEW_RANDOM_SEED</Type>
             <Description>TXT_KEY_GAMEOPTION_COMBAT_NEW_RANDOM_SEED</Description>
             <Help>TXT_KEY_GAMEOPTION_COMBAT_NEW_RANDOM_SEED_HELP</Help>
@@ -758,6 +765,14 @@
             <Type>GAMEOPTION_COMBAT_STACK_PROMOTIONS</Type>
             <Description>TXT_KEY_GAMEOPTION_COMBAT_STACK_PROMOTIONS</Description>
             <Help>TXT_KEY_GAMEOPTION_COMBAT_STACK_PROMOTIONS_HELP</Help>
+            <bDefault>0</bDefault>
+            <bVisible>1</bVisible>
+        </GameOptionInfo>
+        <!-- Appended: preserve all previous game-option IDs. -->
+        <GameOptionInfo>
+            <Type>GAMEOPTION_COMBAT_MILITARY_DOCTRINES</Type>
+            <Description>TXT_KEY_GAMEOPTION_COMBAT_MILITARY_DOCTRINES</Description>
+            <Help>TXT_KEY_GAMEOPTION_COMBAT_MILITARY_DOCTRINES_HELP</Help>
             <bDefault>0</bDefault>
             <bVisible>1</bVisible>
         </GameOptionInfo>

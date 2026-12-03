@@ -38,6 +38,13 @@ class CvDiplomacy:
 				self.addUserComment("USER_DIPLOCOMMENT_WAR")
 			# We say hi and begin our peace
 			self.addUserComment("USER_DIPLOCOMMENT_PEACE")
+			# Or we tell them to get lost - snubs them, mutes them, and costs us a point of attitude
+			self.addUserComment("USER_DIPLOCOMMENT_SNUB", GC.getGame().getActivePlayer())
+			self.diploScreen.endTrade()
+
+		# After we snub them, show their reaction and let them exit
+		elif szType == "AI_DIPLOCOMMENT_SNUBBED":
+			self.addUserComment("USER_DIPLOCOMMENT_EXIT")
 			self.diploScreen.endTrade()
 
 		# The AI refuses to talk
@@ -471,6 +478,12 @@ class CvDiplomacy:
 		# If we choose war
 		elif szType == "USER_DIPLOCOMMENT_WAR":
 			diploScreen.declareWar()
+
+		# If we snub them outright - mute them and dock their attitude towards us
+		elif szType == "USER_DIPLOCOMMENT_SNUB":
+			GC.getPlayer(self.diploScreen.getWhoTradingWith()).AI_changeAttitudeExtra(iData1, -1)
+			diploScreen.diploEvent(DiploEventTypes.DIPLOEVENT_DO_NOT_BOTHER, iData1, -1)
+			self.setAIComment(GC.getInfoTypeForString("AI_DIPLOCOMMENT_SNUBBED"))
 
 		# If we wish to make a trade proposal or try to renegotiate
 		elif szType in ("USER_DIPLOCOMMENT_PROPOSAL", "USER_DIPLOCOMMENT_RENEGOTIATE"):

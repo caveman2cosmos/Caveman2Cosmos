@@ -1361,10 +1361,10 @@ int CvTeamAI::AI_techTradeVal(TechTypes eTech, TeamTypes eTeam)
 		const float boost = (iOurActualTechValue - iAverageTechValue) / (iOurActualTechValue + iAverageTechValue);
 		const float sigma = 1.0f / (1.0f + exp(-boost));
 
-		int iCost = std::max(1, getResearchCost(eTech) - getResearchProgress(eTech));
-		iCost = (int)(iCost * (sigma * sigma * 3 + 0.25f));
+		int64_t iCost = std::max<int64_t>(1, getResearchCost(eTech) - getResearchProgress(eTech));
+		iCost = (int64_t)(iCost * (sigma * sigma * 3 + 0.25f));
 
-		int iValue = iCost * 3/2;
+		int64_t iValue = iCost * 3/2;
 
 		int iKnownCount = 0;
 		int iPossibleKnownCount = 0;
@@ -1382,11 +1382,14 @@ int CvTeamAI::AI_techTradeVal(TechTypes eTech, TeamTypes eTeam)
 		}
 		iValue += iCost * (iPossibleKnownCount - iKnownCount) / (2*iPossibleKnownCount);
 
-		iValue = getModifiedIntValue(iValue, GC.getTechInfo(eTech).getAITradeModifier());
+		iValue = getModifiedIntValue64(iValue, GC.getTechInfo(eTech).getAITradeModifier());
 
-		m_tradeTechValueCache[iCacheIndex] = iValue;
+		// This is a bounded AI trade-value heuristic (gold-equivalent score), not the raw research
+		// accumulator; clamp rather than widen the cache/return type through the whole call chain.
+		const int iClampedValue = static_cast<int>(std::min<int64_t>(iValue, MAX_INT));
+		m_tradeTechValueCache[iCacheIndex] = iClampedValue;
 
-		return iValue;
+		return iClampedValue;
 	}
 }
 

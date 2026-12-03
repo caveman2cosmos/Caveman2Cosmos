@@ -854,6 +854,12 @@ int CvSelectionGroupAI::AI_compareStacks(const CvPlot* pPlot, StackCompare::flag
 		strengthFlags |= StrengthFlags::TestAtWar;
 		strengthFlags |= StrengthFlags::TestPotentialEnemy;
 	}
+	// PotentialEnemy permits evaluating a city before declaring war; it must
+	// not turn our own troops or unrelated third parties into its defenders.
+	if (pPlot->getPlotCity() != NULL)
+	{
+		strengthFlags |= StrengthFlags::TargetCityDefenders;
+	}
 	int defenderSum = pPlot->AI_sumStrength(NO_PLAYER, eOwner, eDomainType, strengthFlags, iRange);
 	if (bDivideFirst)
 	{

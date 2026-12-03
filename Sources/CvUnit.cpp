@@ -4,6 +4,9 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CultureMath.h"
+#include "TerritoryIncursions.h"
+#include "DoctrinePromotions.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
 #include "CvBuildingInfo.h"
@@ -1935,9 +1938,10 @@ void CvUnit::doTurn()
 
 	if (baseCombatStr() > 0)
 	{
-		if (plot()->getFeatureTurnDamage() != 0)
+		const int featureDamage = DoctrinePromotions::featureDamage(*this, plot()->getFeatureType(), plot()->getFeatureTurnDamage());
+		if (featureDamage != 0)
 		{
-			changeDamagePercent(plot()->getFeatureTurnDamage(), NO_PLAYER);
+			changeDamagePercent(featureDamage, NO_PLAYER);
 			//Calvitix, Terrain Damage gives XP
 			if (isHurt() && plot()->getTerrainType() != NO_TERRAIN)
 			{
@@ -3813,7 +3817,8 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 				GET_PLAYER(pDefender->getOwner()).changeWinsVsBarbs(1);
 			}
 
-			if (!isHiddenNationality() && !pDefender->isHiddenNationality())
+			if (!isHiddenNationality() && !pDefender->isHiddenNationality()
+                && (!TerritoryIncursions::enabled() || GET_TEAM(getTeam()).isAtWar(pDefender->getTeam())))
 			{
 				const int attackerWarWearinessChangeTimes100 = std::max(1, 100 * GC.getDefineINT("WW_UNIT_KILLED_ATTACKING") * (getMaxHP() - getPreCombatDamage()) / getMaxHP());
 				GET_TEAM(getTeam()).changeWarWearinessTimes100(pDefender->getTeam(), *pPlot, attackerWarWearinessChangeTimes100);
@@ -3824,7 +3829,7 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 				GET_TEAM(pDefender->getTeam()).AI_changeWarSuccess(getTeam(), GC.getDefineINT("WAR_SUCCESS_DEFENDING"));
 			}
 
-			const int iInfluenceRatio = GC.isIDW_ENABLED() ? pDefender->doVictoryInfluence(this, false, false) : 0;
+			const int iInfluenceRatio = (GC.isIDW_ENABLED() && (!TerritoryIncursions::enabled() || GET_TEAM(getTeam()).isAtWar(pDefender->getTeam()))) ? pDefender->doVictoryInfluence(this, false, false) : 0;
 
 			if (bHuman)
 			{
@@ -4690,7 +4695,8 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 				GET_PLAYER(getOwner()).changeWinsVsBarbs(1);
 			}
 
-			if (!isHiddenNationality() && !pDefender->isHiddenNationality())
+			if (!isHiddenNationality() && !pDefender->isHiddenNationality()
+                && (!TerritoryIncursions::enabled() || GET_TEAM(getTeam()).isAtWar(pDefender->getTeam())))
 			{
 				const int defenderWarWearinessChangeTimes100 =
 				(
@@ -4716,7 +4722,7 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 				GET_TEAM(getTeam()).AI_changeWarSuccess(pDefender->getTeam(), GC.getDefineINT("WAR_SUCCESS_ATTACKING"));
 			}
 
-			const int iInfluenceRatio = GC.isIDW_ENABLED() ? doVictoryInfluence(pDefender, true, false) : 0;
+			const int iInfluenceRatio = (GC.isIDW_ENABLED() && (!TerritoryIncursions::enabled() || GET_TEAM(getTeam()).isAtWar(pDefender->getTeam()))) ? doVictoryInfluence(pDefender, true, false) : 0;
 
 			if (bHuman)
 			{
@@ -5849,7 +5855,7 @@ bool CvUnit::canEnterTerritory(TeamTypes eTeam, bool bIgnoreRightOfPassage) cons
 		return true;
 	}
 
-	return false;
+	return !bIgnoreRightOfPassage && TerritoryIncursions::relaxedEntry(*this,eTeam);
 }
 
 
@@ -5863,6 +5869,8 @@ bool CvUnit::canEnterArea(TeamTypes eTeam, const CvArea* pArea, bool bIgnoreRigh
 TeamTypes CvUnit::getDeclareWarMove(const CvPlot* pPlot) const
 {
 	FAssert(GET_PLAYER(getOwner()).isHumanPlayer(true));
+
+	if (TerritoryIncursions::requiresWar(*this,*pPlot) && GET_TEAM(getTeam()).canDeclareWar(pPlot->getTeam())) return pPlot->getTeam();
 
 	if (getDomainType() != DOMAIN_AIR)
 	{
@@ -5936,6 +5944,9 @@ bool CvUnit::canEnterPlot(const CvPlot* pPlot, MoveCheck::flags flags /*= MoveCh
 
 	const bool bAttack = flags & MoveCheck::Attack;
 	const bool bDeclareWar = flags & MoveCheck::DeclareWar;
+	// Passage does not authorize attacks on the host or entry to cities/forts.
+	if (TerritoryIncursions::requiresWar(*this,*pPlot)
+		&& (!bDeclareWar || !GET_TEAM(getTeam()).canDeclareWar(pPlot->getTeam()))) return false;
 	const bool bIgnoreLoad = flags & MoveCheck::IgnoreLoad;
 	const bool bIgnoreTileLimit = flags & MoveCheck::IgnoreTileLimit;
 	const bool bIgnoreAttack = flags & MoveCheck::IgnoreAttack;
@@ -10314,6 +10325,7 @@ bool CvUnit::canConstruct(const CvPlot* pPlot, BuildingTypes eBuilding, bool bTe
 		return false;
 	}
 
+	if (DoctrinePromotions::isFoundation(eBuilding) && (!DoctrinePromotions::enabled() || pCity->getOwner() != getOwner())) return false;
 	if (pCity->hasBuilding(eBuilding))
 	{
 		return false;
@@ -10341,6 +10353,7 @@ bool CvUnit::construct(BuildingTypes eBuilding)
 		pCity->changeHasBuilding(eBuilding, true);
 
 		CvEventReporter::getInstance().buildingBuilt(pCity, eBuilding);
+		if (DoctrinePromotions::isFoundation(eBuilding)) DoctrinePromotions::schoolFounded(*this);
 	}
 
 	if (plot()->isActiveVisible(false))
@@ -10422,7 +10435,9 @@ int CvUnit::getDiscoverResearch(const TechTypes eTech) const
 
 		if (eTech != NO_TECH)
 		{
-			return std::min(GET_TEAM(getTeam()).getResearchLeft(eTech), iResearch);
+			// getResearchLeft can be far larger than a single unit's bounded discover power;
+			// the min is always dominated by iResearch in practice, so int stays safe here.
+			return static_cast<int>(std::min<int64_t>(GET_TEAM(getTeam()).getResearchLeft(eTech), iResearch));
 		}
 		return iResearch;
 	}
@@ -10730,17 +10745,17 @@ bool CvUnit::greatWork()
 		pCity->setCultureUpdateTimer(0);
 		pCity->setOccupationTimer(0);
 
-		const int iCultureToAdd = 100 * getGreatWorkCulture();
+		const int64_t iCultureToAdd = 100LL * getGreatWorkCulture();
 		const int iNumTurnsApplied = GC.getDefineINT("GREAT_WORKS_CULTURE_TURNS") * GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getSpeedPercent() / 100;
-
-		for (int i = 0; i < iNumTurnsApplied; ++i)
-		{
-			pCity->changeCultureTimes100(getOwner(), iCultureToAdd / iNumTurnsApplied, true, true);
-		}
 
 		if (iNumTurnsApplied > 0)
 		{
-			pCity->changeCultureTimes100(getOwner(), iCultureToAdd % iNumTurnsApplied, false, true);
+			const int culturePerTurn = CultureMath::clampToInt(iCultureToAdd / iNumTurnsApplied);
+			for (int i = 0; i < iNumTurnsApplied; ++i)
+			{
+				pCity->changeCultureTimes100(getOwner(), culturePerTurn, true, true);
+			}
+			pCity->changeCultureTimes100(getOwner(), static_cast<int>(iCultureToAdd % iNumTurnsApplied), false, true);
 		}
 	}
 
@@ -12649,12 +12664,13 @@ bool CvUnit::canCoexistWithAttacker(const CvUnit& attacker, bool bStealthDefend,
 		getTeam() == attackerTeam
 		// Always invisible
 		|| alwaysInvisible() || attacker.alwaysInvisible()
-		// Coexists due to blending into a city (nullified by assassination)
-		|| !bAssassinate && plot()->isCity(false) && (isBlendIntoCity() || attacker.isBlendIntoCity())
+		// Coexists due to blending into a city (nullified by assassination, or by the city being the attacker's own)
+		|| !bAssassinate && plot()->isCity(false) && plot()->getTeam() != attackerTeam && (isBlendIntoCity() || attacker.isBlendIntoCity())
 		// Invisibility to the attacking team (nullified by stealthDefend)
 		|| !bStealthDefend && isInvisible(attackerTeam, false)
 		// War enemy, or just always hostile
 		|| !isEnemy(attackerTeam) && !alwaysHostile(*this, attacker)
+			&& !TerritoryIncursions::canDefendAgainst(attacker,*this)
 		// Checks for differing domains, transport status, amnesty game setting
 		|| canUnitCoexistWithArrivingUnit(attacker)
 	);
@@ -12738,7 +12754,7 @@ bool CvUnit::canUnitCoexistWithArrivingUnit(const CvUnit& enemyUnit) const
 			}
 		}
 
-		if (plot()->isCity(false) && (isBlendIntoCity() || enemyUnit.isBlendIntoCity()))
+		if (plot()->isCity(false) && plot()->getTeam() != enemyUnit.getTeam() && (isBlendIntoCity() || enemyUnit.isBlendIntoCity()))
 		{
 			return true;
 		}
@@ -14317,6 +14333,7 @@ int CvUnit::maxXPValue(const CvUnit* pVictim, bool bBarb) const
 			iMaxValue = GC.getBARBARIAN_MAX_XP_VALUE();
 		}
 	}
+	iMaxValue = DoctrinePromotions::barbarianCap(*this, pVictim, bBarb, iMaxValue);
 	if (iMaxValue > 0 && GC.getGame().isOption(GAMEOPTION_UNIT_MORE_XP_TO_LEVEL))
 	{
 		iMaxValue *= GC.getMORE_XP_TO_LEVEL_MODIFIER();
@@ -15738,7 +15755,7 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 				if (unitX->isDead())
 					continue;
 
-				if ((isEnemy(unitX->getTeam(), pNewPlot) || unitX->isEnemy(getTeam())) && !unitX->canCoexistWithAttacker(*this, true))
+				if ((isEnemy(unitX->getTeam(), pNewPlot) || unitX->isEnemy(getTeam()) || TerritoryIncursions::canDefendAgainst(*this,*unitX)) && !unitX->canCoexistWithAttacker(*this, true))
 				{
 					if (unitX->isArmedTrap())
 					{
@@ -16158,6 +16175,14 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 	{
 		gDLL->getEntityIFace()->updateEnemyGlow(getUnitEntity());
 	}
+	// Upgrade placement precedes promotion copying; do not assign a new school there.
+	if (!bInit && isPromotionReady() && pNewPlot && pNewPlot->getPlotCity() && pNewPlot->getPlotCity()->getOwner() == getOwner())
+		DoctrinePromotions::train(*this);
+	if (!bInit && GC.getGame().isFinalInitialized() && TerritoryIncursions::enabled()
+		&& (!pOldPlot || !pNewPlot || pOldPlot->getOwner()!=pNewPlot->getOwner())
+		&& ((pOldPlot && TerritoryIncursions::relaxedEntry(*this,pOldPlot->getTeam()))
+			|| (pNewPlot && TerritoryIncursions::relaxedEntry(*this,pNewPlot->getTeam()))))
+		GET_PLAYER(getOwner()).AI_updateTerritoryIncursions(false);
 	/*GC.getGame().logOOSSpecial(5, getID(), iX, iY);*/
 }
 
@@ -19221,6 +19246,8 @@ void CvUnit::setPromotionReady(bool bNewValue)
 	if (isPromotionReady() != bNewValue)
 	{
 		m_bPromotionReady = bNewValue;
+		// A readiness transition is an XP/retrain event, not a per-turn scan.
+		if (bNewValue) DoctrinePromotions::train(*this);
 
 /************************************************************************************************/
 /* Afforess	                  Start		 09/16/10                                               */
@@ -20126,11 +20153,12 @@ bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion, PromotionRequirement
 		requirements & PromotionRequirements::ForOffset,
 		requirements & PromotionRequirements::ForFree,
 		requirements & PromotionRequirements::ForBuildUp,
-		requirements & PromotionRequirements::ForStatus
+		requirements & PromotionRequirements::ForStatus,
+		requirements & PromotionRequirements::Battlefield
 	);
 }
 
-bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion, bool bIgnoreHas, bool bEquip, bool bAfflict, bool bForLeader, bool bForOffset, bool bForFree, bool bForBuildUp, bool bForStatus) const
+bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion, bool bIgnoreHas, bool bEquip, bool bAfflict, bool bForLeader, bool bForOffset, bool bForFree, bool bForBuildUp, bool bForStatus, bool bBattlefield) const
 {
 	PROFILE_FUNC();
 
@@ -20142,7 +20170,23 @@ bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion, bool bIgnoreHas, boo
 	}
 
 	const CvPromotionInfo& promo = GC.getPromotionInfo(ePromotion);
+	if (!DoctrinePromotions::allows(*this, ePromotion, bForFree, bForStatus, bBattlefield)) return false;
 	if (promo.getStackSupportKind() != 0) return false;
+
+	// Origins are assigned by cities or a paired battlefield award, never by XP.
+	if (promo.isNative() && !bForFree)
+	{
+		return false;
+	}
+	const PromotionTypes eNative = promo.getNativePrereqPromotion();
+	if (GC.getGame().isOption(GAMEOPTION_PROMOTIONS_NATIVE) && !bForFree
+		&& eNative != NO_PROMOTION && !isHasPromotion(eNative))
+	{
+		if (!bBattlefield || !canAcquirePromotion(eNative, PromotionRequirements::ForFree))
+		{
+			return false;
+		}
+	}
 
 	if (!bForStatus && promo.isStatus())
 	{
@@ -20540,8 +20584,18 @@ bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion, bool bIgnoreHas, boo
 
 bool CvUnit::isPromotionValid(PromotionTypes ePromotion, bool bFree, bool bKeepCheck) const
 {
+	// Keep learned identities while disabled; modifiers are suspended separately.
+	if (DoctrinePromotions::school(ePromotion) >= 0)
+	{
+		if (bKeepCheck) return true;
+		if (!DoctrinePromotions::enabled()) return false;
+	}
 	PROFILE_EXTRA_FUNC();
 	const CvPromotionInfo& promo = GC.getPromotionInfo(ePromotion);
+	if (promo.isNative() && !GC.getGame().isOption(GAMEOPTION_PROMOTIONS_NATIVE))
+	{
+		return false;
+	}
 
 	if (!bKeepCheck) // If the unit got the promo then these checks have already passed.
 	{
@@ -21480,9 +21534,29 @@ bool CvUnit::isHasPromotion(PromotionTypes eIndex) const
 	return (info != NULL && info->m_bHasPromotion);
 }
 
+PromotionTypes CvUnit::getNextOwnedPromotion(PromotionTypes eAfter) const
+{
+	for (int i = eAfter + 1; i < GC.getNumPromotionInfos(); ++i)
+	{
+		if (isHasPromotion((PromotionTypes)i)) return (PromotionTypes)i;
+	}
+	return NO_PROMOTION;
+}
+
+PromotionTypes CvUnit::getPreviousOwnedPromotion(PromotionTypes eBefore) const
+{
+	const int start = eBefore == NO_PROMOTION ? GC.getNumPromotionInfos() - 1 : eBefore - 1;
+	for (int i = start; i >= 0; --i)
+	{
+		if (isHasPromotion((PromotionTypes)i)) return (PromotionTypes)i;
+	}
+	return NO_PROMOTION;
+}
+
 void CvUnit::processPromotion(PromotionTypes eIndex, bool bAdding, bool bInitial)
 {
 	PROFILE_EXTRA_FUNC();
+	if (!DoctrinePromotions::enabled() && DoctrinePromotions::school(eIndex) >= 0) return;
 	const CvPromotionInfo& kPromotion = GC.getPromotionInfo(eIndex);
 	const int iChange = (bAdding ? 1 : -1);
 	int	iI;
@@ -25925,12 +25999,13 @@ int CvUnit::getTriggerValue(EventTriggerTypes eTrigger, const CvPlot* pPlot, boo
 {
 	PROFILE_EXTRA_FUNC();
 	const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(eTrigger);
-	if (kTrigger.getNumUnits() <= 0)
+	if (kTrigger.getNumUnits() <= 0 && kTrigger.getNumUnitsGlobal() <= 0)
 	{
 		return MIN_INT;
 	}
 
-	if (isDead())
+	const CvPlot* pUnitPlot = plot();
+	if (isDead() || !pUnitPlot)
 	{
 		return MIN_INT;
 	}
@@ -25953,9 +26028,9 @@ int CvUnit::getTriggerValue(EventTriggerTypes eTrigger, const CvPlot* pPlot, boo
 		}
 	}
 
-	if (bCheckPlot && plot() && kTrigger.isUnitsOnPlot())
+	if (bCheckPlot && kTrigger.isUnitsOnPlot())
 	{
-		if (!plot()->canTrigger(eTrigger, getOwner()))
+		if (!pUnitPlot->canTrigger(eTrigger, getOwner()))
 		{
 			return MIN_INT;
 		}
@@ -28009,13 +28084,8 @@ int CvUnit::doVictoryInfluence(CvUnit* pLoserUnit, bool bAttacking, bool bWithdr
 	}
 
 	// calculate influence % in defended plot (to be displayed in game log)
-	const int iTotalCulture = pDefenderPlot->countTotalCulture();
-
-	if (iTotalCulture > 0)
-	{
-		return (pDefenderPlot->getCulture(getOwner()) - iWinnerCultureBefore) * 1000 / iTotalCulture;
-	}
-    return 0;
+	return CultureMath::percent(static_cast<int64_t>(pDefenderPlot->getCulture(getOwner())) - iWinnerCultureBefore,
+		pDefenderPlot->countTotalCultureWide(), 1);
 }
 
 // unit influences given plot and surounding area i.e. transfers culture from target civ to unit's owner
@@ -28077,7 +28147,8 @@ void CvUnit::influencePlots(CvPlot* pCentralPlot, const PlayerTypes eTargetPlaye
 					if (iMult < 1) continue;
 
 					// Removing a total of 1e6
-					int iCultureTransfer = iMult * iDistanceMultiplier / 100 * iTargetCulture / 10000;
+					int iCultureTransfer = CultureMath::clampToInt(
+						static_cast<int64_t>(iMult) * iDistanceMultiplier / 100 * iTargetCulture / 10000);
 
 					// Catch potential unlikely overflows?
 					if (iCultureTransfer < 0) iCultureTransfer = 0;
@@ -28142,7 +28213,7 @@ int CvUnit::doPillageInfluence()
 		FErrorMsg("iTargetCulture < 1; should not happen");
 		return 0;
 	}
-	int iCultureTransfer = GC.getIDW_BASE_PILLAGE_INFLUENCE() * iTargetCulture / 100;
+	int iCultureTransfer = CultureMath::scaledAmount(iTargetCulture, GC.getIDW_BASE_PILLAGE_INFLUENCE(), 100);
 	if (iCultureTransfer < 1)
 		iCultureTransfer = 1;
 	// cannot transfer more culture than remaining target culure
@@ -28159,7 +28230,8 @@ int CvUnit::doPillageInfluence()
 		pPlot->changeCulture(getOwner(), iCultureTransfer, true);
 
 		// calculate 10x influence % in pillaged plot (to be displayed in game log)
-		return (pPlot->getCulture(getOwner()) - iOurCultureBefore) * 1000 / pPlot->countTotalCulture();
+		return CultureMath::percent(static_cast<int64_t>(pPlot->getCulture(getOwner())) - iOurCultureBefore,
+			pPlot->countTotalCultureWide(), 1);
 	}
 	return 0;
 }
@@ -28519,6 +28591,8 @@ void CvUnit::spyNuke(int iX, int iY, bool bCaught)
 
 bool CvUnit::canClaimTerritory(const CvPlot* pPlot) const
 {
+    // Passage is not permission to annex the host's land.
+    if (pPlot && TerritoryIncursions::intruderAt(*this,*pPlot)) return false;
 	if (!GET_PLAYER(getOwner()).hasFixedBorders())
 	{
 		return false;
@@ -28889,8 +28963,9 @@ CvUnit* CvUnit::getCommanderSlow() const
 	CvUnit* pBestCommander = getLastCommander();
 	if (pBestCommander)
 	{
+		UnitCompCommander* comComp = pBestCommander->getCommanderComp();
 		const int cachedDistance = plotDistance(pBestCommander->getX(), pBestCommander->getY(), getX(), getY());
-		if (cachedDistance <= pBestCommander->getCommanderComp()->getCommandRange())
+		if (comComp->getControlPointsLeft() > 0 && cachedDistance <= comComp->getCommandRange())
 		{
 			m_pCommanderCache = pBestCommander;
 			m_iCommanderCacheX = getX();
@@ -29075,8 +29150,9 @@ CvUnit* CvUnit::getCommodoreSlow() const
 	CvUnit* pBestCommodore = getLastCommodore();
 	if (pBestCommodore)
 	{
+		UnitCompCommodore* comComp = pBestCommodore->getCommodoreComp();
 		const int cachedDistance = plotDistance(pBestCommodore->getX(), pBestCommodore->getY(), getX(), getY());
-		if (cachedDistance <= pBestCommodore->getCommodoreComp()->getCommandRange())
+		if (comComp->getControlPointsLeft() > 0 && cachedDistance <= comComp->getCommandRange())
 		{
 			m_pCommodoreCache = pBestCommodore;
 			m_iCommodoreCacheX = getX();
@@ -29212,6 +29288,26 @@ PlayerTypes CvUnit::getOriginalOwner() const
 	return m_eOriginalOwner;
 }
 
+// Only the battlefield eligibility path may acquire a non-native first rank.
+// Award the origin first so ordinary retention and later ranks remain valid.
+bool CvUnit::awardBattlefieldPromotion(PromotionTypes ePromotion)
+{
+	if (!GC.getGame().getModderGameOption(MODDERGAMEOPTION_BATTLEFIELD_PROMOTIONS)
+		|| !canAcquirePromotion(ePromotion, PromotionRequirements::Battlefield))
+	{
+		return false;
+	}
+	const PromotionTypes eNative = GC.getPromotionInfo(ePromotion).getNativePrereqPromotion();
+	if (GC.getGame().isOption(GAMEOPTION_PROMOTIONS_NATIVE)
+		&& eNative != NO_PROMOTION && !isHasPromotion(eNative))
+	{
+		setHasPromotion(eNative, true, PromotionApply::Free);
+		if (!isHasPromotion(eNative)) return false;
+	}
+	setHasPromotion(ePromotion, true, false);
+	return isHasPromotion(ePromotion);
+}
+
 void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdDefenderDetails, const CvPlot* pPlot, bool bAttackerHasLostNoHP, bool bAttackerWithdrawn, int iAttackerInitialDamage, int iWinningOdds, int iInitialAttXP, int iInitialAttGGXP, int iDefenderInitialDamage, int iInitialDefXP, int iInitialDefGGXP, bool& bAttackerPromoted, bool& bDefenderPromoted, int iNonLethalAttackWinChance, int iNonLethalDefenseWinChance, int iDefenderFirstStrikes, int iAttackerFirstStrikes)
 {
 	PROFILE_EXTRA_FUNC();
@@ -29231,6 +29327,7 @@ void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdD
 		/* Block These Promotions */
 		if (kPromotion.getKamikazePercent() > 0 ||
 			kPromotion.isLeader() ||
+			kPromotion.isNative() ||
 			kPromotion.hasNegativeEffects())
 		{
 			continue;
@@ -29239,7 +29336,7 @@ void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdD
 		//TB Combat Mods Begin
 		if (pDefender->isDead() || m_combatResult.bDefenderKnockedBack)
 		{
-			if (!canAcquirePromotion(promotionType)) //attacker can not acquire this promotion
+			if (!canAcquirePromotion(promotionType, PromotionRequirements::Battlefield)) //attacker can not acquire this promotion
 			{
 				continue;
 			}
@@ -29372,7 +29469,7 @@ void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdD
 		else if (m_combatResult.bDefenderWithdrawn)
 		{
 			if (kPromotion.getWithdrawalChange() > 0 &&
-				pDefender->canAcquirePromotion(promotionType))
+				pDefender->canAcquirePromotion(promotionType, PromotionRequirements::Battlefield))
 			{
 				aDefenderAvailablePromotions.push_back(promotionType);
 			}
@@ -29381,12 +29478,12 @@ void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdD
 		else if (bAttackerWithdrawn)
 		{
 			if (kPromotion.getWithdrawalChange() > 0 &&
-				canAcquirePromotion(promotionType))
+				canAcquirePromotion(promotionType, PromotionRequirements::Battlefield))
 			{
 				aAttackerAvailablePromotions.push_back(promotionType);
 			}
 			if (kPromotion.getPursuitChange() > 0 &&
-				pDefender->canAcquirePromotion(promotionType))
+				pDefender->canAcquirePromotion(promotionType, PromotionRequirements::Battlefield))
 			{
 				aDefenderAvailablePromotions.push_back(promotionType);
 			}
@@ -29395,7 +29492,7 @@ void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdD
 		else
 		{
 			FAssertMsg(isDead(), "Attacker is expected to be dead");
-			if (!pDefender->canAcquirePromotion(promotionType))
+			if (!pDefender->canAcquirePromotion(promotionType, PromotionRequirements::Battlefield))
 			{
 				continue;
 			}
@@ -29534,7 +29631,7 @@ void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdD
 				GC.getGame().getSorenRandNum(aAttackerAvailablePromotions.size(), "Select Promotion Type")];
 			//promote
 			//TB Combat Mod next line
-			setHasPromotion(ptPromotion, true, false);
+			awardBattlefieldPromotion(ptPromotion);
 			bAttackerPromoted = true;
 
 			setExperience100(iInitialAttXP);
@@ -29570,7 +29667,7 @@ void CvUnit::doBattleFieldPromotions(CvUnit* pDefender, const CombatDetails& cdD
 				GC.getGame().getSorenRandNum(aDefenderAvailablePromotions.size(), "Select Promotion Type")];
 			//promote
 			//TB Combat Mod next line
-			pDefender->setHasPromotion(ptPromotion, true, false);
+			pDefender->awardBattlefieldPromotion(ptPromotion);
 
 			pDefender->setExperience100(iInitialDefXP);
 			GET_PLAYER(pDefender->getOwner()).setCombatExperience(iInitialDefGGXP, pDefender->getGGExperienceEarnedTowardsType());
@@ -33210,6 +33307,15 @@ void CvUnit::reEquip(PromotionTypes eEquipment)
 void CvUnit::statusUpdate(PromotionTypes eStatus)
 {
 	PROFILE_EXTRA_FUNC();
+	if (DoctrinePromotions::isBase(eStatus))
+	{
+		if (canAcquirePromotion(eStatus, PromotionRequirements::ForStatus))
+		{
+			setHasPromotion(eStatus, true, PromotionApply::Free);
+			testPromotionReady();
+		}
+		return;
+	}
 	bool bReplaced = false;
 
 	for (int iI = 0; iI < GC.getNumPromotionInfos() && !bReplaced; iI++)
@@ -38934,7 +39040,7 @@ bool CvUnit::canHunt(const CvPlot* pPlot) const
 		return false;
 	}
 
-	if (pPlot->isCity(false))
+	if (pPlot->isCity(false) && pPlot->getTeam() != getTeam())
 	{
 		return false;
 	}
