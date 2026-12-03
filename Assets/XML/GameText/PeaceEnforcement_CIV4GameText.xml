@@ -72,8 +72,13 @@
     </TEXT>
     <TEXT>
         <Tag>TXT_KEY_PEACE_ENFORCEMENT_CONDEMNED</Tag>
-        <English>[NEWLINE][COLOR_WARNING_TEXT]Condemned by %s1[COLOR_REVERT]: supporters of its resolution may fight these forces within %s2 territory.</English>
-        <Polish>[NEWLINE][COLOR_WARNING_TEXT]Potępiony przez %s1[COLOR_REVERT]: zwolennicy rezolucji mogą walczyć z tymi wojskami na terytorium %s2.</Polish>
+        <English>[NEWLINE][COLOR_WARNING_TEXT]Condemned by %s1[COLOR_REVERT]</English>
+        <Polish>[NEWLINE][COLOR_WARNING_TEXT]Potępiony przez %s1[COLOR_REVERT]</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_ENFORCEMENT_INTERVENTION_TARGET</Tag>
+        <English>[NEWLINE][COLOR_WARNING_TEXT]Target of intervention authorized by %s1[COLOR_REVERT]</English>
+        <Polish>[NEWLINE][COLOR_WARNING_TEXT]Cel interwencji zatwierdzonej przez %s1[COLOR_REVERT]</Polish>
     </TEXT>
     <TEXT>
         <Tag>TXT_KEY_PEACE_ENFORCEMENT_PROMOTION_HELP</Tag>

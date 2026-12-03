@@ -24,8 +24,12 @@ of either party ends it.
 The save contains the mandate, source, parties, pending/active state and voter
 snapshot. Unit promotions are display-only queries. The three labels are UN
 Peacekeeping Mission, Defender of the Faith and Congressional Intervention.
-Condemned units receive explanatory help. Hostile units have a red plot-list
-frame and visible map circle. Hidden units are not revealed.
+For an Apostolic Palace mandate, the target's units are labelled Condemned.
+UN and Congress mandates instead label them as targets of an authorized
+intervention. These target labels have no explanatory paragraph. Hostile units
+use the executable's standard red enemy glow and plot indicators, plus a red
+plot-list frame. Mission badges appear in the plot list and unit tooltip;
+national flags on the map remain unchanged. Hidden units are not revealed.
 
 The new diplomatic memory is a fixed, non-stacking -1 from YES voters toward
 the refusing players. Endorsing a later successful resolution clears it.
@@ -64,7 +68,10 @@ executes production predicates, troop motivation, visible-contingent power,
 peace pressure and the save codec, including a 50-player fixture. It checks
 mixed ballots, mixed-vote teammates, reciprocal rights, current borders,
 excluded domains, religious willingness, overlapping mandates, sync hashes,
-old absent fields and malformed data. XML checks cover appended enum entries,
+old absent fields and malformed data. It also executes the production
+`shouldShowEnemyGlow` function for reciprocal mandate enemies, neutral voters,
+current borders, excluded units and the original formal-war warning.
+XML checks cover appended enum entries,
 default-off behavior, badge text and unique substitution parameters.
 
 Also run `Test/TerritoryIncursionsTest.py` and
@@ -111,7 +118,11 @@ snapshot, diplomatic memory and pending decision survived. Refusing through the
 restored popup activated the second mandate without a global war. The red map
 circle, hostile plot-list frame, mission badge and explanatory tooltip were
 visually checked. The plot-list overlay check used a temporary shared-plot
-fixture, then restored the units to adjacent plots.
+fixture, then restored the units to adjacent plots. A follow-up build replaced
+the custom map circle with the executable's normal enemy glow/indicator path.
+It loaded the same save and passed all three sources' compact target-label
+checks: Condemned appears only for the Apostolic Palace. The standard enemy
+marker and tooltip mission icon were checked in the running game.
 
 This is a focused regression scenario, not a long campaign balance test.
 Multiplayer and overseas aid routing have not been validated in a live game.

@@ -11,7 +11,6 @@
 #include "CvSelectionGroupAI.h"
 #include "CvPopupInfo.h"
 #include "CvDLLInterfaceIFaceBase.h"
-#include "CvDLLEngineIFaceBase.h"
 #include "CvTaggedSaveFormatWrapper.h"
 #include "CvGameCoreUtils.h"
 #include "CvReachablePlotSet.h"
@@ -86,6 +85,7 @@ namespace PeaceEnforcement
             gDLL->getInterfaceIFace()->setDirty(PlotListButtons_DIRTY_BIT, true);
             gDLL->getInterfaceIFace()->setDirty(UnitInfo_DIRTY_BIT, true);
             gDLL->getInterfaceIFace()->setDirty(ColoredPlots_DIRTY_BIT, true);
+            if (GC.IsGraphicsInitialized()) GC.getGame().updateUnitEnemyGlow();
             CvReachablePlotSet::ClearCache();
 #ifdef PLOT_DANGER_CACHING
             CvPlayerAI::ClearPlotDangerCache();
@@ -447,25 +447,9 @@ namespace PeaceEnforcement
                     GET_TEAM(m.host).getName().GetCString(), GET_TEAM(m.aggressor).getName().GetCString(),
                     GET_TEAM(m.aggressor).getName().GetCString(), GET_TEAM(m.host).getName().GetCString()));
             else if (unit.getTeam() == m.aggressor)
-                text.append(gDLL->getText("TXT_KEY_PEACE_ENFORCEMENT_CONDEMNED", GC.getVoteSourceInfo(m.source).getDescription(),
-                    GET_TEAM(m.host).getName().GetCString()));
+                text.append(gDLL->getText(kind(m.source) == 1 ? "TXT_KEY_PEACE_ENFORCEMENT_CONDEMNED"
+                    : "TXT_KEY_PEACE_ENFORCEMENT_INTERVENTION_TARGET", GC.getVoteSourceInfo(m.source).getDescription()));
         }
-    }
-    void plotIndicators()
-    {
-        const TeamTypes viewer = GC.getGame().getActiveTeam();
-        if (!enabled() || mandates.empty() || viewer == NO_TEAM) return;
-        std::set<const CvPlot*> marked;
-        for (int p = 0; p < MAX_PC_PLAYERS; ++p)
-            if (GET_PLAYER((PlayerTypes)p).isAlive())
-                foreach_(const CvUnit* unit, GET_PLAYER((PlayerTypes)p).units())
-                {
-                    const CvPlot* plot = unit->plot();
-                    if (plot && landUnit(*unit) && plot->isInViewport() && plot->isVisible(viewer, false) && !unit->isInvisible(viewer, false)
-                        && hostile(*unit, viewer, *plot) && marked.insert(plot).second)
-                        gDLL->getEngineIFace()->addColoredPlot(plot->getViewportX(), plot->getViewportY(),
-                            GC.getColorInfo(GC.getCOLOR_RED()).getColor(), PLOT_STYLE_CIRCLE, PLOT_LANDSCAPE_LAYER_BASE);
-                }
     }
     void battle(const CvUnit& winner, const CvUnit& loser, const CvPlot& at, bool attackingWinner)
     {

@@ -6724,6 +6724,13 @@ void CvPlot::setOwner(PlayerTypes eNewValue, bool bCheckUnits, bool bUpdatePlotG
 
 		updateSymbols();
 
+		if (PeaceEnforcement::enabled() && GC.IsGraphicsInitialized() && isInViewport())
+		{
+			foreach_(CvUnit* unit, units())
+				if (!unit->isUsingDummyEntities())
+					gDLL->getEntityIFace()->updateEnemyGlow(unit->getUnitEntity());
+		}
+
 		// C2C Optimization: If a plot with a resource changes owner, clear the vicinity cache for old and new players' cities.
 		if (getBonusType() != NO_BONUS)
 		{

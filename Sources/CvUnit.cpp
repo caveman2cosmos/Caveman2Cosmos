@@ -26283,6 +26283,12 @@ bool CvUnit::shouldShowEnemyGlow(TeamTypes eForTeam) const
 		return false;
 	}
 
+	// Use the executable's normal enemy marker for local mandate opponents too.
+	if (eForTeam != NO_TEAM && PeaceEnforcement::hostile(*this, eForTeam, *pPlot))
+	{
+		return true;
+	}
+
 	const TeamTypes ePlotTeam = pPlot->getTeam();
 	if (ePlotTeam != eForTeam || !isEnemy(ePlotTeam))
 	{

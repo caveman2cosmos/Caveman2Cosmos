@@ -37,7 +37,6 @@ namespace PeaceEnforcement
     bool hasPromotion(const CvUnit& unit, PromotionTypes promotion);
     bool derivedPromotion(PromotionTypes promotion);
     void unitHelp(CvWStringBuffer& text, const CvUnit& unit);
-    void plotIndicators();
     void battle(const CvUnit& winner, const CvUnit& loser, const CvPlot& at, bool attackingWinner);
     bool AI_update(CvUnitAI& unit);
     int defensivePower(TeamTypes host, TeamTypes aggressor);

@@ -60,13 +60,15 @@ struct CvUnit {int owner,domain,hp;bool dead,delayed,npc,cargo,fight,hidden;CvPl
  int getHP()const{return hp;}int getMaxHP()const{return 100;}bool isInvisible(int)const{return hidden;}
  const UnitInfo&getUnitInfo()const{return info;}
  bool isDelayedDeath()const{return delayed;}bool isNPC()const{return npc;}bool isCargo()const{return cargo;}
- int getDomainType()const{return domain;}bool canFight()const{return fight;}const CvPlot*plot()const{return at;}};
+ int getDomainType()const{return domain;}bool canFight()const{return fight;}const CvPlot*plot()const{return at;}
+ bool isEnemy(int team)const{return teams[getTeam()].isAtWar(team);}bool shouldShowEnemyGlow(TeamTypes)const;};
 struct VoteSelectionSubData {int eVote,ePlayer,eOtherPlayer;VoteSelectionSubData():eVote(0),ePlayer(0),eOtherPlayer(1){}};
 struct CvTaggedSaveFormatWrapper {CvString text;void save(const CvString&s){text=s;}void load(CvString&s){s=text;}};
 #define WRAPPER_WRITE_STRING(w,c,n) w.save(n)
 #define WRAPPER_READ_STRING(w,c,n) w.load(n)
 namespace PeaceEnforcement {
 enum {Pending=1,Active=2};
+bool hostile(const CvUnit&, TeamTypes, const CvPlot&, const CvUnit* = NULL);
 '''
 code+=function(source,'struct Mandate')+';\n'
 code+='std::vector<Mandate> mandates;std::set<int> displayed;int nextId=1,aidTurn=-1;int aidSent[MAX_PLAYERS];\n'
@@ -76,8 +78,8 @@ for signature in ['int kind(', 'bool current(', 'bool supporter(', 'bool support
                   'bool derivedPromotion(', 'bool hasPromotion(', 'bool theatre(', 'int syncChecksum(',
                   'int motivation(', 'int defensivePower(', 'bool seekPeace(', 'void reset()', 'void write(', 'void read(']:
     code+=function(source,signature)+'\n'
+code+='}\n'+function((ROOT/'Sources/CvUnit.cpp').read_text(),'bool CvUnit::shouldShowEnemyGlow(')+'\n'
 code+=r'''
-}
 int main(){using namespace PeaceEnforcement;
  for(int i=0;i<50;++i)players[i].team=i;
  teams[0].war[1]=teams[1].war[0]=true;
@@ -85,6 +87,18 @@ int main(){using namespace PeaceEnforcement;
  Mandate m;m.id=7;m.state=Active;m.source=0;m.aggressor=0;m.host=1;
  m.votes[1]=m.votes[2]=PLAYER_VOTE_YES;m.votes[3]=PLAYER_VOTE_NO;m.votes[4]=PLAYER_VOTE_ABSTAIN;
  mandates.push_back(m);nextId=8;
+ CHECK(yes.shouldShowEnemyGlow(0));CHECK(aggressor.shouldShowEnemyGlow(2));
+ CHECK(!no.shouldShowEnemyGlow(0));CHECK(!abstain.shouldShowEnemyGlow(0));
+ CHECK(!yes.shouldShowEnemyGlow(NO_TEAM));CHECK(!yes.shouldShowEnemyGlow(2));
+ yes.at=&outside;CHECK(!yes.shouldShowEnemyGlow(0));yes.at=&captured;CHECK(!yes.shouldShowEnemyGlow(0));yes.at=&host;
+ yes.domain=DOMAIN_AIR;CHECK(!yes.shouldShowEnemyGlow(0));yes.domain=DOMAIN_LAND;
+ yes.cargo=true;CHECK(!yes.shouldShowEnemyGlow(0));yes.cargo=false;
+ yes.delayed=true;CHECK(!yes.shouldShowEnemyGlow(0));yes.delayed=false;
+ yes.fight=false;CHECK(!yes.shouldShowEnemyGlow(0));yes.fight=true;
+ yes.at=NULL;CHECK(!yes.shouldShowEnemyGlow(0));yes.at=&host;
+ mandates[0].state=Pending;CHECK(!yes.shouldShowEnemyGlow(0));mandates[0].state=Active;
+ game.on=false;CHECK(!yes.shouldShowEnemyGlow(0));game.on=true;
+ CHECK(aggressor.shouldShowEnemyGlow(1)); // Existing formal-war warning on B's land.
  CHECK(theatre(1,0)&&theatre(1,2)&&!theatre(1,3)&&!theatre(0,2));
  const int checksum=syncChecksum();mandates[0].votes[3]=PLAYER_VOTE_YES;CHECK(syncChecksum()!=checksum);mandates[0].votes[3]=PLAYER_VOTE_NO;
  teams[2].attitudes[0]=ATTITUDE_FURIOUS;CHECK(motivation(m,2)==100);
@@ -138,7 +152,7 @@ assert options[-1].findtext('bDefault')=='0'
 memories=entries('Assets/XML/BasicInfos/CIV4MemoryInfos.xml','MemoryInfo')
 assert memories[-1].findtext('Type')=='MEMORY_DEFIED_PEACE_RESOLUTION'
 keys={e.findtext('Tag') for e in entries('Assets/XML/GameText/PeaceEnforcement_CIV4GameText.xml','TEXT')}
-assert len(keys)==16
+assert len(keys)==17
 for text in entries('Assets/XML/GameText/PeaceEnforcement_CIV4GameText.xml','TEXT'):
     for language in ('English','Polish'):
         tokens=re.findall(r'%[sd]\d+',text.findtext(language) or '')

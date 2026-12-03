@@ -2,7 +2,6 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
-#include "PeaceEnforcement.h"
 #include "TerritoryIncursions.h"
 #include "CvBuildingInfo.h"
 #include "CvBugOptions.h"
@@ -659,7 +658,6 @@ void CvGame::updateColoredPlots()
 			}
 		}
 	}
-	PeaceEnforcement::plotIndicators();
 }
 
 
