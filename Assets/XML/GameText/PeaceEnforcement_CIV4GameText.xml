@@ -67,8 +67,8 @@
     </TEXT>
     <TEXT>
         <Tag>TXT_KEY_PEACE_ENFORCEMENT_UNIT_HELP</Tag>
-        <English>[NEWLINE][COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]: protecting %s2 against %s3. These forces and %s4 may attack each other only within territory currently controlled by %s5.</English>
-        <Polish>[NEWLINE][COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]: ochrona %s2 przed %s3. Te wojska oraz %s4 mogą wzajemnie się atakować tylko na aktualnym terytorium %s5.</Polish>
+        <English>[NEWLINE][COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]: protecting %s2 against %s3.</English>
+        <Polish>[NEWLINE][COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]: ochrona %s2 przed %s3.</Polish>
     </TEXT>
     <TEXT>
         <Tag>TXT_KEY_PEACE_ENFORCEMENT_CONDEMNED</Tag>
