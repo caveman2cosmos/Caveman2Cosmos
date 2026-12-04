@@ -17659,7 +17659,9 @@ CvCity* CvUnitAI::AI_pickTargetCity(int iFlags, int iMaxPathTurns, bool bHuntBar
 {
 	PROFILE_FUNC();
 
-	static std::map<CvPlot*, bool>* cachedTargets = NULL;
+	const CvMap& map = GC.getMap();
+	static std::set<int> cachedTargets;
+	static MapTypes cachedTargetMap = NO_MAP;
 
 	/*
 	CvCity* pTargetCity = area()->getTargetCity(getOwner());
@@ -17673,27 +17675,25 @@ CvCity* CvUnitAI::AI_pickTargetCity(int iFlags, int iMaxPathTurns, bool bHuntBar
 		pBestCity = pTargetCity;
 	}
 	*/
-	if (cachedTargets == NULL)
-	{
-		cachedTargets = new std::map<CvPlot*, bool>();
-	}
-
-	if (eCachedTargetCityPlayer != getOwner())
+	if (eCachedTargetCityPlayer != getOwner() || cachedTargetMap != map.getType())
 	{
 		eCachedTargetCityPlayer = getOwner();
-		cachedTargets->clear();
+		cachedTargetMap = map.getType();
+		cachedTargets.clear();
 	}
 
 	CvCity* pBestCity = NULL;
 	//Get the already calculated Cities, from the cache
-	for (std::map<CvPlot*, bool>::const_iterator itr = cachedTargets->begin(); itr != cachedTargets->end(); ++itr)
+	for (std::set<int>::const_iterator itr = cachedTargets.begin(); itr != cachedTargets.end(); ++itr)
 	{
-		CvCity* possibleTargetCity = itr->first->getPlotCity();
-		int idist = stepDistance(getX(), getY(), itr->first->getX(), itr->first->getY());
+		const CvPlot* target = map.plotByIndex(*itr);
+		if (target == NULL) continue;
+		CvCity* possibleTargetCity = target->getPlotCity();
+		int idist = stepDistance(getX(), getY(), target->getX(), target->getY());
 		if (possibleTargetCity != NULL)
 		{
-				if(idist <= 2 || itr->first->area() == area() && idist < AI_searchRange(iMaxPathTurns)
-				&& generatePath(itr->first, iFlags, true, NULL, MAX_CLOSE_TARGET_DISTANCE))
+				if(idist <= 2 || target->area() == area() && idist < AI_searchRange(iMaxPathTurns)
+				&& generatePath(target, iFlags, true, NULL, MAX_CLOSE_TARGET_DISTANCE))
 				{
 					pBestCity = possibleTargetCity;
 					break;
@@ -17886,7 +17886,7 @@ CvCity* CvUnitAI::AI_pickTargetCity(int iFlags, int iMaxPathTurns, bool bHuntBar
 			logBBAI("Player %d Unit ID %d, %S of Type %S, at (%d, %d), Mission %S [stack size %d], picks target city at (%d,%d)...", getOwner(), m_iID, StrUnitName.GetCString(), StrunitAIType.GetCString(), getX(), getY(), MissionInfos.GetCString(), getGroup()->getNumUnits(), pBestCity->getX(), pBestCity->getY());
 		});
 
-		(*cachedTargets)[pBestCity->plot()] = true;
+		cachedTargets.insert(map.plotNum(pBestCity->getX(), pBestCity->getY()));
 	}
 	return pBestCity;
 }
