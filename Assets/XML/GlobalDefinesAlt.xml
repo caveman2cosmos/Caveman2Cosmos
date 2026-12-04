@@ -10,6 +10,11 @@
 		<iDefineIntVal>1</iDefineIntVal>
 	</Define>
 	<Define>
+		<!-- Runtime EXE-patching workarounds for native viewport unit-indicator bugs. Off by default: this hand-patches the retail Civ4BeyondSword.exe at runtime via byte-signature scanning, a technique indistinguishable from a game trainer/cheat engine. Set to 1 to opt in. -->
+		<DefineName>ENABLE_NATIVE_EXE_PATCHES</DefineName>
+		<iDefineIntVal>0</iDefineIntVal>
+	</Define>
+	<Define>
 		<DefineName>DCM_RANGE_BOMBARD</DefineName>
 		<iDefineIntVal>1</iDefineIntVal>
 	</Define>

@@ -74,6 +74,10 @@ void Win32::update_hooks()
 			if(g_prev_wnd_proc.find(hwnd) == g_prev_wnd_proc.end())
 			{
 				g_prev_wnd_proc[hwnd] = (WNDPROC)SetWindowLongPtr(hwnd, GWL_WNDPROC, (LONG_PTR)&WndProcWrapper);
+				// Mark the window as hooked so isRenderWindowReady()'s GetPropA fast-path can
+				// actually skip calling back in here; without this, nothing ever set the prop,
+				// so that check was always false and EnumWindows() ran on every single tick.
+				SetPropA(hwnd, "C2C.WorldView.WndProcIdentity.v1", reinterpret_cast<HANDLE>(&WndProcWrapper));
 				OutputDebugString(CvString::format("Win32::update_hooks() wrapped new HWND 0x%08X\n", hwnd).c_str());
 			}
 		}

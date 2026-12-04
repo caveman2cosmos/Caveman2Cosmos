@@ -83,9 +83,19 @@ namespace
 #endif
 	}
 
+	bool installViewportIndicatorGuardWithLogging()
+	{
+		const bool guarded = installViewportIndicatorGuard();
+		if (!guarded && GC.isENABLE_NATIVE_EXE_PATCHES())
+		{
+			OutputDebugString("C2C: ViewportUnitIndicatorGuard failed to install -- native unit-indicator crash workaround NOT applied for this EXE build.\n");
+		}
+		return guarded;
+	}
+
 	bool viewportIndicatorGuardReady()
 	{
-		static const bool guarded = installViewportIndicatorGuard();
+		static const bool guarded = installViewportIndicatorGuardWithLogging();
 		return guarded;
 	}
 
@@ -166,6 +176,26 @@ namespace
 #endif
 	}
 
+	bool tryInstallViewportIndicatorReturn()
+	{
+		const bool installed = GC.isENABLE_NATIVE_EXE_PATCHES() && viewportIndicatorGuardReady() && installViewportIndicatorReturn();
+		if (!installed && GC.isENABLE_NATIVE_EXE_PATCHES())
+		{
+			OutputDebugString("C2C: ViewportUnitIndicatorReturn failed to install -- click-to-recenter on offscreen unit indicators NOT applied for this EXE build.\n");
+		}
+		return installed;
+	}
+
+	bool tryInstallOffscreenInterfacePath()
+	{
+		const bool installed = GC.isENABLE_NATIVE_EXE_PATCHES() && OffscreenInterfacePath::install();
+		if (!installed && GC.isENABLE_NATIVE_EXE_PATCHES())
+		{
+			OutputDebugString("C2C: OffscreenInterfacePath failed to install -- offscreen pathfinding preview NOT applied for this EXE build.\n");
+		}
+		return installed;
+	}
+
 }
 
 
@@ -179,6 +209,7 @@ CvViewport::CvViewport(CvMap* pMap)
 	, m_pLookatPlot(NULL)
 	, m_minimapNavigation(false)
 	, m_minimapBrowsing(false)
+	, m_minimapBrowsingSinceTick(0)
 	, m_pendingMinimapX(-1)
 	, m_pendingMinimapY(-1)
 	, m_inhibitSelection(false)
@@ -235,9 +266,9 @@ void CvViewport::setOffsetToShow(int iX, int iY)	//	Make this the centre or near
 void CvViewport::resizeForMap()
 {
 	// Native indicators may visit selected unit handles without a loaded model.
-	static const bool returnInstalled = viewportIndicatorGuardReady() && installViewportIndicatorReturn();
+	static const bool returnInstalled = tryInstallViewportIndicatorReturn();
 	(void)returnInstalled;
-	static const bool pathInstalled = OffscreenInterfacePath::install();
+	static const bool pathInstalled = tryInstallOffscreenInterfacePath();
 	(void)pathInstalled;
 	if (m_pMap->getGridWidth() > 0 && !GC.bugInitCalled())
 	{
@@ -427,6 +458,9 @@ void CvViewport::restoreBrowsingSelection()
 	}
 	m_inhibitSelection = inhibited;
 	m_minimapBrowsing = !isInViewport(head->getX(), head->getY());
+	// This can re-assert m_minimapBrowsing after isMinimapBrowsingStale() force-cleared it
+	// mid-transition; refresh the timestamp here too, or the stale check fires again next tick.
+	if (m_minimapBrowsing) m_minimapBrowsingSinceTick = GetTickCount();
 	ui->makeSelectionListDirty();
 	ui->setDirty(ColoredPlots_DIRTY_BIT, true);
 	ui->setDirty(HighlightPlot_DIRTY_BIT, true);
@@ -443,6 +477,7 @@ void CvViewport::browseToPlot(int x, int y)
 	m_minimapSelectedCity = selectedCityId;
 	m_minimapNavigation = true;
 	m_minimapBrowsing = true;
+	m_minimapBrowsingSinceTick = GetTickCount();
 }
 
 void CvViewport::centerOnSelection()

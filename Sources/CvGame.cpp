@@ -2263,14 +2263,26 @@ void CvGame::update()
 
 	CvViewport* const viewport = GC.getCurrentViewport();
 	const CvUnit* const selectedUnit = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
-	if (viewport->isMinimapBrowsing() && !viewport->hasPendingMinimapNavigation()
+	// Minimap browsing lets the player glance elsewhere on a huge map without losing
+	// their current selection or being yanked back by auto-reselect below. It clears
+	// itself as soon as the previously-selected unit/city is visible again, and
+	// explicit navigation (next-unit, end-turn, etc. -- see CvGameInterface::doControl)
+	// also clears it. As a safety net against any path that doesn't hit either of those,
+	// force it closed if it's been active far longer than any real browsing session
+	// should take (this project has a history of turn/selection state getting stuck).
+	if ((viewport->isMinimapBrowsing() && !viewport->hasPendingMinimapNavigation()
 		&& (selectedUnit || gDLL->getInterfaceIFace()->getHeadSelectedCity())
 		&& (!selectedUnit || (selectedUnit->plot() && selectedUnit->plot()->isInViewport())))
+		|| viewport->isMinimapBrowsingStale())
 	{
 		viewport->stopMinimapBrowsing();
 	}
 
 	if (playerAct.isTurnActive()
+	// These two conjuncts suppress automatic idle-unit/idle-city cycling while the
+	// player is deliberately browsing the minimap, or while a minimap-triggered jump
+	// hasn't resolved yet, so the game doesn't fight the player by auto-selecting/
+	// re-centering during that detour.
 	&& !viewport->isMinimapBrowsing()
 	&& !viewport->hasPendingMinimapNavigation()
 	&& (!GC.viewportsEnabled() || !viewport->isSelectionInhibitted())
