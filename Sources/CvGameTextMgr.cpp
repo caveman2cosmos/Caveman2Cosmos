@@ -14,6 +14,7 @@
 #include "FProfiler.h"
 #include "CvGameCoreUtils.h"
 #include "CvGameCoreDLL.h"
+#include "CombatDisplayQuery.h"
 #include "CultureMath.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
@@ -468,6 +469,7 @@ void CvGameTextMgr::setEspionageMissionHelp(CvWStringBuffer &szBuffer, const CvU
 void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, bool bOneLine, bool bShort, bool bdarkColor)
 {
 	PROFILE_FUNC();
+	const CombatDisplayQuery displayQuery;
 	const bool bDebugMode = GC.getGame().isDebugMode();
 
 	CvWString szTempBuffer;
@@ -3998,6 +4000,7 @@ namespace {
 bool CvGameTextMgr::setCombatPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot, bool bAssassinate)
 {
 	PROFILE_FUNC();
+	const CombatDisplayQuery displayQuery;
 
 	if (gDLL->getInterfaceIFace()->getLengthSelectionList() == 0)
 	{
