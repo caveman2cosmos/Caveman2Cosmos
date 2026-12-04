@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Civ4GameText xmlns="http://www.firaxis.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.firaxis.com ../../XML/Schema/Civ4GameText.xsd">
+    <TEXT><Tag>TXT_KEY_BUILDING_WATER_PIT</Tag><English>Water Pit</English><Polish>Dół wodny</Polish></TEXT>
+    <TEXT><Tag>TXT_KEY_BUILDING_WELL</Tag><English>Well</English><Polish>Studnia drewniana</Polish></TEXT>
+    <TEXT><Tag>TXT_KEY_BUILDING_WATER_PIT_PEDIA</Tag><English>A shallow water pit provides the settlement with fresh water. At Carpentry it is automatically replaced by a timber-lined Well. Fresh water supports small workshops but does not provide access to a river.</English><Polish>Płytki dół wodny zapewnia osadzie słodką wodę. Po odkryciu Ciesielstwa zostaje automatycznie zastąpiony studnią z drewnianą obudową. Słodka woda wystarcza małym warsztatom, lecz nie zapewnia dostępu do rzeki.</Polish></TEXT>
+    <TEXT><Tag>TXT_KEY_BUILDING_WELL_PEDIA</Tag><English>A timber-lined well supplies fresh water while its wooden lining supports the shaft. At Masonry it is automatically replaced by a Town Well. Fresh water does not provide access to a river.</English><Polish>Studnia z drewnianą obudową dostarcza słodką wodę, a jej konstrukcja zabezpiecza wykop. Po odkryciu Kamieniarstwa zostaje automatycznie zastąpiona studnią miejską. Słodka woda nie zapewnia dostępu do rzeki.</Polish></TEXT>
+</Civ4GameText>

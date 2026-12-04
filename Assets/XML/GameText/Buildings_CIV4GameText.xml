@@ -59805,24 +59805,24 @@ TXT_KEY_BUILDING_CRIME_HACKING_PEDIA"</French>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_BUILDING_STONE_TOOL_MAKER</Tag>
-		<English>Stone Tool Maker</English>
-		<French>Fabricant d'outils en pierre</French>
+		<English>Primitive Toolmaker</English>
+		<French>Fabricant d'outils primitifs</French>
 		<German>
-			<Text>Steinwerkzeugmacher:Steinwerkzeugmachers:Steinwerkzeugmacher:Steinwerkzeugmacher</Text>
+			<Text>Hersteller primitiver Werkzeuge:Herstellers primitiver Werkzeuge:Hersteller primitiver Werkzeuge:Hersteller primitiver Werkzeuge</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
-		<Italian>Costruttore di utensili in pietra</Italian>
-		<Polish>Wytw&#243;rca Kamiennych Narz&#234;dzi</Polish>
-		<Russian>Êàìåííàÿ ìàñòåðñêàÿ</Russian>
+		<Italian>Fabbricante di utensili primitivi</Italian>
+		<Polish>Wytw&#243;rca narz&#234;dzi prymitywnych</Polish>
+		<Russian>Èçãîòîâèòåëü ïðèìèòèâíûõ îðóäèé</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_BUILDING_STONE_TOOL_MAKER_PEDIA</Tag>
-		<English>A stone tool is, in the most general sense, any tool made either partially or entirely out of stone. Although stone tool-dependent societies and cultures still exist today, most stone tools are associated with prehistoric, particularly Stone Age cultures that have become extinct.</English>
-		<French>Un outil en pierre est, dans le sens le plus général, tout outil fabriqué partiellement ou entièrement en pierre. Bien que des sociétés et des cultures dépendantes des outils en pierre existent encore aujourd'hui, la plupart des outils en pierre sont associés à des cultures préhistoriques, en particulier l'âge de pierre qui ont disparu.</French>
-		<German>[COLOR_BUILDING_TEXT]Steinwerkzeugmacher[COLOR_REVERT] waren in der frühen Menschheitsgeschichte immens wichtig. Sie fertigten Pfeil- und Speerspitzen für Jäger und Fischer, scharfkantige und stumpfe Waffen für Kämpfer und diverse nützliche Werkzeuge zur Weiterverarbeitung von Knochen, Fellen etc. Ohne entsprechende Steinvorkommen und geübte Handwerker hatte es ein Stamm viel schwerer, sein Überleben zu sichern.</German>
-		<Italian>Un utensile in pietra è qualsiasi oggetto fatto parzialmente o completamente di pietra. Anche se società e culture dipendenti da utensili in pietra esistono ancora al giorno d'oggi, la maggior parte di questi utensili sono associati alla preistoria e in particolare alle culture dell'età della pietra.</Italian>
-		<Polish>Cz&#179;onek plemienia bieg&#179;y w wytwarzaniu narz&#234;dzi z kamienia m.in. z krzemienia.</Polish>
+		<English>A primitive toolmaker makes simple tools from materials readily available to the tribe, such as stones, sticks, bones and shells. These tools support everyday tasks such as cutting, scraping and piercing.</English>
+		<French>Un fabricant d'outils primitifs confectionne des outils simples à partir de matériaux disponibles localement, comme des pierres, des bâtons, des os et des coquillages. Ces outils servent notamment à couper, racler et percer.</French>
+		<German>Ein Hersteller primitiver Werkzeuge fertigt einfache Werkzeuge aus Materialien, die dem Stamm vor Ort zur Verfügung stehen, etwa Steinen, Stöcken, Knochen und Muscheln. Diese Werkzeuge dienen alltäglichen Aufgaben wie Schneiden, Schaben und Durchbohren.</German>
+		<Italian>Un fabbricante di utensili primitivi realizza semplici attrezzi usando materiali disponibili localmente, come pietre, bastoni, ossa e conchiglie. Questi utensili servono per attività quotidiane come tagliare, raschiare e perforare.</Italian>
+		<Polish>Wytw&#243;rca narz&#234;dzi prymitywnych wykonuje proste narz&#234;dzia z dost&#234;pnych w okolicy materia&#179;&#243;w, takich jak kamienie, patyki, ko&#156;ci i muszle. S&#179;u&#191;&#185; one do codziennych prac, mi&#234;dzy innymi ci&#234;cia, skrobania i przek&#179;uwania.</Polish>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_BUILDING_FINE_STONEWARE_CARVERS</Tag>

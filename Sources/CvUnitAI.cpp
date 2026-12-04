@@ -1,6 +1,7 @@
 // unitAI.cpp
 
 #include "CvGameCoreDLL.h"
+#include "CombatDisplayQuery.h"
 #include "TerritoryIncursions.h"
 #include "DoctrinePromotions.h"
 #include "StackPromotions.h"
@@ -104,12 +105,13 @@ typedef struct
 {
 	CvPlot* plot;
 	int		value;
+	int		plotIndex;
 } plotValue;
 
 static bool plotValueSortPredicate(const plotValue& d1, const plotValue& d2)
 {
-	//	Sort largest first
-	return d1.value < d2.value;
+	// Callers visit from the end and prefer the lower map index on equal scores.
+	return d1.value != d2.value ? d1.value < d2.value : d1.plotIndex > d2.plotIndex;
 }
 
 // Public Functions...
@@ -1171,6 +1173,18 @@ int CvUnitAI::AI_attackOddsAtPlot(const CvPlot* pPlot, CvUnit* pDefender, bool m
 	if (pDefender == NULL)
 	{
 		return 100;
+	}
+
+	if (CombatDisplayQuery::active())
+	{
+		// The first-strike estimate temporarily changes predicted HP. Restore
+		// the caller's forecasts after evaluating the display odds.
+		const int attackerPrediction = AI_getPredictedHitPoints();
+		const int defenderPrediction = pDefender->AI_getPredictedHitPoints();
+		const int odds = AI_attackOddsAtPlotInternal(pPlot, pDefender, false);
+		AI_setPredictedHitPoints(attackerPrediction);
+		pDefender->AI_setPredictedHitPoints(defenderPrediction);
+		return odds;
 	}
 
 	static stdext::hash_map<int, int>* resultsCache = NULL;
@@ -15681,18 +15695,16 @@ namespace scoring {
 	{
 		typedef detail::ItemTraits<ItemTy_> item_traits;
 
-		ItemScore(ItemTy_* item = nullptr, int score = 0) : item(item), score(score) {}
+		ItemScore(ItemTy_* item = nullptr, int score = 0, size_t order = 0) : item(item), score(score), order(order) {}
 		const CvPlot* plot() const { return item_traits::plot(item); }
-
-		bool operator<(const ItemScore<ItemTy_>& other) const { return score < other.score; }
-		bool operator>(const ItemScore<ItemTy_>& other) const { return score > other.score; }
 
 		ItemTy_* item;
 		int score;
+		size_t order;
 	};
 
-	struct GreatestScore {};
-	struct LeastScore {};
+	struct GreatestScore : std::greater<int> {};
+	struct LeastScore : std::less<int> {};
 
 	namespace detail {
 		template < class ItemTy_ >
@@ -15701,19 +15713,13 @@ namespace scoring {
 			return validationFn(itemScore.item);
 		}
 
-		template < class Ty_, class CompareTag_ >
-		struct ScoringTraits {};
-
-		template < class Ty_ >
-		struct ScoringTraits<Ty_, GreatestScore>
+		template < class Ty_, class Compare_ >
+		struct ScoreOrder
 		{
-			typedef std::greater<Ty_> compare;
-		};
-
-		template < class Ty_ >
-		struct ScoringTraits<Ty_, LeastScore>
-		{
-			typedef std::less<Ty_> compare;
+			bool operator()(const Ty_& lhs, const Ty_& rhs) const
+			{
+				return lhs.score != rhs.score ? Compare_()(lhs.score, rhs.score) : lhs.order < rhs.order;
+			}
 		};
 	}
 
@@ -15745,11 +15751,11 @@ namespace scoring {
 		// Calculate scores
 		for (Itr_ itr = begin; itr != end; ++itr)
 		{
-			scores.push_back(ItemScore<ItemTy_>(*itr, scoreFn(*itr)));
+			scores.push_back(ItemScore<ItemTy_>(*itr, scoreFn(*itr), scores.size()));
 		}
 
 		// Sort scores
-		algo::sort(scores, ScoringTraits<ItemScore<ItemTy_>, Compare_>::compare());
+		algo::sort(scores, ScoreOrder<ItemScore<ItemTy_>, Compare_>());
 
 		// Find the first city we can path to safely
 		std::vector< ItemScore<ItemTy_> >::iterator foundItr = std::find_if(scores.begin(), scores.end(), bind(validationFnUnwrap<ItemTy_>, validationFn, _1));
@@ -16998,6 +17004,7 @@ bool CvUnitAI::AI_explore()
 
 						thisPlotValue.plot = const_cast<CvPlot*>(plotX);
 						thisPlotValue.value = iValue;
+						thisPlotValue.plotIndex = GC.getMap().plotNum(plotX->getX(), plotX->getY());
 
 						plotValues.push_back(thisPlotValue);
 					}
@@ -17167,6 +17174,7 @@ bool CvUnitAI::AI_exploreRange(int iRange)
 
 		thisPlotValue.plot = const_cast<CvPlot*>(plotX);
 		thisPlotValue.value = iValue;
+		thisPlotValue.plotIndex = GC.getMap().plotNum(plotX->getX(), plotX->getY());
 
 		plotValues.push_back(thisPlotValue);
 	}
@@ -17664,7 +17672,9 @@ CvCity* CvUnitAI::AI_pickTargetCity(int iFlags, int iMaxPathTurns, bool bHuntBar
 {
 	PROFILE_FUNC();
 
-	static std::map<CvPlot*, bool>* cachedTargets = NULL;
+	const CvMap& map = GC.getMap();
+	static std::set<int> cachedTargets;
+	static MapTypes cachedTargetMap = NO_MAP;
 
 	/*
 	CvCity* pTargetCity = area()->getTargetCity(getOwner());
@@ -17678,27 +17688,25 @@ CvCity* CvUnitAI::AI_pickTargetCity(int iFlags, int iMaxPathTurns, bool bHuntBar
 		pBestCity = pTargetCity;
 	}
 	*/
-	if (cachedTargets == NULL)
-	{
-		cachedTargets = new std::map<CvPlot*, bool>();
-	}
-
-	if (eCachedTargetCityPlayer != getOwner())
+	if (eCachedTargetCityPlayer != getOwner() || cachedTargetMap != map.getType())
 	{
 		eCachedTargetCityPlayer = getOwner();
-		cachedTargets->clear();
+		cachedTargetMap = map.getType();
+		cachedTargets.clear();
 	}
 
 	CvCity* pBestCity = NULL;
 	//Get the already calculated Cities, from the cache
-	for (std::map<CvPlot*, bool>::const_iterator itr = cachedTargets->begin(); itr != cachedTargets->end(); ++itr)
+	for (std::set<int>::const_iterator itr = cachedTargets.begin(); itr != cachedTargets.end(); ++itr)
 	{
-		CvCity* possibleTargetCity = itr->first->getPlotCity();
-		int idist = stepDistance(getX(), getY(), itr->first->getX(), itr->first->getY());
+		const CvPlot* target = map.plotByIndex(*itr);
+		if (target == NULL) continue;
+		CvCity* possibleTargetCity = target->getPlotCity();
+		int idist = stepDistance(getX(), getY(), target->getX(), target->getY());
 		if (possibleTargetCity != NULL)
 		{
-				if(idist <= 2 || itr->first->area() == area() && idist < AI_searchRange(iMaxPathTurns)
-				&& generatePath(itr->first, iFlags, true, NULL, MAX_CLOSE_TARGET_DISTANCE))
+				if(idist <= 2 || target->area() == area() && idist < AI_searchRange(iMaxPathTurns)
+				&& generatePath(target, iFlags, true, NULL, MAX_CLOSE_TARGET_DISTANCE))
 				{
 					pBestCity = possibleTargetCity;
 					break;
@@ -17891,7 +17899,7 @@ CvCity* CvUnitAI::AI_pickTargetCity(int iFlags, int iMaxPathTurns, bool bHuntBar
 			logBBAI("Player %d Unit ID %d, %S of Type %S, at (%d, %d), Mission %S [stack size %d], picks target city at (%d,%d)...", getOwner(), m_iID, StrUnitName.GetCString(), StrunitAIType.GetCString(), getX(), getY(), MissionInfos.GetCString(), getGroup()->getNumUnits(), pBestCity->getX(), pBestCity->getY());
 		});
 
-		(*cachedTargets)[pBestCity->plot()] = true;
+		cachedTargets.insert(map.plotNum(pBestCity->getX(), pBestCity->getY()));
 	}
 	return pBestCity;
 }

@@ -47214,5 +47214,25 @@
 			<KFM/>
 			<Button>Art/Interface/Buttons/Buildings/totem_sea.dds</Button>
 		</BuildingArtInfo>
+		<BuildingArtInfo>
+			<Type>ART_DEF_BUILDING_WATER_PIT</Type>
+			<LSystem />
+			<bAnimated>0</bAnimated>
+			<fScale>0</fScale>
+			<fInterfaceScale>0</fInterfaceScale>
+			<NIF />
+			<KFM />
+			<Button>Art/Interface/Buttons/Buildings/water_pit.dds</Button>
+		</BuildingArtInfo>
+		<BuildingArtInfo>
+			<Type>ART_DEF_BUILDING_PRIMITIVE_WELL</Type>
+			<LSystem />
+			<bAnimated>0</bAnimated>
+			<fScale>0</fScale>
+			<fInterfaceScale>0</fInterfaceScale>
+			<NIF />
+			<KFM />
+			<Button>Art/Interface/Buttons/Buildings/wooden_well.dds</Button>
+		</BuildingArtInfo>
 	</BuildingArtInfos>
 </Civ4ArtDefines>
