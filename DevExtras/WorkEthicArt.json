@@ -1,0 +1,25 @@
+{
+  "tool": "built-in image_gen",
+  "approvedByUser": true,
+  "updated": "2026-12-04",
+  "promotion": "PROMOTION_TRADITION_WORK_ETHIC",
+  "displayName": "Work Ethic",
+  "output": "Assets/Art/Interface/Buttons/Promotions/trad_work_ethic.dds",
+  "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/trad_work_ethic.dds",
+  "outputSha256": "a2618bcef4d9c02a95fa632e2711171ed8b4ad32a55fa280d43d19a8a75a5a85",
+  "generatedSource": "DevExtras/WorkEthicArt/work-ethic-approved-source.png",
+  "generatedSourceSha256": "847d2ea6354b02cad51863411daf3751d2f7ae94e3c0d1b6f458900442a3b10d",
+  "reference": "Art/Interface/Buttons/Promotions/trad_asthetic_appreciation.dds",
+  "background": "Purple textured background matching Aesthetic Appreciation.",
+  "frame": "Rounded gray metal frame based on Aesthetic Appreciation.",
+  "symbol": "Golden hand firmly holding a work hammer diagonally upward, replacing the crossed swords and laurel.",
+  "originalSha256": "02032992839e56ba2a3bc823f725d1d571a97642e063cd7fbdae0647c861a506",
+  "size": [
+    64,
+    64
+  ],
+  "format": "A8R8G8B8",
+  "alpha": "Original Work Ethic alpha retained exactly.",
+  "prompt": "DevExtras/WorkEthicArt/edit-prompt.txt",
+  "integration": "UnpackedArt replaces the red source in place. The identical loose Assets override replaces existing packed FPK artwork. Existing promotion Button path, gameplay and display name remain unchanged."
+}
