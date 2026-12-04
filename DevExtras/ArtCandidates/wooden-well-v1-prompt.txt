@@ -1,0 +1,9 @@
+Tool: built-in image_gen
+Status: used by ART_DEF_BUILDING_PRIMITIVE_WELL.
+Image: wooden-well-v1.png
+Game asset: Assets/Art/Interface/Buttons/Buildings/wooden_well.dds
+Repository art source: UnpackedArt/art/interface/buttons/buildings/wooden_well.dds
+Conversion: Pillow, RGB, Lanczos downsampling to 64x64, classic DXT1 DDS.
+Transparent background: false
+
+Use case: stylized-concept. Asset type: square building button illustration for the Civilization IV Caveman2Cosmos strategy game. Primary request: a primitive timber-lined wooden well, clearly an early Carpentry-era wooden well rather than a stone town well. Subject: low square shaft collar built from rough hewn interlocking wooden beams; two simple timber uprights support a horizontal wooden winding drum with a visible rope descending into the dark well opening; a single small wooden bucket hangs on the rope. No stone masonry and no tiled roof. Scene/backdrop: fully painted opaque earthy ground with a subdued muted green-brown natural background filling the entire square edge to edge. Style: detailed hand-painted historical strategy game building icon, tactile weathered wood, strong readable silhouette, restrained realistic proportions, warm natural lighting, dark opening contrasts with sunlit timber. Composition: single well centered, close three-quarter slightly elevated view, the entire well assembly in frame, subject fills most of the square, simple uncluttered backdrop, readable when reduced to 64x64. Constraints: fully opaque background, no transparency, no checkerboard, no white studio cutout, no text, no lettering, no numbers, no watermark, no decorative frame or UI, no people, no modern machinery. One finished square illustration.

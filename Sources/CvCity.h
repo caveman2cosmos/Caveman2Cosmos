@@ -1450,7 +1450,11 @@ public:
 	struct ScoredBuilding
 	{
 		ScoredBuilding(BuildingTypes building = NO_BUILDING, int64_t score = -1) : building(building), score(score) {}
-		bool operator<(const ScoredBuilding& other) const { return score < other.score; }
+		bool operator<(const ScoredBuilding& other) const
+		{
+			// The callers sort in reverse, so prefer the lower building ID on a tie.
+			return score != other.score ? score < other.score : building > other.building;
+		}
 
 		BuildingTypes building;
 		int64_t score;
