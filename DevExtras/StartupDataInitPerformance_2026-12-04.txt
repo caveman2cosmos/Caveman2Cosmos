@@ -1,0 +1,106 @@
+STARTUP DATA INITIALIZATION OPTIMIZATION
+
+Base: upstream master 4fc6e88663984c4e5fff2ee72fa35bffc5fe1630.
+Branch: codex/startup-data-init. Three independent source commits.
+
+The XML definitions were repeatedly searched while constructing derived data.
+This change reduces that work without changing persistent data or rule inputs:
+
+1. Unit art styles use a temporary dense index over valid (unit, mesh) keys.
+   Existing entries, empty strings, first duplicate values and append order
+   remain unchanged. The seven original vectors retain their representation.
+2. Promotion qualification keeps a temporary membership bit vector and reuses
+   the recursion checklist allocation. It preserves recursion order, the cycle
+   revisit limit and output order. Failed qualifications are not memoized.
+   The original two-argument entry point remains available.
+3. Building dependencies index simple prerequisites and bonus consumers once.
+   Existing getInvolvesGOM calls handle complex expressions, with their original
+   structural-reference semantics. Output vectors remain ordered and unique.
+   Reverse indexes are local to initialization, not persistent class fields.
+
+No XML, Python, enum values, instance fields or serialization methods changed.
+No new parser library, disk cache, worker thread or engine patch is introduced.
+
+STARTUP MEASUREMENTS
+
+Private runtime with XML/Python from the base master, shared unchanged FPKs,
+windowed 1280x720, no intro movie. Clang 23.1.6 x86 Release LTO, legacy ABI.
+Control and candidates use the same compiler configuration and compatibility
+adaptations. The candidates were prepared serially before timing; no compiler
+or trace recorder ran during the benchmark. Windows caches were not cleared.
+
+Sequence: control, art, art+promotions, all, all, art+promotions, art, control,
+control, all. Warm-up, failed setup attempts and snapshot runs are excluded.
+
+Median                                   Runs   Data phase     Menu observed
+  Master control                          3         6.469 s     11.996 s
+  Art-style index                         2         5.813 s     11.132 s
+  Art-style + promotion lookup            2         5.571 s     10.880 s
+  All three, including prerequisites      3         5.187 s     10.469 s
+
+All three together: data initialization -1.282 s
+(19.8%); observed startup -1.527 s
+(12.7%).
+
+The data phase is native Python Init -> Engine Init, including native C2C work.
+Menu is Begin MenuManager, not a separately verified first interactive frame.
+The renderer also varies: its medians are 2.219 s control and
+1.922 s final. Attribute the measured data-phase reduction to this
+change; the entire menu-time difference is a noisier end-to-end observation.
+The middle rows are cumulative steps, not each optimization running alone.
+This is a small repeated-start sample, not a cold-boot or cross-machine claim.
+Do not compare these totals directly with another installation/fullscreen mode.
+
+EQUIVALENCE AND COMPATIBILITY
+
+Actual engine startup using the same master assets produced byte-identical
+snapshots before and after all three changes:
+  2074 units; 1418 promotion definitions
+  429370 ordered qualified-promotion entries
+  37 art styles, all seven ordered era vectors
+  54782 art entries, including 31304 empty values
+  5111 buildings and 12463 ordered dependency edges
+  both enables flags for every building
+Snapshot size: 3439713 bytes. SHA256 in both cases:
+  39d45c3766fa3d16f6da7c055e5daa0dd968bdd2dc432f68a9d9711c37813591
+
+Snapshot writers and diagnostic getters are isolated build instrumentation;
+they are not part of this branch's production changes.
+
+Export names match all 1315 baseline DLL exports. Native class sizes in bytes
+match baseline/final: CvUnitInfo 2516, CvUnitArtStyleTypeInfo 432,
+CvBuildingInfo 2516, cvInternalGlobals 5360. Class data layouts are not edited.
+
+Regression fixtures execute production functions, compared with frozen original
+master implementations and an independent ordered art-merge reference:
+  50000 art merges: ordering, duplicates, empty values, invalid keys, self-copy
+  24000 unit/promotion graphs: cycles, OR prerequisites, domains, combat types
+  3000 building graphs: duplicates, self prerequisites, expressions, bonus keys
+The promotion fixture also checks the original populated two-argument entry
+point and checklist contents. Dependency rebuilding is checked for idempotence.
+All four changed production .cpp files also compile with original VC++ 2003,
+using the normal main-header-first translation-unit setup and unadapted sources.
+
+Run python Test/UnitArtStyleCacheTest.py or python Test/StartupInfoCacheTest.py
+with the native fixture setup used by NativeFixtureTest.py and
+NativeRegressionTest.py. The latter includes Clang 23 x86 execution.
+
+No save file was loaded and no subsequent game turns were simulated in these
+startup tests. Save-format preservation is based on unchanged serializers,
+enum values and persistent fields, plus identical initialized caches.
+
+LOCAL REPRODUCTION ARTIFACTS
+
+Build/StartupMaster_2026-12-04 contains benchmark-summary.json (all ten cases),
+snapshot-comparison.json, abi-sizes.json, exports.json, compiler/build manifests,
+native-tests.log, per-run logs and CPU/memory samples, build and launch scripts.
+It is intentionally excluded from version control; no DLLs or player saves are
+added to the PR. Compiler-only adaptations, including explicit c_str lifetime
+handling required by this Clang setup, are applied equally to control/candidates
+and are excluded from the production diff.
+
+The private fullscreen setup failed to create a renderer; a previous control
+also exposed a compiler-copy string-lifetime issue. Both failures are retained
+as excluded warmup-01/02 evidence and are not benchmark samples.
+Player installation DLL/assets/saves were never deployment targets.
+Private test processes were closed and the original private profile restored.
