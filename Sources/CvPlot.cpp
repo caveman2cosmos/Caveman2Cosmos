@@ -11438,6 +11438,9 @@ void CvPlot::read(FDataStreamBase* pStream)
 		if (iCount > 0)
 		{
 			m_paiBuildProgress = new int[GC.getNumBuildInfos()];
+			// Older saves do not contain builds added by newer XML. Remapping
+			// only writes stored classes, so their new slots must start at zero.
+			memset(m_paiBuildProgress, 0, sizeof(int) * GC.getNumBuildInfos());
 			short* iTempArray = new short[iCount];
 
 			//	Might be old format where it's a raw array so try to load that first
