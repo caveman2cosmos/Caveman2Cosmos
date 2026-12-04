@@ -566,6 +566,7 @@ void CvUnit::reset(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool bConstruct
 	m_iReconY = INVALID_PLOT_COORD;
 	m_iGameTurnCreated = 0;
 	m_iDamage = 0;
+	m_iPreCombatDamage = 0;
 	m_iMoves = 0;
 	m_iExperience = 0;
 	m_iLevel = 1;
@@ -958,6 +959,7 @@ CvUnit& CvUnit::operator=(const CvUnit& other)
 	m_iReconY = other.m_iReconY;
 	m_iGameTurnCreated = other.m_iGameTurnCreated;
 	m_iDamage = other.m_iDamage;
+	m_iPreCombatDamage = other.m_iPreCombatDamage;
 	m_iMoves = other.m_iMoves;
 	m_iExperience = other.m_iExperience;
 	m_iLevel = other.m_iLevel;
@@ -3230,6 +3232,11 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 	CvUnit* firstAttacker = NULL;
 	if (!bFinish)
 	{
+		// C2C's war weariness uses damage taken during combat. Surrender and
+		// death from city defenses skip resolveCombat but still settle losses.
+		setupPreCombatDamage();
+		pDefender->setupPreCombatDamage();
+
 		if (!isInBattle())
 		{
 			PROFILE("CvUnit::updateCombat.StartFight");
@@ -3423,8 +3430,7 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 
 			CvBattleDefinition kBattle(pPlot, this, pDefender);
 
-			//	Koshling - save pre-combat helath so we can use health loss as
-			//	a basis for more granular war weariness
+			// Preserve the normal battle baseline after city-defense damage.
 			setupPreCombatDamage();
 			pDefender->setupPreCombatDamage();
 
