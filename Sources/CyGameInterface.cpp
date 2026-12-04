@@ -270,6 +270,7 @@ void CyGamePythonInterface()
 		.def("regenerateMap", &CyGame::regenerateMap, "void ()")
 
 		.def("saveGame", &CyGame::saveGame, "void saveGame(string filename)")
+		.def("saveAutoSave", &CyGame::saveAutoSave, "void saveAutoSave(string filename)")
 
 		.def("getDLLPath", &CyGame::getDLLPath, "string getDLLPath()")
 		.def("getExePath", &CyGame::getExePath, "string getExePath()")

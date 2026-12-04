@@ -1100,6 +1100,11 @@ void CyGame::saveGame(std::string fileName) const
 	else gDLL->getEngineIFace()->SaveGame((CvString &)fileName, SAVEGAME_NORMAL);
 }
 
+void CyGame::saveAutoSave(std::string fileName) const
+{
+	BackgroundAutoSave::requestFile(fileName.c_str());
+}
+
 std::string CyGame::getDLLPath() const
 {
 	return GC.getInitCore().getDLLPath();

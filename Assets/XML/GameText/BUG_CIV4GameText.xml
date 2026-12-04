@@ -2931,6 +2931,16 @@
 		<Russian>Интервал</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_AUTOSAVE__USEBACKGROUNDSAVES_TEXT</Tag>
+		<English>Use background autosaves</English>
+		<Polish>Automatyczne zapisy w tle</Polish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_AUTOSAVE__USEBACKGROUNDSAVES_HOVER</Tag>
+		<English>Compress and finish automatic saves in the background. Preparing save data still pauses the game briefly. Uses the normal save format and falls back to standard saving if unavailable. Manual and quick saves are unchanged.</English>
+		<Polish>Kompresuje i ko&#324;czy automatyczny zapis w tle. Przygotowanie danych nadal na kr&#243;tko zatrzymuje gr&#281;. Zachowuje zwyk&#322;y format zapisu i wraca do standardowego zapisywania, gdy zapis w tle jest niedost&#281;pny. Zapisy r&#281;czne i szybkie dzia&#322;aj&#261; jak dotychczas.</Polish>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_BUG_OPT_AUTOSAVE__USEPLAYERNAME_HOVER</Tag>
 		<English>When checked, your player name is used in the save file name instead of the name of your leader.</English>
 		<French>Lorsque coché, votre nom de joueur est utilisé dans le nom du fichier de sauvegarde au lieu de celui de votre leader.</French>

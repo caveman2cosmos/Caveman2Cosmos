@@ -3,6 +3,7 @@
 #include "AutoSaveCapture.h"
 #include "AutoSaveWorker.h"
 #include "CvGameAI.h"
+#include "CvGameTextMgr.h"
 #include "CvDLLPythonIFaceBase.h"
 #include "CvDLLEngineIFaceBase.h"
 #include "CvDLLUtilityIFaceBase.h"
@@ -29,12 +30,13 @@ namespace {
         AutoSaveCapture::release(result);
     }
     bool directory(const WCHAR* path){return CreateDirectoryW(path,NULL)||GetLastError()==ERROR_ALREADY_EXISTS;}
+    bool enabled(){return !unavailable&&!GC.getGame().isGameMultiPlayer()&&getBugOptionBOOL("AutoSave__UseBackgroundSaves",false);}
     bool target(bool initial,WCHAR* output,DWORD& keep,bool& skip){
         using namespace AutoSaveWriter;
         // Reuse the existing UTF-8 profile locator; all file IO/settings are native.
         static CvString user;
         CvDLLPythonIFaceBase* py=gDLL->getPythonIFace();
-        if(user.empty()&&(!py||!py->isInitialized()||!py->callFunction("SystemPaths","init",NULL,&user)))return false;
+        if(user.empty()&&(!py||!py->isInitialized()||!py->callFunction("CvAppInterface","getAutoSaveUserDirectory",NULL,&user)))return false;
         if(user.empty())return false;
         WCHAR root[MAX_PATH_CHARS],path[MAX_PATH_CHARS];
         if(!MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,user.c_str(),-1,root,MAX_PATH_CHARS)||
@@ -47,16 +49,13 @@ namespace {
         if(!add_suffix(path,root,L"\\Saves")||!directory(path)||
            !add_suffix(path,root,L"\\Saves\\single")||!directory(path)||
            !add_suffix(path,root,L"\\Saves\\single\\auto")||!directory(path))return false;
-        WCHAR name[96];_snwprintf(name,96,initial?L"\\AutoSave_Initial_%d.CivBeyondSwordSave":L"\\AutoSave_%d.CivBeyondSwordSave",turn);
+        CvWString date;GAMETEXT.setTimeStr(date,turn,true);
+        WCHAR name[MAX_PATH_CHARS];
+        int n=_snwprintf(name,MAX_PATH_CHARS,initial?L"\\AutoSave_Initial_%d - %s.CivBeyondSwordSave":L"\\AutoSave_%d - %s.CivBeyondSwordSave",turn,date.c_str());
+        if(n<0||n>=MAX_PATH_CHARS)return false;
         keep=initial?0:retention;return add_suffix(output,path,name)!=0;
     }
-}
-void poll(){if(pending&&worker.complete())collect();}
-void request(bool initial){
-    collect();
-    WCHAR output[AutoSaveWriter::MAX_PATH_CHARS];DWORD keep=0;bool skip=false;
-    if(!unavailable&&!GC.getGame().isGameMultiPlayer()&&target(initial,output,keep,skip)){
-        if(skip)return;
+    bool submit(const WCHAR* output,DWORD keep){
         if(AutoSaveCapture::install()&&worker.prepare()&&AutoSaveCapture::begin(output,keep)){
             // Only this synchronous call reads live game objects. Capture hooks
             // forward ordinary/manual saves and every other thread unchanged.
@@ -65,14 +64,32 @@ void request(bool initial){
             if(WideCharToMultiByte(CP_UTF8,0,AutoSaveCapture::shell_path,-1,utf8,sizeof(utf8),NULL,NULL)){
                 shellPath=utf8;gDLL->getEngineIFace()->SaveGame(shellPath,SAVEGAME_NORMAL);
                 if(AutoSaveCapture::finish()){
-                    if(worker.start(run,NULL)){pending=true;return;}
+                    if(worker.start(run,NULL)){pending=true;return true;}
                 }
             }
             AutoSaveCapture::release(true);
         }
         unavailable=true;report("Background autosave unavailable; using native autosaves.");
+        return false;
+    }
+}
+void poll(){if(pending&&worker.complete())collect();}
+void request(bool initial){
+    collect();
+    WCHAR output[AutoSaveWriter::MAX_PATH_CHARS];DWORD keep=0;bool skip=false;
+    if(enabled()&&target(initial,output,keep,skip)){
+        if(skip||submit(output,keep))return;
     }
     gDLL->getEngineIFace()->AutoSave(initial);
+}
+void requestFile(const char* filename){
+    collect();
+    WCHAR output[AutoSaveWriter::MAX_PATH_CHARS],parent[AutoSaveWriter::MAX_PATH_CHARS];
+    if(enabled()&&MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,filename,-1,output,AutoSaveWriter::MAX_PATH_CHARS)){
+        wcscpy(parent,output);WCHAR* slash=wcsrchr(parent,L'\\');
+        if(slash){*slash=0;if(directory(parent)&&submit(output,0))return;}
+    }
+    CvString path=filename;gDLL->getEngineIFace()->SaveGame(path,SAVEGAME_NORMAL);
 }
 void shutdown(){
     collect();worker.shutdown();AutoSaveCapture::shutdown();

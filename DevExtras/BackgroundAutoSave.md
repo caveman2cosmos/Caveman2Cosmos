@@ -37,11 +37,28 @@ reuse, completion, shutdown with work in progress, and restart.
 
 ## Step 3 of 3: native integration
 
+Enable **Use background autosaves** under BUG Options > General > AutoSave
+to use the worker. This option defaults to off and takes effect on the next
+autosave request. Turning it off lets an accepted save finish; subsequent
+requests use native saving. Manual/quick saves keep their existing path.
+Snapshot preparation still pauses the game; compression and final file writing
+continue in the background.
+
+BUG's start/end/exit/late-turn saves continue to use the existing AutoSave.py
+filename builder, event switches and interval. `Use Player Name` still chooses
+the player or leader name, with the same era/speed/world/difficulty suffixes and
+multiplayer folders. Only submission changes to `CyGame.saveAutoSave(filename)`;
+disabled or multiplayer requests use the original SaveGame call with that exact
+filename. Native initial/end-turn saves retain their separate CivilizationIV.ini
+settings and use the engine's date formatter in their original filename pattern.
+BUG-named saves are not included in numeric native autosave retention.
+
 The original CvGame initial/end-turn autosave sites and CyGame's empty filename
-route now use the worker. Multiplayer, unsupported executables, missing profile
+route use the worker when enabled. Multiplayer, unsupported executables, missing profile
 settings, capture failures and thread creation failures use native autosaves.
 `AutoSaveInterval` and `MaxAutoSaves` come from the current profile CONFIG section.
-The existing SystemPaths locator runs on the main thread only. No new Python
+The existing SystemPaths directory is read through CvAppInterface on the main
+thread only; the EXE cannot call SystemPaths directly. No new Python
 module, process, binary runtime, queue or serialization optimization is needed.
 
 The known BtS 3.19 x86 checksum call and zlib imports are validated before
@@ -70,3 +87,16 @@ capture input consumption, cleanup and retention of failed publication data.
 interfaces and real Win32 settings/IO, checking interval, multiplayer, initial
 saves, profile caching, unsupported EXE fallback, error polling and shutdown.
 These are native harness tests, not an in-game save/reload benchmark.
+
+`Test/AutoSaveOptionsTest.py` runs with the game's Python 2.4 (set SOURCE to
+AutoSave.py). It checks identical names with both backends, player/leader names,
+all five save folders, all four event switches, interval and map-start naming.
+
+On 2026-12-05 an isolated BtS 3.19 run with Sunlight T3622 (382 cities) verified
+the checkbox, default-off native saves, enabled background saves, disabling
+during work and subsequent native saving. Capture returned in 4.35--4.45 s,
+versus 18.63--18.84 s for native autosaving in that run; 40--42 game updates
+occurred before publication. The 1,256,294,453-byte serialized body matched a
+native reference except for CvGame::m_iTurnSlice, which advances between saves.
+The subsequent BUG filename routing and native date suffix changes were checked
+internally using the real Python 2.4 runtime and native x86 harnesses.
