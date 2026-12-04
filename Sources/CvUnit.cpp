@@ -8612,9 +8612,10 @@ bool CvUnit::airBomb(int iX, int iY)
 	{
 		if (!GC.isDCM_AIR_BOMBING())
 		{
-			if (GC.getGame().getSorenRandNum(getAirBombCurrRate(), "Air Bomb - Offense")
-				>=
-				GC.getGame().getSorenRandNum(GC.getImprovementInfo(pPlot->getImprovementType()).getAirBombDefense(), "Air Bomb - Defense"))
+			// Retain the original x86 order of the two bombardment draws.
+			const int offenseRoll = GC.getGame().getSorenRandNum(getAirBombCurrRate(), "Air Bomb - Offense");
+			const int defenseRoll = GC.getGame().getSorenRandNum(GC.getImprovementInfo(pPlot->getImprovementType()).getAirBombDefense(), "Air Bomb - Defense");
+			if (offenseRoll >= defenseRoll)
 			{
 				AddDLLMessage(
 					getOwner(), true, GC.getEVENT_MESSAGE_TIME(),
@@ -26402,8 +26403,9 @@ bool CvUnit::airBomb1(int iX, int iY)
 	{
 		if (pPlot->getImprovementType() != NO_IMPROVEMENT)
 		{
-			if (GC.getGame().getSorenRandNum(getAirBombCurrRate(), "Air Bomb - Offense") >=
-					GC.getGame().getSorenRandNum(GC.getImprovementInfo(pPlot->getImprovementType()).getAirBombDefense(), "Air Bomb - Defense"))
+			const int offenseRoll = GC.getGame().getSorenRandNum(getAirBombCurrRate(), "Air Bomb - Offense");
+			const int defenseRoll = GC.getGame().getSorenRandNum(GC.getImprovementInfo(pPlot->getImprovementType()).getAirBombDefense(), "Air Bomb - Defense");
+			if (offenseRoll >= defenseRoll)
 			{
 				{
 
@@ -27527,11 +27529,9 @@ bool CvUnit::bombardRanged(int iX, int iY, bool sAttack)
 		// Plot bombardment
 		else if (pPlot->getImprovementType() != NO_IMPROVEMENT)
 		{
-			if (
-				GC.getGame().getSorenRandNum(getBombardRate(), "Bomb - Offense")
-				>=
-				GC.getGame().getSorenRandNum(GC.getImprovementInfo(pPlot->getImprovementType()).getAirBombDefense(), "Bomb - Defense")
-			)
+			const int offenseRoll = GC.getGame().getSorenRandNum(getBombardRate(), "Bomb - Offense");
+			const int defenseRoll = GC.getGame().getSorenRandNum(GC.getImprovementInfo(pPlot->getImprovementType()).getAirBombDefense(), "Bomb - Defense");
+			if (offenseRoll >= defenseRoll)
 			{
 				{
 
