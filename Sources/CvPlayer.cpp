@@ -6261,7 +6261,7 @@ void CvPlayer::receiveGoody(CvPlot* pPlot, GoodyTypes eGoody, CvUnit* pUnit)
 				{
 					pLoopPlot->setRevealed(getTeam(), true, false, NO_TEAM, true);
 #ifdef ENABLE_FOGWAR_DECAY
-					pLoopPlot->InitFogDecay(false);
+					pLoopPlot->InitFogDecay();
 #endif
 				}
 			}
@@ -24248,7 +24248,7 @@ bool CvPlayer::assimilatePlayer(PlayerTypes ePlayer)
 		{
 			pLoopPlot->setRevealed(getTeam(), true, false, kTeam.getID(), false);
 #ifdef ENABLE_FOGWAR_DECAY
-			pLoopPlot->InitFogDecay(false);
+			pLoopPlot->InitFogDecay();
 #endif
 		}
 	}

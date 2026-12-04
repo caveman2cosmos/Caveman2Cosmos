@@ -10,6 +10,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CvRandom.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
 #include "CvBuildingInfo.h"
@@ -529,11 +530,17 @@ void CvMap::updateFog(const bool bApplyDecay)
 }
 
 #ifdef ENABLE_FOGWAR_DECAY
-void CvMap::InitFogDecay(const bool pWithRandom)
+void CvMap::InitFogDecay(const bool bWithRandom)
 {
+	// Rebuilding fog on load or a player switch must leave gameplay RNG untouched.
+	CvRandom fogRandom;
+	if (bWithRandom)
+	{
+		fogRandom.init(GC.getGame().getSorenRand().getSeed());
+	}
 	for (int iI = 0; iI < numPlots(); iI++)
 	{
-		plotByIndex(iI)->InitFogDecay(pWithRandom);
+		plotByIndex(iI)->InitFogDecay(bWithRandom ? &fogRandom : NULL);
 	}
 }
 #endif

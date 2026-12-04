@@ -1288,7 +1288,7 @@ void CvPlot::updateVisibility()
 }
 
 #ifdef ENABLE_FOGWAR_DECAY
-void CvPlot::InitFogDecay(const bool pWithRandom)
+void CvPlot::InitFogDecay(CvRandom* pFogRandom)
 {
 	const TeamTypes& team = GC.getGame().getActiveTeam();
 	if (team == NO_TEAM)
@@ -1302,9 +1302,9 @@ void CvPlot::InitFogDecay(const bool pWithRandom)
 		iDecay = 6;
 	}
 	iDecay += getVisibilityDecayBonus();
-	if (pWithRandom)
+	if (pFogRandom != NULL)
 	{
-		iDecay = GC.getGame().getSorenRandNum((std::max(iDecay * 2 / 3, 2)), "InitFog Decay") + iDecay / 3;
+		iDecay = pFogRandom->get(std::max(iDecay * 2 / 3, 2)) + iDecay / 3;
 	}
 	setVisibilityDecay(team, iDecay);
 }
