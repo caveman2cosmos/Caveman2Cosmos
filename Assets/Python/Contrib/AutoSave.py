@@ -97,7 +97,7 @@ def save(type, prefix, iTurn):
 	print "after AutoSave.savename : %s" % dir
 
 	
-	GAME.saveGame(str(dir))
+	GAME.saveAutoSave(str(dir))
 	print "AutoSave.save\n\t%s" % dir
 
 def autoSave(prefix="", iTurn=None):

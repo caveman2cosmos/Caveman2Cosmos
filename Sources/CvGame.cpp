@@ -5,6 +5,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "BackgroundAutoSave.inl"
 #include "DoctrinePromotions.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
@@ -614,7 +615,7 @@ void CvGame::doPreTurn0()
 	}
 	{
 		PROFILE("CvGame::update.AutoSave");
-		gDLL->getEngineIFace()->AutoSave(true);
+		BackgroundAutoSave::request(true);
 	}
 	// Toffer - Move camera after autosave as the latter interrupts the former from completing succsessfully.
     const CvPlot* pStartPlot = GET_PLAYER(getActivePlayer()).getStartingPlot();
@@ -770,6 +771,7 @@ void CvGame::regenerateMap()
 
 void CvGame::uninit()
 {
+	BackgroundAutoSave::shutdown();
 	PROFILE_EXTRA_FUNC();
 	SAFE_DELETE_ARRAY(m_paiImprovementCount);
 	SAFE_DELETE_ARRAY(m_paiUnitCreatedCount);
@@ -2229,6 +2231,7 @@ int CvGame::getTeamClosenessScore(int** aaiDistances, int* aiStartingLocs)
 
 void CvGame::update()
 {
+	BackgroundAutoSave::poll();
 	startProfilingDLL(false);
 
 	//OutputDebugString(CvString::format("Start profiling(false) for CvGame::update()\n").c_str());
@@ -5945,7 +5948,7 @@ void CvGame::doTurn()
 	}
 
 	stopProfilingDLL(true);
-	gDLL->getEngineIFace()->AutoSave();
+	BackgroundAutoSave::request();
 
 #ifdef MEMTRACK
 	//MemTrack::TrackListMemoryUsage(); // total
