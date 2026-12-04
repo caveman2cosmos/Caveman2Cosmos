@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CombatDisplayQuery.h"
 #include "CultureMath.h"
 #include "TerritoryIncursions.h"
 #include "DoctrinePromotions.h"
@@ -1551,6 +1552,7 @@ CvUnit* CvPlot::getPreferredCenterUnit() const
 		FAssertMsg(pNewCenterUnit->atPlot(this), "Selected unit isn't in the plot that owns it");
 		return pNewCenterUnit;
 	}
+	const CombatDisplayQuery displayQuery;
 	pNewCenterUnit = getBestDefender(GC.getGame().getActivePlayer(), NO_PLAYER, NULL, false, false, true);
 
 	if (pNewCenterUnit)
@@ -3773,6 +3775,7 @@ int CvPlot::getFeatureProduction(BuildTypes eBuild, TeamTypes eTeam, CvCity** pp
 
 CvUnit* CvPlot::getBestDefenderExternal(PlayerTypes eOwner, PlayerTypes eAttackingPlayer, const CvUnit* pAttacker, bool bTestAtWar, bool bTestPotentialEnemy, bool bTestCanMove) const
 {
+	const CombatDisplayQuery displayQuery;
 	CvUnit* bestDefender = getBestDefender(eOwner, eAttackingPlayer, pAttacker, bTestAtWar, bTestPotentialEnemy, bTestCanMove);
 	if (bestDefender == NULL || !bestDefender->isInViewport() || bestDefender->isUsingDummyEntities())
 	{
@@ -3902,7 +3905,8 @@ CvUnit* CvPlot::getBestDefender(PlayerTypes eOwner, PlayerTypes eAttackingPlayer
 
 	// Heavily cache this routine as during large stack fights the question is asked over and over,
 	//	with the same attacker cropping up repeatedly
-	if (g_bestDefenderCachePlot != this)
+	const bool cacheScores = !CombatDisplayQuery::active();
+	if (cacheScores && g_bestDefenderCachePlot != this)
 	{
 		g_bestDefenderCachePlot = this;
 		g_bestDefenderCache->clear();
@@ -3911,6 +3915,9 @@ CvUnit* CvPlot::getBestDefender(PlayerTypes eOwner, PlayerTypes eAttackingPlayer
 	int iBestValue = 0;
 	if (bAssassinate) iBestValue = -1;
 	CvUnit* pBestUnit = nullptr;
+	const ECacheAccess::flags cacheAccess = cacheScores
+		? (bClearCache ? ECacheAccess::Write : ECacheAccess::ReadWrite)
+		: ECacheAccess::None;
 
 	// Can't use this as it requires more than 9 args, and bind only supports 9
 	//CvUnit* pBestUnit = scoring::max_score(units(),
@@ -3921,7 +3928,7 @@ CvUnit* CvPlot::getBestDefender(PlayerTypes eOwner, PlayerTypes eAttackingPlayer
 
 	foreach_ (CvUnit* unitX, units())
 	{
-		int iValue = getDefenderScore(unitX, eOwner, eAttackingPlayer, pAttacker, bTestAtWar, bTestPotentialEnemy, bTestCanMove, bAssassinate, bClearCache ? ECacheAccess::Write : ECacheAccess::ReadWrite);
+		int iValue = getDefenderScore(unitX, eOwner, eAttackingPlayer, pAttacker, bTestAtWar, bTestPotentialEnemy, bTestCanMove, bAssassinate, cacheAccess);
 
 		if ((iValue > iBestValue
 			|| (iValue == iBestValue && pBestUnit && isBeforeUnitCycle(unitX, pBestUnit)))
@@ -3947,9 +3954,10 @@ CvUnit* CvPlot::getFirstDefender(EDefenderScore::flags flags, PlayerTypes eOwner
 CvUnit* CvPlot::getFirstDefender(PlayerTypes eOwner, PlayerTypes eAttackingPlayer, const CvUnit* pAttacker, bool bTestAtWar, bool bTestPotentialEnemy, bool bTestCanMove) const
 {
 	PROFILE_EXTRA_FUNC();
+	const ECacheAccess::flags cacheAccess = CombatDisplayQuery::active() ? ECacheAccess::None : ECacheAccess::Write;
 	foreach_(CvUnit* unitX, units())
 	{
-		if (getDefenderScore(unitX, eOwner, eAttackingPlayer, pAttacker, bTestAtWar, bTestPotentialEnemy, bTestCanMove, false, ECacheAccess::Write) > 0)
+		if (getDefenderScore(unitX, eOwner, eAttackingPlayer, pAttacker, bTestAtWar, bTestPotentialEnemy, bTestCanMove, false, cacheAccess) > 0)
 		{
 			return unitX;
 		}

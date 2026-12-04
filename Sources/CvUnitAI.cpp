@@ -1,6 +1,7 @@
 // unitAI.cpp
 
 #include "CvGameCoreDLL.h"
+#include "CombatDisplayQuery.h"
 #include "TerritoryIncursions.h"
 #include "DoctrinePromotions.h"
 #include "StackPromotions.h"
@@ -1172,6 +1173,18 @@ int CvUnitAI::AI_attackOddsAtPlot(const CvPlot* pPlot, CvUnit* pDefender, bool m
 	if (pDefender == NULL)
 	{
 		return 100;
+	}
+
+	if (CombatDisplayQuery::active())
+	{
+		// The first-strike estimate temporarily changes predicted HP. Restore
+		// the caller's forecasts after evaluating the display odds.
+		const int attackerPrediction = AI_getPredictedHitPoints();
+		const int defenderPrediction = pDefender->AI_getPredictedHitPoints();
+		const int odds = AI_attackOddsAtPlotInternal(pPlot, pDefender, false);
+		AI_setPredictedHitPoints(attackerPrediction);
+		pDefender->AI_setPredictedHitPoints(defenderPrediction);
+		return odds;
 	}
 
 	static stdext::hash_map<int, int>* resultsCache = NULL;
