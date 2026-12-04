@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CombatDisplayQuery.h"
 #include "CultureMath.h"
 #include "TerritoryIncursions.h"
 #include "DoctrinePromotions.h"
@@ -12986,6 +12987,8 @@ struct CombatStrCacheEntry
 };
 
 #define	COMBATSTR_CACHE_SIZE	100
+__declspec(thread) bool CombatDisplayQuery::s_active = false;
+
 static CombatStrCacheEntry CombatStrCache[COMBATSTR_CACHE_SIZE];
 static int CombatStrCacheInitializedTurn = -1;
 static int iNextCombatCacheLRU = 1;
@@ -13106,6 +13109,7 @@ int CvUnit::maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDet
 		return 0;
 	}
 	else if (bSurroundedModifier
+	&& !CombatDisplayQuery::active()
 	// And doesn't involve a human player
 	&& !GET_PLAYER(getOwner()).isHumanPlayer()
 	&& (pAttacker == NULL || !GET_PLAYER(pAttacker->getOwner()).isHumanPlayer()))
@@ -28954,10 +28958,12 @@ CvUnit* CvUnit::getCommanderSlow() const
 {
 	PROFILE_FUNC();
 
+	const bool updateCache = !CombatDisplayQuery::active();
 	const int iTurn = GC.getGame().getGameTurn();
 	const CvPlot* pPlot = plot();
 	if (pPlot == NULL || !pPlot->inCommandField(getOwner()) || getDomainType() == DOMAIN_SEA)
 	{
+		if (!updateCache) return NULL;
 		m_pCommanderCache = NULL;
 		m_iCommanderCacheX = getX();
 		m_iCommanderCacheY = getY();
@@ -28973,6 +28979,7 @@ CvUnit* CvUnit::getCommanderSlow() const
 		const int cachedDistance = plotDistance(pBestCommander->getX(), pBestCommander->getY(), getX(), getY());
 		if (comComp->getControlPointsLeft() > 0 && cachedDistance <= comComp->getCommandRange())
 		{
+			if (!updateCache) return pBestCommander;
 			m_pCommanderCache = pBestCommander;
 			m_iCommanderCacheX = getX();
 			m_iCommanderCacheY = getY();
@@ -29013,6 +29020,7 @@ CvUnit* CvUnit::getCommanderSlow() const
 			iBestCommanderXP = iXP;
 		}
 	}
+	if (!updateCache) return pBestCommander;
 	m_iCommanderID = pBestCommander ? pBestCommander->getID() : -1;
 
 	m_pCommanderCache = pBestCommander;
@@ -29136,10 +29144,12 @@ CvUnit* CvUnit::getCommodoreSlow() const
 {
 	PROFILE_FUNC();
 
+	const bool updateCache = !CombatDisplayQuery::active();
 	const int iTurn = GC.getGame().getGameTurn();
 	const CvPlot* pPlot = plot();
 	if (pPlot == NULL || !pPlot->inCommandCommodoreField(getOwner()) || getDomainType() == DOMAIN_LAND)
 	{
+		if (!updateCache) return NULL;
 		m_pCommodoreCache = NULL;
 		m_iCommodoreCacheX = getX();
 		m_iCommodoreCacheY = getY();
@@ -29155,6 +29165,7 @@ CvUnit* CvUnit::getCommodoreSlow() const
 		const int cachedDistance = plotDistance(pBestCommodore->getX(), pBestCommodore->getY(), getX(), getY());
 		if (comComp->getControlPointsLeft() > 0 && cachedDistance <= comComp->getCommandRange())
 		{
+			if (!updateCache) return pBestCommodore;
 			m_pCommodoreCache = pBestCommodore;
 			m_iCommodoreCacheX = getX();
 			m_iCommodoreCacheY = getY();
@@ -29196,6 +29207,7 @@ CvUnit* CvUnit::getCommodoreSlow() const
 			iBestCommodoreXP = iXP;
 		}
 	}
+	if (!updateCache) return pBestCommodore;
 	m_iCommodoreID = pBestCommodore ? pBestCommodore->getID() : -1;
 
 	m_pCommodoreCache = pBestCommodore;
