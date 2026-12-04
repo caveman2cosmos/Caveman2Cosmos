@@ -70,7 +70,9 @@ uint16_t CvRandom::get(uint16_t usNum, const char* pszLog)
 
 unsigned int CvRandom::getInt()
 {
-	return get(MAX_UNSIGNED_SHORT,NULL) + (get(MAX_UNSIGNED_SHORT,NULL) << 16);
+	const unsigned int low = get(MAX_UNSIGNED_SHORT, NULL);
+	const unsigned int high = get(MAX_UNSIGNED_SHORT, NULL);
+	return low | (high << 16);
 }
 
 
