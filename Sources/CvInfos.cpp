@@ -7,6 +7,7 @@
 //  Copyright (c) 2003 Firaxis Games, Inc. All rights reserved.
 //------------------------------------------------------------------------------------------------
 #include "CvGameCoreDLL.h"
+#include "UnitArtStyleCache.h"
 #include "CvArtFileMgr.h"
 #include "CvBuildingInfo.h"
 #include "CvHeritageInfo.h"
@@ -25204,69 +25205,21 @@ bool CvUnitArtStyleTypeInfo::read(CvXMLLoadUtility* pXML)
 void CvUnitArtStyleTypeInfo::copyNonDefaults(const CvUnitArtStyleTypeInfo* pClassInfo)
 {
 	PROFILE_EXTRA_FUNC();
-	CvString cDefault = CvString::format("").GetCString();
-	CvWString wDefault = CvWString::format(L"").GetCString();
-
 	CvInfoBase::copyNonDefaults(pClassInfo);
 
-	for ( int iUnitIndex = 0; iUnitIndex < GC.getNumUnitInfos(); iUnitIndex++)
+	std::vector<int> meshOffsets(1, 0);
+	for (int unit = 0; unit < GC.getNumUnitInfos(); ++unit)
 	{
-		for ( int iUnitMesh = 0; iUnitMesh < GC.getUnitInfo((UnitTypes) iUnitIndex).getGroupDefinitions(); iUnitMesh++ )
-		{
-			if ( getEarlyArtDefineTag(iUnitMesh, iUnitIndex) == NULL )
-			{
-				if ( pClassInfo->getEarlyArtDefineTag(iUnitMesh, iUnitIndex) != NULL )
-				{
-					setEarlyArtDefineTag(iUnitMesh, iUnitIndex, pClassInfo->getEarlyArtDefineTag(iUnitMesh, iUnitIndex));
-				}
-			}
-
-			if ( getLateArtDefineTag(iUnitMesh, iUnitIndex) == NULL )
-			{
-				if ( pClassInfo->getLateArtDefineTag(iUnitMesh, iUnitIndex) != NULL )
-				{
-					setLateArtDefineTag(iUnitMesh, iUnitIndex, pClassInfo->getLateArtDefineTag(iUnitMesh, iUnitIndex));
-				}
-			}
-
-			if ( getMiddleArtDefineTag(iUnitMesh, iUnitIndex) == NULL )
-			{
-				if ( pClassInfo->getMiddleArtDefineTag(iUnitMesh, iUnitIndex) != NULL )
-				{
-					setMiddleArtDefineTag(iUnitMesh, iUnitIndex, pClassInfo->getMiddleArtDefineTag(iUnitMesh, iUnitIndex));
-				}
-			}
-
-			if ( getClassicalArtDefineTag(iUnitMesh, iUnitIndex) == NULL )
-			{
-				if ( pClassInfo->getClassicalArtDefineTag(iUnitMesh, iUnitIndex) != NULL )
-				{
-					setClassicalArtDefineTag(iUnitMesh, iUnitIndex, pClassInfo->getClassicalArtDefineTag(iUnitMesh, iUnitIndex));
-				}
-			}
-			if ( getRennArtDefineTag(iUnitMesh, iUnitIndex) == NULL )
-			{
-				if ( pClassInfo->getRennArtDefineTag(iUnitMesh, iUnitIndex) != NULL )
-				{
-					setRennArtDefineTag(iUnitMesh, iUnitIndex, pClassInfo->getRennArtDefineTag(iUnitMesh, iUnitIndex));
-				}
-			}
-			if ( getIndustrialArtDefineTag(iUnitMesh, iUnitIndex) == NULL )
-			{
-				if ( pClassInfo->getIndustrialArtDefineTag(iUnitMesh, iUnitIndex) != NULL )
-				{
-					setIndustrialArtDefineTag(iUnitMesh, iUnitIndex, pClassInfo->getIndustrialArtDefineTag(iUnitMesh, iUnitIndex));
-				}
-			}
-			if ( getFutureArtDefineTag(iUnitMesh, iUnitIndex) == NULL )
-			{
-				if ( pClassInfo->getFutureArtDefineTag(iUnitMesh, iUnitIndex) != NULL )
-				{
-					setFutureArtDefineTag(iUnitMesh, iUnitIndex, pClassInfo->getFutureArtDefineTag(iUnitMesh, iUnitIndex));
-				}
-			}
-		}
+		const int numMeshes = GC.getUnitInfo((UnitTypes)unit).getGroupDefinitions();
+		meshOffsets.push_back(meshOffsets.back() + std::max(0, numMeshes));
 	}
+	UnitArtStyleCache::copyMissingTags(m_azEarlyArtDefineTags, pClassInfo->m_azEarlyArtDefineTags, meshOffsets);
+	UnitArtStyleCache::copyMissingTags(m_azLateArtDefineTags, pClassInfo->m_azLateArtDefineTags, meshOffsets);
+	UnitArtStyleCache::copyMissingTags(m_azMiddleArtDefineTags, pClassInfo->m_azMiddleArtDefineTags, meshOffsets);
+	UnitArtStyleCache::copyMissingTags(m_azClassicalArtDefineTags, pClassInfo->m_azClassicalArtDefineTags, meshOffsets);
+	UnitArtStyleCache::copyMissingTags(m_azRennArtDefineTags, pClassInfo->m_azRennArtDefineTags, meshOffsets);
+	UnitArtStyleCache::copyMissingTags(m_azIndustrialArtDefineTags, pClassInfo->m_azIndustrialArtDefineTags, meshOffsets);
+	UnitArtStyleCache::copyMissingTags(m_azFutureArtDefineTags, pClassInfo->m_azFutureArtDefineTags, meshOffsets);
 }
 
 CvVoteSourceInfo::CvVoteSourceInfo() :
