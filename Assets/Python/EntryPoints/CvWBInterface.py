@@ -19,7 +19,8 @@ def setLoadedGame(loaded):
 def _isImplicitQuickSave(fileName):
 	import os
 	path = os.path.normpath(fileName)
-	if os.path.basename(path).lower() != "wbquicksave":
+	baseName, _ext = os.path.splitext(os.path.basename(path))
+	if baseName.lower() != "wbquicksave":
 		return False
 	directory = os.path.dirname(path)
 	return (os.path.basename(directory).lower() == "worldbuilder"

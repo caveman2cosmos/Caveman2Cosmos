@@ -4,6 +4,7 @@
 #define idinfo_iterator_h__
 
 #include "FProfiler.h"
+#include "FAssert.h"
 
 //#include "LinkedList.h"
 
@@ -43,11 +44,27 @@ private:
 		}
 		else
 		{
+			// Safety net: on rare occasions the underlying CLinkList<IDInfo> has been observed
+			// corrupted into a cycle of stale (already-deleted) entries - same failure mode
+			// copy_iterator.h guards against on the copying side. Without a cap, a run of dead
+			// nodes closing into a cycle spins here forever (m_node never reaches nullptr,
+			// m_ptr never resolves), hanging the whole game. No legitimate list has anywhere
+			// near this many consecutive dead entries, so hitting the cap means corruption,
+			// not a false positive; better to end iteration early than hang indefinitely.
+			static const int MAX_DEAD_NODE_SAFETY_CAP = 100000;
+			int iDeadNodesSkipped = 0;
 			do
 			{
 				m_ptr = core_access::resolve(derived(), m_node->m_data);
 				// Immediately increment to the next node so any changes relating to m_ptr can't invalidate the iterator
 				m_node = m_list->next(m_node);
+
+				if (m_ptr == nullptr && ++iDeadNodesSkipped >= MAX_DEAD_NODE_SAFETY_CAP)
+				{
+					FErrorMsg("idinfo_iterator_base::increment: safety cap hit skipping dead entries - likely a corrupted/cyclic underlying list, stopping iteration early");
+					m_node = nullptr;
+					break;
+				}
 			} while (m_ptr == nullptr && m_node != nullptr);
 		}
 	}

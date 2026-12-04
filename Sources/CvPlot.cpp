@@ -13771,11 +13771,17 @@ void CvPlot::unitGameStateCorrections()
 		{
 			if (!pLoopUnit->atPlot(this))
 			{
-				// removeUnit() deletes this unit's node from m_units, so capture the next node first.
-                CLLNode<IDInfo>* pNextNode = nextUnitNode(pUnitNode);
+				// removeUnit() purges every node matching this unit, not just the one under
+				// iteration (duplicate nodes for the same unit have been observed - see the
+				// comment in removeUnit), so pre-capturing "next" across the call is unsafe:
+				// it can end up pointing at a node removeUnit() already freed, causing a
+				// use-after-free (and potential double-free) on the following iteration.
+				// Restart the scan from the head instead - pLoopUnit's node(s) are now gone
+				// from the list, so this can't loop forever, and plot unit counts are small
+				// enough that this costs nothing.
                 removeUnit(pLoopUnit);
                 bUpdate = true;
-                pUnitNode = pNextNode;
+                pUnitNode = headUnitNode();
 			}
 			else
             {

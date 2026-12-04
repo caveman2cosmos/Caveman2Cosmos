@@ -447,13 +447,30 @@ bool CvSelectionGroup::doDelayedDeath()
 		return false;
 	}
 
-	// Get list of the units to delete *first* then delete them. Iterators would be invalidated
-	// if we tried to delete while iterating over the group itself
-	//std::vector<CvUnit*> toDelete = get_if(bind(canDelete, bst::ref(GET_PLAYER(getOwner())), _1));
-	foreach_ (CvUnit* unit, units_safe() | filtered(bind(canDelete, bst::ref(GET_PLAYER(getOwner())), _1)))
-		//std::vector<CvUnit*>::iterator itr = toDelete.begin(); itr != toDelete.end(); ++itr)
+	// Cheap pre-check: this runs every frame for every group of every player, but a unit being
+	// marked for delayed death is rare and momentary. Skip the expensive part below (which
+	// allocates a safe copy of the whole unit list via units_safe(), every call) unless there's
+	// actually something in this group that needs it.
+	bool bAnyDelayedDeath = false;
+	foreach_ (CvUnit* unit, units())
 	{
-		unit->doDelayedDeath();
+		if (unit->isDelayedDeath())
+		{
+			bAnyDelayedDeath = true;
+			break;
+		}
+	}
+
+	if (bAnyDelayedDeath)
+	{
+		// Get list of the units to delete *first* then delete them. Iterators would be invalidated
+		// if we tried to delete while iterating over the group itself
+		//std::vector<CvUnit*> toDelete = get_if(bind(canDelete, bst::ref(GET_PLAYER(getOwner())), _1));
+		foreach_ (CvUnit* unit, units_safe() | filtered(bind(canDelete, bst::ref(GET_PLAYER(getOwner())), _1)))
+			//std::vector<CvUnit*>::iterator itr = toDelete.begin(); itr != toDelete.end(); ++itr)
+		{
+			unit->doDelayedDeath();
+		}
 	}
 	if (getNumUnits() == 0)
 	{
@@ -4563,7 +4580,12 @@ void CvSelectionGroup::setActivityType(ActivityTypes eNewValue, MissionTypes eSl
 				if (pLoopUnit->isDead()) continue;
 
 				// Determine proper Sleep type
-				if (!isHuman() || eSleepType != NO_MISSION && (eNewValue == ACTIVITY_SLEEP || eNewValue == ACTIVITY_HEAL))
+				// Operator precedence made this true for every AI unit regardless of eNewValue
+				// (&& binds tighter than ||, so it parsed as !isHuman() || (eSleepType != NO_MISSION
+				// && (...))) - meaning AI units hit the expensive isBuildUpable()/setBuildUpType()
+				// check and got force-marked asleep/fortified on every single activity change, not
+				// just when actually entering sleep/heal as the comment and variable names intend.
+				if ((!isHuman() || eSleepType != NO_MISSION) && (eNewValue == ACTIVITY_SLEEP || eNewValue == ACTIVITY_HEAL))
 				{
 					if (
 						pLoopUnit->isBuildUpable()
@@ -5924,8 +5946,19 @@ int CvSelectionGroup::defensiveModifierAtPlot(const CvPlot* pPlot) const
 	int iBestStrength = 0;
 	int iBestExtraModifier = 0;
 
+	// This is called once per candidate tile during pathfinding (NewPathCostFunc), so its cost
+	// multiplies by the whole search. It only needs a representative "best defender" estimate,
+	// not an exhaustive scan - cap it so an unusually large stack can't make every pathfinding
+	// search near it scale with the stack's size.
+	static const int MAX_UNITS_CHECKED = 100;
+	int iUnitsChecked = 0;
+
 	foreach_(const CvUnit* pLoopUnit, units())
 	{
+		if (++iUnitsChecked > MAX_UNITS_CHECKED)
+		{
+			break;
+		}
 		if (pLoopUnit->canDefend())
 		{
 			int iUnitModifier = 0;

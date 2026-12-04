@@ -1560,7 +1560,14 @@ void CvUnit::killUnconditional(bool bDelay, PlayerTypes ePlayer, bool bMessaged)
 	{
 		if (hasCargo())
 		{
-			foreach_(CvUnit* unitX, pPlot->units())
+			// Snapshot the plot's unit list before processing it: a cargo unit that is itself
+			// a transport can recurse back into killUnconditional() for its own cargo, deleting
+			// nodes from this same list (CvPlot::removeUnit -> CLinkList::deleteNode) while this
+			// loop is still iterating it. The live iterator's one-node lookahead only protects
+			// against the CURRENT node being deleted, not a reentrant call freeing the NEXT node
+			// it already cached - that was a real use-after-free on nested transport-in-transport
+			// stacks.
+			foreach_(CvUnit* unitX, pPlot->units_safe())
 			{
 				if (unitX == this || unitX->getTransportUnit() != this)
 				{

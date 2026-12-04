@@ -342,6 +342,19 @@ T* FFreeListTrashArray<T>::add()
 			//    Didn't find one - just take the free list head node
 			if (m_iFreeListHead == FFreeList::INVALID_INDEX)
 			{
+				// m_iFreeListCount > 0 (we're in this branch) but no actual free-list node
+				// was found - a corrupted/desynced free list. The normal growth check above
+				// (line ~306) only runs when m_iFreeListCount == 0, so it was skipped getting
+				// here; without this check, falling straight into m_iLastIndex++ when already
+				// at the last slot writes one element past the end of m_pArray.
+				if (m_iLastIndex >= m_iNumSlots - 1)
+				{
+					if (m_iNumSlots * FLTA_GROWTH_FACTOR > FLTA_MAX_BUCKETS)
+					{
+						return NULL;
+					}
+					growArray();
+				}
 				m_iCorruptedAdjustment++;
 				m_iLastIndex++;
 				iIndex = m_iLastIndex;
