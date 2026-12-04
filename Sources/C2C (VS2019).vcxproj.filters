@@ -833,6 +833,9 @@
     <ClInclude Include="CvUnit.h">
       <Filter>Source\Base\Unit</Filter>
     </ClInclude>
+    <ClInclude Include="StableCombatTarget.h">
+      <Filter>Source\Base\Unit</Filter>
+    </ClInclude>
     <ClInclude Include="CvUnitComponents.h">
       <Filter>Source\Base\Unit\Capabilities</Filter>
     </ClInclude>
