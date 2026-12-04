@@ -1,0 +1,22 @@
+{
+  "tool": "built-in image_gen",
+  "updated": "2026-12-04",
+  "promotion": "PROMOTION_LOYALTY",
+  "output": "Assets/Art/Interface/Buttons/Promotions/Loyalty.dds",
+  "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/loyalty.dds",
+  "outputSha256": "c539c0f1db7a4ca717f0d26c9f8cca87f8196641fc71a7a63713a61b0f84b8e2",
+  "generatedSource": "DevExtras/LoyaltyArt/loyalty-standard-source.png",
+  "generatedSourceSha256": "b55a2264cd2f34f78bda8d058c0d85c2b1cde39b467a98a3dfba50865f8cfdcc",
+  "standardReference": "Assets/Art/Interface/Buttons/Promotions/Great_Hunter.dds",
+  "background": "Standard brighter textured blue matching Hunter Great, around #01377D and #013D86.",
+  "frame": "Standard rounded silver-gray metal matching Hunter Great.",
+  "symbol": "Golden flexed biceps with a golden shield, retained from the routeRev Loyalty icon.",
+  "size": [
+    64,
+    64
+  ],
+  "format": "A8R8G8B8",
+  "alpha": "Original routeRev Loyalty alpha retained exactly.",
+  "prompt": "DevExtras/LoyaltyArt/edit-prompt.txt",
+  "integration": "Identical loose Assets override and UnpackedArt source replace the original red icon on both branches. Existing Button path, display name and gameplay are unchanged."
+}
