@@ -6161,8 +6161,18 @@ bool CvUnitInfo::isQualifiedPromotionType(int i) const
 
 bool CvUnitInfo::setQualifiedPromotionType(const int iPromo, std::vector<int>& checklist)
 {
+	std::vector<bool> qualified(GC.getNumPromotionInfos(), false);
+	for (size_t i = 0; i < m_aiQualifiedPromotionTypes.size(); ++i)
+	{
+		qualified[m_aiQualifiedPromotionTypes[i]] = true;
+	}
+	return setQualifiedPromotionType(iPromo, checklist, qualified);
+}
+
+bool CvUnitInfo::setQualifiedPromotionType(const int iPromo, std::vector<int>& checklist, std::vector<bool>& qualified)
+{
 	PROFILE_EXTRA_FUNC();
-	if (iPromo == -1 || isQualifiedPromotionType(iPromo))
+	if (iPromo == -1 || qualified[iPromo])
 	{
 		return true;
 	}
@@ -6175,12 +6185,12 @@ bool CvUnitInfo::setQualifiedPromotionType(const int iPromo, std::vector<int>& c
 
 	const CvPromotionInfo& promo = GC.getPromotionInfo(static_cast<PromotionTypes>(iPromo));
 
-	if (setQualifiedPromotionType((int)promo.getPrereqPromotion(), checklist)
-	&& (setQualifiedPromotionType((int)promo.getPrereqOrPromotion1(), checklist)
-	||  setQualifiedPromotionType((int)promo.getPrereqOrPromotion2(), checklist)))
+	if (setQualifiedPromotionType((int)promo.getPrereqPromotion(), checklist, qualified)
+	&& (setQualifiedPromotionType((int)promo.getPrereqOrPromotion1(), checklist, qualified)
+	||  setQualifiedPromotionType((int)promo.getPrereqOrPromotion2(), checklist, qualified)))
 	{
 		// There is a theoretical possibility that this promo got qualified in any of the three above recursion calls..
-		if (isQualifiedPromotionType(iPromo))
+		if (qualified[iPromo])
 		{
 			return true;
 		}
@@ -6214,6 +6224,7 @@ bool CvUnitInfo::setQualifiedPromotionType(const int iPromo, std::vector<int>& c
 					}
 				}
 				m_aiQualifiedPromotionTypes.push_back(iPromo);
+				qualified[iPromo] = true;
 				return true;
 			}
 		}
@@ -6224,12 +6235,13 @@ void CvUnitInfo::setQualifiedPromotionTypes()
 {
 	PROFILE_EXTRA_FUNC();
 	m_aiQualifiedPromotionTypes.clear();
+	std::vector<bool> qualified(GC.getNumPromotionInfos(), false);
+	std::vector<int> checklist;
 
 	for (int iI = 0; iI < GC.getNumPromotionInfos(); iI++)
 	{
-		std::vector<int> checklist;
 		checklist.clear();
-		setQualifiedPromotionType(iI, checklist);
+		setQualifiedPromotionType(iI, checklist, qualified);
 	}
 }
 

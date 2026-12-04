@@ -2156,6 +2156,7 @@ public:
 
 	bool isQualifiedPromotionType(int i) const;
 	bool setQualifiedPromotionType(const int iPromo, std::vector<int>& checklist);
+	bool setQualifiedPromotionType(const int iPromo, std::vector<int>& checklist, std::vector<bool>& qualified);
 	void setQualifiedPromotionTypes();
 	void setCanAnimalIgnores();
 
