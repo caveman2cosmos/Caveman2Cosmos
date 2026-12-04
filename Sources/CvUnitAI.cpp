@@ -104,12 +104,13 @@ typedef struct
 {
 	CvPlot* plot;
 	int		value;
+	int		plotIndex;
 } plotValue;
 
 static bool plotValueSortPredicate(const plotValue& d1, const plotValue& d2)
 {
-	//	Sort largest first
-	return d1.value < d2.value;
+	// Callers visit from the end and prefer the lower map index on equal scores.
+	return d1.value != d2.value ? d1.value < d2.value : d1.plotIndex > d2.plotIndex;
 }
 
 // Public Functions...
@@ -16998,6 +16999,7 @@ bool CvUnitAI::AI_explore()
 
 						thisPlotValue.plot = const_cast<CvPlot*>(plotX);
 						thisPlotValue.value = iValue;
+						thisPlotValue.plotIndex = GC.getMap().plotNum(plotX->getX(), plotX->getY());
 
 						plotValues.push_back(thisPlotValue);
 					}
@@ -17167,6 +17169,7 @@ bool CvUnitAI::AI_exploreRange(int iRange)
 
 		thisPlotValue.plot = const_cast<CvPlot*>(plotX);
 		thisPlotValue.value = iValue;
+		thisPlotValue.plotIndex = GC.getMap().plotNum(plotX->getX(), plotX->getY());
 
 		plotValues.push_back(thisPlotValue);
 	}
