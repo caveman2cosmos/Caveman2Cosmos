@@ -1,0 +1,47 @@
+{
+  "tool": "built-in image_gen",
+  "updated": "2026-12-04",
+  "backgroundAndFrameReference": "Assets/Art/Interface/Buttons/Promotions/Great_Hunter.dds",
+  "background": "Standard brighter textured blue used by Hunter Great, not the previous dark navy.",
+  "frame": "Rounded silver-gray metal matching Hunter Great, replacing the copper frame.",
+  "originalSharedIconSha256": "400dda25d409508ab13b99c038181d68b9dd2123049b2d2a485317d325dfb957",
+  "format": "A8R8G8B8",
+  "size": [
+    64,
+    64
+  ],
+  "alpha": "Generated transparency retained through downscaling and DDS export.",
+  "prompts": "DevExtras/ArtistPromotionArt/edit-prompts.json",
+  "gameplay": "Only icon artwork and promotion Button paths change; all promotion effects and prerequisites are preserved.",
+  "variants": [
+    {
+      "promotion": "PROMOTION_EXPERIENCED_ARTIST",
+      "displayName": "Experienced Artist",
+      "notation": "One eighth note: one filled notehead, stem and flag.",
+      "output": "Assets/Art/Interface/Buttons/Promotions/Artist_Culture.dds",
+      "outputSha256": "c220b8a2fb8115bcfe794facfd8b6018ae7984f2f4e031907dcc8e6a5057852b",
+      "generatedSource": "DevExtras/ArtistPromotionArt/Artist_Culture-source.png",
+      "generatedSourceSha256": "53f1e695b4d0ec4677956495fb63c967881da4b2bca6b649f6ab5cc81cb839c9"
+    },
+    {
+      "promotion": "PROMOTION_VERY_EXPERIENCED_ARTIST",
+      "displayName": "Very Experienced Artist",
+      "notation": "Two beamed eighth notes: two filled noteheads, two stems, one joining beam.",
+      "output": "Assets/Art/Interface/Buttons/Promotions/Artist_Culture_VeryExperienced.dds",
+      "outputSha256": "ff37ae8b5d63a43c611f67f11fe4fa0cb583d08cf8f6d7d17c249981f4572dce",
+      "generatedSource": "DevExtras/ArtistPromotionArt/Artist_Culture_VeryExperienced-source.png",
+      "generatedSourceSha256": "5a4c36a4c0c2bf7b39755ff2e58844f2376cfd54879db3cb8f57846cfc102ea2"
+    },
+    {
+      "promotion": "PROMOTION_ELITE_ARTIST",
+      "displayName": "Elite Artist",
+      "notation": "Two beamed sixteenth notes: two filled noteheads, two stems, two joining beams.",
+      "output": "Assets/Art/Interface/Buttons/Promotions/Artist_Culture_Elite.dds",
+      "outputSha256": "54e008f3f59e66600da19901b989572270d350d365ce633d53b79451dc239e9c",
+      "generatedSource": "DevExtras/ArtistPromotionArt/Artist_Culture_Elite-source.png",
+      "generatedSourceSha256": "02fb39a1c109ba1c85d70b7f52fc09d4afab33e046c8779c1093f9711cfea649"
+    }
+  ],
+  "retiredIcon": "UnpackedArt/art/interface/buttons/promotions/mercenary.dds",
+  "retirement": "All three Artist promotions use their distinct new icons. The unused legacy Mercenary button source was removed; the shared promotion atlas remains for other promotions."
+}

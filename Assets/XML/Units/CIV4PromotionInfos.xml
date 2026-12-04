@@ -20274,7 +20274,7 @@
 					<bUnitCombat>1</bUnitCombat>
 				</UnitCombat>
 			</UnitCombats>
-			<Button>,Art/Interface/Buttons/Promotions/Mercenary.dds,Art/Interface/Buttons/RoM_Promotion_Atlas2.dds,1,9</Button>
+			<Button>Art/Interface/Buttons/Promotions/Artist_Culture.dds</Button>
 		</PromotionInfo>
 		<PromotionInfo>
 			<Type>PROMOTION_VERY_EXPERIENCED_ARTIST</Type>
@@ -20289,7 +20289,7 @@
 					<bUnitCombat>1</bUnitCombat>
 				</UnitCombat>
 			</UnitCombats>
-			<Button>,Art/Interface/Buttons/Promotions/Mercenary.dds,Art/Interface/Buttons/RoM_Promotion_Atlas2.dds,1,9</Button>
+			<Button>Art/Interface/Buttons/Promotions/Artist_Culture_VeryExperienced.dds</Button>
 		</PromotionInfo>
 		<PromotionInfo>
 			<Type>PROMOTION_ELITE_ARTIST</Type>
@@ -20304,7 +20304,7 @@
 					<bUnitCombat>1</bUnitCombat>
 				</UnitCombat>
 			</UnitCombats>
-			<Button>,Art/Interface/Buttons/Promotions/Mercenary.dds,Art/Interface/Buttons/RoM_Promotion_Atlas2.dds,1,9</Button>
+			<Button>Art/Interface/Buttons/Promotions/Artist_Culture_Elite.dds</Button>
 		</PromotionInfo>
 		<PromotionInfo>
 			<Type>PROMOTION_ARMED_GUARD1</Type>
