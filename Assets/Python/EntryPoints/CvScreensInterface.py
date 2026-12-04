@@ -50,6 +50,7 @@ def reinitMainInterface():
 	print "reinitMainInterface"
 	global mainInterface
 	mainInterface = CvMainInterface.CvMainInterface()
+	screenMap[MAIN_INTERFACE] = mainInterface
 	mainInterface.interfaceScreen()
 
 def initMinimap():
@@ -427,6 +428,7 @@ def WorldBuilderOnAdvancedStartBrushSelected(argsList):
 ######################
 ## Strategy Overlay ##
 ######################
+import CvStrategyOverlay
 import CvDotMapOverlayScreen
 overlayScreen = CvDotMapOverlayScreen.CvDotMapOverlayScreen(STRATEGY_OVERLAY_SCREEN)
 
@@ -492,6 +494,7 @@ def sendMessage(args):
 	CvUtil.sendMessage(args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], args[9], args[10], args[11])
 
 def update(argsList):
+	CvStrategyOverlay.updateViewport()
 	if argsList[0] == STRATEGY_OVERLAY_SCREEN:
 		overlayScreen.update(argsList)
 

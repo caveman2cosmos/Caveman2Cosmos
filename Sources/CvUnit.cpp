@@ -271,7 +271,7 @@ void CvUnit::reloadEntity(bool bForceLoad)
 	//OutputDebugString(CvString::format("reloadEntity for %08lx\n", this).c_str());
 	if (!IsSelected())
 	{
-		if (!isUsingDummyEntities())
+		if (isRealEntity(getEntity()))
 		{
 			// Destroy old entity, don't need to remove entity when the app is shutting down, or crash can occur
 			if (!gDLL->GetDone() && GC.IsGraphicsInitialized())
@@ -284,7 +284,7 @@ void CvUnit::reloadEntity(bool bForceLoad)
 
 			setEntity(NULL);
 		}
-		else if (bNeedsRealEntity)
+		else if (bNeedsRealEntity && isUsingDummyEntities())
 		{
 			g_dummyUsage--;
 

@@ -1155,6 +1155,7 @@ void CvGame::selectionListMove(CvPlot* pPlot, bool bAlt, bool bShift, bool bCtrl
 		}
 	}
 
+	GC.getCurrentViewport()->stopMinimapBrowsing();
 	selectionListGameNetMessageInternal(GAMEMESSAGE_PUSH_MISSION, MISSION_MOVE_TO, pPlot->getX(), pPlot->getY(), 0, false, bShift, false);
 }
 
@@ -1851,6 +1852,7 @@ void CvGame::doControl(ControlTypes eControl)
 		case CONTROL_CYCLEUNIT:
 		case CONTROL_CYCLEUNIT_ALT:
 		{
+			GC.getCurrentViewport()->stopMinimapBrowsing();
 			const CvUnit* prevUnit = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
 			cycleSelectionGroups();
 			if (prevUnit && prevUnit == gDLL->getInterfaceIFace()->getHeadSelectedUnit() && prevUnit->getGroup()->getActivityType() != ACTIVITY_AWAKE)
@@ -1861,11 +1863,13 @@ void CvGame::doControl(ControlTypes eControl)
 		}
 		case CONTROL_CYCLEWORKER:
 		{
+			GC.getCurrentViewport()->stopMinimapBrowsing();
 			cycleSelectionGroups(true, true, true);
 			break;
 		}
 		case CONTROL_LASTUNIT:
 		{
+			GC.getCurrentViewport()->stopMinimapBrowsing();
 			CvUnit* pUnit = gDLL->getInterfaceIFace()->getLastSelectedUnit();
 
 			if (pUnit)
@@ -1885,12 +1889,14 @@ void CvGame::doControl(ControlTypes eControl)
 		{
 			if (gDLL->getInterfaceIFace()->isEndTurnMessage())
 			{
+				GC.getCurrentViewport()->stopMinimapBrowsing();
 				CvMessageControl::getInstance().sendTurnComplete();
 			}
 			break;
 		}
 		case CONTROL_FORCEENDTURN:
 		{
+			GC.getCurrentViewport()->stopMinimapBrowsing();
 			CvMessageControl::getInstance().sendTurnComplete();
 			break;
 		}
@@ -1927,6 +1933,9 @@ void CvGame::doControl(ControlTypes eControl)
 		}
 		case CONTROL_UNIT_ICONS:
 		{
+			// Resources and units share an exclusive native layer. Keep our saved
+			// resource flag in sync before a later viewport rebuild restores it.
+			if (GC.getResourceLayer()) GC.setResourceLayer(false);
 			gDLL->getEngineIFace()->toggleUnitLayer();
 			break;
 		}

@@ -70,6 +70,11 @@ int CvPath::const_iterator::turn() const
 	return m_cursorNode ? m_cursorNode->m_iPathTurns : NULL;
 }
 
+int CvPath::const_iterator::movementRemaining() const
+{
+	return m_cursorNode ? m_cursorNode->m_iMovementRemaining : 0;
+}
+
 CvPath::CvPath()
 	: m_startNode(NULL)
 	, m_endNode(NULL)

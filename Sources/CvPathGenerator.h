@@ -48,6 +48,7 @@ public:
 
 		CvPlot*	plot() const;
 		int		turn() const;
+		int		movementRemaining() const;
 
 	private:
 		CvPathNode*	m_cursorNode;

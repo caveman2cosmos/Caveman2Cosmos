@@ -6,6 +6,8 @@
 #include "CvDLLInterfaceIFaceBase.h"
 #include "CvGlobals.h"
 #include "CvMap.h"
+#include "CvGameAI.h"
+#include "Win32.h"
 #include "CvPlotPaging.h"
 #include "CvDLLInterfaceIFaceBase.h"
 
@@ -209,6 +211,7 @@ int ToroidalDistanceSq (int x1, int y1, int x2, int y2, int w, int h)
 
 void CvPlotPaging::UpdatePaging()
 {
+	if (GC.IsGraphicsInitialized() && GC.getGame().isFinalInitialized() && !Win32::isRenderWindowReady()) return;
 	PROFILE_EXTRA_FUNC();
 
 	if (GC.isGraphicalPaging())

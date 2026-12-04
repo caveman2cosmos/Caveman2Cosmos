@@ -19,7 +19,12 @@ CvDLLEntity::~CvDLLEntity()
 
 void CvDLLEntity::removeEntity()
 {
-	gDLL->getEntityIFace()->removeEntity(getEntity());
+	// An entity may be absent during loading or after paging it out.
+	// The native engine dereferences this argument without a NULL check.
+	if (getEntity())
+	{
+		gDLL->getEntityIFace()->removeEntity(getEntity());
+	}
 }
 
 void CvDLLEntity::setup()
@@ -52,6 +57,7 @@ void CvDLLEntity::createUnitEntity(CvUnit* pUnit)
 
 void CvDLLEntity::destroyEntity()
 {
+	if (!m_pEntity) return;
 	g_numEntitiesDestroyed++;
 
 	//OutputDebugString(CvString::format("destroyEntity for %08lx\n", this).c_str());

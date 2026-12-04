@@ -7,6 +7,7 @@ import HandleInputUtil
 import PythonToolTip as pyTT
 import AbandonCityEventManager as ACEM
 import TextUtil
+import ViewportMinimap
 import RevInstances
 # globals
 GC = CyGlobalContext()
@@ -49,6 +50,7 @@ class CvMainInterface:
 
 		import InputData
 		self.InputData = InputData.instance
+		self.viewportMinimap = ViewportMinimap.ViewportMinimap()
 
 		self.bInitialize = True
 		self.bSetStartZoom = True
@@ -1198,14 +1200,19 @@ class CvMainInterface:
 		screen.hide("WonderLimit1")
 		# This should be a forced redraw screen.
 		screen.setForcedRedraw(True)
+		self.viewportMinimap.configure(screen, (self.xMinimap, self.yMinimap,
+			self.xRes - 3 - self.xMinimap, self.yRes - 3 - self.yMinimap))
 		# Show the screen immidiately and pass input to the game.
 		screen.showScreen(PopupStates.POPUPSTATE_IMMEDIATE, True)
 
 
 	# Will update the screen (every 250 ms)
 	def updateScreen(self):
+		if not Win32.isRenderWindowReady():
+			return
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
 		IFT = self.iInterfaceType
+		self.updateViewportMinimap(screen)
 
 		if ACEM.CD:
 			# Demolition Screen is seen
@@ -1320,6 +1327,8 @@ class CvMainInterface:
 
 	# Will redraw the interface
 	def redraw(self):
+		if not Win32.isRenderWindowReady():
+			return
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
 		# Check Dirty Bits, see what we need to redraw... Flag:
 		if CyIF.isDirty(InterfaceDirtyBits.Flag_DIRTY_BIT):
@@ -1329,10 +1338,6 @@ class CvMainInterface:
 			self.CyTeam = GC.getTeam(self.iTeam)
 			self.CyPlayer = GC.getActivePlayer()
 			if self.bInitMiMap:
-				print "Init Mini Map"
-				# Here it should create the minimap even on a secondary load game sequence.
-				screen.initMinimap(self.xMinimap, self.xRes - 3, self.yMinimap, self.yRes - 3, -0.1)
-				self.bInitMiMap = False
 				# The EXE demands the helpTextArea defined for the main interface, modifyLabel/String() functions will crash the game without it.
 				if self.bInitialize or self.iInterfaceType not in (InterfaceVisibility.INTERFACE_HIDE_ALL, InterfaceVisibility.INTERFACE_MINIMAP_ONLY):
 					screen.setHelpTextArea(self.xMidL, FontTypes.GAME_FONT, 4, self.yBotBar, 0, False, "", True, False, 1<<0, 0)
@@ -1341,6 +1346,10 @@ class CvMainInterface:
 				else:
 					screen.setHelpTextArea(self.xMidL, FontTypes.GAME_FONT, 4, self.yRes - 8, 0, False, "", True, False, 1<<0, 0)
 					self.bHelpTextFullY = True
+				# Optional overlay creation must never precede the required text area.
+				print "Init Mini Map"
+				self.initMinimap()
+				self.bInitMiMap = False
 
 				if self.bSetStartZoom:
 					# CAMERA_START_DISTANCE also defines camera zoom where music is turned on/off, we want that to be quite low and the start zoom to be higher.
@@ -1435,7 +1444,7 @@ class CvMainInterface:
 	# Update the miscellaneous buttons
 	def updateMiscButtons(self, screen):
 		print "updateMiscButtons"
-		screen.updateMinimapVisibility()
+		self.updateViewportMinimap(screen, True)
 		CyPlayerAct = self.CyPlayer
 
 		# Check City Selection
@@ -5340,6 +5349,12 @@ class CvMainInterface:
 
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
 
+		if inputClass.szFunctionName == ViewportMinimap.CLICK and inputClass.eNotifyCode == NotifyCode.NOTIFY_CLICKED:
+			if HandleInputUtil.MOUSE_FLAGS.get(inputClass.uiFlags) != "MOUSE_RBUTTONUP":
+				point = Win32.getCursorPosInRenderArea(self.xRes, self.yRes)
+				return self.viewportMinimap.click(screen, point.x, point.y)
+			return 1
+
 		if self.cityOptions:
 			return self.cityOptions.handleInput(screen, inputClass, self)
 
@@ -6152,7 +6167,25 @@ class CvMainInterface:
 				GAME.doControl(ControlTypes.CONTROL_PREVUNIT)
 
 	def initMinimap(self):
-		CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE).initMinimap(self.xMinimap, self.xRes - 3, self.yMinimap, self.yRes - 3, -0.1)
+		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+		# The viewport overlay owns its controls, raster and map navigation.
+		# Creating the EXE minimap underneath it introduces a second widget lifecycle.
+		if not GC.getMap().viewportsEnabled():
+			screen.initMinimap(self.xMinimap, self.xRes - 3, self.yMinimap, self.yRes - 3, -0.1)
+		self.updateViewportMinimap(screen, True)
+
+	def updateViewportMinimap(self, screen, refreshStock=False):
+		# Scene setup can pump HUD callbacks before native controls are ready.
+		if GC.getMap().isMidSwitch():
+			return
+		if GC.getMap().viewportsEnabled():
+			show = (CyIF.getShowInterface() in (InterfaceVisibility.INTERFACE_SHOW, InterfaceVisibility.INTERFACE_MINIMAP_ONLY)
+				and not CyIF.isCityScreenUp() and not ENGINE.isGlobeviewUp())
+			self.viewportMinimap.update(screen, show)
+			return
+		self.viewportMinimap.hide(screen)
+		if refreshStock:
+			screen.updateMinimapVisibility()
 
 # # # # # # #
 # Pop-Up Callbacks
