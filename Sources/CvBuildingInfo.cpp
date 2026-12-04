@@ -1570,64 +1570,120 @@ void CvBuildingInfo::doPostLoadCaching(uint32_t iThis)
 			GC.getBuildingInfo((BuildingTypes)getReplacementBuilding(i)).setReplacedBuilding(iId);
 		}
 	}
-	// C2C Optimization: Pre-calculate which buildings are enabled by this building and map bonus-providing relationships.
-	// This dramatically reduces CPU cycles spent in loop scans (e.g., in CvCityAI::CalculateAllBuildingValues).
-	m_aEnabledBuildingsList.clear();
-	std::vector<GOMQuery> queries;
-	GOMQuery query;
-	query.GOM = GOM_BUILDING;
-	query.id = iThis;
-	queries.push_back(query);
-	query.GOM = GOM_BONUS;
 	foreach_(const BonusModifier& kFreeBonus, getFreeBonuses())
 	{
-		query.id = kFreeBonus.first;
-		queries.push_back(query);
 		GC.getBonusInfo(kFreeBonus.first).addBuildingProvidingBonus((BuildingTypes)iThis);
 	}
-
-	for (int iJ = 0; iJ < GC.getNumBuildingInfos(); iJ++)
-	{
-		const BuildingTypes eType = static_cast<BuildingTypes>(iJ);
-		const CvBuildingInfo& loopBuilding = GC.getBuildingInfo(eType);
-
-		bool bEnables = false;
-		if (loopBuilding.isPrereqInCityBuilding(iThis) || loopBuilding.isPrereqOrBuilding(iThis))
-		{
-			bEnables = true;
-		}
-		else
-		{
-			foreach_(const BonusTypes eFreeBonus, getFreeBonuses() | map_keys)
-			{
-				if (loopBuilding.getPrereqAndBonus() == eFreeBonus || algo::any_of_equal(loopBuilding.getPrereqOrBonuses(), eFreeBonus))
-				{
-					bEnables = true;
-					break;
-				}
-			}
-		}
-
-		if (!bEnables)
-		{
-			const BoolExpr* condition = loopBuilding.getConstructCondition();
-			if (condition != NULL && condition->getInvolvesGOM(queries))
-			{
-				bEnables = true;
-			}
-		}
-
-		if (bEnables)
-		{
-			m_aEnabledBuildingsList.push_back(eType);
-		}
-	}
-	m_bEnablesOtherBuildings = !m_aEnabledBuildingsList.empty();
-	m_bEnablesUnits = CvBuildingInternal::calculateEnablesUnits(*this, (BuildingTypes)iThis);
 
 	if (getHolyCity() != NO_RELIGION)
 	{
 		GC.getReligionInfo((ReligionTypes)getReligionType()).addShrineBuilding((BuildingTypes)iThis);
+	}
+}
+
+
+namespace
+{
+	typedef std::vector<std::vector<BuildingTypes> > BuildingConsumers;
+
+	void addBuildingConsumer(BuildingConsumers& consumers, int prerequisite, BuildingTypes consumer)
+	{
+		if (prerequisite >= 0 && prerequisite < (int)consumers.size())
+		{
+			consumers[prerequisite].push_back(consumer);
+		}
+	}
+
+	void markBuildingConsumers(std::vector<bool>& enabled, const std::vector<BuildingTypes>& consumers)
+	{
+		for (size_t i = 0; i < consumers.size(); ++i)
+		{
+			enabled[consumers[i]] = true;
+		}
+	}
+}
+
+void CvBuildingInfo::cacheBuildingDependencies()
+{
+	PROFILE_EXTRA_FUNC();
+	const int numBuildings = GC.getNumBuildingInfos();
+	const int numBonuses = GC.getNumBonusInfos();
+	BuildingConsumers buildingConsumers(numBuildings), bonusConsumers(numBonuses);
+	std::vector<BuildingTypes> conditionalBuildings;
+	std::vector<const BoolExpr*> unitConditions;
+	std::vector<bool> enablesUnitsByBuilding(numBuildings, false), enablesUnitsByBonus(numBonuses, false);
+
+	// Index simple prerequisites once. Complex expressions keep their existing
+	// getInvolvesGOM implementation and are never evaluated as gameplay conditions.
+	for (int i = 0; i < numBuildings; ++i)
+	{
+		const BuildingTypes type = (BuildingTypes)i;
+		const CvBuildingInfo& info = GC.getBuildingInfo(type);
+		for (int j = 0; j < info.getNumPrereqInCityBuildings(); ++j)
+			addBuildingConsumer(buildingConsumers, info.getPrereqInCityBuilding(j), type);
+		for (int j = 0; j < info.getNumPrereqOrBuilding(); ++j)
+			addBuildingConsumer(buildingConsumers, info.getPrereqOrBuilding(j), type);
+		addBuildingConsumer(bonusConsumers, info.getPrereqAndBonus(), type);
+		foreach_(const BonusTypes bonus, info.getPrereqOrBonuses())
+			addBuildingConsumer(bonusConsumers, bonus, type);
+		if (info.getConstructCondition() != NULL) conditionalBuildings.push_back(type);
+	}
+	for (int i = 0; i < GC.getNumUnitInfos(); ++i)
+	{
+		const CvUnitInfo& unit = GC.getUnitInfo((UnitTypes)i);
+		for (int j = 0; j < unit.getNumPrereqAndBuildings(); ++j)
+		{
+			const int building = unit.getPrereqAndBuilding(j);
+			if (building >= 0 && building < numBuildings) enablesUnitsByBuilding[building] = true;
+		}
+		for (int j = 0; j < unit.getPrereqOrBuildingsNum(); ++j)
+		{
+			const int building = unit.getPrereqOrBuilding((BuildingTypes)j);
+			if (building >= 0 && building < numBuildings) enablesUnitsByBuilding[building] = true;
+		}
+		const int bonus = unit.getPrereqAndBonus();
+		if (bonus >= 0 && bonus < numBonuses) enablesUnitsByBonus[bonus] = true;
+		foreach_(const BonusTypes bonus, unit.getPrereqOrBonuses())
+			if (bonus >= 0 && bonus < numBonuses) enablesUnitsByBonus[bonus] = true;
+		if (unit.getTrainCondition() != NULL) unitConditions.push_back(unit.getTrainCondition());
+	}
+
+	for (int i = 0; i < numBuildings; ++i)
+	{
+		CvBuildingInfo& info = GC.getBuildingInfo((BuildingTypes)i);
+		std::vector<bool> enabled(numBuildings, false);
+		markBuildingConsumers(enabled, buildingConsumers[i]);
+		info.m_bEnablesUnits = enablesUnitsByBuilding[i];
+		std::vector<GOMQuery> queries;
+		GOMQuery query;
+		query.GOM = GOM_BUILDING;
+		query.id = i;
+		queries.push_back(query);
+		query.GOM = GOM_BONUS;
+		foreach_(const BonusModifier& freeBonus, info.getFreeBonuses())
+		{
+			query.id = freeBonus.first;
+			queries.push_back(query);
+			// Presence of a bonus key is significant even when its value is zero.
+			markBuildingConsumers(enabled, bonusConsumers[freeBonus.first]);
+			if (enablesUnitsByBonus[freeBonus.first]) info.m_bEnablesUnits = true;
+		}
+		for (size_t j = 0; j < conditionalBuildings.size(); ++j)
+		{
+			const BuildingTypes type = conditionalBuildings[j];
+			if (!enabled[type] && GC.getBuildingInfo(type).getConstructCondition()->getInvolvesGOM(queries))
+				enabled[type] = true;
+		}
+		info.m_aEnabledBuildingsList.clear();
+		for (int j = 0; j < numBuildings; ++j)
+		{
+			if (enabled[j]) info.m_aEnabledBuildingsList.push_back((BuildingTypes)j);
+		}
+		info.m_bEnablesOtherBuildings = !info.m_aEnabledBuildingsList.empty();
+		for (size_t j = 0; !info.m_bEnablesUnits && j < unitConditions.size(); ++j)
+		{
+			if (unitConditions[j]->getInvolvesGOM(queries)) info.m_bEnablesUnits = true;
+		}
 	}
 }
 

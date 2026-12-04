@@ -500,6 +500,7 @@ public:
 	void copyNonDefaults(CvBuildingInfo* pClassInfo);
 	void getCheckSum(uint32_t& iSum) const;
 	void doPostLoadCaching(uint32_t eThis);
+	static void cacheBuildingDependencies();
 
 private:
 	void setNotShowInCity();

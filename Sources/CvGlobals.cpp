@@ -3202,6 +3202,8 @@ void cvInternalGlobals::doPostLoadCaching()
 		}
 	}
 
+	CvBuildingInfo::cacheBuildingDependencies();
+
 	CityOutputHistory::setCityOutputHistorySize((uint16_t)GC.getCITY_OUTPUT_HISTORY_SIZE());
 	DoctrinePromotions::cache();
 
