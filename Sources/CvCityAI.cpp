@@ -177,6 +177,7 @@ void CvCityAI::AI_reset()
 	m_iWorkersNeeded = 0;
 
 	m_iBuildPriority = CITY_BUILD_PRIORITY_CEILING;
+	m_iTempBuildPriority = CITY_BUILD_PRIORITY_CEILING;
 	m_iRequestedUnit = 0;
 	m_iRequestedBuilding = 0;
 

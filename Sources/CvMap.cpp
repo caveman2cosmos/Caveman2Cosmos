@@ -718,7 +718,10 @@ CvPlot* CvMap::syncRandPlot(int iFlags, int iArea, int iMinUnitDistance, int iTi
 
 	while (iCount < iTimeout)
 	{
-		CvPlot* pTestPlot = plotSorenINLINE(GC.getGame().getMapRandNum(getGridWidth(), "Rand Plot Width"), GC.getGame().getMapRandNum(getGridHeight(), "Rand Plot Height"));
+		// Keep the height-first draw order of the original x86 build.
+		const int iY = GC.getGame().getMapRandNum(getGridHeight(), "Rand Plot Height");
+		const int iX = GC.getGame().getMapRandNum(getGridWidth(), "Rand Plot Width");
+		CvPlot* pTestPlot = plotSorenINLINE(iX, iY);
 
 		FAssertMsg(pTestPlot != NULL, "TestPlot is not assigned a valid value");
 
