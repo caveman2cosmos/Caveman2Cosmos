@@ -62,6 +62,22 @@ def loadConfigurationData():
 	sprint += "\tFinal Modifier... = %d" %g_iFinalModifier
 	print sprint
 
+def _conquestBeakers(iCost, iPercentNumerator, iPercentDenominator, iTechs, iCount, iModifier):
+	# C2C runs under 24-bit x87 and wider floating-point modes. Keep fractions
+	# exact until the final whole-beaker award so the host cannot change it.
+	# The original divisor is 20*(n-1) + (400/n)*(rank+n/4), or 100 for one tech.
+	iRankDivisor = (20 * (iTechs - 1) + 100) * iTechs + 400 * iCount
+	iNumerator = iCost * iPercentNumerator * iTechs
+	iDenominator = iPercentDenominator * iRankDivisor
+	if iModifier > 0:
+		iNumerator *= 100 + iModifier
+		iDenominator *= 100
+	elif iModifier < 0:
+		iNumerator *= 100
+		iDenominator *= 100 - iModifier
+	return iNumerator // iDenominator
+
+
 class EnhancedTechConquest:
 
 	def onCityAcquired(self, argsList):
@@ -69,8 +85,7 @@ class EnhancedTechConquest:
 		# if not bConquest
 		if not argsList[3]: return
 
-		fBasePercent = g_iBasePercentOffset
-		if fBasePercent < 1 and g_iTechBehindPercent < 1: return
+		if g_iBasePercentOffset < 1 and g_iTechBehindPercent < 1: return
 
 		iOwnerNew = argsList[1]
 		CyPlayerN = GC.getPlayer(iOwnerNew)
@@ -118,14 +133,18 @@ class EnhancedTechConquest:
 
 		if not aList0: return
 
-		fBasePercent += iTechsBehind * g_iTechBehindPercent / 100.0
-		if fBasePercent < 1: return
+		iPercentNumerator = 100 * g_iBasePercentOffset + iTechsBehind * g_iTechBehindPercent
+		iPercentDenominator = 100
+		if iPercentNumerator < iPercentDenominator: return
 
 		city = argsList[2]
 		charBeaker = GC.getCommerceInfo(CommerceTypes.COMMERCE_RESEARCH).getChar()
 		if iPopPercent:
 			iPopulation = city.getPopulation() + 1
-			fForce = iPopPercent * (1 + city.isCapital()) * iPopulation / (100.0 * (CyPlayerO.getTotalPopulation() + iPopulation))
+			iPopulationBase = 100 * (CyPlayerO.getTotalPopulation() + iPopulation)
+			iPopulationBoost = iPopPercent * (1 + city.isCapital()) * iPopulation
+			iPercentNumerator *= iPopulationBase + iPopulationBoost
+			iPercentDenominator *= iPopulationBase
 
 		col = ColorTypes(GC.getInfoTypeForString("COLOR_GREEN"))
 		bHuman = CyPlayerN.isHuman()
@@ -133,9 +152,6 @@ class EnhancedTechConquest:
 		iLen0 = len(aList0)
 		iLen1 = len(aList1)
 		iTechs = iLen0 + iLen1
-		if iTechs > 1:
-			fBase = iTechs / 4.0
-			fAttenuation = 100.0 / fBase
 
 		aTxtList = []
 		bGotTech = False
@@ -156,23 +172,8 @@ class EnhancedTechConquest:
 				else: iCost = iRemaining
 
 			# Get the total number of technology points that will be transfered to the new city owner
-			if iPopPercent:
-				fPercent = fBasePercent + fBasePercent * fForce
-				if fPercent <= 0: continue
-			else:
-				fPercent = fBasePercent
-				if fPercent <= 0: return
-
-			if iTechs > 1:
-				fBeakers = iCost * fPercent / (20*(iTechs-1) + fAttenuation * (iCount + fBase))
-			else: fBeakers = iCost * fPercent / 100
-
-			if g_iFinalModifier > 0:
-				fBeakers = fBeakers * (100 + g_iFinalModifier) / 100
-			elif g_iFinalModifier < 0:
-				fBeakers = fBeakers * 100 / (100 - g_iFinalModifier)
-
-			iBeakers = int(fBeakers)
+			iBeakers = _conquestBeakers(iCost, iPercentNumerator, iPercentDenominator,
+				iTechs, iCount, g_iFinalModifier)
 
 			if iBeakers < 1: continue
 			if iBeakers > iRemaining:
@@ -181,7 +182,7 @@ class EnhancedTechConquest:
 					bGotTech = True
 
 			# Increase the research progress for the new city owner
-			CyTeamN.changeResearchProgress(iTech, iBeakers, iOwnerNew)
+			CyTeamN.changeResearchProgress(iTech, int(iBeakers), iOwnerNew)
 
 			if bHuman:
 				szTxt += "\n\t* " + GC.getTechInfo(iTech).getDescription() + u" <-> %i%c" %(iBeakers, charBeaker)
