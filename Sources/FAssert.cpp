@@ -274,7 +274,7 @@ bool FAssertDlg( const char* szExpr, const char* szMsg, const char* szFile, unsi
 		szExpr ? szExpr : "noexpr"
 	).c_str());
 	obj["callstack_key"] = picojson::value(CvString::format("%u", stdext::hash_value(pyTrace + dllTrace)).c_str());
-	logging::logMsg("AssertsJson.log", picojson::value(obj).serialize().c_str());
+	logging::logMsg("AssertsJson.log", "%s", picojson::value(obj).serialize().c_str());
 
 	return false;
 #else

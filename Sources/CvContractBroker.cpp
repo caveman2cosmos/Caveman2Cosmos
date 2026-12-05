@@ -29,7 +29,10 @@ CvContractBroker::~CvContractBroker()
 void CvContractBroker::log(int level, char* format, ...)
 {
 	static char logString[2048];
-	_vsnprintf(logString, 2048 - 4, format, (char*)(&format + 1));
+	va_list args;
+	va_start(args, format);
+	_vsnprintf(logString, 2048 - 4, format, args);
+	va_end(args);
 
 	logContractBroker(level, "<%S> - %S", m_ownerName, logString);
 }

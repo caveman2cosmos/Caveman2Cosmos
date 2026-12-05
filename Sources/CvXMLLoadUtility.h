@@ -234,7 +234,7 @@ public:
 						"a name of %s global definition, found '%s'\n",
 						filePath, typeid(T).name(), typeid(T).name(), nodeTextC);
 					xercesc::XMLString::release(&filePath);
-					logging::logMsg("xml.log", szLog);
+					logging::logMsg("xml.log", "%s", szLog);
 					gDLL->MessageBox(szLog, "Error");
 					xercesc::XMLString::release(&nodeTextC);
 					return false;
@@ -360,7 +360,7 @@ public:
 		char szLog[2000];
 		sprintf(szLog, "XML model (DOM) error: %s : No text in the element '%s'", filePath, nodeTextC);
 		xercesc::XMLString::release(&filePath);
-		logging::logMsg("xml.log", szLog);
+		logging::logMsg("xml.log", "%s", szLog);
 		gDLL->MessageBox(szLog, "Error");
 		return NULL;
 	}
