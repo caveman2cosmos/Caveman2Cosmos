@@ -81,7 +81,7 @@ private:
 		itr_name() {} \
 		explicit itr_name(const CLinkList<IDInfo>* list) : base_type(list) {} \
 	private: \
-		friend class core_access; \
+		friend class idinfo_iterator_core_access<itr_name, item_type>; \
 		item_type* resolve(const IDInfo& info) const; \
 	};
 

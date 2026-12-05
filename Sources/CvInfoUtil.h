@@ -406,7 +406,7 @@ struct CvInfoUtil
 
 		void readXml(CvXMLLoadUtility* pXML)
 		{
-			ref()._readPairedArrays<delayedRes_>(pXML, m_tag.c_str(), m_firstChildTag.c_str(), m_secondChildTag.c_str());
+			ref().template _readPairedArrays<delayedRes_>(pXML, m_tag.c_str(), m_firstChildTag.c_str(), m_secondChildTag.c_str());
 		}
 
 		void copyNonDefaults(const WrappedVar* source)

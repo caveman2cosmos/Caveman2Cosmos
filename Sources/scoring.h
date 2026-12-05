@@ -47,7 +47,7 @@ namespace scoring {
 
 	// Return item with maximum score as determined by scoringFn
 	template < class RangeItrTy_ >
-	bst::optional<typename bst::range_value<RangeItrTy_>::type> max_score(RangeItrTy_& range, bst::function<int(const typename bst::range_value<RangeItrTy_>::type&)> scoringFn)
+	bst::optional<typename bst::range_value<RangeItrTy_>::type> max_score(const RangeItrTy_& range, bst::function<int(const typename bst::range_value<RangeItrTy_>::type&)> scoringFn)
 	{
 		typedef typename bst::range_value<RangeItrTy_>::type value_type;
 		bst::optional< item_score<value_type> > best = algo::max_element(range
@@ -63,7 +63,7 @@ namespace scoring {
 
 	// Return item with minimum score as determined by scoringFn
 	template < class RangeItrTy_ >
-	bst::optional<typename bst::range_value<RangeItrTy_>::type> min_score(RangeItrTy_& range, bst::function<int(const typename bst::range_value<RangeItrTy_>::type&)> scoringFn)
+	bst::optional<typename bst::range_value<RangeItrTy_>::type> min_score(const RangeItrTy_& range, bst::function<int(const typename bst::range_value<RangeItrTy_>::type&)> scoringFn)
 	{
 		typedef typename bst::range_value<RangeItrTy_>::type value_type;
 		bst::optional< item_score<value_type> > best = algo::min_element(range

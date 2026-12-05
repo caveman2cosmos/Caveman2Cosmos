@@ -27,7 +27,7 @@ struct IDValueMap
 	typedef typename std::vector<value_type>::iterator												iterator;
 	typedef typename std::vector<value_type>::const_iterator										const_iterator;
 	typedef CyIterator<iterator, CovertToTuple>														python_iterator;
-	typedef bst::filtered_range<bst::function<bool(typename const value_type&)>, const IDValueMap>	filtered;
+	typedef bst::filtered_range<bst::function<bool(const value_type&)>, const IDValueMap>	filtered;
 
 	iterator begin()	{ return m_map.begin(); }
 	iterator end()		{ return m_map.end(); }
@@ -253,7 +253,7 @@ void publishIDValueMapPythonInterface()
 		.def("getValue", &IDValueMap_t::getValue)
 	;
 
-	publishPythonIteratorInterface<IDValueMap_t::python_iterator>();
+	publishPythonIteratorInterface<typename IDValueMap_t::python_iterator>();
 }
 
 

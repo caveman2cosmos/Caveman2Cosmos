@@ -30,7 +30,7 @@ public:
 	{
 	friend CvReachablePlotSet;
 	protected:
-		const_iterator(const CvReachablePlotSet* parent, ReachablePlotMap::const_iterator& itr);
+		const_iterator(const CvReachablePlotSet* parent, const ReachablePlotMap::const_iterator& itr);
 
 	public:
 		const_iterator& operator++();
