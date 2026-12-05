@@ -1514,7 +1514,7 @@ const CvOutcomeMission* CvUnitInfo::getOutcomeMission(int index) const
 
 const CvOutcomeMission* CvUnitInfo::getOutcomeMissionByMission(MissionTypes eMission) const
 {
-	return algo::find_if(m_aOutcomeMissions, bind(CvOutcomeMission::getMission, _1) == eMission).get_value_or(NULL);
+	return algo::find_if(m_aOutcomeMissions, bind(&CvOutcomeMission::getMission, _1) == eMission).get_value_or(NULL);
 }
 
 const char* CvUnitInfo::getEarlyArtDefineTag(int i, UnitArtStyleTypes eStyle) const

@@ -1911,7 +1911,7 @@ bool CvSelectionGroup::startMission()
 								{
 									//Check for multiple valid units
 									const int iValidShadowUnits = algo::count_if(pShadowPlot->units(),
-										bind(CvUnit::canShadowAt, _1, pShadowPlot, _1)
+										bind(&CvUnit::canShadowAt, _1, pShadowPlot, _1)
 									);
 									//Strange Handling to ensure MP works
 									if (headMissionQueueNode()->m_data.iFlags == 0 && iValidShadowUnits > 1)

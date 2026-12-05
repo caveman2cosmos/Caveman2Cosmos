@@ -1528,8 +1528,8 @@ void CvGame::normalizeRemovePeaks()
 			if (pStartingPlot != NULL)
 			{
 				algo::for_each(pStartingPlot->rect(3, 3)
-					| filtered(bind(CvPlot::isPeak, _1))
-					, bind(CvPlot::setPlotType, _1, PLOT_HILLS, true, true)
+					| filtered(bind(&CvPlot::isPeak, _1))
+					, bind(&CvPlot::setPlotType, _1, PLOT_HILLS, true, true)
 				);
 			}
 		}
@@ -4641,7 +4641,7 @@ void CvGame::updateUnitEnemyGlow()
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
 		foreach_(CvUnit* pLoopUnit, GET_PLAYER((PlayerTypes)iI).units()
-		| filtered(!bind(CvUnit::isUsingDummyEntities, _1)))
+		| filtered(!bind(&CvUnit::isUsingDummyEntities, _1)))
 		{
 			gDLL->getEntityIFace()->updateEnemyGlow(pLoopUnit->getUnitEntity());
 		}

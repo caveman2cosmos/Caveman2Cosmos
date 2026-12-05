@@ -93,7 +93,7 @@ python::list CyGlobalContext::getMaps() const
 
 int CyGlobalContext::getNumMapsInitialized() const
 {
-	return algo::count_if(GC.getMaps(), bind(CvMap::plotsInitialized, _1));
+	return algo::count_if(GC.getMaps(), bind(&CvMap::plotsInitialized, _1));
 }
 
 CyPlayer* CyGlobalContext::getCyPlayer(PlayerTypes ePlayer) const

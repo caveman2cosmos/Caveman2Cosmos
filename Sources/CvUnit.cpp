@@ -7037,7 +7037,7 @@ void CvUnit::gift(bool bTestTransport)
 	{
 		validateCargoUnits();
 	}
-	algo::for_each(aCargoUnits, bind(CvUnit::gift, _1, false));
+	algo::for_each(aCargoUnits, bind(&CvUnit::gift, _1, false));
 
 	const PlayerTypes eNewOwner = plot()->getOwner();
 
@@ -15331,7 +15331,7 @@ int CvUnit::getUnitAICargo(UnitAITypes eUnitAI) const
 {
 	std::vector<CvUnit*> aCargoUnits;
 	getCargoUnits(aCargoUnits);
-	return algo::count_if(aCargoUnits, bind(CvUnit::AI_getUnitAIType, _1) == eUnitAI);
+	return algo::count_if(aCargoUnits, bind(&CvUnit::AI_getUnitAIType, _1) == eUnitAI);
 }
 
 
@@ -36099,14 +36099,14 @@ void CvUnit::doSplit()
 		newUnits.push_back(pUnit3);
 
 		const bool bNormalizedGroup = CvUnit::normalizeUnitPromotions(newUnits, iTotalGroupOffset,
-			bind(isGroupUpgradePromotion, pUnit1, _2),
-			bind(isGroupDowngradePromotion, pUnit1, _2)
+			bind(&CvUnit::isGroupUpgradePromotion, pUnit1, _2),
+			bind(&CvUnit::isGroupDowngradePromotion, pUnit1, _2)
 		);
 		FAssertMsg(bNormalizedGroup, "Could not apply required number of group promotions on split units");
 
 		const bool bNormalizedQuality = CvUnit::normalizeUnitPromotions(newUnits, iTotalQualityOffset,
-			bind(isQualityUpgradePromotion, pUnit1, _2),
-			bind(isQualityDowngradePromotion, pUnit1, _2)
+			bind(&CvUnit::isQualityUpgradePromotion, pUnit1, _2),
+			bind(&CvUnit::isQualityDowngradePromotion, pUnit1, _2)
 		);
 		FAssertMsg(bNormalizedQuality, "Could not apply required number of quality promotions on split units");
 
