@@ -845,6 +845,8 @@ bool CvPathGenerator::generatePath(const CvPlot* pFrom, const CvPlot* pTo, CvSel
 
 			if (!bSameGroup || pFrom != m_pFrom)
 			{
+				while (!m_priorityQueue.empty()) m_priorityQueue.pop();
+				m_nextQueueOrder = 0;
 				m_nodeAllocationPool->reset();
 				m_plotInfo->reset();
 				m_iTurn = GC.getGame().getGameTurn();
@@ -1769,6 +1771,8 @@ bool CvPathGenerator::newgeneratePath(const CvPlot* pFrom, const CvPlot* pTo, Cv
 
 	// Reset state if needed
 	m_generatedPath.Set(NULL);
+	while (!m_priorityQueue.empty()) m_priorityQueue.pop();
+	m_nextQueueOrder = 0;
 	if (!bSameGroup || pFrom != m_pFrom)
 	{
 		m_nodeAllocationPool->reset();
@@ -1797,8 +1801,6 @@ bool CvPathGenerator::newgeneratePath(const CvPlot* pFrom, const CvPlot* pTo, Cv
 	m_pFrom = pFrom;
 
 	// Priority queue setup
-	while (!m_priorityQueue.empty()) m_priorityQueue.pop();
-	m_nextQueueOrder = 0;
 	enqueuePathNode(root, 0);
 
 	const bool bTurnEndValidCheckNeeded = m_TurnEndValidCheckNeeded(pGroup, iFlags);
