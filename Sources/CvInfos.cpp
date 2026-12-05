@@ -13993,7 +13993,7 @@ int CvYieldInfo::getColorType() const
 const char* CvYieldInfo::getSymbolPath(int i) const
 {
 	FASSERT_BOUNDS(0, GC.getDefineINT("MAX_YIELD_STACK"), i);
-	return m_paszSymbolPath ? m_paszSymbolPath[i] : reinterpret_cast<const char*>(-1);
+	return m_paszSymbolPath ? m_paszSymbolPath[i].c_str() : reinterpret_cast<const char*>(-1);
 }
 
 bool CvYieldInfo::read(CvXMLLoadUtility* pXML)
