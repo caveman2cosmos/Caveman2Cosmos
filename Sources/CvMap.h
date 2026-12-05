@@ -15,6 +15,7 @@
 #include "CvArea.h"
 #include "CvMapInterfaceBase.h"
 #include "CvPlot.h"
+#include "OwnedPlotIndex.h"
 #include "index_iterator_base.h"
 
 class CvCity;
@@ -79,6 +80,12 @@ public:
 	const char* getMapScript() const;
 
 	bool plotsInitialized() const;
+
+	void rebuildOwnedPlotIndex();
+	// Ascending plot IDs, including water. Call again after ownership changes;
+	// do not retain iterators across reads that may merge pending changes.
+	const std::vector<int>& getOwnedPlotIndices(PlayerTypes player) const;
+	void updateOwnedPlotIndex(const CvPlot& plot, PlayerTypes oldOwner);
 
 	void erasePlots();
 	void setRevealedPlots(TeamTypes eTeam, bool bNewValue, bool bTerrainOnly = false);
@@ -277,6 +284,9 @@ private:
 
 	std::vector<TravelingUnit*> m_IncomingUnits;
 	ClimateZoneTypes* m_climateZones;
+
+	// DLL-only state; append without shifting existing fields. Not serialized.
+	OwnedPlotIndex m_ownedPlotIndex;
 };
 
 #endif
