@@ -137,7 +137,7 @@ const python::list CyGlobalContext::getFlavorTypes() const
 {
 	PROFILE_EXTRA_FUNC();
 	python::list l = python::list();
-	const CvString*& flavorTypes = GC.getFlavorTypes();
+	const CvString* flavorTypes = GC.getFlavorTypes();
 
 	for (int i = 0, num = GC.getNumFlavorTypes(); i < num; i++)
 	{

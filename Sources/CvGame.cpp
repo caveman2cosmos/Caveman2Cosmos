@@ -1341,7 +1341,8 @@ void CvGame::assignStartingPlots(const bool bScenario, const bool bMapScript)
 			playersWaiting.push_back(playerX);
 		}
 	}
-	algo::random_shuffle(playersWaiting, SorenRand("start plot assignment order shuffle"));
+	SorenRand shuffleRandom("start plot assignment order shuffle");
+	algo::random_shuffle(playersWaiting, shuffleRandom);
 	gDLL->callUpdater();
 
 	for (int iI = playersWaiting.size() - 1; iI > -1; iI--)
@@ -6184,7 +6185,8 @@ void CvGame::doSpawns(PlayerTypes ePlayer)
 		{
 			continue;
 		}
-		algo::random_shuffle(validPlots, SorenRand("Spawn Shuffle"));
+		SorenRand shuffleRandom("Spawn Shuffle");
+		algo::random_shuffle(validPlots, shuffleRandom);
 
 		double adjustedSpawnRate = (double)spawnInfo.getTurnRate();
 		double fGlobalSpawnRate = (double)spawnInfo.getGlobalTurnRate() * iPlotNum / 100.0;

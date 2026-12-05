@@ -15035,7 +15035,7 @@ void CvGameTextMgr::parsePromotionHelpInternal(CvWStringBuffer &szBuffer, Promot
 		}
 	}
 
-	for( iI = 0; iI < (int)aPrereqFeatureType.size(); iI++ )
+	for(int iI = 0; iI < (int)aPrereqFeatureType.size(); iI++ )
 	{
 		szBuffer.append(NEWLINE);
 		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_FEATURE_PREREQ", GC.getFeatureInfo(aPrereqFeatureType[iI]).getTextKeyWide()));

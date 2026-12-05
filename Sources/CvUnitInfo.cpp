@@ -1534,7 +1534,7 @@ const char* CvUnitInfo::getEarlyArtDefineTag(int i, UnitArtStyleTypes eStyle) co
 		}
 	}
 
-	return (m_paszEarlyArtDefineTags) ? m_paszEarlyArtDefineTags[i] : NULL;
+	return (m_paszEarlyArtDefineTags) ? m_paszEarlyArtDefineTags[i].c_str() : NULL;
 }
 
 void CvUnitInfo::setEarlyArtDefineTag(int i, const char* szVal)
@@ -1560,7 +1560,7 @@ const char* CvUnitInfo::getLateArtDefineTag(int i, UnitArtStyleTypes eStyle) con
 		}
 	}
 
-	return (m_paszLateArtDefineTags) ? m_paszLateArtDefineTags[i] : NULL;
+	return (m_paszLateArtDefineTags) ? m_paszLateArtDefineTags[i].c_str() : NULL;
 }
 
 void CvUnitInfo::setLateArtDefineTag(int i, const char* szVal)
@@ -1586,7 +1586,7 @@ const char* CvUnitInfo::getMiddleArtDefineTag(int i, UnitArtStyleTypes eStyle) c
 		}
 	}
 
-	return (m_paszMiddleArtDefineTags) ? m_paszMiddleArtDefineTags[i] : NULL;
+	return (m_paszMiddleArtDefineTags) ? m_paszMiddleArtDefineTags[i].c_str() : NULL;
 }
 
 void CvUnitInfo::setMiddleArtDefineTag(int i, const char* szVal)
@@ -1598,7 +1598,7 @@ void CvUnitInfo::setMiddleArtDefineTag(int i, const char* szVal)
 const char* CvUnitInfo::getUnitNames(int i) const
 {
 	FASSERT_BOUNDS(0, getNumUnitNames(), i);
-	return (m_paszUnitNames) ? m_paszUnitNames[i] : NULL;
+	return (m_paszUnitNames) ? m_paszUnitNames[i].c_str() : NULL;
 }
 
 const char* CvUnitInfo::getFormationType() const
@@ -1633,7 +1633,7 @@ const char* CvUnitInfo::getClassicalArtDefineTag(int i, UnitArtStyleTypes eStyle
 		}
 	}
 
-	return (m_paszClassicalArtDefineTags) ? m_paszClassicalArtDefineTags[i] : NULL;
+	return (m_paszClassicalArtDefineTags) ? m_paszClassicalArtDefineTags[i].c_str() : NULL;
 }
 
 void CvUnitInfo::setClassicalArtDefineTag(int i, const char* szVal)
@@ -1659,7 +1659,7 @@ const char* CvUnitInfo::getRennArtDefineTag(int i, UnitArtStyleTypes eStyle) con
 		}
 	}
 
-	return (m_paszRennArtDefineTags) ? m_paszRennArtDefineTags[i] : NULL;
+	return (m_paszRennArtDefineTags) ? m_paszRennArtDefineTags[i].c_str() : NULL;
 }
 
 void CvUnitInfo::setRennArtDefineTag(int i, const char* szVal)
@@ -1685,7 +1685,7 @@ const char* CvUnitInfo::getIndustrialArtDefineTag(int i, UnitArtStyleTypes eStyl
 		}
 	}
 
-	return (m_paszIndustrialArtDefineTags) ? m_paszIndustrialArtDefineTags[i] : NULL;
+	return (m_paszIndustrialArtDefineTags) ? m_paszIndustrialArtDefineTags[i].c_str() : NULL;
 }
 
 void CvUnitInfo::setIndustrialArtDefineTag(int i, const char* szVal)
@@ -1711,7 +1711,7 @@ const char* CvUnitInfo::getFutureArtDefineTag(int i, UnitArtStyleTypes eStyle) c
 		}
 	}
 
-	return (m_paszFutureArtDefineTags) ? m_paszFutureArtDefineTags[i] : NULL;
+	return (m_paszFutureArtDefineTags) ? m_paszFutureArtDefineTags[i].c_str() : NULL;
 }
 
 void CvUnitInfo::setFutureArtDefineTag(int i, const char* szVal)

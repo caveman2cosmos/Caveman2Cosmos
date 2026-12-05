@@ -1435,6 +1435,7 @@ void CvMap::beforeSwitch()
 			foreach_(CvCity* pLoopCity, GET_PLAYER((PlayerTypes)i).cities()
 			| filtered(bind(CvCity::getEntity, _1) != nullptr))
 			{
+				if (pLoopCity->getEntity() == NULL) continue;
 				pLoopCity->removeEntity();
 				pLoopCity->destroyEntity();
 			}
