@@ -950,6 +950,13 @@ bool CvUnitAI::AI_promote()
 
 	if (!isPromotionReady()) return false;
 
+	// Human auto-promote should never hand out the Guardian line on its own;
+	// it only becomes eligible once the player has picked it manually at least once on this unit.
+	const bool bRestrictGuardian = isHuman() && !isGuardianManuallyUnlocked();
+	const PromotionLineTypes eGuardianLine = bRestrictGuardian
+		? (PromotionLineTypes)GC.getInfoTypeForString("PROMOTIONLINE_GUARDIAN", true)
+		: NO_PROMOTIONLINE;
+
 	int iBestValue = 0;
 	PromotionTypes eBestPromotion = NO_PROMOTION;
 
@@ -957,6 +964,12 @@ bool CvUnitAI::AI_promote()
 	{
 		if (canPromote((PromotionTypes)iI, -1))
 		{
+			if (eGuardianLine != NO_PROMOTIONLINE
+				&& GC.getPromotionInfo((PromotionTypes)iI).getPromotionLine() == eGuardianLine)
+			{
+				continue;
+			}
+
 			int iValue = AI_promotionValue((PromotionTypes)iI);
 
 			if (iValue > iBestValue)

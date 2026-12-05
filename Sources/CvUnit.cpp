@@ -809,6 +809,7 @@ void CvUnit::reset(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool bConstruct
 	m_iUpgradeAnywhereCount = 0;
 	m_bAutoPromoting = false;
 	m_bAutoUpgrading = false;
+	m_bGuardianManuallyUnlocked = false;
 	m_iHiddenNationalityCount = 0;
 	m_bHasHNCapturePromotion = false;
 	m_bHasAnyInvisibility = false;
@@ -1177,6 +1178,7 @@ CvUnit& CvUnit::operator=(const CvUnit& other)
 	m_iUpgradeAnywhereCount = other.m_iUpgradeAnywhereCount;
 	m_bAutoPromoting = other.m_bAutoPromoting;
 	m_bAutoUpgrading = other.m_bAutoUpgrading;
+	m_bGuardianManuallyUnlocked = other.m_bGuardianManuallyUnlocked;
 	m_iHiddenNationalityCount = other.m_iHiddenNationalityCount;
 	m_bHasHNCapturePromotion = other.m_bHasHNCapturePromotion;
 	m_bHasAnyInvisibility = other.m_bHasAnyInvisibility;
@@ -5680,7 +5682,13 @@ void CvUnit::doCommand(CommandTypes eCommand, int iData1, int iData2)
 	{
 		case COMMAND_PROMOTION:
 		{
-			promote((PromotionTypes)iData1, iData2);
+			const PromotionTypes ePromotion = (PromotionTypes)iData1;
+			promote(ePromotion, iData2);
+			if (GC.getPromotionInfo(ePromotion).getPromotionLine()
+				== (PromotionLineTypes)GC.getInfoTypeForString("PROMOTIONLINE_GUARDIAN", true))
+			{
+				setGuardianManuallyUnlocked(true);
+			}
 			break;
 		}
 		case COMMAND_UPGRADE:
@@ -22500,6 +22508,7 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 	WRAPPER_READ(wrapper, "CvUnit", &m_bAutoPromoting);
 	WRAPPER_READ(wrapper, "CvUnit", &m_bAutoUpgrading);
+	WRAPPER_READ(wrapper, "CvUnit", &m_bGuardianManuallyUnlocked);
 
 	WRAPPER_READ(wrapper, "CvUnit", (int*)&m_shadowUnit.eOwner);
 	WRAPPER_READ(wrapper, "CvUnit", &m_shadowUnit.iID);
@@ -24017,6 +24026,7 @@ void CvUnit::write(FDataStreamBase* pStream)
 
 	WRAPPER_WRITE(wrapper, "CvUnit", m_bAutoPromoting);
 	WRAPPER_WRITE(wrapper, "CvUnit", m_bAutoUpgrading);
+	WRAPPER_WRITE(wrapper, "CvUnit", m_bGuardianManuallyUnlocked);
 
 	WRAPPER_WRITE(wrapper, "CvUnit", m_shadowUnit.eOwner);
 	WRAPPER_WRITE(wrapper, "CvUnit", m_shadowUnit.iID);
@@ -29951,6 +29961,16 @@ bool CvUnit::isAutoUpgrading() const
 void CvUnit::setAutoUpgrading(bool bNewValue)
 {
 	m_bAutoUpgrading = bNewValue;
+}
+
+bool CvUnit::isGuardianManuallyUnlocked() const
+{
+	return m_bGuardianManuallyUnlocked;
+}
+
+void CvUnit::setGuardianManuallyUnlocked(bool bNewValue)
+{
+	m_bGuardianManuallyUnlocked = bNewValue;
 }
 
 

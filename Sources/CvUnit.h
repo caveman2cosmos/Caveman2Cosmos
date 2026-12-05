@@ -663,6 +663,8 @@ public:
 	void setAutoPromoting(bool bNewValue);
 	bool isAutoUpgrading() const;
 	void setAutoUpgrading(bool bNewValue);
+	bool isGuardianManuallyUnlocked() const;
+	void setGuardianManuallyUnlocked(bool bNewValue);
 
 	const CvWString getDescription(uint uiForm = 0) const;
 
@@ -1752,6 +1754,7 @@ protected:
 
 	bool m_bAutoPromoting;
 	bool m_bAutoUpgrading;
+	bool m_bGuardianManuallyUnlocked;
 	IDInfo m_shadowUnit;
 	//Great Commanders... By KillmePlease
 	mutable int m_iCommanderID; //id of commander. used for game save/load

@@ -6724,7 +6724,9 @@ ProjectTypes CvCityAI::AI_bestProject() const
 						{
 							FAssert((MAX_INT / 1000) > iValue);
 							iValue *= 1000;
-							iValue /= std::max<int64_t>(1, static_cast<int64_t>(iTurnsLeft) + 10);
+							// iValue is bounded by the assert above, so this always fits back in an int;
+							// make the narrowing explicit to silence C4244 without changing the arithmetic.
+							iValue = static_cast<int>(iValue / std::max<int64_t>(1, static_cast<int64_t>(iTurnsLeft) + 10));
 						}
 
 						iValue = std::max(1, iValue);
