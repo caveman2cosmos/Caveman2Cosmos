@@ -49,6 +49,7 @@ namespace PortableGrowthMath
     inline void change(float& total, int percent, bool add)
     {
         const float term = logarithm(percent);
+        PrecisionScope precision;
         volatile float result = total + (add ? term : -term);
         total = result;
     }

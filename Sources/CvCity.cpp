@@ -12571,7 +12571,7 @@ int CvCity::getBaseCommerceRateFromBuilding100(CommerceTypes eIndex, BuildingTyp
 	{
 		iExtraRate100 = 0;
 	}
-	iExtraRate100 += 100 * getBuildingCommerceChange(eBuilding, eIndex);
+	iExtraRate100 += 100 * GET_PLAYER(getOwner()).getBuildingCommerceChange(eBuilding, eIndex);
 
 	if (kBuilding.getReligionType() != NO_RELIGION
 	&& kBuilding.getReligionType() == GET_PLAYER(getOwner()).getStateReligion())

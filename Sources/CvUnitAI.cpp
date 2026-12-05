@@ -1177,13 +1177,18 @@ int CvUnitAI::AI_attackOddsAtPlot(const CvPlot* pPlot, CvUnit* pDefender, bool m
 
 	if (CombatDisplayQuery::active())
 	{
-		// The first-strike estimate temporarily changes predicted HP. Restore
-		// the caller's forecasts after evaluating the display odds.
+		// The first-strike estimate temporarily changes predicted HP, which as a
+		// side effect also clears m_bHasAttacked. Restore the caller's forecasts
+		// and attacked-state after evaluating the display odds.
 		const int attackerPrediction = AI_getPredictedHitPoints();
 		const int defenderPrediction = pDefender->AI_getPredictedHitPoints();
+		const bool attackerHasAttacked = m_bHasAttacked;
+		const bool defenderHasAttacked = pDefender->AI_getHasAttacked();
 		const int odds = AI_attackOddsAtPlotInternal(pPlot, pDefender, false);
 		AI_setPredictedHitPoints(attackerPrediction);
 		pDefender->AI_setPredictedHitPoints(defenderPrediction);
+		m_bHasAttacked = attackerHasAttacked;
+		((CvUnitAI*)pDefender)->m_bHasAttacked = defenderHasAttacked;
 		return odds;
 	}
 
