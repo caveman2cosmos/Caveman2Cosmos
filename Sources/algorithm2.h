@@ -29,9 +29,9 @@
 /// Declare a bst::optional version of an existing algorithm that takes a single argument (e.g. bst::find_if)
 #define DECLARE_OPT_RANGE_ALGO_ARG(src_algo_name_, opt_algo_name_) \
 	template< class Range_, class Arg_ > \
-	bst::optional<typename bst::range_value<Range_>::type> opt_algo_name_(Range_& rng, Arg_& arg) \
+	bst::optional<typename bst::range_value<Range_>::type> opt_algo_name_(const Range_& rng, const Arg_& arg) \
 	{	 \
-		typename bst::range_iterator<Range_>::type itr = src_algo_name_(rng, arg); \
+		typename bst::range_iterator<const Range_>::type itr = src_algo_name_(rng, arg); \
 		if (itr == bst::end(rng)) \
 		{ \
 			return bst::optional<typename bst::range_value<Range_>::type>(); \
@@ -194,7 +194,7 @@ namespace map_fun_details {
 	};
 #define DECLARE_MAP_FUNCTOR_1(obj_type_, result_type_, mem_fn_, val_type_) \
 	struct mem_fn_ : detail::algo_functor<obj_type_*, result_type_, mem_fn_> { \
-		mem_fn_(mem_fn_& other) : val(other.val) {} \
+		mem_fn_(const mem_fn_& other) : val(other.val) {} \
 		mem_fn_(val_type_ val = map_fun_details::default_value<val_type_>::value) : val(val) {} \
 		result_type_ operator()(obj_type_* obj) { \
 			return obj->mem_fn_(val); \
@@ -203,7 +203,7 @@ namespace map_fun_details {
 	};
 #define DECLARE_MAP_FUNCTOR_2(obj_type_, result_type_, mem_fn_, val_type_, val_type2_) \
 	struct mem_fn_ : detail::algo_functor<obj_type_*, result_type_, mem_fn_> { \
-		mem_fn_(mem_fn_& other) : val(other.val), val2(other.val2) {} \
+		mem_fn_(const mem_fn_& other) : val(other.val), val2(other.val2) {} \
 		mem_fn_(val_type_ val = map_fun_details::default_value<val_type_>::value, val_type2_ val2 = map_fun_details::default_value<val_type2_>::value) : val(val), val2(val2) {} \
 		result_type_ operator()(obj_type_* obj) { \
 			return obj->mem_fn_(val, val2); \
@@ -213,7 +213,7 @@ namespace map_fun_details {
 	};
 #define DECLARE_MAP_FUNCTOR_3(obj_type_, result_type_, mem_fn_, val_type_, val_type2_, val_type3_) \
 	struct mem_fn_ : detail::algo_functor<const obj_type_*, result_type_, mem_fn_> { \
-		mem_fn_(mem_fn_& other) : val(other.val), val2(other.val2), val3(other.val3) {} \
+		mem_fn_(const mem_fn_& other) : val(other.val), val2(other.val2), val3(other.val3) {} \
 		mem_fn_(val_type_ val = map_fun_details::default_value<val_type_>::value, val_type2_ val2 = map_fun_details::default_value<val_type2_>::value, val_type3_ val3 = map_fun_details::default_value<val_type3_>::value) : val(val), val2(val2), val3(val3) {} \
 		result_type_ operator()(obj_type_* obj) { \
 			return obj->mem_fn_(val, val2, val3); \

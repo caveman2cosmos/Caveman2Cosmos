@@ -6079,7 +6079,7 @@ bool CvSelectionGroup::doMergeCheck()
 
 	while (true)
 	{
-		bst::optional<CvUnit*> mergable = algo::find_if(units(), isMergable);
+		bst::optional<CvUnit*> mergable = algo::find_if(units(), &isMergable);
 
 		if (mergable)
 		{
