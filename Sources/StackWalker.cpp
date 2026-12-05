@@ -230,7 +230,7 @@ typedef DWORD64(__stdcall* PTRANSLATE_ADDRESS_ROUTINE64)(HANDLE      hProcess,
 #endif
 
 // secure-CRT_functions are only available starting with VC8
-#if _MSC_VER < 1400
+#if _MSC_VER < 1400 || defined(C2C_LEGACY_STL)
 #define strcpy_s(dst, len, src) strcpy(dst, src)
 #define strncpy_s(dst, len, src, maxLen) strncpy(dst, src, len)
 #define strcat_s(dst, len, src) strcat(dst, src)
@@ -1362,7 +1362,7 @@ void StackWalker::OnLoadModule(LPCSTR    img,
 {
   CHAR   buffer[STACKWALK_MAX_NAMELEN];
   size_t maxLen = STACKWALK_MAX_NAMELEN;
-#if _MSC_VER >= 1400
+#if _MSC_VER >= 1400 && !defined(C2C_LEGACY_STL)
   maxLen = _TRUNCATE;
 #endif
   if (fileVersion == 0)
@@ -1387,7 +1387,7 @@ void StackWalker::OnCallstackEntry(CallstackEntryType eType, CallstackEntry& ent
 {
   CHAR   buffer[STACKWALK_MAX_NAMELEN];
   size_t maxLen = STACKWALK_MAX_NAMELEN;
-#if _MSC_VER >= 1400
+#if _MSC_VER >= 1400 && !defined(C2C_LEGACY_STL)
   maxLen = _TRUNCATE;
 #endif
   if ((eType != lastEntry) && (entry.offset != 0))
@@ -1418,7 +1418,7 @@ void StackWalker::OnDbgHelpErr(LPCSTR szFuncName, DWORD gle, DWORD64 addr)
 {
   CHAR   buffer[STACKWALK_MAX_NAMELEN];
   size_t maxLen = STACKWALK_MAX_NAMELEN;
-#if _MSC_VER >= 1400
+#if _MSC_VER >= 1400 && !defined(C2C_LEGACY_STL)
   maxLen = _TRUNCATE;
 #endif
   _snprintf_s(buffer, maxLen, "ERROR: %s, GetLastError: %d (Address: %p)\n", szFuncName, gle,
@@ -1431,7 +1431,7 @@ void StackWalker::OnSymInit(LPCSTR szSearchPath, DWORD symOptions, LPCSTR szUser
 {
   CHAR   buffer[STACKWALK_MAX_NAMELEN];
   size_t maxLen = STACKWALK_MAX_NAMELEN;
-#if _MSC_VER >= 1400
+#if _MSC_VER >= 1400 && !defined(C2C_LEGACY_STL)
   maxLen = _TRUNCATE;
 #endif
   _snprintf_s(buffer, maxLen, "SymInit: Symbol-SearchPath: '%s', symOptions: %d, UserName: '%s'\n",
@@ -1454,7 +1454,7 @@ void StackWalker::OnSymInit(LPCSTR szSearchPath, DWORD symOptions, LPCSTR szUser
   OSVERSIONINFOEXA ver;
   ZeroMemory(&ver, sizeof(OSVERSIONINFOEXA));
   ver.dwOSVersionInfoSize = sizeof(ver);
-#if _MSC_VER >= 1900
+#if _MSC_VER >= 1900 && !defined(C2C_LEGACY_STL)
 #pragma warning(push)
 #pragma warning(disable : 4996)
 #endif
@@ -1466,7 +1466,7 @@ void StackWalker::OnSymInit(LPCSTR szSearchPath, DWORD symOptions, LPCSTR szUser
     buffer[STACKWALK_MAX_NAMELEN - 1] = 0;
     OnOutput(buffer);
   }
-#if _MSC_VER >= 1900
+#if _MSC_VER >= 1900 && !defined(C2C_LEGACY_STL)
 #pragma warning(pop)
 #endif
 #endif

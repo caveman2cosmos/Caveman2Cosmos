@@ -1180,7 +1180,11 @@ enum VoiceTargetTypes
 	NUM_VOICETARGETS
 };
 
+#if defined(__clang__)
+enum TeamTypes : int
+#else
 enum TeamTypes
+#endif
 {
 	NO_TEAM = -1,
 };
@@ -1188,7 +1192,11 @@ typedef fixed_enum_range<TeamTypes, int, 0, MAX_TEAMS> TeamTypesRange;
 typedef fixed_enum_range<TeamTypes, int, 0, MAX_PC_TEAMS> TeamTypesPCRange;
 typedef fixed_enum_range<TeamTypes, int, NPC1_TEAM, MAX_TEAMS> TeamTypesNPCRange;
 
+#if defined(__clang__)
+enum PlayerTypes : int
+#else
 enum PlayerTypes
+#endif
 {
 	NO_PLAYER = -1,
 };
