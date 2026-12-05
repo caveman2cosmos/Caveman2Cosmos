@@ -24790,8 +24790,8 @@ bool CvPlayerAI::AI_advancedStartPlaceCity(const CvPlot* pPlot)
 	}
 
 	int iPlotsImproved = algo::count_if(pCity->plots(true),
-		bind(CvPlot::getWorkingCity, _1) == pCity &&
-		bind(CvPlot::getImprovementType, _1) != NO_IMPROVEMENT
+		bind(&CvPlot::getWorkingCity, _1) == pCity &&
+		bind(&CvPlot::getImprovementType, _1) != NO_IMPROVEMENT
 	);
 
 	int iDivisor = std::max(1, 2000 / std::max(1, getAdvancedStartPoints()));

@@ -2335,8 +2335,8 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 	const int iOldCityId = pOldCity->getID();
 
 	algo::for_each(pCityPlot->units_safe()
-		| filtered(bind(CvUnit::getTeam, _1) != getTeam() && bind(CvUnit::getDomainType, _1) == DOMAIN_IMMOBILE)
-		, bind(CvUnit::kill, _1, false, eNewOwner, true)
+		| filtered(bind(&CvUnit::getTeam, _1) != getTeam() && bind(&CvUnit::getDomainType, _1) == DOMAIN_IMMOBILE)
+		, bind(&CvUnit::kill, _1, false, eNewOwner, true)
 	);
 	const int iX = pOldCity->getX();
 	const int iY = pOldCity->getY();
@@ -3733,7 +3733,7 @@ void CvPlayer::doTurn()
 	if (!GC.getGame().isMPOption(MPOPTION_SIMULTANEOUS_TURNS) && !GC.getGame().isSimultaneousTeamTurns())
 	{
 		foreach_(CvSelectionGroup* group, groups()
-		| filtered(bind(CvSelectionGroup::isBusy, _1)))
+		| filtered(bind(&CvSelectionGroup::isBusy, _1)))
 		{
 			if (group->getNumUnits() == 0)
 			{
@@ -4545,7 +4545,7 @@ bool CvPlayer::hasBusyUnit() const
 	PROFILE_FUNC();
 
 	foreach_(CvSelectionGroup* pLoopSelectionGroup, groups()
-	| filtered(bind(CvSelectionGroup::isBusy, _1)))
+	| filtered(bind(&CvSelectionGroup::isBusy, _1)))
 	{
 		return true;
 	}
@@ -5967,8 +5967,8 @@ void CvPlayer::stopTradingWithTeam(TeamTypes eTeam)
 void CvPlayer::killAllDeals()
 {
 	algo::for_each(GC.getGame().deals()
-		| filtered(bind(CvDeal::getFirstPlayer, _1) == getID() || bind(CvDeal::getSecondPlayer, _1) == getID())
-		, bind(CvDeal::kill, _1, true)
+		| filtered(bind(&CvDeal::getFirstPlayer, _1) == getID() || bind(&CvDeal::getSecondPlayer, _1) == getID())
+		, bind(&CvDeal::kill, _1, true)
 	);
 }
 
@@ -7594,7 +7594,7 @@ void CvPlayer::removeBuilding(BuildingTypes building)
 	PROFILE_EXTRA_FUNC();
 	if (building != NO_BUILDING)
 	{
-		foreach_(CvCity* pLoopCity, cities() | filtered(bind(CvCity::hasBuilding, _1, building)))
+		foreach_(CvCity* pLoopCity, cities() | filtered(bind(&CvCity::hasBuilding, _1, building)))
 		{
 			pLoopCity->changeHasBuilding(building, false);
 			break;
@@ -28193,7 +28193,7 @@ void CvPlayer::setHandicap(int iNewVal, bool bAdjustGameHandicap)
 bool CvPlayer::canBuild(const CvPlot* pPlot, ImprovementTypes eImprovement, bool bTestVisible) const
 {
 	return algo::any_of(GC.getImprovementInfo(eImprovement).getBuildTypes(),
-		bind(CvPlayer::canBuild, this, pPlot, _1, bTestVisible, true)
+		bind(&CvPlayer::canBuild, this, pPlot, _1, bTestVisible, true)
 	);
 }
 
