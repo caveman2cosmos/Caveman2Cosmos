@@ -123,7 +123,7 @@ public:
 		}
 		else
 		{
-			iCurrentBucketCapacity = m_pool[m_nextBucketIndex-1]->capacity();
+			iCurrentBucketCapacity = m_pool[m_nextBucketIndex-1]->size();
 		}
 
 		if ( m_nextIndex >= iCurrentBucketCapacity )
@@ -133,7 +133,8 @@ public:
 
 				std::vector<AllocationType>* newBucket = new std::vector<AllocationType>();
 
-				newBucket->reserve(range(iCurrentBucketCapacity*2, 16, 1024));
+				// Construct pool slots before indexing them; reserve alone creates no objects.
+				newBucket->resize(range(iCurrentBucketCapacity*2, 16, 1024));
 				m_pool.push_back(newBucket);
 
 				m_nextBucketToAllocate++;
