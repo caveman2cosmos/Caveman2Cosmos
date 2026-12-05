@@ -9435,7 +9435,7 @@ void CvPlot::changeBlockadedCount(TeamTypes eTeam, int iChange)
 		/* BETTER_BTS_AI_MOD                      06/01/09                                jdog5000      */
 		/* Bugfix                                                                                       */
 		/************************************************************************************************/
-		FAssertMsg(m_aiBlockadedCount[eTeam] >= 0, CvString::format("Blockaded count on a plot should not go lower than 0, it is now %d", getBlockadedCount(eTeam)).c_str());
+		FAssertMsg2(m_aiBlockadedCount[eTeam] >= 0, CvString::format("Blockaded count on a plot should not go lower than 0, it is now %d", m_aiBlockadedCount[eTeam]).c_str());
 		FAssertMsg(m_aiBlockadedCount[eTeam] == 0 || isWater(), "Non water tiles cannot have a non-zero Blockaded count");
 
 		// Hack so that never get negative blockade counts as a result of fixing issue causing

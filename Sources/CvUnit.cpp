@@ -771,6 +771,8 @@ void CvUnit::reset(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool bConstruct
 	m_bDeathDelay = false;
 	m_bInfoBarDirty = false;
 	m_bBlockading = false;
+	m_aiBlockadedPlots.clear();
+	m_aiBlockadedTeams.clear();
 	m_bAirCombat = false;
 	m_bHasBuildUp = false;
 	m_bInhibitMerge = false;
@@ -1149,6 +1151,8 @@ CvUnit& CvUnit::operator=(const CvUnit& other)
 	m_bDeathDelay = other.m_bDeathDelay;
 	m_bInfoBarDirty = other.m_bInfoBarDirty;
 	m_bBlockading = other.m_bBlockading;
+	m_aiBlockadedPlots = other.m_aiBlockadedPlots;
+	m_aiBlockadedTeams = other.m_aiBlockadedTeams;
 	m_bAirCombat = other.m_bAirCombat;
 	m_bHasBuildUp = other.m_bHasBuildUp;
 	m_bInhibitMerge = other.m_bInhibitMerge;
@@ -9359,7 +9363,6 @@ void CvUnit::updatePlunder(int iChange, bool bUpdatePlotGroups)
 {
 	PROFILE_FUNC();
 
-	const int iBlockadeRange = GC.getDefineINT("SHIP_BLOCKADE_RANGE");
 	bool bChanged = false;
 
 	if (bUpdatePlotGroups)
@@ -9367,43 +9370,83 @@ void CvUnit::updatePlunder(int iChange, bool bUpdatePlotGroups)
 		CvPlot::setDeferredPlotGroupRecalculationMode(true);
 	}
 
-	foreach_(CvPlot* pLoopPlot, plot()->rect(iBlockadeRange, iBlockadeRange))
+	// Undo exactly what this unit last recorded as its own blockade contribution,
+	// rather than re-deriving which plots are "in range" via the pathfinder a second
+	// time - calculatePathDistance is not guaranteed to agree with itself between the
+	// original "establish" call and a later "undo" call (its results can shift as other
+	// units move, borders change, etc.), and that disagreement is what let blockade
+	// counts drift into negative territory. Replaying the recorded list instead keeps
+	// every increment paired with an exact matching decrement.
+	if (!m_aiBlockadedPlots.empty())
 	{
-		if (!pLoopPlot->isWater() || pLoopPlot->area() != area())
+		foreach_(int iBlockadedPlotIndex, m_aiBlockadedPlots)
 		{
-			continue;
-		}
-		const int iPathDist = GC.getMap().calculatePathDistance(plot(),pLoopPlot);
+			CvPlot* pLoopPlot = GC.getMap().plotByIndex(iBlockadedPlotIndex);
 
-		/* BBAI NOTES:
-		// There are rare issues where the path finder will return incorrect results for unknown reasons.
-		// Seems to find a suboptimal path sometimes in partially repeatable circumstances.
-		// The fix below is a hack to address the permanent one or two tile blockades which
-		// would appear randomly, it should cause extra blockade clearing only very rarely.
-		if (iPathDist > iBlockadeRange)
-		{
-			continue; // No blockading on other side of an isthmus
-		}
-		*/
-		if (iPathDist < 0 || iPathDist > iBlockadeRange + 2)
-		{
-			continue;
-		}
-		for (int iTeam = 0; iTeam < MAX_TEAMS; ++iTeam)
-		{
-			if (isEnemy((TeamTypes)iTeam)
-			&& (iPathDist <= iBlockadeRange || iChange == -1 && pLoopPlot->getBlockadedCount((TeamTypes)iTeam) > 0))
+			foreach_(int iBlockadedTeam, m_aiBlockadedTeams)
 			{
-				const bool bOldTradeNet = pLoopPlot->isTradeNetwork((TeamTypes)iTeam);
+				const bool bOldTradeNet = pLoopPlot->isTradeNetwork((TeamTypes)iBlockadedTeam);
 
-				pLoopPlot->changeBlockadedCount((TeamTypes)iTeam, iChange);
+				pLoopPlot->changeBlockadedCount((TeamTypes)iBlockadedTeam, -1);
 
-				if (bOldTradeNet != pLoopPlot->isTradeNetwork((TeamTypes)iTeam))
+				if (bOldTradeNet != pLoopPlot->isTradeNetwork((TeamTypes)iBlockadedTeam))
 				{
 					bChanged = true;
 					if (bUpdatePlotGroups)
 					{
 						pLoopPlot->updatePlotGroup();
+					}
+				}
+			}
+		}
+		m_aiBlockadedPlots.clear();
+		m_aiBlockadedTeams.clear();
+	}
+
+	// Re-establish the contribution fresh, using the current position and the current
+	// set of enemy teams - this is the only place blockade counts are ever incremented.
+	if (iChange > 0)
+	{
+		for (int iTeam = 0; iTeam < MAX_TEAMS; ++iTeam)
+		{
+			if (isEnemy((TeamTypes)iTeam))
+			{
+				m_aiBlockadedTeams.push_back(iTeam);
+			}
+		}
+
+		if (!m_aiBlockadedTeams.empty())
+		{
+			const int iBlockadeRange = GC.getDefineINT("SHIP_BLOCKADE_RANGE");
+
+			foreach_(CvPlot* pLoopPlot, plot()->rect(iBlockadeRange, iBlockadeRange))
+			{
+				if (!pLoopPlot->isWater() || pLoopPlot->area() != area())
+				{
+					continue;
+				}
+				const int iPathDist = GC.getMap().calculatePathDistance(plot(), pLoopPlot);
+
+				if (iPathDist < 0 || iPathDist > iBlockadeRange)
+				{
+					continue;
+				}
+
+				m_aiBlockadedPlots.push_back(GC.getMap().plotNum(pLoopPlot->getX(), pLoopPlot->getY()));
+
+				foreach_(int iBlockadedTeam, m_aiBlockadedTeams)
+				{
+					const bool bOldTradeNet = pLoopPlot->isTradeNetwork((TeamTypes)iBlockadedTeam);
+
+					pLoopPlot->changeBlockadedCount((TeamTypes)iBlockadedTeam, 1);
+
+					if (bOldTradeNet != pLoopPlot->isTradeNetwork((TeamTypes)iBlockadedTeam))
+					{
+						bChanged = true;
+						if (bUpdatePlotGroups)
+						{
+							pLoopPlot->updatePlotGroup();
+						}
 					}
 				}
 			}
@@ -22552,6 +22595,24 @@ void CvUnit::read(FDataStreamBase* pStream)
 	WRAPPER_SKIP_ELEMENT(wrapper,"CvUnit", m_bCombatFocus, SAVE_VALUE_ANY);
 	// m_bInfoBarDirty not saved...
 	WRAPPER_READ(wrapper, "CvUnit", &m_bBlockading);
+	m_aiBlockadedPlots.clear();
+	m_aiBlockadedTeams.clear();
+	int iBlockadedPlotsSize = 0;
+	WRAPPER_READ_DECORATED(wrapper, "CvUnit", &iBlockadedPlotsSize, "m_aiBlockadedPlots.size");
+	for (int iBlockadedPlotI = 0; iBlockadedPlotI < iBlockadedPlotsSize; ++iBlockadedPlotI)
+	{
+		int iBlockadedPlotIndex = 0;
+		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &iBlockadedPlotIndex, "BlockadedPlot");
+		m_aiBlockadedPlots.push_back(iBlockadedPlotIndex);
+	}
+	int iBlockadedTeamsSize = 0;
+	WRAPPER_READ_DECORATED(wrapper, "CvUnit", &iBlockadedTeamsSize, "m_aiBlockadedTeams.size");
+	for (int iBlockadedTeamI = 0; iBlockadedTeamI < iBlockadedTeamsSize; ++iBlockadedTeamI)
+	{
+		int iBlockadedTeam = 0;
+		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &iBlockadedTeam, "BlockadedTeam");
+		m_aiBlockadedTeams.push_back(iBlockadedTeam);
+	}
 	WRAPPER_READ(wrapper, "CvUnit", &m_bAirCombat);
 
 	WRAPPER_READ(wrapper, "CvUnit", (int*)&m_eOwner);
@@ -24069,6 +24130,16 @@ void CvUnit::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvUnit", m_bDeathDelay);
 	// m_bInfoBarDirty not saved...
 	WRAPPER_WRITE(wrapper, "CvUnit", m_bBlockading);
+	WRAPPER_WRITE_DECORATED(wrapper, "CvUnit", (int)m_aiBlockadedPlots.size(), "m_aiBlockadedPlots.size");
+	foreach_(int iBlockadedPlotIndex, m_aiBlockadedPlots)
+	{
+		WRAPPER_WRITE_DECORATED(wrapper, "CvUnit", iBlockadedPlotIndex, "BlockadedPlot");
+	}
+	WRAPPER_WRITE_DECORATED(wrapper, "CvUnit", (int)m_aiBlockadedTeams.size(), "m_aiBlockadedTeams.size");
+	foreach_(int iBlockadedTeam, m_aiBlockadedTeams)
+	{
+		WRAPPER_WRITE_DECORATED(wrapper, "CvUnit", iBlockadedTeam, "BlockadedTeam");
+	}
 	WRAPPER_WRITE(wrapper, "CvUnit", m_bAirCombat);
 
 	WRAPPER_WRITE(wrapper, "CvUnit", m_eOwner);

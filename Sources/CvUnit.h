@@ -2048,6 +2048,11 @@ protected:
 	bool m_bDeathDelay;
 	bool m_bInfoBarDirty;
 	bool m_bBlockading;
+	// Exact record of this unit's current blockade contribution (plot indices x enemy
+	// team ids), so updatePlunder can undo it precisely instead of re-deriving which
+	// plots are "in range" via the pathfinder a second time.
+	std::vector<int> m_aiBlockadedPlots;
+	std::vector<int> m_aiBlockadedTeams;
 	bool m_bAirCombat;
 	bool m_bHasBuildUp;
 	bool m_bInhibitMerge;

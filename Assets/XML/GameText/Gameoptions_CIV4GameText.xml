@@ -1375,8 +1375,8 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_UNSUPPORTED_START_AS_MINORS</Tag>
-		<English>Unsupported - Start as minor civs</English>
-		<French>Non supporté - Civs mineures au départ</French>
+		<English>Start as minor civs</English>
+		<French>Civs mineures au départ</French>
 		<German>Start als unbedeutende Zivilisation</German>
 		<Italian>Inizio come civiltà minore</Italian>
 		<Spanish>Empezar como civilizaciones menores</Spanish>

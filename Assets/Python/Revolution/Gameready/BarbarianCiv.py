@@ -40,10 +40,15 @@ class BarbarianCiv:
 		'''
 		MAX_PC_PLAYERS = self.MAX_PC_PLAYERS
 
-		for iPlayerX in xrange(MAX_PC_PLAYERS):
-			CyPlayerX = GC.getPlayer(iPlayerX)
-			if CyPlayerX.isAlive() and CyPlayerX.isMinorCiv():
-				self.checkMinorCivs(iPlayerX, CyPlayerX, MAX_PC_PLAYERS)
+		# Start As Minors has every civ begin minor and grow into a major civ deliberately;
+		# this odds-based auto-promotion was designed for incidental barbarian-city growth and
+		# was never reconciled with that ruleset (see GH issue #156), so skip it entirely while
+		# that option is active rather than have the two systems fight over the same civs.
+		if not GAME.isOption(GameOptionTypes.GAMEOPTION_UNSUPPORTED_START_AS_MINORS):
+			for iPlayerX in xrange(MAX_PC_PLAYERS):
+				CyPlayerX = GC.getPlayer(iPlayerX)
+				if CyPlayerX.isAlive() and CyPlayerX.isMinorCiv():
+					self.checkMinorCivs(iPlayerX, CyPlayerX, MAX_PC_PLAYERS)
 		'''
 		Check if any barbarian cities will become a minor civ.
 		'''
