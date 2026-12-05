@@ -6665,8 +6665,10 @@ void CvTeam::read(FDataStreamBase* pStream)
 	// MAX_INT if a reload happens while it's above that. A future save-breaking update could switch
 	// this straight to the existing ReadClassArray/WriteClassArray(uint64_t[]) overload and drop this shim.
 	{
-		int* paiResearchProgress32 = new int[GC.getNumTechInfos()];
-		WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), paiResearchProgress32);
+		int* paiResearchProgress32 = new int[GC.getNumTechInfos()]();
+		// Accept saves written with the temporary buffer name as well as the original tag.
+		WRAPPER_READ_CLASS_ARRAY_DECORATED(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), paiResearchProgress32, "paiResearchProgress32");
+		WRAPPER_READ_CLASS_ARRAY_DECORATED(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), paiResearchProgress32, "m_paiResearchProgress");
 		for (int i = 0, num = GC.getNumTechInfos(); i < num; i++)
 		{
 			m_paiResearchProgress[i] = paiResearchProgress32[i];
@@ -6876,7 +6878,7 @@ void CvTeam::write(FDataStreamBase* pStream)
 		{
 			paiResearchProgress32[i] = static_cast<int>(std::min<int64_t>(m_paiResearchProgress[i], MAX_INT));
 		}
-		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), paiResearchProgress32);
+		WRAPPER_WRITE_CLASS_ARRAY_DECORATED(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), paiResearchProgress32, "m_paiResearchProgress");
 		delete[] paiResearchProgress32;
 	}
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), m_paiTechCount);
