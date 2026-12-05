@@ -623,15 +623,18 @@ void CvPathGenerator::DeleteChildTree(CvPathNode* node, bool bIsDeletionRoot)
 bool CvPathGenerator::groupMatches(const CvSelectionGroup* pGroup, int iFlags, uint32_t& iGroupMembershipChecksum)
 {
 	PROFILE_EXTRA_FUNC();
-	if (m_iFlags != iFlags || m_iTurn != GC.getGame().getGameTurn())
-	{
-		return false;
-	}
 	iGroupMembershipChecksum = 0;
+	// Unit IDs are player-local, so include the owner in cache identity.
+	CheckSum(iGroupMembershipChecksum, (uint32_t)pGroup->getOwner());
 
 	foreach_(const CvUnit* pLoopUnit, pGroup->units())
 	{
 		CheckSum(iGroupMembershipChecksum, pLoopUnit->getID());
+	}
+	// The caller stores the checksum even when flags or the turn invalidate the cache.
+	if (m_iFlags != iFlags || m_iTurn != GC.getGame().getGameTurn())
+	{
+		return false;
 	}
 	return m_currentGroupMembershipChecksum == iGroupMembershipChecksum;
 }
