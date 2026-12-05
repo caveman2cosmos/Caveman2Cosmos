@@ -12192,11 +12192,11 @@ int CvCity::getBaseCommerceRate(CommerceTypes eIndex) const
 	return getBaseCommerceRateTimes100(eIndex) / 100;
 }
 
-int CvCity::getBaseCommerceRateTimes100(CommerceTypes eIndex) const
+int CvCity::getBaseCommerceRateTimes100(CommerceTypes eIndex, bool bUpdateCache) const
 {
 	PROFILE_FUNC();
 
-	if (m_abCommerceRateDirty[eIndex])
+	if (bUpdateCache && m_abCommerceRateDirty[eIndex])
 	{
 		updateCommerce(eIndex);
 	}
@@ -12508,7 +12508,7 @@ int CvCity::getBuildingCommerceByBuilding(CommerceTypes eIndex, BuildingTypes eB
  *
  * Doesn't check if the building can be constructed in this city.
  */
-int CvCity::getAdditionalCommerceTimes100ByBuilding(CommerceTypes eIndex, BuildingTypes eBuilding) const
+int CvCity::getAdditionalCommerceTimes100ByBuilding(CommerceTypes eIndex, BuildingTypes eBuilding, bool bUpdateCache) const
 {
 	PROFILE_EXTRA_FUNC();
 	const int iExtraRateTimes100 = getBaseCommerceRateFromBuilding100(eIndex, eBuilding);
@@ -12518,7 +12518,7 @@ int CvCity::getAdditionalCommerceTimes100ByBuilding(CommerceTypes eIndex, Buildi
 	{
 		return 0;
 	}
-	const int iRateTimes100 = getBaseCommerceRateTimes100(eIndex);
+	const int iRateTimes100 = getBaseCommerceRateTimes100(eIndex, bUpdateCache);
 	const int iModifier = getTotalCommerceRateModifier(eIndex);
 
 	const int iCommerceWithoutBuilding =
@@ -12547,7 +12547,7 @@ int CvCity::getAdditionalCommerceTimes100ByBuilding(CommerceTypes eIndex, Buildi
 
 		if (hasFullyActiveBuilding(eBuildingX))
 		{
-			iExtraTimes100 -= getAdditionalCommerceTimes100ByBuilding(eIndex, eBuildingX);
+			iExtraTimes100 -= getAdditionalCommerceTimes100ByBuilding(eIndex, eBuildingX, bUpdateCache);
 		}
 	}
 	return iExtraTimes100;
