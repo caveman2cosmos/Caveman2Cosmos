@@ -20210,6 +20210,7 @@ void CvPlayerAI::AI_doDiplo()
 									}
 									int iNumTradableUnits = 0;
 									CvUnit* pLoopUnit;
+									int iJ;
 									for (iJ = 0, pLoopUnit = GET_PLAYER((PlayerTypes)iI).firstUnit(&iLoop); pLoopUnit != NULL; iJ++, pLoopUnit = GET_PLAYER((PlayerTypes)iI).nextUnit(&iLoop))
 									{
 										if (pLoopUnit->canTradeUnit(getID()))

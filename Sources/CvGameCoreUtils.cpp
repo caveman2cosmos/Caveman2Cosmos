@@ -2133,7 +2133,8 @@ int pathCost(FAStarNode* parent, FAStarNode* node, int data, const void* pointer
 
 				//	If we've already considred a unit with these characteristics no need to
 				//	check this one too
-				for(int iI = 0; iI < numUniqueUnitCategories; iI++)
+				int iI = 0;
+				for (; iI < numUniqueUnitCategories; iI++)
 				{
 					if ( unitMovementCharacteristics == unitCharacteristics[iI] )
 					{
@@ -2785,7 +2786,8 @@ int	NewPathCostFunc(const CvPathGeneratorBase* generator, const CvSelectionGroup
 				int unitMovementCharacteristics = pLoopUnit->getMovementCharacteristicsHash();
 
 				// If we've already considred a unit with these characteristics no need to check this one too
-				for (int iI = 0; iI < numUniqueUnitCategories; iI++)
+				int iI = 0;
+				for (; iI < numUniqueUnitCategories; iI++)
 				{
 					if (unitMovementCharacteristics == unitCharacteristics[iI])
 					{
