@@ -8045,6 +8045,12 @@ int CvGame::calculateSyncChecksum()
 		{
 			int64_t iMultiplier = getPlayerScore((PlayerTypes)iI);
 
+			// Property System state (#124) was never included in this checksum, so a
+			// property-only desync between clients could go completely undetected.
+			uint32_t iPlayerPropSum = 0;
+			GET_PLAYER((PlayerTypes)iI).getProperties()->getCheckSum(iPlayerPropSum);
+			iMultiplier += static_cast<int>(iPlayerPropSum);
+
 			switch (getTurnSlice() % 4)
 			{
 			case 0:
@@ -8095,6 +8101,10 @@ int CvGame::calculateSyncChecksum()
 					iMultiplier += pLoopCity->happyLevel();
 					iMultiplier += pLoopCity->unhappyLevel();
 					iMultiplier += pLoopCity->getFood();
+
+					uint32_t iCityPropSum = 0;
+					const_cast<CvCity*>(pLoopCity)->getProperties()->getCheckSum(iCityPropSum);
+					iMultiplier += static_cast<int>(iCityPropSum);
 				}
 				break;
 
@@ -8163,6 +8173,10 @@ int CvGame::calculateSyncChecksum()
 							iMultiplier += ((int)it->first) * 13;
 						}
 					}
+
+					uint32_t iUnitPropSum = 0;
+					pLoopUnit->getProperties()->getCheckSum(iUnitPropSum);
+					iMultiplier += static_cast<int>(iUnitPropSum);
 				}
 				break;
 			}
