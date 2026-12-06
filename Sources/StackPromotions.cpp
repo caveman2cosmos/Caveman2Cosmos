@@ -23,7 +23,7 @@ namespace StackPromotions
     {
         volatile LONG generation = 1;
         volatile LONG teamGeneration[MAX_TEAMS] = { 0 };
-        struct Profile { PromotionTypes levels[3]; std::vector<UnitTypes> units; bool lightRecon; Profile() : lightRecon(false) { std::fill(levels, levels + 3, NO_PROMOTION); } };
+        struct Profile { PromotionTypes levels[3]; std::vector<UnitTypes> units; Profile() { std::fill(levels, levels + 3, NO_PROMOTION); } };
         struct Pool
         {
             const CvPlot* plot;
@@ -45,9 +45,9 @@ namespace StackPromotions
         struct Runtime
         {
             unsigned generation;
-            int combatant, navalCombatant, recon, explorer;
+            int combatant, navalCombatant;
             std::vector<Profile> profiles;
-            std::vector<unsigned char> versusTargets, featureTargets;
+            std::vector<unsigned char> versusTargets, featureTargets, recipientClasses;
             PromotionTypes crowded[4];
             std::vector<std::pair<TechTypes, int> > technologies;
             int teamLimits[MAX_TEAMS];
@@ -56,7 +56,7 @@ namespace StackPromotions
             UnitResult results[512];
             unsigned long long queries, hits, poolBuilds, poolUnits, unitBuilds, mergeQueries, productionQueries;
             double frequency, unitMs, poolMs;
-            Runtime() : generation(0), combatant(-1), navalCombatant(-1), recon(-1), explorer(-1), queries(0), hits(0), poolBuilds(0),
+            Runtime() : generation(0), combatant(-1), navalCombatant(-1), queries(0), hits(0), poolBuilds(0),
                 poolUnits(0), unitBuilds(0), mergeQueries(0), productionQueries(0), frequency(0), unitMs(0), poolMs(0)
             {
                 LARGE_INTEGER hz;
@@ -103,10 +103,9 @@ namespace StackPromotions
                 local->generation = epoch;
                 local->combatant = GC.getInfoTypeForString("UNITCOMBAT_COMBATANT", true);
                 local->navalCombatant = GC.getInfoTypeForString("UNITCOMBAT_NAVAL_COMBATANT", true);
-                local->recon = GC.getInfoTypeForString("UNITCOMBAT_RECON", true);
-                local->explorer = GC.getInfoTypeForString("UNITCOMBAT_EXPLORER", true);
                 local->versusTargets.assign(GC.getNumUnitCombatInfos(), 0);
                 local->featureTargets.assign(GC.getNumFeatureInfos(), 0);
+                local->recipientClasses.assign(GC.getNumUnitCombatInfos(), 0);
                 std::map<int, size_t> profileIds;
                 for (int i = 0; i < GC.getNumPromotionInfos(); ++i)
                 {
@@ -129,10 +128,11 @@ namespace StackPromotions
                     Profile& p = local->profiles[i];
                     if (p.levels[0] == NO_PROMOTION) continue;
                     const CvPromotionInfo& rule = GC.getPromotionInfo(p.levels[0]);
-                    const std::vector<UnitCombatTypes>& providers = rule.getStackSupportProviders();
-                    p.lightRecon = rule.getStackSupportDomain() == DOMAIN_LAND
-                        && (std::find(providers.begin(), providers.end(), (UnitCombatTypes)local->recon) != providers.end()
-                            || std::find(providers.begin(), providers.end(), (UnitCombatTypes)local->explorer) != providers.end());
+                    const std::vector<UnitCombatTypes>& recipients = rule.getStackSupportRecipientAll().empty()
+                        ? rule.getStackSupportRecipients() : rule.getStackSupportRecipientAll();
+                    for (size_t j = 0; j < recipients.size(); ++j)
+                        if (recipients[j] >= 0 && (size_t)recipients[j] < local->recipientClasses.size())
+                            local->recipientClasses[recipients[j]] = 1;
                     std::istringstream input(rule.getStackSupportProviderUnits());
                     std::string name;
                     while (input >> name)
@@ -157,14 +157,6 @@ namespace StackPromotions
                 : u.getDomainType() == DOMAIN_SEA && r.navalCombatant >= 0 && u.isHasUnitCombat((UnitCombatTypes)r.navalCombatant);
         }
 
-        // Scouts donate Recon aid, but are not counted or penalized as Combatants.
-        bool lightRecon(const CvUnit& u, const Runtime& r)
-        {
-            return u.getDomainType() == DOMAIN_LAND && !u.isCargo() && !u.isDead() && !u.isDelayedDeath()
-                && (r.recon >= 0 && u.isHasUnitCombat((UnitCombatTypes)r.recon)
-                    || r.explorer >= 0 && u.isHasUnitCombat((UnitCombatTypes)r.explorer));
-        }
-
         int unaidedInterception(const CvUnit& u)
         {
             // The ship needs its own interception ability (including promotions).
@@ -182,10 +174,10 @@ namespace StackPromotions
             for (size_t i = 0; i < list.size(); ++i) if (!u.isHasUnitCombat(list[i])) return false;
             return true;
         }
-        bool provider(const CvUnit& u, const Profile& profile, const Runtime& r)
+        bool provider(const CvUnit& u, const Profile& profile)
         {
             const CvPromotionInfo& p = GC.getPromotionInfo(profile.levels[0]);
-            if (!military(u, r) && !(profile.lightRecon && lightRecon(u, r))) return false;
+            if (u.isCargo() || u.isDead() || u.isDelayedDeath()) return false;
             if (u.getDomainType() != p.getStackSupportDomain()) return false;
             const std::vector<UnitCombatTypes>& any = p.getStackSupportProviders();
             const std::vector<UnitCombatTypes>& all = p.getStackSupportProviderAll();
@@ -195,7 +187,9 @@ namespace StackPromotions
             // C2C's existing carriers may be tagged TRANSPORT, not CARRIER.
             // Air cargo capability plus real non-suicide aircraft is authoritative.
             const bool carrierMatch = p.isStackSupportCarrier() && u.getDomainCargo() == DOMAIN_AIR;
-            if (!classMatch && !carrierMatch && (any.empty() && all.empty() || !any.empty() && !anyCombat(u, any))) return false;
+            const bool combatMatch = any.empty()
+                ? classes.empty() && !p.isStackSupportCarrier() && !all.empty() : anyCombat(u, any);
+            if (!classMatch && !carrierMatch && !combatMatch) return false;
             if (!allCombat(u, all) || anyCombat(u, p.getStackSupportProviderNot())) return false;
             if (p.isStackSupportProviderDefensive() && !u.isOnlyDefensive()) return false;
             if (p.isStackSupportProviderIntercept() && unaidedInterception(u) <= 0) return false;
@@ -210,13 +204,26 @@ namespace StackPromotions
             }
             return true;
         }
-        bool recipient(const CvUnit& u, const CvPromotionInfo& p)
+        bool recipient(const CvUnit& u, const CvPromotionInfo& p, const Runtime& r)
         {
             return u.getDomainType() == p.getStackSupportDomain()
-                && (p.getStackSupportRecipients().empty() || anyCombat(u, p.getStackSupportRecipients()))
+                && allCombat(u, p.getStackSupportRecipientAll())
+                && (p.getStackSupportRecipients().empty() ? military(u, r) : anyCombat(u, p.getStackSupportRecipients()))
                 && !anyCombat(u, p.getStackSupportRecipientNot())
                 && (!p.isStackSupportAttackersOnly() || u.canAttack())
                 && (!p.isStackSupportRecipientIntercept() || unaidedInterception(u) > 0);
+        }
+
+        bool canReceiveSupport(const CvUnit& u, const Runtime& r)
+        {
+            if (military(u, r)) return true;
+            if (u.isCargo() || u.isDead() || u.isDelayedDeath()) return false;
+            // Coarse XML filter only; recipient() applies each profile's full rules.
+            const std::map<UnitCombatTypes, UnitCombatKeyedInfo>& classes = u.getUnitCombatKeyedInfo();
+            for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator i = classes.begin(); i != classes.end(); ++i)
+                if (i->second.m_bHasUnitCombat && i->first >= 0 && (size_t)i->first < r.recipientClasses.size()
+                    && r.recipientClasses[i->first]) return true;
+            return false;
         }
 
         void add(Effects& result, PromotionTypes id)
@@ -249,17 +256,18 @@ namespace StackPromotions
             result.count[0] = result.count[1] = 0;
             foreach_(const CvUnit* u, plot.units())
             {
-                if (u->getTeam() != team) continue;
+                if (u->getTeam() != team || u->isCargo() || u->isDead() || u->isDelayedDeath()) continue;
                 const bool combatant = military(*u, r);
-                if (!combatant && !lightRecon(*u, r)) continue;
+                const bool receives = combatant || canReceiveSupport(*u, r);
                 ++r.poolUnits;
                 if (combatant) ++result.count[u->getDomainType() == DOMAIN_SEA ? 1 : 0];
                 const int strength = std::max(0, u->baseCombatStr());
+                if (!strength && !receives) continue;
                 for (size_t i = 0; i < r.profiles.size(); ++i)
                     if (r.profiles[i].levels[0] != NO_PROMOTION)
                     {
-                        if (provider(*u, r.profiles[i], r)) result.strength[i] += strength;
-                        if (combatant && recipient(*u, GC.getPromotionInfo(r.profiles[i].levels[0]))) ++result.receivers[i];
+                        if (strength > 0 && provider(*u, r.profiles[i])) result.strength[i] += strength;
+                        if (receives && recipient(*u, GC.getPromotionInfo(r.profiles[i].levels[0]), r)) ++result.receivers[i];
                     }
             }
             result.plot = &plot;
@@ -282,6 +290,8 @@ namespace StackPromotions
 #endif
             ++r.unitBuilds;
             Effects result;
+            if (!canReceiveSupport(u, r)) return result;
+            const bool combatant = military(u, r);
             Pool& totals = pool(r, plot, u.getTeam());
             // At most one promotion from each XML family, including cross-era replacements.
             // Small ordered buffer: one family per profile at most. Keep the
@@ -301,15 +311,26 @@ namespace StackPromotions
             {
                 const Profile& profile = r.profiles[i];
                 if (profile.levels[0] == NO_PROMOTION) continue;
+                if (totals.strength[i] <= 0) continue;
                 const CvPromotionInfo& rule = GC.getPromotionInfo(profile.levels[0]);
-                if (!recipient(u, rule)) continue;
+                if (!recipient(u, rule, r)) continue;
                 long long strength = totals.strength[i];
-                if (u.plot() == &plot && provider(u, profile, r)) strength -= std::max(0, u.baseCombatStr());
-                const int tier = StackPromotionMath::aidTier(strength, u.baseCombatStr());
-                if (!tier || profile.levels[tier - 1] == NO_PROMOTION) continue;
+                if (u.plot() == &plot && provider(u, profile)) strength -= std::max(0, u.baseCombatStr());
+                int tier = StackPromotionMath::aidTier(strength, u.baseCombatStr());
+                // Keep unlocked lower tiers when a stronger tier needs a later technology.
+                while (tier > 0)
+                {
+                    const PromotionTypes level = profile.levels[tier - 1];
+                    if (level != NO_PROMOTION)
+                    {
+                        const TechTypes tech = GC.getPromotionInfo(level).getTechPrereq();
+                        if (tech == NO_TECH || GET_TEAM(u.getTeam()).isHasTech(tech)) break;
+                    }
+                    --tier;
+                }
+                if (!tier) continue;
                 PromotionTypes id = profile.levels[tier - 1];
                 const CvPromotionInfo& promo = GC.getPromotionInfo(id);
-                if (promo.getTechPrereq() != NO_TECH && !GET_TEAM(u.getTeam()).isHasTech(promo.getTechPrereq())) continue;
                 const int family = rule.getStackSupportFamily();
                 size_t found = 0;
                 while (found < familyCount && families[found].first < family) ++found;
@@ -325,9 +346,13 @@ namespace StackPromotions
                 }
             }
             for (size_t i = 0; i < familyCount; ++i) add(result, families[i].second);
-            const int count = totals.count[u.getDomainType() == DOMAIN_SEA ? 1 : 0] + (u.plot() != &plot ? 1 : 0);
-            const int tier = StackPromotionMath::overcrowdedTier(count, limit(u.getTeam(), plot, u.getDomainType()));
-            if (tier) add(result, r.crowded[tier - 1]);
+            // Nonmilitary aid recipients do not count as troops or suffer crowding.
+            if (combatant)
+            {
+                const int count = totals.count[u.getDomainType() == DOMAIN_SEA ? 1 : 0] + (u.plot() != &plot ? 1 : 0);
+                const int tier = StackPromotionMath::overcrowdedTier(count, limit(u.getTeam(), plot, u.getDomainType()));
+                if (tier) add(result, r.crowded[tier - 1]);
+            }
             return result;
         }
     }
@@ -355,9 +380,8 @@ namespace StackPromotions
     const Effects& effects(const CvUnit& unit, const CvPlot* at)
     {
         static const Effects empty;
-        if (!enabled() || !unit.plot()) return empty;
+        if (!enabled() || !unit.plot() || unit.isCargo() || unit.isDead() || unit.isDelayedDeath()) return empty;
         Runtime& r = runtime();
-        if (!military(unit, r)) return empty;
         if (!at) at = unit.plot();
         ++r.queries;
         const unsigned version = teamGeneration[unit.getTeam()];
@@ -430,7 +454,7 @@ namespace StackPromotions
         // The pool is shared with combat evaluation: no extra plot/unit scan.
         const Pool& destination = pool(r, *target.plot(), joining.getTeam());
         for (size_t i = 0; i < r.profiles.size(); ++i)
-            if (!destination.strength[i] && destination.receivers[i] && provider(joining, r.profiles[i], r)
+            if (!destination.strength[i] && destination.receivers[i] && provider(joining, r.profiles[i])
                 && (GC.getPromotionInfo(r.profiles[i].levels[0]).getTechPrereq() == NO_TECH
                     || GET_TEAM(joining.getTeam()).isHasTech(GC.getPromotionInfo(r.profiles[i].levels[0]).getTechPrereq())))
             { benefit += 5; break; }
@@ -443,18 +467,12 @@ namespace StackPromotions
         Runtime& r = runtime(); ++r.productionQueries;
         const CvUnitInfo& u = GC.getUnitInfo(type);
         const DomainTypes domain = (DomainTypes)u.getDomainType();
-        const int militaryClass = domain == DOMAIN_LAND ? r.combatant : domain == DOMAIN_SEA ? r.navalCombatant : -1;
-        const bool combatant = militaryClass >= 0 && u.hasUnitCombat((UnitCombatTypes)militaryClass);
-        const bool recon = domain == DOMAIN_LAND && (r.recon >= 0 && u.hasUnitCombat((UnitCombatTypes)r.recon)
-            || r.explorer >= 0 && u.hasUnitCombat((UnitCombatTypes)r.explorer));
-        if (!combatant && !recon) return 0;
         Pool& p = pool(r, *city.plot(), city.getTeam());
         if (p.count[domain == DOMAIN_SEA ? 1 : 0] < 2) return 0;
         // A small local reinforcement preference, not an empire-wide army planner.
         for (size_t i = 0; i < r.profiles.size(); ++i)
         {
-            if (p.strength[i] || !p.receivers[i] || r.profiles[i].levels[0] == NO_PROMOTION
-                || !combatant && !r.profiles[i].lightRecon) continue;
+            if (p.strength[i] || !p.receivers[i] || r.profiles[i].levels[0] == NO_PROMOTION) continue;
             const CvPromotionInfo& rule = GC.getPromotionInfo(r.profiles[i].levels[0]);
             if (rule.getStackSupportDomain() != domain || rule.isStackSupportCarrier()) continue;
             if (rule.getTechPrereq() != NO_TECH && !GET_TEAM(city.getTeam()).isHasTech(rule.getTechPrereq())) continue;
@@ -466,7 +484,8 @@ namespace StackPromotions
             for (size_t j = 0; j < any.size(); ++j) anyMatch |= u.hasUnitCombat(any[j]);
             for (size_t j = 0; j < all.size(); ++j) allMatch &= u.hasUnitCombat(all[j]);
             for (size_t j = 0; j < deny.size(); ++j) excluded |= u.hasUnitCombat(deny[j]);
-            if (!unitMatch && (any.empty() && all.empty() || !any.empty() && !anyMatch)) continue;
+            const bool combatMatch = any.empty() ? r.profiles[i].units.empty() && !all.empty() : anyMatch;
+            if (!unitMatch && !combatMatch) continue;
             if (!allMatch || excluded || rule.isStackSupportProviderDefensive() && !u.isOnlyDefensive()
                 || rule.isStackSupportProviderIntercept() && u.getInterceptionProbability() <= 0) continue;
             return 5;
@@ -482,7 +501,7 @@ namespace StackPromotions
 #endif
         if (!enabled() || !local) return;
         Runtime& r = *local;
-        size_t payload = sizeof(r.results) + r.versusTargets.capacity() + r.featureTargets.capacity();
+        size_t payload = sizeof(r.results) + r.versusTargets.capacity() + r.featureTargets.capacity() + r.recipientClasses.capacity();
         for (std::map<int, Pool>::const_iterator i = r.pools.begin(); i != r.pools.end(); ++i)
             payload += sizeof(Pool) + i->second.strength.capacity() * sizeof(long long) + i->second.receivers.capacity() * sizeof(int);
         CvString text = CvString::format("turn=%d queries=%I64u hits=%I64u poolBuilds=%I64u poolUnits=%I64u unitBuilds=%I64u mergeQueries=%I64u productionQueries=%I64u activePools=%u cachePayloadBytes=%u unitMs=%.3f poolMs=%.3f",

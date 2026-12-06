@@ -566,6 +566,7 @@ public:
 	const std::vector<UnitCombatTypes>& getStackSupportProviderAll() const { return m_stackSupportProviderAll; }
 	const std::vector<UnitCombatTypes>& getStackSupportProviderNot() const { return m_stackSupportProviderNot; }
 	const std::vector<UnitCombatTypes>& getStackSupportRecipients() const { return m_stackSupportRecipients; }
+	const std::vector<UnitCombatTypes>& getStackSupportRecipientAll() const { return m_stackSupportRecipientAll; }
 	const std::vector<UnitCombatTypes>& getStackSupportRecipientNot() const { return m_stackSupportRecipientNot; }
 	const CvString& getStackSupportProviderUnits() const { return m_szStackSupportProviderUnits; }
 
@@ -1449,6 +1450,7 @@ private:
 	std::vector<UnitCombatTypes> m_stackSupportProviderAll;
 	std::vector<UnitCombatTypes> m_stackSupportProviderNot;
 	std::vector<UnitCombatTypes> m_stackSupportRecipients;
+	std::vector<UnitCombatTypes> m_stackSupportRecipientAll;
 	std::vector<UnitCombatTypes> m_stackSupportRecipientNot;
 	CvString m_szStackSupportProviderUnits;
 };
