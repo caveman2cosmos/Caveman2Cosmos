@@ -5005,7 +5005,7 @@ retry:
 			// filter too, so validate it here (dev builds only) instead of trusting it silently.
 #ifdef VALIDATE_BUILDING_CACHE_CONSISTENCY
 			const int iRealResult = AI_buildingValueThresholdOriginal(eBuilding, iFocusFlags, iThreshold, bMaximizeFlaggedValue);
-			FAssertMsg(iRealResult == 0, CvString::format(
+			FAssertMsg2(iRealResult == 0, CvString::format(
 				"City %S: buildingMayHaveAnyValue() wrongly excluded %s from the cache (real value %d, assumed 0)",
 				getName().GetCString(),
 				GC.getBuildingInfo(eBuilding).getType(),

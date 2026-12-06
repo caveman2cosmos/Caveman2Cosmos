@@ -149,6 +149,14 @@ void CvMap::uninit()
 	m_viewports.clear();
 }
 
+// The owned-plot index depends entirely on every ownership change going through
+// CvPlot::setOwner() (see CvMap::updateOwnedPlotIndex()). Nothing enforces that at
+// compile time, so a future direct write to CvPlot::m_eOwner elsewhere would silently
+// desync the index. Enable this in dev builds to catch that against a full scan.
+#ifdef _DEBUG
+//#define VALIDATE_OWNED_PLOT_INDEX_CONSISTENCY
+#endif
+
 void CvMap::rebuildOwnedPlotIndex()
 {
 	m_ownedPlotIndex.clear();
@@ -166,7 +174,20 @@ const std::vector<int>& CvMap::getOwnedPlotIndices(PlayerTypes player) const
 	FASSERT_BOUNDS(0, MAX_PLAYERS, player);
 	if (!m_ownedPlotIndex.ready()) const_cast<CvMap*>(this)->rebuildOwnedPlotIndex();
 	static const std::vector<int> empty;
-	return m_ownedPlotIndex.ready() ? m_ownedPlotIndex.owned(player) : empty;
+	const std::vector<int>& result = m_ownedPlotIndex.ready() ? m_ownedPlotIndex.owned(player) : empty;
+#ifdef VALIDATE_OWNED_PLOT_INDEX_CONSISTENCY
+	std::vector<int> scan;
+	for (int index = 0; index < numPlots(); ++index)
+	{
+		if (plotByIndex(index)->getOwner() == player) scan.push_back(index);
+	}
+	FAssertMsg(result == scan, CvString::format(
+		"Owned-plot index for player %d has %d entries but a full scan found %d - "
+		"something changed CvPlot ownership without going through CvPlot::setOwner()",
+		player, (int)result.size(), (int)scan.size()).c_str()
+	);
+#endif
+	return result;
 }
 
 void CvMap::updateOwnedPlotIndex(const CvPlot& plot, PlayerTypes oldOwner)

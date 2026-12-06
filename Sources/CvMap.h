@@ -82,8 +82,12 @@ public:
 	bool plotsInitialized() const;
 
 	void rebuildOwnedPlotIndex();
-	// Ascending plot IDs, including water. Call again after ownership changes;
-	// do not retain iterators across reads that may merge pending changes.
+	// Ascending plot IDs, including water.
+	// RISK TO REMEMBER (see PR #1789 review): this returns a reference into state that
+	// a LATER call for the SAME player may reallocate/mutate, to merge ownership changes
+	// queued since the last read. Do not hold a reference/iterator from one call across
+	// a subsequent call to this function for the same player - re-fetch it instead.
+	// References for two different players are independent and don't alias each other.
 	const std::vector<int>& getOwnedPlotIndices(PlayerTypes player) const;
 	void updateOwnedPlotIndex(const CvPlot& plot, PlayerTypes oldOwner);
 
