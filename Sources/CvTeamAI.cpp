@@ -1224,11 +1224,8 @@ int CvTeamAI::AI_endWarVal(TeamTypes eTeam) const
 			iOurAttackers += GET_PLAYER((PlayerTypes)iPlayer).AI_enemyTargetMissions(eTeam);
 		}
 	}
-	int iTheirAttackers = 0;
-	foreach_(const CvArea* pLoopArea, GC.getMap().areas())
-	{
-		iTheirAttackers += countEnemyDangerByArea(pLoopArea, eTeam);
-	}
+	// Sum all owned plots once, rather than scanning the map for every area.
+	const int iTheirAttackers = countEnemyDanger(eTeam);
 
 	const int iAttackerRatio = 100 * iOurAttackers / std::max(1 + GC.getGame().getCurrentEra(), iTheirAttackers);
 

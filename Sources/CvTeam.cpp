@@ -2627,6 +2627,29 @@ int CvTeam::countEnemyDangerByArea(const CvArea* pArea, TeamTypes eEnemyTeam) co
 }
 
 
+int CvTeam::countEnemyDanger(TeamTypes eEnemyTeam) const
+{
+	PROFILE_FUNC();
+	int iCount = 0;
+	const CvMap& map = GC.getMap();
+	for (int player = 0; player < MAX_PLAYERS; ++player)
+	{
+		const PlayerTypes ePlayer = static_cast<PlayerTypes>(player);
+		if (GET_PLAYER(ePlayer).getTeam() != getID()) continue;
+		const std::vector<int>& owned = map.getOwnedPlotIndices(ePlayer);
+		for (size_t at = 0; at < owned.size(); ++at)
+		{
+			const CvPlot* pLoopPlot = map.plotByIndex(owned[at]);
+			if (pLoopPlot != NULL && pLoopPlot->getTeam() == getID())
+			{
+				iCount += pLoopPlot->plotCount(PUF_canDefendEnemyNoAnimal, getLeaderID(), 0, NULL, NO_PLAYER, eEnemyTeam, PUF_isVisible, getLeaderID());
+			}
+		}
+	}
+	return iCount;
+}
+
+
 int64_t CvTeam::getResearchCost(TechTypes eTech) const
 {
 	PROFILE_EXTRA_FUNC();
