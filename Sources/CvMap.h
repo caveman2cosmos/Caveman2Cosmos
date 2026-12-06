@@ -81,6 +81,10 @@ public:
 
 	bool plotsInitialized() const;
 
+	int AI_adjacentLandPlots(TeamTypes team, TeamTypes otherTeam) const;
+	void invalidateAdjacentLandPlots(TeamTypes team);
+	static void invalidateAdjacentLandPlotsForTeams(TeamTypes oldTeam, TeamTypes newTeam);
+
 	void rebuildOwnedPlotIndex();
 	// Ascending plot IDs, including water.
 	// RISK TO REMEMBER (see PR #1789 review): this returns a reference into state that

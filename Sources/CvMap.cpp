@@ -21,6 +21,7 @@
 #include "CvInfos.h"
 #include "CvInitCore.h"
 #include "CvMap.h"
+#include "TeamAdjacencyCache.h"
 #include "CvMapGenerator.h"
 #include "CvPlayerAI.h"
 #include "CvPlot.h"
@@ -39,6 +40,8 @@
 #include <stdlib.h> // for MAX_PATH
 
 bool CvMap::m_bSwitchInProgress = false;
+
+#include "TeamAdjacencyCache.inl"
 
 
 CvMap::CvMap(MapTypes eType)
@@ -132,6 +135,7 @@ void CvMap::init(CvMapInitData* pInitInfo/*=NULL*/)
 
 void CvMap::uninit()
 {
+	forgetAdjacencyMap(this);
 	PROFILE_EXTRA_FUNC();
 	m_ownedPlotIndex.clear();
 	SAFE_DELETE_ARRAY(m_paiNumBonus);
@@ -159,6 +163,7 @@ void CvMap::uninit()
 
 void CvMap::rebuildOwnedPlotIndex()
 {
+	forgetAdjacencyMap(this);
 	m_ownedPlotIndex.clear();
 	if (!plotsInitialized()) return;
 	m_ownedPlotIndex.begin(getType(), MAX_PLAYERS);
@@ -192,6 +197,13 @@ const std::vector<int>& CvMap::getOwnedPlotIndices(PlayerTypes player) const
 
 void CvMap::updateOwnedPlotIndex(const CvPlot& plot, PlayerTypes oldOwner)
 {
+	const TeamTypes oldTeam = oldOwner == NO_PLAYER ? NO_TEAM : GET_PLAYER(oldOwner).getTeam();
+	const TeamTypes newTeam = plot.getTeam();
+	if (!plot.isWater() && oldTeam != newTeam)
+	{
+		invalidateAdjacentLandPlots(oldTeam);
+		invalidateAdjacentLandPlots(newTeam);
+	}
 	m_ownedPlotIndex.updateOwner(plotNum(plot.getX(), plot.getY()), oldOwner, plot.getOwner());
 }
 
