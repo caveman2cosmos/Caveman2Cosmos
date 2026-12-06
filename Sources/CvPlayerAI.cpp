@@ -7250,9 +7250,10 @@ int CvPlayerAI::AI_calculateStolenCityRadiusPlots(PlayerTypes ePlayer) const
 
 	int iCount = 0;
 
-	for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
+	const std::vector<int>& owned = GC.getMap().getOwnedPlotIndices(ePlayer);
+	for (size_t iI = 0; iI < owned.size(); ++iI)
 	{
-		const CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
+		const CvPlot* pLoopPlot = GC.getMap().plotByIndex(owned[iI]);
 
 		if (pLoopPlot->getOwner() == ePlayer && pLoopPlot->isPlayerCityRadius(getID()))
 		{
