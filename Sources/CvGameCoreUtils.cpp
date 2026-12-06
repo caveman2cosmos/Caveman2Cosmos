@@ -4847,25 +4847,27 @@ CvString AutomateTypeToDescription(AutomateTypes eAutomateAI)
 }
 
 char remove_diacritic_char(unsigned char c) {
+	// Preserve VC71's values for the original UTF-8 multibyte literals.
+	// Changing character normalization is separate from compiler compatibility.
 	switch (c) {
-	case 'à': case 'á': case 'â': case 'ã': case 'ä': case 'å':
-	case 'À': case 'Á': case 'Â': case 'Ã': case 'Ä': case 'Å':
+	case 0xC3A0: case 0xC3A1: case 0xC3A2: case 0xC3A3: case 0xC3A4: case 0xC3A5:
+	case 0xC380: case 0xC381: case 0xC382: case 0xC383: case 0xC384: case 0xC385:
 		return 'a';
-	case 'è': case 'é': case 'ê': case 'ë':
-	case 'È': case 'É': case 'Ê': case 'Ë':
+	case 0xC3A8: case 0xC3A9: case 0xC3AA: case 0xC3AB:
+	case 0xC388: case 0xC389: case 0xC38A: case 0xC38B:
 		return 'e';
-	case 'ì': case 'í': case 'î': case 'ï':
-	case 'Ì': case 'Í': case 'Î': case 'Ï':
+	case 0xC3AC: case 0xC3AD: case 0xC3AE: case 0xC3AF:
+	case 0xC38C: case 0xC38D: case 0xC38E: case 0xC38F:
 		return 'i';
-	case 'ò': case 'ó': case 'ô': case 'õ': case 'ö':
-	case 'Ò': case 'Ó': case 'Ô': case 'Õ': case 'Ö':
+	case 0xC3B2: case 0xC3B3: case 0xC3B4: case 0xC3B5: case 0xC3B6:
+	case 0xC392: case 0xC393: case 0xC394: case 0xC395: case 0xC396:
 		return 'o';
-	case 'ù': case 'ú': case 'û': case 'ü':
-	case 'Ù': case 'Ú': case 'Û': case 'Ü':
+	case 0xC3B9: case 0xC3BA: case 0xC3BB: case 0xC3BC:
+	case 0xC399: case 0xC39A: case 0xC39B: case 0xC39C:
 		return 'u';
-	case 'ç': case 'Ç':
+	case 0xC3A7: case 0xC387:
 		return 'c';
-	case 'ñ': case 'Ñ':
+	case 0xC3B1: case 0xC391:
 		return 'n';
 	default:
 		return c;
