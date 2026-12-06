@@ -102,6 +102,8 @@ public:
 	int countEnemyPopulationByArea(const CvArea* pArea) const;
 	int countNumAIUnitsByArea(const CvArea* pArea, UnitAITypes eUnitAI) const;
 	int countEnemyDangerByArea(const CvArea* pArea, TeamTypes eEnemyTeam = NO_TEAM) const;
+	// Live unit/visibility checks over the existing team-owned plot indices.
+	int countEnemyDanger(TeamTypes eEnemyTeam = NO_TEAM) const;
 
 	int getTypicalUnitValue(UnitAITypes eUnitAI) const;
 
