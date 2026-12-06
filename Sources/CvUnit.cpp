@@ -2347,7 +2347,12 @@ void CvUnit::updateAirCombat(bool bQuick)
 		CvAirMissionDefinition kAirMission(getDomainType() == DOMAIN_AIR ? MISSION_AIRSTRIKE : MISSION_PARADROP, pPlot, this, pInterceptor, GC.getMissionInfo(MISSION_AIRSTRIKE).getTime() * gDLL->getSecsPerTurn());
 		resolveAirCombat(pInterceptor, pPlot, kAirMission);
 
-		if (!bQuick && isCombatVisible(pInterceptor))
+		// isCombatVisible() only reflects the QUICK_ATTACK/QUICK_DEFENSE player options, not whether
+		// the plot is actually on screen. Without the isInViewport() check, off-camera (or AI-turn
+		// fast-forward batched) air combat still queued a real animated mission; the interface would
+		// only get around to drawing it whenever its mission queue next drained (e.g. on the next unit
+		// selection/move), making the attack animation appear to randomly repeat much later (see #187).
+		if (!bQuick && isCombatVisible(pInterceptor) && pPlot->isInViewport())
 		{
 			setCombatTimer(GC.getMissionInfo(MISSION_AIRSTRIKE).getTime());
 			GC.getGame().incrementTurnTimer(getCombatTimer());

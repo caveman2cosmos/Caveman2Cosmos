@@ -5441,24 +5441,12 @@
 				<UnitType>UNIT_TRANSPORT</UnitType>
 				<UnitType>UNIT_LANDING_SHIP</UnitType>
 			</UnitTargets>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_FLUYT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_GALLEON</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TRANSPORT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_LANDING_SHIP</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_TRANSPORT</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>50</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_RESERVE_SEA</UnitAIType>
@@ -5576,24 +5564,12 @@
 				<UnitType>UNIT_TRANSPORT</UnitType>
 				<UnitType>UNIT_LANDING_SHIP</UnitType>
 			</UnitTargets>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_FLUYT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_GALLEON</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TRANSPORT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_LANDING_SHIP</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_TRANSPORT</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>50</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_RESERVE_SEA</UnitAIType>
@@ -5724,24 +5700,12 @@
 				<UnitType>UNIT_LANDING_SHIP</UnitType>
 				<UnitType>UNIT_FUSION_TRANSPORT</UnitType>
 			</UnitTargets>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_FLUYT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_GALLEON</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TRANSPORT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_LANDING_SHIP</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_TRANSPORT</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>50</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_RESERVE_SEA</UnitAIType>
@@ -5871,24 +5835,12 @@
 				<UnitType>UNIT_LANDING_SHIP</UnitType>
 				<UnitType>UNIT_FUSION_TRANSPORT</UnitType>
 			</UnitTargets>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_FLUYT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_GALLEON</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TRANSPORT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_LANDING_SHIP</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_TRANSPORT</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>100</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_RESERVE_SEA</UnitAIType>
@@ -6017,24 +5969,12 @@
 				<UnitType>UNIT_TRANSPORT</UnitType>
 				<UnitType>UNIT_LANDING_SHIP</UnitType>
 			</UnitTargets>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_FLUYT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_GALLEON</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TRANSPORT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_LANDING_SHIP</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_TRANSPORT</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>50</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_RESERVE_SEA</UnitAIType>
@@ -6180,24 +6120,12 @@
 				<UnitType>UNIT_LANDING_SHIP</UnitType>
 				<UnitType>UNIT_FUSION_TRANSPORT</UnitType>
 			</UnitTargets>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_FLUYT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_GALLEON</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TRANSPORT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_LANDING_SHIP</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_TRANSPORT</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>100</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_RESERVE_SEA</UnitAIType>
@@ -8465,24 +8393,12 @@
 				<UnitType>UNIT_TRANSPORT</UnitType>
 				<UnitType>UNIT_LANDING_SHIP</UnitType>
 			</UnitTargets>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_FLUYT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_GALLEON</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TRANSPORT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_LANDING_SHIP</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_TRANSPORT</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>50</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_RESERVE_SEA</UnitAIType>
@@ -8638,24 +8554,12 @@
 				<UnitType>UNIT_LANDING_SHIP</UnitType>
 				<UnitType>UNIT_FUSION_TRANSPORT</UnitType>
 			</UnitTargets>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_FLUYT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_GALLEON</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TRANSPORT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_LANDING_SHIP</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_TRANSPORT</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>50</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_RESERVE_SEA</UnitAIType>
@@ -8808,24 +8712,12 @@
 				<UnitType>UNIT_LANDING_SHIP</UnitType>
 				<UnitType>UNIT_FUSION_TRANSPORT</UnitType>
 			</UnitTargets>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_FLUYT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_GALLEON</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TRANSPORT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_LANDING_SHIP</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_TRANSPORT</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>100</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_RESERVE_SEA</UnitAIType>

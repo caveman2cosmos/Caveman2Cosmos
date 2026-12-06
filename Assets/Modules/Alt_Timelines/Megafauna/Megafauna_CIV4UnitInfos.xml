@@ -49,16 +49,12 @@
 			<UnitUpgrades>
 				<UnitType>UNIT_BEARKNIGHT</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>100</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>
@@ -168,16 +164,12 @@
 				<UnitType>UNIT_AUTOGYRO</UnitType>
 				<UnitType>UNIT_ARMORED_CAR</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>100</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>
@@ -1791,16 +1783,12 @@
 			<UnitUpgrades>
 				<UnitType>UNIT_ZEBRA_CUIRASSIER</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>100</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>
@@ -1941,24 +1929,12 @@
 				<UnitType>UNIT_AUTOGYRO</UnitType>
 				<UnitType>UNIT_ARMORED_CAR</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_BOMBARD</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_CANNON</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>100</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>
@@ -2249,24 +2225,12 @@
 			<UnitUpgrades>
 				<UnitType>UNIT_ZEBRA_CAVALRY</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_BOMBARD</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_CANNON</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>100</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>
@@ -2433,16 +2397,12 @@
 			<UnitUpgrades>
 				<UnitType>UNIT_ZEBRA_CUIRASSIER</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>100</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>
@@ -3361,16 +3321,12 @@
 			<UnitUpgrades>
 				<UnitType>UNIT_CUIRASSIER</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>100</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>
@@ -4041,16 +3997,12 @@
 			<UnitUpgrades>
 				<UnitType>UNIT_GIRAFFE_CUIRASSIER</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>50</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>
@@ -4201,24 +4153,12 @@
 				<UnitType>UNIT_GIRAFFE_CARABINIER</UnitType>
 				<UnitType>UNIT_GIRAFFE_DRAGOON</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_BOMBARD</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_CANNON</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>100</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>
@@ -4385,24 +4325,12 @@
 			<UnitUpgrades>
 				<UnitType>UNIT_GIRAFFE_CAVALRY</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_BOMBARD</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_CANNON</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>100</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>
@@ -4724,24 +4652,12 @@
 			<UnitUpgrades>
 				<UnitType>UNIT_GIRAFFE_TRENCH_CAVALRY</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_BOMBARD</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_CANNON</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>100</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>
@@ -4909,28 +4825,12 @@
 			<UnitUpgrades>
 				<UnitType>UNIT_LIGHT_TANK</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_BOMBARD</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_CANNON</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_LIGHT_ARTILLERY</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>100</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>
@@ -5109,16 +5009,12 @@
 			<UnitUpgrades>
 				<UnitType>UNIT_GIRAFFE_CUIRASSIER</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>50</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>
@@ -5249,16 +5145,12 @@
 				<UnitType>UNIT_AUTOGYRO</UnitType>
 				<UnitType>UNIT_ARMORED_CAR</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>50</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>
@@ -5406,16 +5298,12 @@
 				<UnitType>UNIT_AUTOGYRO</UnitType>
 				<UnitType>UNIT_ARMORED_CAR</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>100</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>100</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>
