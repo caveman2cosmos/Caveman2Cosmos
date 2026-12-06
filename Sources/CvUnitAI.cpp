@@ -23030,9 +23030,11 @@ bool CvUnitAI::AI_connectBonus(bool bTestTrade)
 	const TeamTypes eTeam = getTeam();
 	const PlayerTypes ePlayer = getOwner();
 
-	for (int iI = map.numPlots() - 1; iI > -1; iI--)
+	// Retain descending candidate order and live mission checks.
+	const std::vector<int>& owned = map.getOwnedPlotIndices(ePlayer);
+	for (std::vector<int>::const_reverse_iterator it = owned.rbegin(); it != owned.rend(); ++it)
 	{
-		CvPlot* plotX = map.plotByIndex(iI);
+		CvPlot* plotX = map.plotByIndex(*it);
 
 		if (plotX->getOwner() == ePlayer
 		&& AI_plotValid(plotX)
