@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "StackPromotions.h"
 #include "CvCity.h"
 #include "CvGlobals.h"
 #include "CvMap.h"
@@ -101,6 +102,7 @@ void CvSelectionGroupAI::AI_separateEmptyTransports()
 // Returns true if the group has become busy...
 bool CvSelectionGroupAI::AI_update()
 {
+    StackPromotions::EvaluationScope aidEvaluation(isHuman() || !StackPromotions::enabled(), StackPromotions::GROUP_UPDATE);
 	PROFILE("CvSelectionGroupAI::AI_update");
 
 	FAssert(getOwner() != NO_PLAYER);
@@ -315,15 +317,17 @@ int CvSelectionGroupAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy,
 #define	ODDS_CACHE_VALUE_MASK	1023
 #define	ODDS_CACHE_WIN_BIT		1024
 	static std::map<const CvPlot*, int>*	g_attackOddsCache = NULL;
+    static bool g_attackOddsCacheExactAid = true;
 	static const CvSelectionGroupAI*		g_attackOddsCacheGroup = NULL;
 	int iResult;
 	bool bIsWin = false;
 
 	PROFILE_FUNC();
 
-	if ( g_attackOddsCacheGroup != this )
+	if ( g_attackOddsCacheGroup != this || g_attackOddsCacheExactAid != StackPromotions::detailed() )
 	{
 		g_attackOddsCacheGroup = this;
+        g_attackOddsCacheExactAid = StackPromotions::detailed();
 
 		if ( g_attackOddsCache == NULL )
 		{

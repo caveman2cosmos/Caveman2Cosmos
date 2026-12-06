@@ -34,17 +34,22 @@ struct CvPlot {
 struct UnitInfo {
  int domain,strength,intercept,cargoDomain;bool defensive;
  std::map<int,UnitCombatKeyedInfo> classes;
+ std::vector<int> baseClasses;
  UnitInfo():domain(0),strength(0),intercept(0),cargoDomain(-1),defensive(false){}
  int getInterceptionProbability()const{return intercept;}
+ int getDomainType()const{return domain;}int getDomainCargo()const{return cargoDomain;}
+ int getUnitCombatType()const{return -1;}const std::vector<int>&getSubCombatTypes()const{return baseClasses;}
+ bool hasUnitCombat(int c)const{std::map<int,UnitCombatKeyedInfo>::const_iterator i=classes.find(c);return i!=classes.end()&&i->second.m_bHasUnitCombat;}
 };
+typedef UnitInfo CvUnitInfo;
 struct CvUnit {
- int id,owner,team,type,strength,domain,cargoDomain;bool cargo,dead,delayed,defensive,attacker;
+ int id,owner,team,type,strength,domain,cargoDomain;bool cargo,dead,delayed,defensive,attacker,npcAnimal;
  std::map<int,UnitCombatKeyedInfo> classes;CvPlot*at;
- CvUnit():id(0),owner(0),team(0),type(0),strength(0),domain(0),cargoDomain(-1),cargo(false),dead(false),delayed(false),defensive(false),attacker(true),at(NULL){}
+ CvUnit():id(0),owner(0),team(0),type(0),strength(0),domain(0),cargoDomain(-1),cargo(false),dead(false),delayed(false),defensive(false),attacker(true),npcAnimal(false),at(NULL){}
  int getID()const{return id;}int getOwner()const{return owner;}int getTeam()const{return team;}
  int getUnitType()const{return type;}int getDomainType()const{return domain;}
  int getDomainCargo()const{return cargoDomain;}bool hasCargo()const{return false;}
- bool isCargo()const{return cargo;}bool isDead()const{return dead;}bool isDelayedDeath()const{return delayed;}
+ bool isAnimal()const{return npcAnimal;}bool isCargo()const{return cargo;}bool isDead()const{return dead;}bool isDelayedDeath()const{return delayed;}
  bool isOnlyDefensive()const{return defensive;}bool canAttack()const{return attacker;}
  const CvPlot*plot()const{return at;}int baseCombatStr()const{return strength;}
  const CvUnit*getTransportUnit()const{return NULL;}int airBaseCombatStr()const{return strength;}
@@ -102,6 +107,7 @@ struct Globals {
  int getNumUnitCombatInfos()const{return classCount;}int getNumFeatureInfos()const{return 0;}
  int getNumTechInfos()const{return (int)techs.size();}
  const CvPromotionInfo&getPromotionInfo(int i)const{return promos[i];}
+ const CvUnitInfo&getUnitInfo(int i)const{return units[i];}
  const TechInfo&getTechInfo(int i)const{return techs[i];}
  const Map&getMap()const{return map;}const Game&getGame()const{return game;}
 } GC;

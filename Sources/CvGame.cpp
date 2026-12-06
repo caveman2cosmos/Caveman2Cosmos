@@ -554,6 +554,7 @@ void CvGame::onFinalInitialized(const bool bNewGame)
 	//	because of a future intent to force periodic relcalulation
 	//	on significant events (discovery of mountaineering by someone,
 	//	terra-forming leading to water<->land transformations, etc.)
+	StackPromotions::initialize();
 	ensureChokePointsEvaluated();
 
 	if (bNewGame)
