@@ -1043,7 +1043,7 @@ void CyGame::changeHumanPlayer(PlayerTypes eOldHuman, PlayerTypes eNewHuman)
 
 void CyGame::logw(std::wstring str)
 {
-	logging::logMsgW("C2C.log", (wchar_t*)(CvString(str) + "\n").c_str());
+	logging::logMsg("C2C.log", "%s\n", CvString(str).c_str());
 }
 
 void CyGame::log(const char* file, char* str)

@@ -164,6 +164,13 @@ struct PlotDist
 	}
 };
 
+// Cache of all plots sorted by distance to the view center. Distances (and therefore
+// sort order) only change when the view center moves, so this is only rebuilt when it
+// has - or when the active map or paging-enabled state changed, since otherwise it
+// would be stale or hold CvPlot* for the wrong map (e.g. switching to/from Cislunar).
+static std::vector<PlotDist> g_sortedPlotsByDist;
+static MapTypes g_lastPagingMapType = NO_MAP;
+
 CvPlotPaging::paging_handle CvPlotPaging::AddPlot(CvPlot* plot)
 {
 	int newHandle = allocateNewPagingEntry();
@@ -189,6 +196,8 @@ void CvPlotPaging::ResetPaging()
 	g_bWasGraphicsPagingEnabled = true;
 	g_iLastLookatX = -1;
 	g_iLastLookatY = -1;
+	g_sortedPlotsByDist.clear();
+	g_lastPagingMapType = NO_MAP;
 }
 
 // Straight line distance squared, wrapped in x and y direction.
@@ -223,20 +232,26 @@ void CvPlotPaging::UpdatePaging()
 		}
 		const int centerX = lookatPlot->getX();
 		const int centerY = lookatPlot->getY();
-
-		// Gather and sort all plots by distance to view center
-		std::vector<PlotDist> plots;
 		const CvMap& map = GC.getMap();
-		plots.reserve(map.numPlots());
-		for (int i = 0; i < map.numPlots(); i++)
+
+		// Only re-gather and re-sort every plot when the view center actually moved,
+		// or the cache could otherwise be stale (just re-enabled, or a different map).
+		if (centerX != g_iLastLookatX || centerY != g_iLastLookatY
+		|| !g_bWasGraphicsPagingEnabled || map.getType() != g_lastPagingMapType)
 		{
-			CvPlot* plot = map.plotByIndex(i);
-			if (plot)
+			g_sortedPlotsByDist.clear();
+			g_sortedPlotsByDist.reserve(map.numPlots());
+			for (int i = 0; i < map.numPlots(); i++)
 			{
-				plots.push_back(PlotDist(map.plotByIndex(i), ToroidalDistanceSq(centerX, centerY, plot->getX(), plot->getY(), map.getGridWidth(), map.getGridHeight())));
+				CvPlot* plot = map.plotByIndex(i);
+				if (plot)
+				{
+					g_sortedPlotsByDist.push_back(PlotDist(plot, ToroidalDistanceSq(centerX, centerY, plot->getX(), plot->getY(), map.getGridWidth(), map.getGridHeight())));
+				}
 			}
+			algo::sort(g_sortedPlotsByDist);
+			g_lastPagingMapType = map.getType();
 		}
-		algo::sort(plots);
 
 		// How far did the camera move since last frame?
 		const int moveDist2 = (centerX - g_iLastLookatX) * (centerX - g_iLastLookatX) + (centerY - g_iLastLookatY) * (centerY - g_iLastLookatY);
@@ -267,7 +282,7 @@ void CvPlotPaging::UpdatePaging()
 		};
 
 		// Loop all plots in order from distance to the view center, toggling the appropriate plot graphics flags
-		for (std::vector<PlotDist>::iterator itr = plots.begin(); itr != plots.end() && pageTimer.ElapsedMilliseconds() < pagingFrameTime; ++itr)
+		for (std::vector<PlotDist>::iterator itr = g_sortedPlotsByDist.begin(); itr != g_sortedPlotsByDist.end() && pageTimer.ElapsedMilliseconds() < pagingFrameTime; ++itr)
 		{
 			for (int graphicsType = 0; graphicsType < ECvPlotGraphics::NUM; ++graphicsType)
 			{
