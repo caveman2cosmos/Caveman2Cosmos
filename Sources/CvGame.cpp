@@ -8989,7 +8989,10 @@ void CvGame::logNetMsgData(char* format, ...)
 			sprintf(szOut, "Pitboss Multiplayer Game Log.log");
 
 		static char buf[2048];
-		_vsnprintf(buf, 2048 - 4, format, (char*)(&format + 1));
+		va_list args;
+		va_start(args, format);
+		_vsnprintf(buf, 2048 - 4, format, args);
+		va_end(args);
 		gDLL->logMsg(szOut, buf, false, false);
 	}
 }
