@@ -15366,7 +15366,7 @@ void CvCity::setHasReligion(ReligionTypes eIndex, bool bNewValue, bool bAnnounce
 							AddDLLMessage(
 								(PlayerTypes) iI, false, GC.getEVENT_MESSAGE_TIME_LONG(),
 								gDLL->getText("TXT_KEY_MISC_RELIGION_SPREAD", GC.getReligionInfo(eIndex).getTextKeyWide(), getNameKey()),
-								GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT, GC.getReligionInfo(eIndex).getButton(),
+								getBugOptionBOOL("Civ4lerts__MuteReligionSound", false) ? "" : GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT, GC.getReligionInfo(eIndex).getButton(),
 								GC.getCOLOR_WHITE(), getX(), getY(), bArrows, bArrows
 							);
 						}
@@ -15399,7 +15399,7 @@ void CvCity::setHasReligion(ReligionTypes eIndex, bool bNewValue, bool bAnnounce
 					AddDLLMessage(
 						(PlayerTypes) iI, false, GC.getEVENT_MESSAGE_TIME_LONG(),
 						gDLL->getText("TXT_KEY_MISC_RELIGION_DECAY", getNameKey(), GC.getReligionInfo(eIndex).getTextKeyWide()),
-						GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT, GC.getReligionInfo(eIndex).getButton(),
+						getBugOptionBOOL("Civ4lerts__MuteReligionSound", false) ? "" : GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT, GC.getReligionInfo(eIndex).getButton(),
 						GC.getCOLOR_RED(), getX(), getY(), bArrows, bArrows
 					);
 				}
@@ -16531,7 +16531,7 @@ void CvCity::popOrder(int orderIndex, bool bFinish, bool bChoose, bool bResolveL
 			if (getBugOptionBOOL("Civ4lerts__CompleteBuilding", false) || isLimitedWonder(eConstructBuilding) && getBugOptionBOOL("Civ4lerts__CompleteSpecial", true))
 			{
 				swprintf(szBuffer, gDLL->getText("TXT_KEY_MISC_CONSTRUCTED_BUILD_IN", GC.getBuildingInfo(eConstructBuilding).getTextKeyWide(), getNameKey()).GetCString());
-				strcpy(szSound, GC.getBuildingInfo(eConstructBuilding).getConstructSound());
+				strcpy(szSound, getBugOptionBOOL("Civ4lerts__MuteCompleteBuildingSound", false) ? "" : GC.getBuildingInfo(eConstructBuilding).getConstructSound());
 				szIcon = GC.getBuildingInfo(eConstructBuilding).getButton();
 				bCompletionMessage = true;
 			}

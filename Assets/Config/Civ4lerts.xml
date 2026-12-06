@@ -82,6 +82,16 @@
 			<option id="CompleteProject" key="Project" type="boolean" default="True" get="isCompleteProjectAlert"/>
 			<option id="CompleteSpecial" key="Special" type="boolean" default="True" get="isCompleteSpecialAlert"/>
 			<option id="CompleteBegunOn" key="Begun On" type="boolean" default="True" get="showCompleteBegunOn"/>
+			<option id="MuteCompleteBuildingSound" key="Mute Building Sound"
+					type="boolean" default="False"
+					get="isMuteCompleteBuildingSound"
+					label="Mute Sound"
+					help="When checked, suppresses the sound effect for building/wonder completion alerts without hiding the message."/>
+			<option id="MuteReligionSound" key="Mute Religion Sound"
+					type="boolean" default="False"
+					get="isMuteReligionSound"
+					label="Mute Religion Sound"
+					help="When checked, suppresses the sound effect when a religion spreads to or decays from a city, without hiding the message."/>
 
 			<!-- Trade -->
 			<option id="GoldTrade" key="Gold Trade"
