@@ -11,12 +11,18 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_INFANTRY_SCREEN1</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_COOPERATION</TechPrereq>
@@ -39,12 +45,18 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_INFANTRY_SCREEN2</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_COOPERATION</TechPrereq>
@@ -67,12 +79,18 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_INFANTRY_SCREEN3</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_COOPERATION</TechPrereq>
@@ -99,6 +117,7 @@
             </StackSupportProviders>
             <StackSupportProviderAll>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
             </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
@@ -107,6 +126,9 @@
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_ANTI_CAVALRY1</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_SIMPLE_WOOD_WORKING</TechPrereq>
@@ -138,6 +160,7 @@
             </StackSupportProviders>
             <StackSupportProviderAll>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
             </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
@@ -146,6 +169,9 @@
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_ANTI_CAVALRY2</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_SIMPLE_WOOD_WORKING</TechPrereq>
@@ -177,6 +203,7 @@
             </StackSupportProviders>
             <StackSupportProviderAll>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
             </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
@@ -185,6 +212,9 @@
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_ANTI_CAVALRY3</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_SIMPLE_WOOD_WORKING</TechPrereq>
@@ -212,10 +242,16 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_MOUNTED</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_SKIRMISHER1</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_TOOL_MAKING</TechPrereq>
@@ -238,10 +274,16 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_MOUNTED</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_SKIRMISHER2</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_TOOL_MAKING</TechPrereq>
@@ -264,10 +306,16 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_MOUNTED</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_SKIRMISHER3</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_TOOL_MAKING</TechPrereq>
@@ -290,11 +338,17 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_MOUNTED</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_ARROW1</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_ARCHERY</TechPrereq>
@@ -317,11 +371,17 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_MOUNTED</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_ARROW2</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_ARCHERY</TechPrereq>
@@ -344,11 +404,17 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_MOUNTED</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_ARROW3</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_ARCHERY</TechPrereq>
@@ -372,12 +438,18 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_MOUNTED</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_FLANKING1</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_ANIMAL_RIDING</TechPrereq>
@@ -401,12 +473,18 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_MOUNTED</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_FLANKING2</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_ANIMAL_RIDING</TechPrereq>
@@ -430,12 +508,18 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_MOUNTED</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_FLANKING3</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_ANIMAL_RIDING</TechPrereq>
@@ -473,6 +557,9 @@
                 <UnitCombatType>UNITCOMBAT_ROBOT</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ASSAULT_MECH</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_RECON</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_EXPLORER</UnitCombatType>
@@ -523,6 +610,9 @@
                 <UnitCombatType>UNITCOMBAT_ROBOT</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ASSAULT_MECH</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_RECON</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_EXPLORER</UnitCombatType>
@@ -573,6 +663,9 @@
                 <UnitCombatType>UNITCOMBAT_ROBOT</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ASSAULT_MECH</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_RECON</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_EXPLORER</UnitCombatType>
@@ -608,6 +701,9 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
@@ -615,6 +711,9 @@
                 <UnitCombatType>UNITCOMBAT_MOUNTED</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_COVERING_FIRE1</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_GUNPOWDER</TechPrereq>
@@ -637,6 +736,9 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
@@ -644,6 +746,9 @@
                 <UnitCombatType>UNITCOMBAT_MOUNTED</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_COVERING_FIRE2</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_GUNPOWDER</TechPrereq>
@@ -666,6 +771,9 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
@@ -673,6 +781,9 @@
                 <UnitCombatType>UNITCOMBAT_MOUNTED</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_COVERING_FIRE3</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_GUNPOWDER</TechPrereq>
@@ -692,12 +803,18 @@
             <iStackSupportFamily>1</iStackSupportFamily>
             <iStackSupportTier>1</iStackSupportTier>
             <StackSupportDomain>DOMAIN_LAND</StackSupportDomain>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportProviderUnits>UNIT_GATLING_GUN UNIT_MACHINE_GUN UNIT_MODERN_MACHINE_GUN</StackSupportProviderUnits>
             <Description>TXT_KEY_PROMOTION_STACK_SUPPRESSIVE_FIRE1</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
@@ -718,12 +835,18 @@
             <iStackSupportFamily>1</iStackSupportFamily>
             <iStackSupportTier>2</iStackSupportTier>
             <StackSupportDomain>DOMAIN_LAND</StackSupportDomain>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportProviderUnits>UNIT_GATLING_GUN UNIT_MACHINE_GUN UNIT_MODERN_MACHINE_GUN</StackSupportProviderUnits>
             <Description>TXT_KEY_PROMOTION_STACK_SUPPRESSIVE_FIRE2</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
@@ -744,12 +867,18 @@
             <iStackSupportFamily>1</iStackSupportFamily>
             <iStackSupportTier>3</iStackSupportTier>
             <StackSupportDomain>DOMAIN_LAND</StackSupportDomain>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportProviderUnits>UNIT_GATLING_GUN UNIT_MACHINE_GUN UNIT_MODERN_MACHINE_GUN</StackSupportProviderUnits>
             <Description>TXT_KEY_PROMOTION_STACK_SUPPRESSIVE_FIRE3</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
@@ -775,12 +904,18 @@
                 <UnitCombatType>UNITCOMBAT_SIEGE_GATECRASHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE_URBAN</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_SIEGE1</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_WARFARE</TechPrereq>
@@ -805,12 +940,18 @@
                 <UnitCombatType>UNITCOMBAT_SIEGE_GATECRASHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE_URBAN</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_SIEGE2</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_WARFARE</TechPrereq>
@@ -835,12 +976,18 @@
                 <UnitCombatType>UNITCOMBAT_SIEGE_GATECRASHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE_URBAN</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_SIEGE3</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_WARFARE</TechPrereq>
@@ -863,6 +1010,9 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_SIEGE_FIELD</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
@@ -874,6 +1024,9 @@
                 <UnitCombatType>UNITCOMBAT_ROBOT</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ASSAULT_MECH</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SIEGE_FIELD</UnitCombatType>
             </StackSupportRecipientNot>
@@ -899,6 +1052,9 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_SIEGE_FIELD</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
@@ -910,6 +1066,9 @@
                 <UnitCombatType>UNITCOMBAT_ROBOT</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ASSAULT_MECH</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SIEGE_FIELD</UnitCombatType>
             </StackSupportRecipientNot>
@@ -935,6 +1094,9 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_SIEGE_FIELD</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
@@ -946,6 +1108,9 @@
                 <UnitCombatType>UNITCOMBAT_ROBOT</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ASSAULT_MECH</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SIEGE_FIELD</UnitCombatType>
             </StackSupportRecipientNot>
@@ -971,12 +1136,18 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_TRACKED</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_ARMOURED1</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_ARMORED_VEHICLES</TechPrereq>
@@ -1000,12 +1171,18 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_TRACKED</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_ARMOURED2</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_ARMORED_VEHICLES</TechPrereq>
@@ -1029,12 +1206,18 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_TRACKED</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ARCHER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_ARMOURED3</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_ARMORED_VEHICLES</TechPrereq>
@@ -1059,6 +1242,9 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_WHEELED</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportProviderNot>
                 <UnitCombatType>UNITCOMBAT_TRANSPORT</UnitCombatType>
             </StackSupportProviderNot>
@@ -1069,6 +1255,9 @@
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_MOBILE_SCREEN1</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_CHARIOTRY</TechPrereq>
@@ -1092,6 +1281,9 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_WHEELED</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportProviderNot>
                 <UnitCombatType>UNITCOMBAT_TRANSPORT</UnitCombatType>
             </StackSupportProviderNot>
@@ -1102,6 +1294,9 @@
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_MOBILE_SCREEN2</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_CHARIOTRY</TechPrereq>
@@ -1125,6 +1320,9 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_WHEELED</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportProviderNot>
                 <UnitCombatType>UNITCOMBAT_TRANSPORT</UnitCombatType>
             </StackSupportProviderNot>
@@ -1135,6 +1333,9 @@
                 <UnitCombatType>UNITCOMBAT_GUN</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_MOBILE_SCREEN3</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_CHARIOTRY</TechPrereq>
@@ -1157,6 +1358,9 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_GUNSHIP</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
@@ -1168,6 +1372,9 @@
                 <UnitCombatType>UNITCOMBAT_ROBOT</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ASSAULT_MECH</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_CLOSE_AIR1</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_VERTICAL_FLIGHT</TechPrereq>
@@ -1190,6 +1397,9 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_GUNSHIP</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
@@ -1201,6 +1411,9 @@
                 <UnitCombatType>UNITCOMBAT_ROBOT</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ASSAULT_MECH</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_CLOSE_AIR2</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_VERTICAL_FLIGHT</TechPrereq>
@@ -1223,6 +1436,9 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_GUNSHIP</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
@@ -1234,6 +1450,9 @@
                 <UnitCombatType>UNITCOMBAT_ROBOT</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ASSAULT_MECH</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_CLOSE_AIR3</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_VERTICAL_FLIGHT</TechPrereq>
@@ -1257,6 +1476,9 @@
                 <UnitCombatType>UNITCOMBAT_ROBOT</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ASSAULT_MECH</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
@@ -1267,6 +1489,9 @@
                 <UnitCombatType>UNITCOMBAT_WHEELED</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_ROBOT</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ASSAULT_MECH</UnitCombatType>
@@ -1294,6 +1519,9 @@
                 <UnitCombatType>UNITCOMBAT_ROBOT</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ASSAULT_MECH</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
@@ -1304,6 +1532,9 @@
                 <UnitCombatType>UNITCOMBAT_WHEELED</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_ROBOT</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ASSAULT_MECH</UnitCombatType>
@@ -1331,6 +1562,9 @@
                 <UnitCombatType>UNITCOMBAT_ROBOT</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ASSAULT_MECH</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
             <StackSupportRecipients>
                 <UnitCombatType>UNITCOMBAT_MELEE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_THROWING</UnitCombatType>
@@ -1341,6 +1575,9 @@
                 <UnitCombatType>UNITCOMBAT_WHEELED</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_SIEGE</UnitCombatType>
             </StackSupportRecipients>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_ROBOT</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_ASSAULT_MECH</UnitCombatType>
@@ -1364,6 +1601,12 @@
             <iStackSupportFamily>10</iStackSupportFamily>
             <iStackSupportTier>1</iStackSupportTier>
             <StackSupportDomain>DOMAIN_SEA</StackSupportDomain>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
             </StackSupportRecipientNot>
@@ -1387,6 +1630,12 @@
             <iStackSupportFamily>10</iStackSupportFamily>
             <iStackSupportTier>2</iStackSupportTier>
             <StackSupportDomain>DOMAIN_SEA</StackSupportDomain>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
             </StackSupportRecipientNot>
@@ -1410,6 +1659,12 @@
             <iStackSupportFamily>10</iStackSupportFamily>
             <iStackSupportTier>3</iStackSupportTier>
             <StackSupportDomain>DOMAIN_SEA</StackSupportDomain>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
             </StackSupportRecipientNot>
@@ -1433,6 +1688,12 @@
             <iStackSupportFamily>11</iStackSupportFamily>
             <iStackSupportTier>1</iStackSupportTier>
             <StackSupportDomain>DOMAIN_SEA</StackSupportDomain>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
             </StackSupportRecipientNot>
@@ -1456,6 +1717,12 @@
             <iStackSupportFamily>11</iStackSupportFamily>
             <iStackSupportTier>2</iStackSupportTier>
             <StackSupportDomain>DOMAIN_SEA</StackSupportDomain>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
             </StackSupportRecipientNot>
@@ -1479,6 +1746,12 @@
             <iStackSupportFamily>11</iStackSupportFamily>
             <iStackSupportTier>3</iStackSupportTier>
             <StackSupportDomain>DOMAIN_SEA</StackSupportDomain>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
             </StackSupportRecipientNot>
@@ -1506,6 +1779,12 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_DESTROYER</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
             </StackSupportRecipientNot>
@@ -1537,6 +1816,12 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_DESTROYER</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
             </StackSupportRecipientNot>
@@ -1568,6 +1853,12 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_DESTROYER</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
             </StackSupportRecipientNot>
@@ -1598,6 +1889,12 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_CRUISER</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_TRANSPORT</UnitCombatType>
@@ -1624,6 +1921,12 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_CRUISER</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_TRANSPORT</UnitCombatType>
@@ -1650,6 +1953,12 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_CRUISER</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_TRANSPORT</UnitCombatType>
@@ -1679,6 +1988,12 @@
                 <UnitCombatType>UNITCOMBAT_CRUISER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_DESTROYER</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_AA_COORDINATION1</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_ARTILLERY</TechPrereq>
@@ -1704,6 +2019,12 @@
                 <UnitCombatType>UNITCOMBAT_CRUISER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_DESTROYER</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_AA_COORDINATION2</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_ARTILLERY</TechPrereq>
@@ -1729,6 +2050,12 @@
                 <UnitCombatType>UNITCOMBAT_CRUISER</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_DESTROYER</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <Description>TXT_KEY_PROMOTION_STACK_AA_COORDINATION3</Description>
             <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
             <TechPrereq>TECH_ARTILLERY</TechPrereq>
@@ -1752,6 +2079,12 @@
                 <UnitCombatType>UNITCOMBAT_BATTLESHIP</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_DREADNOUGHT</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_BATTLESHIP</UnitCombatType>
@@ -1781,6 +2114,12 @@
                 <UnitCombatType>UNITCOMBAT_BATTLESHIP</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_DREADNOUGHT</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_BATTLESHIP</UnitCombatType>
@@ -1810,6 +2149,12 @@
                 <UnitCombatType>UNITCOMBAT_BATTLESHIP</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_DREADNOUGHT</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_BATTLESHIP</UnitCombatType>
@@ -1839,6 +2184,12 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_CARRIER</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
             </StackSupportRecipientNot>
@@ -1865,6 +2216,12 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_CARRIER</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
             </StackSupportRecipientNot>
@@ -1891,6 +2248,12 @@
             <StackSupportProviders>
                 <UnitCombatType>UNITCOMBAT_CARRIER</UnitCombatType>
             </StackSupportProviders>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
             </StackSupportRecipientNot>
@@ -1913,6 +2276,12 @@
             <iStackSupportFamily>10</iStackSupportFamily>
             <iStackSupportTier>1</iStackSupportTier>
             <StackSupportDomain>DOMAIN_SEA</StackSupportDomain>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_TRANSPORT</UnitCombatType>
@@ -1937,6 +2306,12 @@
             <iStackSupportFamily>10</iStackSupportFamily>
             <iStackSupportTier>2</iStackSupportTier>
             <StackSupportDomain>DOMAIN_SEA</StackSupportDomain>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_TRANSPORT</UnitCombatType>
@@ -1961,6 +2336,12 @@
             <iStackSupportFamily>10</iStackSupportFamily>
             <iStackSupportTier>3</iStackSupportTier>
             <StackSupportDomain>DOMAIN_SEA</StackSupportDomain>
+            <StackSupportProviderAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportProviderAll>
+            <StackSupportRecipientAll>
+                <UnitCombatType>UNITCOMBAT_NAVAL_COMBATANT</UnitCombatType>
+            </StackSupportRecipientAll>
             <StackSupportRecipientNot>
                 <UnitCombatType>UNITCOMBAT_SUBMARINE</UnitCombatType>
                 <UnitCombatType>UNITCOMBAT_TRANSPORT</UnitCombatType>
@@ -2026,6 +2407,102 @@
             <iFriendlyHealChange>-15</iFriendlyHealChange>
             <iCombatPercent>-30</iCombatPercent>
             <Button>Art/Interface/Buttons/Promotions/StackSupport/CongestedLand4.dds</Button>
+        </PromotionInfo>
+        <PromotionInfo>
+            <Type>PROMOTION_STACK_HUNTER1</Type>
+            <iStackSupportKind>1</iStackSupportKind>
+            <iStackSupportProfile>31</iStackSupportProfile>
+            <iStackSupportFamily>31</iStackSupportFamily>
+            <iStackSupportTier>1</iStackSupportTier>
+            <iStackSupportWeight>10</iStackSupportWeight>
+            <StackSupportDomain>DOMAIN_LAND</StackSupportDomain>
+            <StackSupportProviders>
+                <UnitCombatType>UNITCOMBAT_HUNTER</UnitCombatType>
+            </StackSupportProviders>
+            <StackSupportRecipients>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+                <UnitCombatType>UNITCOMBAT_HUNTER</UnitCombatType>
+                <UnitCombatType>UNITCOMBAT_EXPLORER</UnitCombatType>
+            </StackSupportRecipients>
+            <Description>TXT_KEY_PROMOTION_STACK_HUNTER1</Description>
+            <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
+            <TechPrereq>TECH_PERSISTENCE_HUNTING</TechPrereq>
+            <UnitCombatMods>
+                <UnitCombatMod>
+                    <UnitCombatType>UNITCOMBAT_ANIMAL</UnitCombatType>
+                    <iUnitCombatMod>10</iUnitCombatMod>
+                </UnitCombatMod>
+            </UnitCombatMods>
+            <UnitCombats>
+                <UnitCombat><UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType><bUnitCombat>1</bUnitCombat></UnitCombat>
+                <UnitCombat><UnitCombatType>UNITCOMBAT_HUNTER</UnitCombatType><bUnitCombat>1</bUnitCombat></UnitCombat>
+                <UnitCombat><UnitCombatType>UNITCOMBAT_EXPLORER</UnitCombatType><bUnitCombat>1</bUnitCombat></UnitCombat>
+            </UnitCombats>
+            <Button>Art/Interface/Buttons/Promotions/StackSupport/HunterAid1.dds</Button>
+        </PromotionInfo>
+        <PromotionInfo>
+            <Type>PROMOTION_STACK_HUNTER2</Type>
+            <iStackSupportKind>1</iStackSupportKind>
+            <iStackSupportProfile>31</iStackSupportProfile>
+            <iStackSupportFamily>31</iStackSupportFamily>
+            <iStackSupportTier>2</iStackSupportTier>
+            <iStackSupportWeight>20</iStackSupportWeight>
+            <StackSupportDomain>DOMAIN_LAND</StackSupportDomain>
+            <StackSupportProviders>
+                <UnitCombatType>UNITCOMBAT_HUNTER</UnitCombatType>
+            </StackSupportProviders>
+            <StackSupportRecipients>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+                <UnitCombatType>UNITCOMBAT_HUNTER</UnitCombatType>
+                <UnitCombatType>UNITCOMBAT_EXPLORER</UnitCombatType>
+            </StackSupportRecipients>
+            <Description>TXT_KEY_PROMOTION_STACK_HUNTER2</Description>
+            <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
+            <TechPrereq>TECH_TRAPPING</TechPrereq>
+            <UnitCombatMods>
+                <UnitCombatMod>
+                    <UnitCombatType>UNITCOMBAT_ANIMAL</UnitCombatType>
+                    <iUnitCombatMod>20</iUnitCombatMod>
+                </UnitCombatMod>
+            </UnitCombatMods>
+            <UnitCombats>
+                <UnitCombat><UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType><bUnitCombat>1</bUnitCombat></UnitCombat>
+                <UnitCombat><UnitCombatType>UNITCOMBAT_HUNTER</UnitCombatType><bUnitCombat>1</bUnitCombat></UnitCombat>
+                <UnitCombat><UnitCombatType>UNITCOMBAT_EXPLORER</UnitCombatType><bUnitCombat>1</bUnitCombat></UnitCombat>
+            </UnitCombats>
+            <Button>Art/Interface/Buttons/Promotions/StackSupport/HunterAid2.dds</Button>
+        </PromotionInfo>
+        <PromotionInfo>
+            <Type>PROMOTION_STACK_HUNTER3</Type>
+            <iStackSupportKind>1</iStackSupportKind>
+            <iStackSupportProfile>31</iStackSupportProfile>
+            <iStackSupportFamily>31</iStackSupportFamily>
+            <iStackSupportTier>3</iStackSupportTier>
+            <iStackSupportWeight>30</iStackSupportWeight>
+            <StackSupportDomain>DOMAIN_LAND</StackSupportDomain>
+            <StackSupportProviders>
+                <UnitCombatType>UNITCOMBAT_HUNTER</UnitCombatType>
+            </StackSupportProviders>
+            <StackSupportRecipients>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+                <UnitCombatType>UNITCOMBAT_HUNTER</UnitCombatType>
+                <UnitCombatType>UNITCOMBAT_EXPLORER</UnitCombatType>
+            </StackSupportRecipients>
+            <Description>TXT_KEY_PROMOTION_STACK_HUNTER3</Description>
+            <Help>TXT_KEY_STACK_SUPPORT_HELP</Help>
+            <TechPrereq>TECH_TRACKING</TechPrereq>
+            <UnitCombatMods>
+                <UnitCombatMod>
+                    <UnitCombatType>UNITCOMBAT_ANIMAL</UnitCombatType>
+                    <iUnitCombatMod>30</iUnitCombatMod>
+                </UnitCombatMod>
+            </UnitCombatMods>
+            <UnitCombats>
+                <UnitCombat><UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType><bUnitCombat>1</bUnitCombat></UnitCombat>
+                <UnitCombat><UnitCombatType>UNITCOMBAT_HUNTER</UnitCombatType><bUnitCombat>1</bUnitCombat></UnitCombat>
+                <UnitCombat><UnitCombatType>UNITCOMBAT_EXPLORER</UnitCombatType><bUnitCombat>1</bUnitCombat></UnitCombat>
+            </UnitCombats>
+            <Button>Art/Interface/Buttons/Promotions/StackSupport/HunterAid3.dds</Button>
         </PromotionInfo>
     </PromotionInfos>
 </Civ4PromotionInfos>

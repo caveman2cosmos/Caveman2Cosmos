@@ -2334,6 +2334,9 @@
 	<ElementType name="StackSupportRecipients" content="eltOnly">
 		<element type="UnitCombatType" minOccurs="0" maxOccurs="*"/>
 	</ElementType>
+	<ElementType name="StackSupportRecipientAll" content="eltOnly">
+		<element type="UnitCombatType" minOccurs="0" maxOccurs="*"/>
+	</ElementType>
 	<ElementType name="StackSupportRecipientNot" content="eltOnly">
 		<element type="UnitCombatType" minOccurs="0" maxOccurs="*"/>
 	</ElementType>
@@ -2355,6 +2358,7 @@
 		<element type="StackSupportProviderAll" minOccurs="0"/>
 		<element type="StackSupportProviderNot" minOccurs="0"/>
 		<element type="StackSupportRecipients" minOccurs="0"/>
+		<element type="StackSupportRecipientAll" minOccurs="0"/>
 		<element type="StackSupportRecipientNot" minOccurs="0"/>
 		<element type="StackSupportProviderUnits" minOccurs="0"/>
 		<element type="bForceOverwrite" minOccurs="0"/>
