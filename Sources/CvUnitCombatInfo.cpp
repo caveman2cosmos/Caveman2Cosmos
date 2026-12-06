@@ -4345,5 +4345,5 @@ const CvOutcomeMission* CvUnitCombatInfo::getOutcomeMission(int index) const
 
 const CvOutcomeMission* CvUnitCombatInfo::getOutcomeMissionByMission(MissionTypes eMission) const
 {
-	return algo::find_if(m_aOutcomeMissions, bind(CvOutcomeMission::getMission, _1) == eMission).get_value_or(NULL);
+	return algo::find_if(m_aOutcomeMissions, bind(&CvOutcomeMission::getMission, _1) == eMission).get_value_or(NULL);
 }

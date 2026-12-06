@@ -1196,7 +1196,7 @@ void CvCity::kill(bool bUpdatePlotGroups, bool bUpdateCulture)
 	{
 		pPlot->updateCulture(true, false);
 
-		algo::for_each(pPlot->adjacent(), bind(CvPlot::updateCulture, _1, true, false));
+		algo::for_each(pPlot->adjacent(), bind(&CvPlot::updateCulture, _1, true, false));
 	}
 
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
@@ -1660,13 +1660,13 @@ bool CvCity::canBeSelected() const
 /*DllExport*/ void CvCity::updateSelectedCity(bool bTestProduction)
 {
 	OutputDebugString(CvString::format("Exe updating selected city (bTestProduction=%d)\n", (int)bTestProduction).c_str());
-	algo::for_each(plots(), bind(CvPlot::updateShowCitySymbols, _1));
+	algo::for_each(plots(), bind(&CvPlot::updateShowCitySymbols, _1));
 }
 
 
 void CvCity::updateYield()
 {
-	algo::for_each(plots(), bind(CvPlot::updateYield, _1));
+	algo::for_each(plots(), bind(&CvPlot::updateYield, _1));
 }
 
 
@@ -1932,13 +1932,13 @@ int CvCity::countNumImprovedPlots(ImprovementTypes eImprovement, bool bPotential
 int CvCity::countNumWaterPlots() const
 {
 	return algo::count_if(plots(),
-		bind(CvPlot::getWorkingCity, _1) == this && bind(CvPlot::isWater, _1));
+		bind(&CvPlot::getWorkingCity, _1) == this && bind(&CvPlot::isWater, _1));
 }
 
 int CvCity::countNumRiverPlots() const
 {
 	return algo::count_if(plots(),
-		bind(CvPlot::getWorkingCity, _1) == this && bind(CvPlot::isRiver, _1));
+		bind(&CvPlot::getWorkingCity, _1) == this && bind(&CvPlot::isRiver, _1));
 }
 
 
@@ -13416,7 +13416,7 @@ void CvCity::setRevealed(TeamTypes eIndex, bool bNewValue)
 
 		if (eIndex == GC.getGame().getActiveTeam())
 		{
-			algo::for_each(plots(), bind(CvPlot::updateSymbols, _1));
+			algo::for_each(plots(), bind(&CvPlot::updateSymbols, _1));
 		}
 	}
 }
@@ -20821,7 +20821,7 @@ bool CvCity::isValidTerrainForBuildings(BuildingTypes eBuilding) const
 		bool bHasValidImprovement = false;
 		foreach_(const ImprovementTypes prereqOrImprovement, kBuilding.getPrereqOrImprovements())
 		{
-			if (algo::any_of(plots(), bind(CvPlot::getImprovementType, _1) == prereqOrImprovement && bind(CvPlot::getTeam, _1) == getTeam()))
+			if (algo::any_of(plots(), bind(&CvPlot::getImprovementType, _1) == prereqOrImprovement && bind(&CvPlot::getTeam, _1) == getTeam()))
 			{
 				bHasValidImprovement = true;
 				break;
@@ -20877,7 +20877,7 @@ void CvCity::changeFreshWater(int iChange)
 
 		if (bDidHaveFreshWater != hasFreshWater())
 		{
-			algo::for_each(plots(), bind(CvPlot::updateIrrigated, _1));
+			algo::for_each(plots(), bind(&CvPlot::updateIrrigated, _1));
 
 			updateFreshWaterHealth();
 		}

@@ -26603,9 +26603,9 @@ PROFILE_EXTRA_FUNC();
 				{
 					if (algo::any_of_equal(GC.getCorporationInfo((CorporationTypes)iCorp).getPrereqBonuses(), eBonus))
 					{
-						if (algo::any_of(kActivePlayer.cities(), bind(CvCity::isHasCorporation, _1, (CorporationTypes)iCorp))
+						if (algo::any_of(kActivePlayer.cities(), bind(&CvCity::isHasCorporation, _1, (CorporationTypes)iCorp))
 
-						|| (bTradingPlayer && algo::any_of(GET_PLAYER(eTradingPlayer).cities(), bind(CvCity::isHasCorporation, _1, (CorporationTypes)iCorp))))
+						|| (bTradingPlayer && algo::any_of(GET_PLAYER(eTradingPlayer).cities(), bind(&CvCity::isHasCorporation, _1, (CorporationTypes)iCorp))))
 						{
 							szBuffer.append(GC.getCorporationInfo((CorporationTypes)iCorp).getChar());
 							break;
@@ -35245,7 +35245,7 @@ void CvGameTextMgr::getPlotHelp(CvPlot* mousePlot, CvCity* city, CvPlot* flagPlo
 						const CvUnit* pShadowUnit = mousePlot->getCenterUnit(false);
 						if (pShadowUnit)
 						{
-							const int iValidShadowUnits = algo::count_if(mousePlot->units(), bind(CvUnit::canShadowAt, pHeadSelectedUnit, mousePlot, _1));
+							const int iValidShadowUnits = algo::count_if(mousePlot->units(), bind(&CvUnit::canShadowAt, pHeadSelectedUnit, mousePlot, _1));
 							if (iValidShadowUnits == 0)
 							{
 								bool bFirst = true;

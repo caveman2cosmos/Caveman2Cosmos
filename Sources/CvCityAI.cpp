@@ -5323,8 +5323,8 @@ int CvCityAI::AI_buildingValueThresholdOriginalUncached(BuildingTypes eBuilding,
 					{
 						const int iValidUnitCount = algo::count_if(
 							plot()->units(),
-							bind(CvUnit::getTeam, _1) == getTeam() &&
-							bind(CvUnit::getUnitCombatType, _1) == modifier.first
+							bind(&CvUnit::getTeam, _1) == getTeam() &&
+							bind(&CvUnit::getUnitCombatType, _1) == modifier.first
 						);
 						iValue += iValidUnitCount * modifier.second / 6;
 					}
