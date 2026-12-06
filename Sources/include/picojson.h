@@ -99,7 +99,7 @@ extern "C" {
 #endif
 
 #ifdef _MSC_VER
-#if _MSC_VER > 1310
+#if _MSC_VER > 1310 && !defined(C2C_LEGACY_STL)
 #define SNPRINTF _snprintf_s
 #else
 #define SNPRINTF snprintf
