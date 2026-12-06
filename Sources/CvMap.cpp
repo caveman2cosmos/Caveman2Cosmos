@@ -133,6 +133,7 @@ void CvMap::init(CvMapInitData* pInitInfo/*=NULL*/)
 void CvMap::uninit()
 {
 	PROFILE_EXTRA_FUNC();
+	m_ownedPlotIndex.clear();
 	SAFE_DELETE_ARRAY(m_paiNumBonus);
 	SAFE_DELETE_ARRAY(m_paiNumBonusOnLand);
 
@@ -146,6 +147,31 @@ void CvMap::uninit()
 		delete viewport;
 	}
 	m_viewports.clear();
+}
+
+void CvMap::rebuildOwnedPlotIndex()
+{
+	m_ownedPlotIndex.clear();
+	if (!plotsInitialized()) return;
+	m_ownedPlotIndex.begin(getType(), MAX_PLAYERS);
+	for (int index = 0; index < numPlots(); ++index)
+	{
+		m_ownedPlotIndex.append(index, plotByIndex(index)->getOwner());
+	}
+	m_ownedPlotIndex.complete();
+}
+
+const std::vector<int>& CvMap::getOwnedPlotIndices(PlayerTypes player) const
+{
+	FASSERT_BOUNDS(0, MAX_PLAYERS, player);
+	if (!m_ownedPlotIndex.ready()) const_cast<CvMap*>(this)->rebuildOwnedPlotIndex();
+	static const std::vector<int> empty;
+	return m_ownedPlotIndex.ready() ? m_ownedPlotIndex.owned(player) : empty;
+}
+
+void CvMap::updateOwnedPlotIndex(const CvPlot& plot, PlayerTypes oldOwner)
+{
+	m_ownedPlotIndex.updateOwner(plotNum(plot.getX(), plot.getY()), oldOwner, plot.getOwner());
 }
 
 // FUNCTION: reset()

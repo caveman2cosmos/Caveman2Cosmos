@@ -500,6 +500,12 @@ void CvGame::onFinalInitialized(const bool bNewGame)
 
 	// Game has been initialized fully when reaching this point.
 	m_bFinalInitialized = true;
+	// Ownership is fully loaded. One pass per initialized map builds every
+	// player's index, including when early load callbacks queried partial data.
+	for (int map = 0; map < NUM_MAPS; ++map)
+	{
+		GC.getMapByIndex((MapTypes)map).rebuildOwnedPlotIndex();
+	}
 	// First code flow opportunity after fully loading a save is here
 	if (!bNewGame)
 	{
