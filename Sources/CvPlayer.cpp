@@ -4818,9 +4818,10 @@ int CvPlayer::countUnimprovedBonuses(const CvArea* pArea, const CvPlot* pFromPlo
 	}
 	int iCount = 0;
 
-	for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
+	const std::vector<int>& owned = GC.getMap().getOwnedPlotIndices(getID());
+	for (size_t iI = 0; iI < owned.size(); ++iI)
 	{
-		const CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
+		const CvPlot* pLoopPlot = GC.getMap().plotByIndex(owned[iI]);
 
 		if (pLoopPlot->area() != pArea || pLoopPlot->getOwner() != getID() || pLoopPlot->isCity())
 		{
