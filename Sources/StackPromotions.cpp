@@ -207,8 +207,8 @@ namespace StackPromotions
         bool recipient(const CvUnit& u, const CvPromotionInfo& p, const Runtime& r)
         {
             return u.getDomainType() == p.getStackSupportDomain()
-                && (p.getStackSupportRecipients().empty() ? military(u, r) : anyCombat(u, p.getStackSupportRecipients()))
                 && allCombat(u, p.getStackSupportRecipientAll())
+                && (p.getStackSupportRecipients().empty() ? military(u, r) : anyCombat(u, p.getStackSupportRecipients()))
                 && !anyCombat(u, p.getStackSupportRecipientNot())
                 && (!p.isStackSupportAttackersOnly() || u.canAttack())
                 && (!p.isStackSupportRecipientIntercept() || unaidedInterception(u) > 0);
