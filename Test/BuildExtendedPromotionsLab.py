@@ -56,6 +56,15 @@ for name in ('master','branch'):
     promos=xml(git('Assets/XML/Units/StackPromotions_CIV4PromotionInfos.xml') if name=='master' else (WORK/'Assets/XML/Units/StackPromotions_CIV4PromotionInfos.xml').read_bytes()).findall('.//PromotionInfo')
     production='\n'.join(function(source,'struct '+n)+';' for n in ('Profile','Pool','UnitResult','Runtime'))
     production+='\nstatic __declspec(thread) Runtime* local=NULL;\n'
+    fast_aid='void buildPlanningRoles(' in source
+    if fast_aid:
+        # This lab measures exact effects; use the real detailed-mode predicate.
+        production+='bool tracing=false,detailedEvaluation=true,planningEvaluation=false;int mechanicsDepth=0;unsigned long long planningQueries=0;\n'
+        production+=function(source,'struct BuildTimer')+';\n'+function(source,'bool detailed()')+'\n'
+        for signature in ('bool infoCombat(', 'bool anyInfo(', 'bool allInfo(', 'void buildPlanningRoles('):
+            # The helper has a forward declaration before its definition.
+            definition=source[source.index('        bool infoCombat('):]
+            production+=function(definition,signature)+'\n'
     for signature in ('void recordTargets(', 'Runtime& runtime(', 'bool military(', 'bool lightRecon(',
         'int unaidedInterception(', 'template<class Unit> bool anyCombat(', 'template<class Unit> bool allCombat(',
         'bool provider(', 'bool recipient(', 'bool canReceiveSupport(', 'void add(', 'Pool& pool(', 'int weight(',
@@ -71,7 +80,7 @@ for name in ('master','branch'):
             unit_ids[name_],domain[u.findtext('Domain')],int(u.findtext('iCombat','0'))*100,int(u.findtext('iInterceptionProbability','0')),
             'true' if u.findtext('bOnlyDefensive')=='1' else 'false',domain.get(u.findtext('DomainCargo'),-1)))
         cs={u.findtext('Combat')}|{e.text for e in u.findall('SubCombatTypes/SubCombatType')}
-        setup.extend('u.classes[%d].m_bHasUnitCombat=true;'%classes[c] for c in sorted(cs-{None,'NONE'}))
+        setup.extend('u.classes[%d].m_bHasUnitCombat=true;u.baseClasses.push_back(%d);'%(classes[c],classes[c]) for c in sorted(cs-{None,'NONE'}))
         setup.append('}')
     for i,t in enumerate(tech_defs):setup.append('GC.techs[%d].change=%d;'%(i,int(t.findtext('iStackSupportLimitChange','0'))))
     setup.append('for(int i=0;i<MAX_TEAMS;++i)std::fill(teams[i].techs,teams[i].techs+3000,true);')

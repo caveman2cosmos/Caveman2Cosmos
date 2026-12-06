@@ -1402,6 +1402,7 @@ int CvPlayerAI::AI_movementPriority(const CvSelectionGroup* pGroup) const
 
 void CvPlayerAI::AI_unitUpdate()
 {
+    StackPromotions::EvaluationScope aidEvaluation(true, StackPromotions::PLAYER_UPDATE);
 	PROFILE_FUNC();
 
 	//	Do delayed death here so that empty groups are removed now
