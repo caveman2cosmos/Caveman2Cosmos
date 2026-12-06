@@ -6634,6 +6634,8 @@ void CvPlot::setOwner(PlayerTypes eNewValue, bool bCheckUnits, bool bUpdatePlotG
 			}
 
 			m_eOwner = eNewValue;
+			// Publish the actual assignment before callbacks can query territory.
+			GC.getMap().updateOwnedPlotIndex(*this, eOldOwner);
 
 			setWorkingCityOverride(NULL);
 			updateWorkingCity();
