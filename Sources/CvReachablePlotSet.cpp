@@ -11,7 +11,7 @@
 #include "CvReachablePlotSet.h"
 #include "CvSelectionGroup.h"
 
-CvReachablePlotSet::const_iterator::const_iterator(const CvReachablePlotSet* parent, ReachablePlotMap::const_iterator& itr) : m_parent(parent)
+CvReachablePlotSet::const_iterator::const_iterator(const CvReachablePlotSet* parent, const ReachablePlotMap::const_iterator& itr) : m_parent(parent)
 {
 	m_itr = itr;
 }
