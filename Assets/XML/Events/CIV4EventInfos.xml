@@ -10910,6 +10910,7 @@
 			<bPickCity>1</bPickCity>
 			<iGold>-150</iGold>
 			<bGameSpeedScale>1</bGameSpeedScale>
+			<PythonCanDo>canApplyScholars2</PythonCanDo>
 			<BuildingExtraCommerces>
 				<BuildingExtraCommerce>
 					<Building>BUILDING_LIBRARY</Building>

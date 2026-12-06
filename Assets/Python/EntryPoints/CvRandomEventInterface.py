@@ -438,6 +438,15 @@ def getHelpBardTale3(argsList):
 	player = GC.getPlayer(data.ePlayer)
 	return TRNSLTR.getText("TXT_KEY_EVENT_GOLD_LOST", (50 * player.getNumCities(), ))
 
+######## SCHOLARS ###########
+
+def canApplyScholars2(argsList):
+	data = argsList[1]
+	player = GC.getPlayer(data.ePlayer)
+	if player.getGold() - 150 < 0:
+		return False
+	return True
+
 ######## LOOTERS ###########
 
 def getHelpLooters3(argsList):
