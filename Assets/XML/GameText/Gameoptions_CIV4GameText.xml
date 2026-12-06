@@ -1134,6 +1134,14 @@
 		<Russian>Дать имена различным горным хребтам, пустыням, лесам, джунглям и так далее. Добавляет атмосферности, но перенасыщает карту обилием деталей.</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_MAP_NO_LATITUDE_LIMITS</Tag>
+		<English>Map - No Latitude/Longitude Limits</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_MAP_NO_LATITUDE_LIMITS_HELP</Tag>
+		<English>Buildings, resources and animal/unit spawns that are normally restricted to a latitude or longitude band (e.g. only appearing near the poles or equator) can appear anywhere on the map instead. Intended for space maps, multi-Earth maps and other nonstandard climate maps where real-world latitude bands don't apply.</English>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_RELIGION_PICK</Tag>
 		<English>Religion - Choose Upon Founding</English>
 		<French>Religion - Choix lors de la Fondation</French>

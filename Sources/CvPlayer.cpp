@@ -17206,7 +17206,7 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 			if (kMission.getRemoveReligionsCostFactor() > 0)
 			{
 				pCity->setHasReligion((ReligionTypes)iExtraData, false, false, false);
-				strcpy(szSound, GC.getReligionInfo((ReligionTypes)iExtraData).getSound());
+				strcpy(szSound, getBugOptionBOOL("Civ4lerts__MuteReligionSound", false) ? "" : GC.getReligionInfo((ReligionTypes)iExtraData).getSound());
 				bSomethingHappened = true;
 				szBuffer = bCaught ?
 					gDLL->getText("TXT_KEY_ESPIONAGE_RELIGION_REMOVED_CAUGHT", pCity->getNameKey(), getCivilizationAdjectiveKey(), GC.getReligionInfo((ReligionTypes)iExtraData).getTextKeyWide())
@@ -17364,7 +17364,7 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 	// Switch Religion
 	if (NO_PLAYER != eTargetPlayer && kMission.getSwitchReligionCostFactor() > 0)
 	{
-		strcpy(szSound, GC.getReligionInfo((ReligionTypes)iExtraData).getSound());
+		strcpy(szSound, getBugOptionBOOL("Civ4lerts__MuteReligionSound", false) ? "" : GC.getReligionInfo((ReligionTypes)iExtraData).getSound());
 		szBuffer = gDLL->getText("TXT_KEY_ESPIONAGE_TARGET_SWITCH_RELIGION", GC.getReligionInfo((ReligionTypes)iExtraData).getDescription()).GetCString();
 
 		GET_PLAYER(eTargetPlayer).setLastStateReligion((ReligionTypes)iExtraData);

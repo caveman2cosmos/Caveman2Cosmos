@@ -3028,7 +3028,7 @@ bool CvPlot::canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude) const
 		return false;
 	}
 
-	if (!bIgnoreLatitude)
+	if (!bIgnoreLatitude && !GC.getGame().isOption(GAMEOPTION_MAP_NO_LATITUDE_LIMITS))
 	{
 		if (getLatitude() > bonus.getMaxLatitude())
 		{

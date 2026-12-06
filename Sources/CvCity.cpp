@@ -2858,8 +2858,9 @@ bool CvCity::canConstructInternal(BuildingTypes eBuilding, bool bContinue, bool 
 			}
 		}
 
-		if (plot()->getLatitude() > kBuilding.getMaxLatitude()
-		||  plot()->getLatitude() < kBuilding.getMinLatitude())
+		if (!GC.getGame().isOption(GAMEOPTION_MAP_NO_LATITUDE_LIMITS)
+		&& (plot()->getLatitude() > kBuilding.getMaxLatitude()
+		||  plot()->getLatitude() < kBuilding.getMinLatitude()))
 		{
 			return false;
 		}

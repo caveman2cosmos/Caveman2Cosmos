@@ -5537,7 +5537,7 @@ void CvGame::setHolyCity(ReligionTypes eIndex, const CvCity* pNewValue, bool bAn
 								"TXT_KEY_MISC_REL_FOUNDED",
 								GC.getReligionInfo(eIndex).getTextKeyWide(), pHolyCity->getNameKey()
 							),
-							GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT,
+							getBugOptionBOOL("Civ4lerts__MuteReligionSound", false) ? "" : GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT,
 							GC.getReligionInfo(eIndex).getButton(), GC.getCOLOR_HIGHLIGHT_TEXT(),
 							pHolyCity->getX(), pHolyCity->getY()
 						);
@@ -5550,7 +5550,7 @@ void CvGame::setHolyCity(ReligionTypes eIndex, const CvCity* pNewValue, bool bAn
 								"TXT_KEY_MISC_REL_FOUNDED_UNKNOWN",
 								GC.getReligionInfo(eIndex).getTextKeyWide()
 							),
-							GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT,
+							getBugOptionBOOL("Civ4lerts__MuteReligionSound", false) ? "" : GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT,
 							GC.getReligionInfo(eIndex).getButton(), GC.getCOLOR_HIGHLIGHT_TEXT()
 						);
 					}
@@ -6092,20 +6092,23 @@ void enumSpawnPlots(const CvSpawnInfo& spawnInfo, std::vector<CvPlot*>* plots)
 			bool bValid = pPlot->isHills() ? bHills : (pPlot->isFlatlands() ? bFlatLand : true);
 			if (!bValid) continue;
 
-			// Check latitude
-			const int lat = spawnInfo.getLatitudeAbs() ? pPlot->getLatitude() : pPlot->getLatitudeRaw();
-
-			bValid = lat >= spawnInfo.getMinLatitude() && lat <= spawnInfo.getMaxLatitude();
-			if (!bValid) continue;
-
-			const int iLongitude = pPlot->getLongitudeMinutes() / 60;
-			const int iMinLongitude = spawnInfo.getMinLongitude();
-			const int iMaxLongitude = spawnInfo.getMaxLongitude();
-			if (iMinLongitude <= iMaxLongitude)
+			if (!GC.getGame().isOption(GAMEOPTION_MAP_NO_LATITUDE_LIMITS))
 			{
-				bValid = iLongitude >= iMinLongitude && iLongitude <= iMaxLongitude;
+				// Check latitude
+				const int lat = spawnInfo.getLatitudeAbs() ? pPlot->getLatitude() : pPlot->getLatitudeRaw();
+
+				bValid = lat >= spawnInfo.getMinLatitude() && lat <= spawnInfo.getMaxLatitude();
+				if (!bValid) continue;
+
+				const int iLongitude = pPlot->getLongitudeMinutes() / 60;
+				const int iMinLongitude = spawnInfo.getMinLongitude();
+				const int iMaxLongitude = spawnInfo.getMaxLongitude();
+				if (iMinLongitude <= iMaxLongitude)
+				{
+					bValid = iLongitude >= iMinLongitude && iLongitude <= iMaxLongitude;
+				}
+				else bValid = iLongitude >= iMinLongitude || iLongitude <= iMaxLongitude;
 			}
-			else bValid = iLongitude >= iMinLongitude || iLongitude <= iMaxLongitude;
 
 			if (!bValid || bFreshWaterOnly && !pPlot->isFreshWater())
 			{
@@ -9174,7 +9177,7 @@ void CvGame::setVoteSourceReligion(VoteSourceTypes eVoteSource, ReligionTypes eR
 			{
 				AddDLLMessage(
 					(PlayerTypes)iI, false, GC.getEVENT_MESSAGE_TIME(),
-					szBuffer, GC.getReligionInfo(eReligion).getSound(),
+					szBuffer, getBugOptionBOOL("Civ4lerts__MuteReligionSound", false) ? "" : GC.getReligionInfo(eReligion).getSound(),
 					MESSAGE_TYPE_MAJOR_EVENT, NULL, GC.getCOLOR_HIGHLIGHT_TEXT()
 				);
 			}
