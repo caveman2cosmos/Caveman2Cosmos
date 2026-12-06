@@ -2766,7 +2766,8 @@ void CvDLLWidgetData::parseActionHelp(CvWidgetDataStruct &widgetDataStruct, CvWS
 					{
 						if (aYields[iI] != 0)
 						{
-							bFirstYield ? bFirstYield = false : szBuffer.append(", ");
+							if (bFirstYield) bFirstYield = false;
+							else szBuffer.append(", ");
 							szBuffer.append(CvWString::format(L"%s%d%c", ((aYields[iI] > 0) ? L"+" : L""), aYields[iI], GC.getYieldInfo((YieldTypes)iI).getChar()));
 						}
 					}

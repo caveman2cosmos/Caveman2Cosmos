@@ -6979,7 +6979,7 @@ void CvCity::setGameTurnFounded(const int iNewValue, const bool bHistoricalCalen
 {
 	if (bHistoricalCalendar)
 	{
-		CvDate& turnDate = GC.getGame().getCurrentDate();
+		const CvDate turnDate = GC.getGame().getCurrentDate();
 		int encodeddate = encodeACDateturn(turnDate.getYear(), iNewValue);
 		m_iGameTurnFounded = encodeddate;
 		//Calvitix (store the year directly, as the turn=>Date is dynamic with Accurate Calendar)
@@ -7012,7 +7012,7 @@ void CvCity::setGameDateFounded(const int iNewValue, const bool bHistoricalCalen
 {
 	if (bHistoricalCalendar)
 	{
-		CvDate& turnDate = GC.getGame().getCurrentDate();
+		const CvDate turnDate = GC.getGame().getCurrentDate();
 		//Calvitix (store the year directly, as the turn=>Date is dynamic with Accurate Calendar)
 		m_iGameTurnFounded = encodeACDateturn(turnDate.getYear(), iNewValue);
 
@@ -7053,7 +7053,7 @@ void CvCity::setGameTurnAcquired(const int iNewValue, const bool bHistoricalCale
 {
 	if (bHistoricalCalendar)
 	{
-		CvDate& turnDate = GC.getGame().getCurrentDate();
+		const CvDate turnDate = GC.getGame().getCurrentDate();
 		m_iGameTurnAcquired = iNewValue;
 		//Calvitix (store the year directly, and encode the Date wit hwiseBit)
 		m_iGameTurnAcquired = encodeACDateturn(turnDate.getYear(), iNewValue);
@@ -21799,7 +21799,8 @@ void CvCity::doHeal()
 			plot()->units() | filtered(CvUnit::fn::getTeam() == getTeam() && CvUnit::fn::getDamage() > 0)
 		);
 		// Randomize them
-		algo::random_shuffle(damagedUnits, CvGame::SorenRand("Unit Full Heals"));
+		CvGame::SorenRand shuffleRandom("Unit Full Heals");
+		algo::random_shuffle(damagedUnits, shuffleRandom);
 		// Heal as many as we are able
 		const int maxHeals = std::min<int>(getNumUnitFullHeal(), damagedUnits.size());
 		foreach_(CvUnit * unit, damagedUnits | sliced(0, maxHeals))

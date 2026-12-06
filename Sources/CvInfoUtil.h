@@ -60,7 +60,7 @@ struct CvInfoUtil
 			wrapper->readXml(pXML);
 	}
 
-	void copyNonDefaults(const CvInfoUtil otherUtil)
+	void copyNonDefaults(const CvInfoUtil& otherUtil)
 	{
 		PROFILE_EXTRA_FUNC();
 		for (uint32_t i = 0, num = m_wrappedVars.size(); i < num; i++)

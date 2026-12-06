@@ -686,7 +686,8 @@ void CvPlotGroup::read(FDataStreamBase* pStream)
 
 	if ( m_paiNumBonuses != NULL )
 	{
-		for (int iI = 0; iI < GC.getNumBonusInfos(); iI++)
+		int iI = 0;
+		for (; iI < GC.getNumBonusInfos(); iI++)
 		{
 			if ( m_paiNumBonuses[iI] != 0 )
 			{
