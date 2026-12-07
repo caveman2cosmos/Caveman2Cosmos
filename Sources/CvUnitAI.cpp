@@ -15535,6 +15535,8 @@ bool CvUnitAI::AI_outcomeMission()
 	const CvPlot* pBestMissionPlot = NULL;
 	MissionTypes eBestMission = NO_MISSION;
 	int iBestValue = 0;
+	const bool bLocalAnimal = AI_getUnitAIType() == UNITAI_SUBDUED_ANIMAL;
+	int iBestAnimalTurns = MAX_INT;
 
 	// favor the closest city
 	CvCity* pClosestCity = plot()->getPlotCity();
@@ -15563,9 +15565,29 @@ bool CvUnitAI::AI_outcomeMission()
 		}
 	}
 
+	// Compare all legal uses in the current owned city before travelling.
+	if (bLocalAnimal && plot()->getPlotCity() && plot()->getOwner() == getOwner())
+	{
+		for (std::vector<std::pair<MissionTypes, const CvOutcomeList*> >::const_iterator it = aMissions.begin(); it != aMissions.end(); ++it)
+		{
+			if (it->first != NO_MISSION && it->second->isPossibleSomewhere(*this) && it->second->isPossibleInPlot(*this, *plot()))
+			{
+				const int iValue = it->second->AI_getValueInPlot(*this, *plot());
+				if (iValue > iBestValue)
+				{
+					iBestValue = iValue;
+					iBestAnimalTurns = 0;
+					pBestPlot = pBestMissionPlot = plot();
+					eBestMission = it->first;
+				}
+			}
+		}
+	}
+	const bool bOnSiteAnimalUse = bLocalAnimal && pBestMissionPlot == plot();
+
 	CvReachablePlotSet	plotSet(getGroup(), MOVE_NO_ENEMY_TERRITORY, MAX_INT);
 
-	for (std::vector<std::pair<MissionTypes, const CvOutcomeList*> >::iterator it = aMissions.begin(); it != aMissions.end(); ++it)
+	for (std::vector<std::pair<MissionTypes, const CvOutcomeList*> >::iterator it = aMissions.begin(); it != aMissions.end() && !bOnSiteAnimalUse; ++it)
 	{
 		const MissionTypes eMission = it->first;
 		const CvOutcomeList* pOutcomeList = it->second;
@@ -15584,11 +15606,14 @@ bool CvUnitAI::AI_outcomeMission()
 							if (pOutcomeList->isPossibleInPlot(*this, *(pLoopCity->plot())))
 							{
 								const int iValue = pOutcomeList->AI_getValueInPlot(*this, *(pLoopCity->plot()));
-								if (iValue > iBestValue)
+								if (iValue > 0 && (bLocalAnimal || iValue > iBestValue))
 								{
-									if (generatePath(pLoopCity->plot(), MOVE_NO_ENEMY_TERRITORY, true))
+									int iPathTurns = 0;
+									if (generatePath(pLoopCity->plot(), MOVE_NO_ENEMY_TERRITORY, true, &iPathTurns, bLocalAnimal ? 3 : MAX_INT)
+									&& (!bLocalAnimal || iPathTurns < iBestAnimalTurns || (iPathTurns == iBestAnimalTurns && iValue > iBestValue)))
 									{
 										iBestValue = iValue;
+										iBestAnimalTurns = iPathTurns;
 										pBestPlot = getPathEndTurnPlot();
 										pBestMissionPlot = pLoopCity->plot();
 										eBestMission = eMission;
@@ -15607,7 +15632,7 @@ bool CvUnitAI::AI_outcomeMission()
 						if (iValue > iBestValue)
 						{
 							iBestValue = iValue;
-							pBestPlot = getPathEndTurnPlot();
+							pBestPlot = bLocalAnimal ? plot() : getPathEndTurnPlot();
 							pBestMissionPlot = plot();
 							eBestMission = eMission;
 						}
