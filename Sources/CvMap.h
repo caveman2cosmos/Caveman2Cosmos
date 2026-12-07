@@ -84,6 +84,9 @@ public:
 	int AI_adjacentLandPlots(TeamTypes team, TeamTypes otherTeam) const;
 	void invalidateAdjacentLandPlots(TeamTypes team);
 	static void invalidateAdjacentLandPlotsForTeams(TeamTypes oldTeam, TeamTypes newTeam);
+	int adjacentPlayerLandPlots(PlayerTypes player, PlayerTypes otherPlayer) const;
+	const std::vector<int>& getUnownedBorderPlotIndices(PlayerTypes player, bool water) const;
+	void invalidatePlayerBorders(const CvPlot& plot, PlayerTypes oldOwner);
 
 	void rebuildOwnedPlotIndex();
 	// Ascending plot IDs, including water.
@@ -260,6 +263,7 @@ public:
 	ClimateZoneTypes getClimateZone(const int y);
 
 private:
+	void rebuildPlayerBorders(PlayerTypes player) const;
 	void calculateAreas();
 
 	const MapTypes m_eType;
