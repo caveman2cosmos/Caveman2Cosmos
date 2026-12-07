@@ -16442,8 +16442,22 @@ bool CvUnitAI::AI_patrol(bool bIgnoreDanger)
 	int iBestValue = 0;
 	const CvPlot* pBestPlot = NULL;
 
+	// Group entry accepts ANY member. Reject owned plots early only when
+	// every member is an animal barred by the existing movement rule.
+	bool rejectOwnedAnimalPlots = isAnimal() && !canAnimalIgnoresBorders();
+	if (rejectOwnedAnimalPlots && getGroup()->getNumUnits() > 1)
+	{
+		foreach_(const CvUnit* member, getGroup()->units())
+		{
+			if (!member->isAnimal() || member->canAnimalIgnoresBorders())
+				rejectOwnedAnimalPlots = false;
+		}
+	}
+
 	foreach_(const CvPlot * pAdjacentPlot, plot()->adjacent())
 	{
+		// Live ownership is O(1); skip before visibility, entry and RNG work.
+		if (rejectOwnedAnimalPlots && pAdjacentPlot->isOwned()) continue;
 		if (AI_plotValid(pAdjacentPlot)
 		&& (bIgnoreDanger || !pAdjacentPlot->isVisibleEnemyUnit(this))
 		&& getGroup()->canEnterPlot(pAdjacentPlot, false))
