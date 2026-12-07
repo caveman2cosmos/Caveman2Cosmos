@@ -2240,6 +2240,7 @@ DomainTypes CvPlayerAI::AI_unitAIDomainType(UnitAITypes eUnitAI) const
 	case UNITAI_INVESTIGATOR:
 	case UNITAI_INFILTRATOR:
 	case UNITAI_SEE_INVISIBLE:
+	case UNITAI_CITY_YIELD_SUPPORT:
 	case UNITAI_ESCORT:
 		return DOMAIN_LAND;
 		break;
@@ -10610,6 +10611,13 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 	FASSERT_BOUNDS(0, NUM_UNITAI_TYPES, eUnitAI);
 
 	const CvUnitInfo& kUnitInfo = GC.getUnitInfo(eUnit);
+	if (eUnitAI == UNITAI_ESCORT && !GC.getUnitPresenceBuildingIndices(eUnit).empty()) return 0;
+	if (eUnitAI == UNITAI_CITY_YIELD_SUPPORT)
+	{
+		foreach_(const BuildingTypes building, GC.getUnitPresenceBuildings())
+			if (GC.getBuildingInfo(building).getUnitPresenceType() == eUnit) return 1;
+		return 0;
+	}
 
 	if (kUnitInfo.getDomainType() != AI_unitAIDomainType(eUnitAI) && eUnitAI != UNITAI_ICBM)
 	{

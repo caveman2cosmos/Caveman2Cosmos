@@ -10749,6 +10749,14 @@ CvUnit* CvPlot::getUnitByIndex(int iIndex) const
 }
 
 
+void CvPlot::invalidateStackSupport()
+{
+	if (++m_stackSupportRevision == 0) ++m_stackSupportRevision;
+	CvCity* city = getPlotCity();
+	if (city && GET_PLAYER(city->getOwner()).isHumanPlayer() && GC.getGame().isFinalInitialized())
+		city->updateUnitPresenceBuildings();
+}
+
 void CvPlot::addUnit(CvUnit* pUnit, bool bUpdate)
 {
 	PROFILE_EXTRA_FUNC();

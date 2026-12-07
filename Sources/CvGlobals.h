@@ -433,6 +433,8 @@ public:
 	int getNumSpaceShipInfos() const;
 	CvSpaceShipInfo& getSpaceShipInfo(int iIndex) const;
 
+	const std::vector<BuildingTypes>& getUnitPresenceBuildings() const { return m_unitPresenceBuildings; }
+	const std::vector<int>& getUnitPresenceBuildingIndices(UnitTypes unit) const { return m_unitPresenceBuildingIndices[unit]; }
 	int getNumUnitInfos() const;
 	CvUnitInfo& getUnitInfo(UnitTypes eUnitNum) const;
 	const std::vector<CvUnitInfo*>& getUnitInfos() const { return m_paUnitInfo; }
@@ -998,6 +1000,8 @@ protected:
 	std::vector<CvSpecialBuildingInfo*> m_paSpecialBuildingInfo;
 	CvInfoReplacements<CvSpecialBuildingInfo> m_SpecialBuildingInfoReplacements;
 	std::vector<CvUnitInfo*> m_paUnitInfo;
+	std::vector<BuildingTypes> m_unitPresenceBuildings;
+	std::vector<std::vector<int> > m_unitPresenceBuildingIndices;
 	CvInfoReplacements<CvUnitInfo> m_UnitInfoReplacements;
 	std::vector<CvSpawnInfo*> m_paSpawnInfo;
 	CvInfoReplacements<CvSpawnInfo> m_SpawnInfoReplacements;

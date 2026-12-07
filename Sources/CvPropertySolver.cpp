@@ -293,6 +293,8 @@ void CvPropertySolver::instantiateManipulators(const CvGameObject* pObject, cons
 void CvPropertySolver::instantiateGlobalManipulators(const CvGameObject *pObject)
 {
 	PROFILE_EXTRA_FUNC();
+	if (pObject->getGameObjectType() == GAMEOBJECT_CITY)
+		static_cast<const CvGameObjectCity*>(pObject)->updateUnitPresenceBuildings();
 	foreach_(const CvPropertyManipulators* pMani, m_apGlobalManipulators)
 	{
 		instantiateManipulators(pObject, pMani);

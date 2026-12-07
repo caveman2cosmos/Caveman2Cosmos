@@ -3336,6 +3336,7 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, 
 				}
 
 				//Misc
+				setUnitPresenceHelp(szString, pUnit->getUnitType());
 				if (!CvWString(pUnit->getUnitInfo().getHelp()).empty())
 				{
 					szString.append(NEWLINE);
@@ -17939,6 +17940,34 @@ void CvGameTextMgr::setTechHelp(CvWStringBuffer &szBuffer, TechTypes eTech, bool
 }
 
 
+void CvGameTextMgr::setUnitPresenceHelp(CvWStringBuffer& buffer, UnitTypes unit)
+{
+	foreach_(const int index, GC.getUnitPresenceBuildingIndices(unit))
+	{
+		const CvBuildingInfo& building = GC.getBuildingInfo(GC.getUnitPresenceBuildings()[index]);
+		CvWString civics;
+		if (building.isRequiresActiveCivics())
+		{
+			for (int i = 0; i < GC.getNumCivicInfos(); ++i)
+			{
+				if (!building.isPrereqOrCivics(i) && !building.isPrereqAndCivics(i)) continue;
+				if (!civics.empty()) civics += L", ";
+				civics += GC.getCivicInfo((CivicTypes)i).getDescription();
+			}
+		}
+		buffer.append(NEWLINE);
+		const CvWString condition = civics.empty() ? L"" : gDLL->getText("TXT_KEY_UNIT_PRESENCE_REQUIRES", civics.c_str());
+		buffer.append(gDLL->getText("TXT_KEY_UNIT_PRESENCE_CITY", condition.c_str()));
+		setYieldChangeHelp(buffer, L"", L"", L"", building.getYieldChangeArray());
+		building.getPropertyManipulators()->buildDisplayString(buffer);
+		if (building.getRevIdxLocal() != 0)
+		{
+			buffer.append(NEWLINE);
+			buffer.append(gDLL->getText("TXT_KEY_UNIT_PRESENCE_REV_INDEX", building.getRevIdxLocal()));
+		}
+	}
+}
+
 void CvGameTextMgr::setBasicUnitHelp(CvWStringBuffer &szBuffer, UnitTypes eUnit, bool bCivilopediaText)
 {
 	setBasicUnitHelpWithCity(szBuffer, eUnit, bCivilopediaText, NULL, false, gDLL->ctrlKey(), gDLL->altKey(), gDLL->shiftKey());
@@ -20527,6 +20556,7 @@ void CvGameTextMgr::setBasicUnitHelpWithCity(CvWStringBuffer &szBuffer, UnitType
 		}
 
 		//Misc
+		setUnitPresenceHelp(szBuffer, eUnit);
 		if (!CvWString(kUnit.getHelp()).empty())
 		{
 			szBuffer.append(NEWLINE);

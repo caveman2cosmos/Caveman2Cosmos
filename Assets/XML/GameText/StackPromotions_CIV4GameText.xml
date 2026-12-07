@@ -696,4 +696,15 @@
     <TEXT><Tag>TXT_KEY_PROMOTION_STACK_HUNTER1</Tag><English>Hunter Aid I</English></TEXT>
     <TEXT><Tag>TXT_KEY_PROMOTION_STACK_HUNTER2</Tag><English>Hunter Aid II</English></TEXT>
     <TEXT><Tag>TXT_KEY_PROMOTION_STACK_HUNTER3</Tag><English>Hunter Aid III</English></TEXT>
+    <TEXT><Tag>TXT_KEY_PROMOTION_STACK_ALPHA_MALE</Tag><English>Alpha Male Support</English></TEXT>
+    <TEXT><Tag>TXT_KEY_PROMOTION_STACK_ALPHA_MALE_HELP</Tag><English>Supported land combat units gain +10% combat strength.</English></TEXT>
+    <TEXT><Tag>TXT_KEY_UNIT_ALPHA_MALE_HELP</Tag><English>Stack Promotions: +10% combat support, independent of civics.</English></TEXT>
+    <TEXT><Tag>TXT_KEY_PROMOTION_STACK_ALPHA_FEMALE</Tag><English>Alpha Female Support</English></TEXT>
+    <TEXT><Tag>TXT_KEY_PROMOTION_STACK_ALPHA_FEMALE_HELP</Tag><English>Supported land military, hunter and explorer units recover 10 additional HP when they can heal.</English></TEXT>
+    <TEXT><Tag>TXT_KEY_UNIT_ALPHA_FEMALE_HELP</Tag><English>Stack Promotions: +10 healing support, independent of civics.</English></TEXT>
+    <TEXT><Tag>TXT_KEY_BUILDING_ALPHA_MALE_PRESENCE</Tag><English>Effect - Unit Presence (Alpha Male)</English></TEXT>
+    <TEXT><Tag>TXT_KEY_BUILDING_ALPHA_FEMALE_PRESENCE</Tag><English>Effect - Unit Presence (Alpha Female)</English></TEXT>
+    <TEXT><Tag>TXT_KEY_UNIT_PRESENCE_CITY</Tag><English>When present in a city%s1:</English><Polish>Gdy przebywa w mieście%s1:</Polish></TEXT>
+    <TEXT><Tag>TXT_KEY_UNIT_PRESENCE_REQUIRES</Tag><English> (requires %s1)</English><Polish> (wymaga: %s1)</Polish></TEXT>
+    <TEXT><Tag>TXT_KEY_UNIT_PRESENCE_REV_INDEX</Tag><English>%d1 local Revolution Index</English><Polish>%d1 lokalnego wskaźnika rewolucji</Polish></TEXT>
 </Civ4GameText>

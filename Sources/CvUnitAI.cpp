@@ -546,6 +546,11 @@ bool CvUnitAI::AI_update()
 
 void CvUnitAI::doUnitAIMove()
 {
+	if (!isHuman() && !GC.getUnitPresenceBuildingIndices(getUnitType()).empty())
+	{
+		AI_unitPresenceMove();
+		return;
+	}
 	LOG_UNIT_BLOCK(4, {
 		UnitAITypes eUnitAi = AI_getUnitAIType();
 		MissionAITypes eMissionAI = getGroup()->AI_getMissionAIType();
@@ -11218,6 +11223,38 @@ void CvUnitAI::AI_healerSeaMove()
 	getGroup()->pushMission(MISSION_SKIP);
 	return;
 }
+
+void CvUnitAI::AI_unitPresenceMove()
+{
+	const CvCity* city = plot()->getPlotCity();
+	if (isCargo() || (city && city->getOwner() == getOwner()))
+	{
+		if (m_contractualState != CONTRACTUAL_STATE_NONE) contractFulfilled();
+		getGroup()->pushMission(MISSION_SKIP);
+		return;
+	}
+	AI_setLeaderPriority(LEADER_PRIORITY_MAX);
+	foreach_(const CvUnit* member, getGroup()->units())
+	{
+		if (member != this && member->canDefend() && !member->isDead() && !member->isDelayedDeath()
+			&& GC.getUnitPresenceBuildingIndices(member->getUnitType()).empty())
+		{
+			if (m_contractualState != CONTRACTUAL_STATE_NONE) contractFulfilled();
+			if (AI_retreatToCity()) return;
+			getGroup()->pushMission(MISSION_SKIP);
+			return;
+		}
+	}
+	if (m_contractsLastEstablishedTurn != GC.getGame().getGameTurn())
+	{
+		GET_PLAYER(getOwner()).getContractBroker().advertiseWork(LOW_PRIORITY_ESCORT_PRIORITY,
+			DEFENSIVE_UNITCAPABILITIES, getX(), getY(), this, UNITAI_ESCORT);
+		m_contractsLastEstablishedTurn = GC.getGame().getGameTurn();
+		m_contractualState = CONTRACTUAL_STATE_AWAITING_ANSWER;
+	}
+	getGroup()->pushMission(MISSION_SKIP, -1, -1, 0, false, false, MISSIONAI_WAIT_FOR_ESCORT);
+}
+
 
 void CvUnitAI::AI_propertyControlMove()
 {

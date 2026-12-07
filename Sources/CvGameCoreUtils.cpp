@@ -4387,6 +4387,7 @@ void getUnitAIString(CvWString& szString, UnitAITypes eUnitAI)
 	case UNITAI_INFILTRATOR: szString = L"Infiltrator"; break;
 	case UNITAI_SEE_INVISIBLE: szString = L"See invisible"; break;
 	case UNITAI_SEE_INVISIBLE_SEA: szString = L"See invisible sea"; break;
+	case UNITAI_CITY_YIELD_SUPPORT: szString = L"City yield support"; break;
 	case UNITAI_ESCORT: szString = L"Escort"; break;
 	case UNITAI_MISSILE_AIR: szString = L"Missile air"; break;
 	case UNITAI_PILLAGE_COUNTER: szString = L"Pillage counter"; break;

@@ -7188,6 +7188,60 @@ bool CvPlayer::isProductionMaxedProject(ProjectTypes eProject) const
 }
 
 
+static int getConstructionProductionNeeded(const CvPlayer& player, int iBaseCost, int iBuildingCostModifier, bool bWorldWonder)
+{
+	uint64_t iProductionNeeded = (uint64_t)iBaseCost * 100;
+
+	iProductionNeeded *= GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getHammerCostPercent();
+	iProductionNeeded /= 100;
+
+	const EraTypes eEra = player.getCurrentEra();
+	iProductionNeeded *= GC.getEraInfo(eEra).getConstructPercent();
+	iProductionNeeded /= 100;
+
+	iProductionNeeded *= GC.getBUILDING_PRODUCTION_PERCENT();
+	iProductionNeeded /= 100;
+
+	iProductionNeeded = getModifiedIntValue64(iProductionNeeded, iBuildingCostModifier);
+
+	if (player.isNormalAI())
+	{
+		int iMod = 0;
+		if (eEra != NO_ERA)
+		{
+			iMod += eEra * GC.getHandicapInfo(GC.getGame().getHandicapType()).getAIPerEraModifier();
+		}
+		if (bWorldWonder)
+		{
+			iMod += GC.getHandicapInfo(GC.getGame().getHandicapType()).getAIWorldConstructPercent() - 100;
+		}
+		else iMod += GC.getHandicapInfo(GC.getGame().getHandicapType()).getAIConstructPercent() - 100;
+
+		// TEMP: flat AI construction buff on top of the handicap curve, independent of difficulty, until AI play quality improves. Remove once AI no longer needs the crutch.
+		iMod -= 10;
+
+		if (iMod != 0)
+		{
+			iProductionNeeded = getModifiedIntValue64(iProductionNeeded, iMod);
+		}
+	}
+	iProductionNeeded /= 100;
+	if (player.isNormalAI())
+	{
+		if(GC.getGame().isOption(GAMEOPTION_BUILDING_COST_AI_25)){
+			iProductionNeeded = iProductionNeeded / 4 * 3;
+		}
+
+		if(GC.getGame().isOption(GAMEOPTION_BUILDING_COST_AI_50)){
+			iProductionNeeded = iProductionNeeded / 2;
+		}
+	}
+
+	if (iProductionNeeded >= MAX_INT) return MAX_INT;
+
+	return std::max(1, (int)iProductionNeeded);
+}
+
 int64_t CvPlayer::getBaseUnitCost100(const UnitTypes eUnit) const
 {
 	int64_t iBaseCost = GC.getUnitInfo(eUnit).getProductionCost();
@@ -7198,6 +7252,9 @@ int64_t CvPlayer::getBaseUnitCost100(const UnitTypes eUnit) const
 	}
 	if (iBaseCost > 0)
 	{
+		const char* type = GC.getUnitInfo(eUnit).getType();
+		if (strcmp(type, "UNIT_ALPHA_MALE") == 0 || strcmp(type, "UNIT_ALPHA_FEMALE") == 0)
+			return 100LL * getConstructionProductionNeeded(*this, static_cast<int>(iBaseCost), 0, false);
 		// We keep the 100 multiplier from the gamespeed modifier on purpose.
 		iBaseCost *= GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getHammerCostPercent();
 
@@ -7361,56 +7418,7 @@ int CvPlayer::getProductionNeeded(BuildingTypes eBuilding) const
 
 	iBaseCost = iBaseCost * iModifierPercent / 100;
 
-	uint64_t iProductionNeeded = (uint64_t) 100*iBaseCost;
-
-	iProductionNeeded *= GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getHammerCostPercent();
-	iProductionNeeded /= 100;
-
-	const EraTypes eEra = getCurrentEra();
-	iProductionNeeded *= GC.getEraInfo(eEra).getConstructPercent();
-	iProductionNeeded /= 100;
-
-	iProductionNeeded *= GC.getBUILDING_PRODUCTION_PERCENT();
-	iProductionNeeded /= 100;
-
-	iProductionNeeded = getModifiedIntValue64(iProductionNeeded, getBuildingCostModifier(eBuilding));
-
-	if (isNormalAI())
-	{
-		int iMod = 0;
-		if (eEra != NO_ERA)
-		{
-			iMod += eEra * GC.getHandicapInfo(GC.getGame().getHandicapType()).getAIPerEraModifier();
-		}
-		if (isWorldWonder(eBuilding))
-		{
-			iMod += GC.getHandicapInfo(GC.getGame().getHandicapType()).getAIWorldConstructPercent() - 100;
-		}
-		else iMod += GC.getHandicapInfo(GC.getGame().getHandicapType()).getAIConstructPercent() - 100;
-
-		// TEMP: flat AI construction buff on top of the handicap curve, independent of difficulty, until AI play quality improves. Remove once AI no longer needs the crutch.
-		iMod -= 10;
-
-		if (iMod != 0)
-		{
-			iProductionNeeded = getModifiedIntValue64(iProductionNeeded, iMod);
-		}
-	}
-	iProductionNeeded /= 100;
-	if (isNormalAI())
-	{
-		if(GC.getGame().isOption(GAMEOPTION_BUILDING_COST_AI_25)){
-			iProductionNeeded = iProductionNeeded / 4 * 3;
-		}
-
-		if(GC.getGame().isOption(GAMEOPTION_BUILDING_COST_AI_50)){
-			iProductionNeeded = iProductionNeeded / 2;
-		}
-	}
-
-	if (iProductionNeeded >= MAX_INT) return MAX_INT;
-
-	return std::max(1, (int)iProductionNeeded);
+	return getConstructionProductionNeeded(*this, iBaseCost, getBuildingCostModifier(eBuilding), isWorldWonder(eBuilding));
 }
 
 
@@ -14030,7 +14038,9 @@ bool CvPlayer::isUnitMaxedOut(const UnitTypes eIndex, const int iExtra, const Un
 	FASSERT_BOUNDS(0, GC.getNumUnitInfos(), eIndex);
 
 	// NPC's are not organized as nations so they shouldn't respect national limits.
-	if (!isNationalUnit(eIndex) || isNPC())
+	if (!isNationalUnit(eIndex) || (isNPC()
+		&& eIndex != GC.getInfoTypeForString("UNIT_ALPHA_MALE", true)
+		&& eIndex != GC.getInfoTypeForString("UNIT_ALPHA_FEMALE", true)))
 	{
 		return false;
 	}
@@ -14839,6 +14849,7 @@ void CvPlayer::setCivics(CivicOptionTypes eIndex, CivicTypes eNewValue)
 		foreach_ (CvCity* city, cities())
 		{
 			city->checkBuildings();
+			city->updateUnitPresenceBuildings();
 			if (bUpdateHappiness)
 				city->updateFeatureHappiness();
 			if (bUpdateHealth)

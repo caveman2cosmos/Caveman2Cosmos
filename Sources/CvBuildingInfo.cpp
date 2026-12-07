@@ -262,6 +262,8 @@ m_ppaiBonusYieldModifier(NULL)
 #endif
 //TB Combat Mods (Buildings) end
 ,m_bAutoBuild(false)
+,m_bAutoBuildOnUnitPresence(false)
+,m_eUnitPresenceType(NO_UNIT)
 ,m_bEnablesOtherBuildings(false)
 ,m_bEnablesUnits(false)
 //Team Project (3)
@@ -360,6 +362,7 @@ CvBuildingInfo::~CvBuildingInfo()
 	SAFE_DELETE_ARRAY(m_pabHurry);
 	//SAFE_DELETE(m_pExprFreePromotionCondition);
 
+	GC.removeDelayedResolution((int*)&m_eUnitPresenceType);
 	GC.removeDelayedResolution((int*)&m_iFreeBuilding);
 	GC.removeDelayedResolution((int*)&m_iFreeAreaBuilding);
 	GC.removeDelayedResolution((int*)&m_iProductionContinueBuilding);
@@ -1739,6 +1742,8 @@ void CvBuildingInfo::getCheckSum(uint32_t& iSum) const
 	//CheckSum(iSum, m_fVisibilityPriority);
 	CheckSum(iSum, m_bTeamShare);
 	CheckSum(iSum, m_bAutoBuild);
+	CheckSum(iSum, m_bAutoBuildOnUnitPresence);
+	CheckSum(iSum, m_eUnitPresenceType);
 	CheckSum(iSum, m_bWater);
 	CheckSum(iSum, m_bRiver);
 	CheckSum(iSum, m_bFreshWater);
@@ -2146,6 +2151,8 @@ bool CvBuildingInfo::read(CvXMLLoadUtility* pXML)
 	pXML->GetOptionalChildXmlValByName(&m_iGreatPeopleRateChange, L"iGreatPeopleRateChange");
 	pXML->GetOptionalChildXmlValByName(&m_bTeamShare, L"bTeamShare");
 	pXML->GetOptionalChildXmlValByName(&m_bAutoBuild, L"bAutoBuild");
+	pXML->GetOptionalChildXmlValByName(&m_bAutoBuildOnUnitPresence, L"bAutoBuildOnUnitPresence");
+	pXML->GetOptionalTypeEnumWithDelayedResolution(m_eUnitPresenceType, L"UnitPresenceType");
 	pXML->GetOptionalChildXmlValByName(&m_bWater, L"bWater");
 	pXML->GetOptionalChildXmlValByName(&m_bRiver, L"bRiver");
 	pXML->GetOptionalChildXmlValByName(&m_bFreshWater, L"bFreshWater");
@@ -3392,6 +3399,8 @@ void CvBuildingInfo::copyNonDefaults(CvBuildingInfo* pClassInfo)
 	if (getGreatPeopleRateChange() == iDefault) m_iGreatPeopleRateChange = pClassInfo->getGreatPeopleRateChange();
 	if (isTeamShare() == bDefault) m_bTeamShare = pClassInfo->isTeamShare();
 	if (isAutoBuild() == bDefault) m_bAutoBuild = pClassInfo->isAutoBuild();
+	if (!isAutoBuildOnUnitPresence()) m_bAutoBuildOnUnitPresence = pClassInfo->isAutoBuildOnUnitPresence();
+	GC.copyNonDefaultDelayedResolution((int*)&m_eUnitPresenceType, (int*)&pClassInfo->m_eUnitPresenceType);
 	if (isWater() == bDefault) m_bWater = pClassInfo->isWater();
 	if (isRiver() == bDefault) m_bRiver = pClassInfo->isRiver();
 	if (isPower() == bDefault) m_bPower = pClassInfo->isPower();
