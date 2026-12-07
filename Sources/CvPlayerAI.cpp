@@ -10614,9 +10614,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 	if (eUnitAI == UNITAI_ESCORT && !GC.getUnitPresenceBuildingIndices(eUnit).empty()) return 0;
 	if (eUnitAI == UNITAI_CITY_YIELD_SUPPORT)
 	{
-		foreach_(const BuildingTypes building, GC.getUnitPresenceBuildings())
-			if (GC.getBuildingInfo(building).getUnitPresenceType() == eUnit) return 1;
-		return 0;
+		return GC.getUnitPresenceBuildingIndices(eUnit).empty() ? 0 : 1;
 	}
 
 	if (kUnitInfo.getDomainType() != AI_unitAIDomainType(eUnitAI) && eUnitAI != UNITAI_ICBM)

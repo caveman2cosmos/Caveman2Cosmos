@@ -40,7 +40,7 @@ public:
 	bool isProtectedCulture() const					{ return m_bProtectedCulture; }
 	bool isNoLimit() const							{ return m_bNoLimit; }
 	bool isTeamShare() const						{ return m_bTeamShare; }
-	bool isAutoBuildOnUnitPresence() const { return m_bAutoBuildOnUnitPresence; }
+	bool isAutoBuildOnUnitPresence() const { return m_eUnitPresenceType != NO_UNIT; }
 	UnitTypes getUnitPresenceType() const { return m_eUnitPresenceType; }
 	bool isAutoBuild() const						{ return m_bAutoBuild; }
 	bool isWater() const							{ return m_bWater; }
@@ -544,7 +544,6 @@ private:
 	bool m_bDamageAllAttackers;
 	bool m_bDamageAttackerCapable;
 	bool m_bAutoBuild;
-	bool m_bAutoBuildOnUnitPresence;
 	UnitTypes m_eUnitPresenceType;
 	bool m_bQuarantine;
 	bool m_bEnablesOtherBuildings;

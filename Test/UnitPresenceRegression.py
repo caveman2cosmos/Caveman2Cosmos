@@ -40,6 +40,7 @@ def main():
         'CvCityAI.cpp': ['int CvCityAI::AI_unitPresenceValue(', 'bool CvCityAI::AI_chooseUnitPresence(',
                          'int CvCityAI::AI_buildingValueThresholdOriginal('],
         'CvUnitAI.cpp': ['void CvUnitAI::AI_unitPresenceMove()'],
+        'CvPlot.cpp': ['void CvPlot::invalidateStackSupport('],
         'CvPlayer.cpp': ['void CvPlayer::changeCoastalTradeRoutes(', 'void CvPlayer::changeTradeRoutes(',
                          'void CvPlayer::changeForceAllTradeRoutes('],
     }
@@ -72,8 +73,9 @@ def main():
         building = next(n for n in buildings.iter('BuildingInfo') if n.findtext('Type') == 'BUILDING_ALPHA_'+sex)
         assert unit.findtext('iMaxPlayerInstances') == '1'
         assert unit.findtext('bUnlimitedException') == '1'
-        assert building.findtext('bAutoBuildOnUnitPresence') == '1'
-        assert building.findtext('UnitPresenceType') == 'UNIT_ALPHA_'+sex
+        assert building.findtext('AutoBuildOnUnitPresence') == 'UNIT_ALPHA_'+sex
+        assert building.find('bAutoBuildOnUnitPresence') is None
+        assert building.find('UnitPresenceType') is None
         assert building.findtext('bRequiresActiveCivics') == '1'
         assert building.findtext('PrereqOrCivics/PrereqCivic/CivicOption') == 'CIVIC_STRONGMAN'
         assert building.findtext('iRevIdxLocal') == '-2'

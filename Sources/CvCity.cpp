@@ -1524,13 +1524,15 @@ void CvCity::updateUnitPresenceBuildings()
 	const std::vector<BuildingTypes>& types = GC.getUnitPresenceBuildings();
 	if (types.empty()) return;
 	std::vector<bool> unitPresent(types.size(), false);
+	size_t missing = types.size();
 	foreach_(const CvUnit* unit, plot()->units())
 	{
 		const std::vector<int>& indices = GC.getUnitPresenceBuildingIndices(unit->getUnitType());
-		if (indices.empty()) continue;
+		if (indices.empty() || unitPresent[indices.front()]) continue;
 		if (unit->getOwner() != getOwner() || unit->isCargo() || unit->isDead()
 			|| unit->isDelayedDeath() || unit->isTempUnit()) continue;
-		foreach_(const int index, indices) unitPresent[index] = true;
+		foreach_(const int index, indices) { unitPresent[index] = true; --missing; }
+		if (missing == 0) break;
 	}
 	for (size_t i = 0; i < types.size(); ++i)
 	{

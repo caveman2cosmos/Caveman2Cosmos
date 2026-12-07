@@ -3157,8 +3157,7 @@ void cvInternalGlobals::doPostLoadCaching()
 	for (int i = 0; i < getNumBuildingInfos(); ++i)
 	{
 		const BuildingTypes building = static_cast<BuildingTypes>(i);
-		if (getBuildingInfo(building).isAutoBuildOnUnitPresence()
-			&& getBuildingInfo(building).getUnitPresenceType() != NO_UNIT)
+		if (getBuildingInfo(building).isAutoBuildOnUnitPresence())
 		{
 			m_unitPresenceBuildingIndices[getBuildingInfo(building).getUnitPresenceType()].push_back(static_cast<int>(m_unitPresenceBuildings.size()));
 			m_unitPresenceBuildings.push_back(building);

@@ -15,6 +15,9 @@ The fixture compiles actual methods extracted from the current checkout. It cove
 
 - Unit-type index rebuilding, including a unit that grants multiple presence buildings.
 - Duplicate providers, the last provider leaving, cargo, death, ownership and civic gates.
+- Early scan completion before 15,000 ordinary units once all provider types are found.
+- Human city synchronization skips ordinary units, foreign providers, AI cities and unrelated
+  stack-support invalidations, while retaining provider cargo and death updates.
 - Native valuation delegation and its existing cache, production thresholds, property requests,
   training availability, training time and the existing random production gate.
 - Staying in the current city, requiring a separate escort, deduplicating escort requests,

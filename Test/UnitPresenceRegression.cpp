@@ -20,7 +20,7 @@ enum { NO_UNIT=-1,NO_PROPERTY=-1,NUM_UNITS=8,NUM_BUILDINGS=4,MAX_INT=INT_MAX,
 #define PROFILE_FUNC() ((void)0)
 #define GET_PLAYER(p) players[p]
 #define GET_TEAM(t) teams[t]
-unsigned checks=0;
+unsigned checks=0;int unitTypeReads=0,presenceScans=0;
 #define CHECK(c) do {++checks;assert(c);} while(0)
 struct CvUnit;struct CvUnitAI;struct CvCity;struct CvCityAI;
 struct GameObject {bool valid;GameObject():valid(true){}};
@@ -30,11 +30,12 @@ struct CvBuildingInfo {
     const BoolExpr* condition;
     CvBuildingInfo():unit(NO_UNIT),property(NO_PROPERTY),nativeValue(0),automatic(false),civic(true),map(true),condition(NULL){}
     int getUnitPresenceType()const{return unit;}
-    bool isAutoBuildOnUnitPresence()const{return automatic;}
+    bool isAutoBuildOnUnitPresence()const{return unit!=NO_UNIT;}
     bool isRequiresActiveCivics()const{return civic;}
     const BoolExpr* getConstructCondition()const{return condition;}
 };
-struct Game {int turn,randomValue,randomCalls;Game():turn(10),randomValue(0),randomCalls(0){}
+struct Game {bool initialized;int turn,randomValue,randomCalls;Game():initialized(true),turn(10),randomValue(0),randomCalls(0){}
+    bool isFinalInitialized()const{return initialized;}
     int getGameTurn()const{return turn;}
     int getSorenRandNum(int,const char*){++randomCalls;return randomValue;}
 };
@@ -49,9 +50,10 @@ struct Globals {
     Game&getGame(){return game;}
     void rebuildPresenceIndex();
 } GC;
-struct CvPlot {CvCity* city;std::vector<const CvUnit*> residents;CvPlot():city(NULL){}
+struct CvPlot {unsigned m_stackSupportRevision;CvCity* city;std::vector<const CvUnit*> residents;CvPlot():m_stackSupportRevision(0),city(NULL){}
+    void invalidateStackSupport(const CvUnit* presenceUnit=NULL);
     CvCity*getPlotCity()const{return city;}
-    const std::vector<const CvUnit*>&units()const{return residents;}
+    const std::vector<const CvUnit*>&units()const{++presenceScans;return residents;}
 };
 bool isMapCategory(const CvPlot&,const CvBuildingInfo&b){return b.map;}
 struct Team {bool obsolete[NUM_BUILDINGS];Team(){std::fill_n(obsolete,static_cast<int>(NUM_BUILDINGS),false);}
@@ -60,9 +62,10 @@ struct Broker {int requests;const CvUnit* join;
     Broker():requests(0),join(NULL){}
     void advertiseWork(int,int,int,int,const CvUnit*u,int role){CHECK(role==UNITAI_ESCORT);join=u;++requests;}
 };
-struct CvPlayer {bool active;Broker broker;int trades,m_iCoastalTradeRoutes,m_iTradeRoutes,m_iForceAllTradeRoutes;
-    CvPlayer():active(true),trades(0),m_iCoastalTradeRoutes(0),m_iTradeRoutes(0),m_iForceAllTradeRoutes(0){}
+struct CvPlayer {bool human,active;Broker broker;int trades,m_iCoastalTradeRoutes,m_iTradeRoutes,m_iForceAllTradeRoutes;
+    CvPlayer():human(true),active(true),trades(0),m_iCoastalTradeRoutes(0),m_iTradeRoutes(0),m_iForceAllTradeRoutes(0){}
     bool hasValidCivics(int)const{return active;}
+    bool isHumanPlayer()const{return human;}
     Broker&getContractBroker(){return broker;}
     void updateTradeRoutes(){++trades;}
     void changeCoastalTradeRoutes(int);void changeTradeRoutes(int);void changeForceAllTradeRoutes(int);
@@ -74,7 +77,7 @@ struct Group {std::vector<const CvUnit*> members;int missions,mission,missionAI;
 };
 struct CvUnit {int owner,type;bool cargo,dead,delayed,temp,defender;CvPlot*tile;
     CvUnit(int t=0):owner(0),type(t),cargo(false),dead(false),delayed(false),temp(false),defender(false),tile(NULL){}
-    int getUnitType()const{return type;}int getOwner()const{return owner;}
+    int getUnitType()const{++unitTypeReads;return type;}int getOwner()const{return owner;}
     bool isCargo()const{return cargo;}bool isDead()const{return dead;}
     bool isDelayedDeath()const{return delayed;}bool isTempUnit()const{return temp;}
     bool canDefend()const{return defender&&!cargo;}
@@ -124,6 +127,27 @@ void reset(){
     GC=Globals();players[0]=CvPlayer();players[1]=CvPlayer();teams[0]=Team();teams[1]=Team();
     for(int b=0;b<2;++b){GC.buildings[b].automatic=true;GC.buildings[b].unit=b;GC.buildings[b].nativeValue=40+20*b;GC.buildings[b].property=b;}
     GC.rebuildPresenceIndex();
+}
+void filteredSynchronization(){
+    reset();CvCity city;CvUnit male(0),female(1),ordinary(7),foreign(0);foreign.owner=1;
+    city.tile.residents.push_back(&male);city.tile.residents.push_back(&female);
+    for(int i=0;i<15000;++i)city.tile.residents.push_back(&ordinary);
+    unitTypeReads=0;city.updateUnitPresenceBuildings();CHECK(unitTypeReads==2);
+    CHECK(city.present[0]&&city.present[1]);
+    city.tile.residents.insert(city.tile.residents.begin()+1,&male);
+    unitTypeReads=0;city.updateUnitPresenceBuildings();CHECK(unitTypeReads==3);
+    presenceScans=0;city.tile.invalidateStackSupport();city.tile.invalidateStackSupport(&ordinary);
+    city.tile.invalidateStackSupport(&foreign);CHECK(presenceScans==0);
+    players[0].human=false;city.tile.invalidateStackSupport(&male);CHECK(presenceScans==0);
+    players[0].human=true;GC.game.initialized=false;city.tile.invalidateStackSupport(&male);CHECK(presenceScans==0);
+    GC.game.initialized=true;city.tile.invalidateStackSupport(&male);CHECK(presenceScans==1);
+    male.cargo=true;city.tile.invalidateStackSupport(&male);CHECK(!city.present[0]&&city.present[1]);
+    male.cargo=false;city.tile.invalidateStackSupport(&male);CHECK(city.present[0]);
+    male.dead=true;city.tile.invalidateStackSupport(&male);CHECK(!city.present[0]);
+    male.dead=false;male.delayed=true;city.tile.invalidateStackSupport(&male);CHECK(!city.present[0]);
+    male.delayed=false;city.tile.invalidateStackSupport(&male);CHECK(city.present[0]);
+    CvPlot field;field.invalidateStackSupport(&male);CHECK(presenceScans==6);
+    std::puts("PASS early completion before 15000 ordinary units; filtered human sync and provider cargo/death transitions");
 }
 void presence(){
     reset();CHECK(GC.getUnitPresenceBuildingIndices(7).empty());CHECK(GC.getUnitPresenceBuildings().size()==2);
@@ -200,4 +224,4 @@ void trade(){
     CHECK(player.trades==6&&player.m_iCoastalTradeRoutes==0&&player.m_iForceAllTradeRoutes==0);
     std::puts("PASS actual city/player zero-delta trade methods: 600 zero changes, 0 trade-route recalculations; nonzero control still updates");
 }
-int main(){presence();valuation();movement();trade();std::printf("PASS %u checks; engine adapters exclude full native valuation, broker dispatch and movement execution\n",checks);}
+int main(){presence();filteredSynchronization();valuation();movement();trade();std::printf("PASS %u checks; engine adapters exclude full native valuation, broker dispatch and movement execution\n",checks);}

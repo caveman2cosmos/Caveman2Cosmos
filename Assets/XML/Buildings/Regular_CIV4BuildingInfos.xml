@@ -4082,8 +4082,7 @@
 		<BuildingInfo>
 			<Type>BUILDING_ALPHA_FEMALE</Type>
 			<bAutoBuild>1</bAutoBuild>
-			<bAutoBuildOnUnitPresence>1</bAutoBuildOnUnitPresence>
-			<UnitPresenceType>UNIT_ALPHA_FEMALE</UnitPresenceType>
+			<AutoBuildOnUnitPresence>UNIT_ALPHA_FEMALE</AutoBuildOnUnitPresence>
 			<bNeverCapture>1</bNeverCapture>
 			<EnabledCivilizationTypes>
 				<EnabledCivilizationType>
@@ -4132,8 +4131,7 @@
 		<BuildingInfo>
 			<Type>BUILDING_ALPHA_MALE</Type>
 			<bAutoBuild>1</bAutoBuild>
-			<bAutoBuildOnUnitPresence>1</bAutoBuildOnUnitPresence>
-			<UnitPresenceType>UNIT_ALPHA_MALE</UnitPresenceType>
+			<AutoBuildOnUnitPresence>UNIT_ALPHA_MALE</AutoBuildOnUnitPresence>
 			<bNeverCapture>1</bNeverCapture>
 			<EnabledCivilizationTypes>
 				<EnabledCivilizationType>
