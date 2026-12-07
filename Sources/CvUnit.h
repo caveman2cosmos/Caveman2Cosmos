@@ -2614,6 +2614,7 @@ public:
 	void setCargoVolume(int iNewValue);
 	int SMCargoVolume() const;
 	void setSMCargoVolume();
+	int minPossibleSMCargoVolume() const;
 
 
 	void changeCargoVolume(int iChange);

@@ -2565,7 +2565,7 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, 
 				szString.append(gDLL->getText("TXT_KEY_PASSAGE"));
 			}
 
-			// Issue #306: NoNonOwnedCityEntry as a standalone flag was always set
+			// NoNonOwnedCityEntry as a standalone flag was always set
 			// on exactly the units that are hidden-nationality and don't blend
 			// into cities - derive it from those instead of a redundant flag.
 			if (pUnit->isHiddenNationality() && !pUnit->isBlendIntoCity())
@@ -19701,7 +19701,7 @@ void CvGameTextMgr::setBasicUnitHelpWithCity(CvWStringBuffer &szBuffer, UnitType
 			szBuffer.append(gDLL->getText("TXT_KEY_PASSAGE"));
 		}
 
-		// Issue #306: see CvGameTextMgr's other TXT_KEY_NO_NON_OWNED_CITY site
+		// See CvGameTextMgr's other TXT_KEY_NO_NON_OWNED_CITY site
 		if (kUnit.isHiddenNationality() && !kUnit.isBlendIntoCity())
 		{
 			szBuffer.append(NEWLINE);

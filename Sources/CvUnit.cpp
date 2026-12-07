@@ -36556,6 +36556,22 @@ void CvUnit::setSMCargoVolume()
 	);
 }
 
+// The smallest SMCargoVolume this unit could ever reach by
+// repeatedly splitting all the way down to its era's split-rank floor
+// (eraGroupSplitLimit()). getSizeMattersSpacialOffsetValue() is linear in
+// groupRank(), so substituting the floor rank in for the current one gives
+// the volume the unit would end up with after exhausting every possible
+// split - without actually having to perform the (destructive) split first.
+int CvUnit::minPossibleSMCargoVolume() const
+{
+	if (!GC.getGame().isOption(GAMEOPTION_COMBAT_SIZE_MATTERS))
+	{
+		return SMCargoVolume();
+	}
+	const int iMinOffset = eraGroupSplitLimit() + sizeRank() - 10;
+	return std::max(1, applySMRank(getSMCargoVolumeBase(), iMinOffset, GC.getSIZE_MATTERS_MOST_VOLUMETRIC_MULTIPLIER()));
+}
+
 int CvUnit::getSizeMattersOffsetValue() const
 {
 	return qualityRank() + groupRank() + sizeRank() - 15;

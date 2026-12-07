@@ -4162,10 +4162,13 @@ void CvSelectionGroup::setTransportUnit(CvUnit* pTransportUnit, CvSelectionGroup
 				FAssertMsg(pSplitGroup, "Split failed");
 				pSplitGroup->setTransportUnit(pTransportUnit);
 			}
-			// If the head unit can be split then try it
-			else if (getHeadUnit()->canSplit())
+			// If the head unit can be split, and splitting it all the way down would
+			// actually get it small enough to fit, then try it (previously split
+			// unconditionally whenever canSplit() was true, even when the smallest
+			// possible split still wouldn't fit - destructively mutating the unit
+			// for no benefit and recursing pointlessly).
+			else if (getHeadUnit()->canSplit() && getHeadUnit()->minPossibleSMCargoVolume() <= iCargoSpaceAvailable)
 			{
-				// TODO: https://github.com/caveman2cosmos/Caveman2Cosmos/issues/329 (we need to calculate if splitting unit will work first, only do it if it will)
 				getHeadUnit()->doSplit();
 				// Recurse and try again
 				setTransportUnit(pTransportUnit);
@@ -4253,7 +4256,8 @@ void CvSelectionGroup::setRemoteTransportUnit(CvUnit* pTransportUnit)
 					{
 						pSplitGroup->setRemoteTransportUnit(pTransportUnit);
 					}
-					else if (pSplitGroup->getHeadUnit()->canSplit())
+					// Only split if the smallest possible result would actually fit.
+					else if (pSplitGroup->getHeadUnit()->canSplit() && pSplitGroup->getHeadUnit()->minPossibleSMCargoVolume() <= iCargoSpaceAvailable)
 					{
 						pSplitGroup->getHeadUnit()->doSplit();
 						setRemoteTransportUnit(pTransportUnit);
@@ -4312,7 +4316,9 @@ void CvSelectionGroup::setRemoteTransportUnit(CvUnit* pTransportUnit)
 						bLoadedOne = true;
 						break;
 					}
-					else if (getHeadUnit()->canSplit())
+					// Only split if the smallest possible result would actually fit.
+					else if (getHeadUnit()->canSplit()
+					&& getHeadUnit()->minPossibleSMCargoVolume() <= pTransportUnit->cargoSpaceAvailable(pLoopUnit->getSpecialUnitType(), pLoopUnit->getDomainType()))
 					{
 						getHeadUnit()->doSplit();
 						setRemoteTransportUnit(pTransportUnit);
