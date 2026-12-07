@@ -357,6 +357,8 @@ public:
 	int64_t calculateBaseNetGold() const;
 	int calculateBaseNetResearch(TechTypes eTech = NO_TECH) const;
 	int calculateResearchModifier(TechTypes eTech) const;
+	// Isolated GAMEOPTION_TECH_DIFFUSION component of calculateResearchModifier(), for UI display.
+	int calculateTechDiffusionModifier(TechTypes eTech) const;
 	int calculateGoldRate() const;
 	int calculateResearchRate(TechTypes eTech = NO_TECH) const;
 	int calculateTotalCommerce() const;

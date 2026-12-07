@@ -148,6 +148,10 @@
 		<Russian>Древо технологий</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_TECHHELP_QUEUE_SUMMARY</Tag>
+		<English>Queue: %d1 techs, ~%d2 turns</English>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_TECHHELP_CORPORATION_MAINTENANCE</Tag>
 		<English>[ICON_BULLET]%d1%% Corporation Maintenance</English>
 		<French>[ICON_BULLET]%d1%% de coût d'entretien des Corporations</French>

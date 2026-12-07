@@ -490,6 +490,11 @@ int CyPlayer::calculateResearchModifier(int /*TechTypes*/ eTech) const
 	return m_pPlayer->calculateResearchModifier((TechTypes)eTech);
 }
 
+int CyPlayer::calculateTechDiffusionModifier(int /*TechTypes*/ eTech) const
+{
+	return m_pPlayer->calculateTechDiffusionModifier((TechTypes)eTech);
+}
+
 int CyPlayer::calculateBaseNetResearch() const
 {
 	return m_pPlayer->calculateBaseNetResearch();

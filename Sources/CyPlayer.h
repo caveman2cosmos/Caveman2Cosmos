@@ -134,6 +134,7 @@ public:
 	int calculateTotalCommerce() const;
 	int calculateResearchRate(int /*TechTypes*/ eTech) const;
 	int calculateResearchModifier(int /*TechTypes*/ eTech) const;
+	int calculateTechDiffusionModifier(int /*TechTypes*/ eTech) const;
 	int calculateBaseNetResearch() const;
 	bool canResearch(const int iTech, const bool bRightNow, const bool bSpecialRequirements) const;
 	int /* TechTypes */ getCurrentResearch() const;
