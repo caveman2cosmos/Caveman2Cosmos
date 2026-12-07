@@ -5373,8 +5373,9 @@ void CvTeam::setHasTech(TechTypes eTech, bool bNewValue, PlayerTypes ePlayer, bo
 					player.setCurrentEra((EraTypes)(kTech.getEra()));
 				}
 
-				//	Reconsider civics on acquiring tech
-				player.AI_setCivicTimer(0);
+				// Reconsider immediately only when this technology unlocks a
+				// civic alternative; ordinary tech gains use the periodic review.
+				player.AI_noteCivicTech(eTech);
 
 				//	Recalculate bonus values on acquiring a new tech
 				player.AI_updateBonusValue();

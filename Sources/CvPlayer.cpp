@@ -4273,6 +4273,7 @@ void CvPlayer::verifyCivics()
 						if (canDoCivics((CivicTypes)iJ))
 						{
 							setCivics(((CivicOptionTypes)iI), ((CivicTypes)iJ));
+							static_cast<CvPlayerAI*>(this)->AI_requestCivicReview();
 							break;
 						}
 					}
@@ -9726,6 +9727,7 @@ void CvPlayer::changeGoldenAgeTurns(int iChange)
 
 			if (bWasGoldenAge)
 			{
+				static_cast<CvPlayerAI*>(this)->AI_requestCivicReview();
 				CvEventReporter::getInstance().endGoldenAge(getID());
 			}
 			else
@@ -14418,8 +14420,11 @@ bool CvPlayer::isHasCivicOption(CivicOptionTypes eIndex) const
 void CvPlayer::changeHasCivicOptionCount(CivicOptionTypes eIndex, int iChange)
 {
 	FASSERT_BOUNDS(0, GC.getNumCivicOptionInfos(), eIndex);
+	const bool wasAvailable = isHasCivicOption(eIndex);
 	m_paiHasCivicOptionCount[eIndex] += iChange;
 	FASSERT_NOT_NEGATIVE(getHasCivicOptionCount(eIndex));
+	if (GC.getGame().isFinalInitialized() && wasAvailable != isHasCivicOption(eIndex))
+		static_cast<CvPlayerAI*>(this)->AI_requestCivicReview();
 }
 
 

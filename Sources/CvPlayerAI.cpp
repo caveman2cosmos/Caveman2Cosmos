@@ -42,7 +42,7 @@
 //#define DANGER_RANGE						(4)
 
 #define GREATER_FOUND_RANGE			(5)
-#define CIVIC_CHANGE_DELAY			(25)
+#define CIVIC_CHANGE_DELAY			(10)
 #define RELIGION_CHANGE_DELAY		(15)
 
 //	Koshling - save flag indicating this player has no data in the save as they have never been alive
@@ -6684,7 +6684,7 @@ void CvPlayerAI::AI_chooseFreeTech()
 void CvPlayerAI::AI_startGoldenAge()
 {
 	// Golden age start - reconsider civics at the first opportunity
-	AI_setCivicTimer(0);
+	AI_requestCivicReview();
 }
 
 void CvPlayerAI::AI_chooseResearch()
@@ -16813,6 +16813,30 @@ void CvPlayerAI::AI_changeCivicTimer(int iChange)
 	AI_setCivicTimer(AI_getCivicTimer() + iChange);
 }
 
+void CvPlayerAI::AI_requestCivicReview()
+{
+	// Request an evaluation, never bypass revolution legality or switch value.
+	if (!isNPC() && !isHumanPlayer()) AI_setCivicTimer(0);
+}
+
+void CvPlayerAI::AI_noteCivicTech(TechTypes eTech)
+{
+	// Ordinary technology gains are handled by the ten-turn review. Only a
+	// newly unlocked alternative warrants an immediate civic evaluation.
+	for (int i = 0; i < GC.getNumCivicInfos(); ++i)
+	{
+		const CivicTypes eCivic = static_cast<CivicTypes>(i);
+		const CvCivicInfo& civic = GC.getCivicInfo(eCivic);
+		const CivicOptionTypes option = static_cast<CivicOptionTypes>(civic.getCivicOptionType());
+		if (civic.getTechPrereq() == eTech && !isHasCivicOption(option)
+		&& getCivics(option) != eCivic && canDoCivics(eCivic))
+		{
+			AI_requestCivicReview();
+			return;
+		}
+	}
+}
+
 
 int CvPlayerAI::AI_getReligionTimer() const
 {
@@ -17673,10 +17697,14 @@ void CvPlayerAI::AI_doCivics()
 		return;
 	}
 
+	// Keep the last cost-free opportunity even when the regular review is later.
+	if (isGoldenAge() && getGoldenAgeTurns() <= std::max(1, GC.getDefineINT("MIN_REVOLUTION_TURNS")))
+		AI_requestCivicReview();
+
 	if (AI_getCivicTimer() > 0)
 	{
 		AI_changeCivicTimer(-1);
-		return;
+		if (AI_getCivicTimer() > 0) return;
 	}
 
 	if (!canRevolution(NULL))
@@ -18188,12 +18216,12 @@ void CvPlayerAI::AI_doCivics()
 	{
 		m_iCivicSwitchMinDeltaThreshold = (iBestCivicsValue - iCurCivicsValue) * 2;
 		revolution(paeBestCivic);
-		AI_setCivicTimer((getMaxAnarchyTurns() == 0 || isGoldenAge()) ? GC.getDefineINT("MIN_REVOLUTION_TURNS") : CIVIC_CHANGE_DELAY);
+		AI_setCivicTimer(CIVIC_CHANGE_DELAY);
 	}
 	else
 	{
-		// AI will re-evaluate whenever it gets a tech anyway, but if it's in a long stagant
-		// period have it do so periodically anyway (but not so often as to create a peformance overhead)
+		// Periodic review also catches gradual economic changes. Urgent events
+		// can request an earlier review without bypassing stability checks.
 		AI_setCivicTimer(CIVIC_CHANGE_DELAY);
 	}
 
@@ -35973,6 +36001,7 @@ void CvPlayerAI::AI_noteWarStatusChange(TeamTypes eTeam, bool bAtWar)
 {
 	//	Cancel any existing cached beeline tech target if war status changes
 	m_eBestResearchTarget = NO_TECH;
+	AI_requestCivicReview();
 }
 
 

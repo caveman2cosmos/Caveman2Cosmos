@@ -364,6 +364,8 @@ public:
 	int AI_getCivicTimer() const;
 	void AI_setCivicTimer(int iNewValue);
 	void AI_changeCivicTimer(int iChange);
+	void AI_requestCivicReview();
+	void AI_noteCivicTech(TechTypes eTech);
 
 	int AI_getReligionTimer() const;
 	void AI_setReligionTimer(int iNewValue);
