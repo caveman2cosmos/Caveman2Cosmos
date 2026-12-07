@@ -23585,20 +23585,7 @@ bool CvPlayer::canTrigger(EventTriggerTypes eTrigger, PlayerTypes ePlayer, Relig
 
 	if (kTrigger.getOtherPlayerShareBorders() > 0)
 	{
-		int iCount = 0;
-
-		for (int iI = 0; iI < GC.getMap().numPlots(); ++iI)
-		{
-			CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
-
-			if (!pLoopPlot->isWater())
-			{
-				if ((pLoopPlot->getOwner() == getID()) && pLoopPlot->isAdjacentPlayer(ePlayer, true))
-				{
-					++iCount;
-				}
-			}
-		}
+		const int iCount = GC.getMap().adjacentPlayerLandPlots(ePlayer, getID());
 
 		if (iCount < kTrigger.getOtherPlayerShareBorders())
 		{
