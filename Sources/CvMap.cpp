@@ -42,6 +42,7 @@
 bool CvMap::m_bSwitchInProgress = false;
 
 #include "TeamAdjacencyCache.inl"
+#include "PlayerBorderCache.inl"
 
 
 CvMap::CvMap(MapTypes eType)
@@ -136,6 +137,7 @@ void CvMap::init(CvMapInitData* pInitInfo/*=NULL*/)
 void CvMap::uninit()
 {
 	forgetAdjacencyMap(this);
+	forgetPlayerBorderMap(this);
 	PROFILE_EXTRA_FUNC();
 	m_ownedPlotIndex.clear();
 	SAFE_DELETE_ARRAY(m_paiNumBonus);
@@ -164,6 +166,7 @@ void CvMap::uninit()
 void CvMap::rebuildOwnedPlotIndex()
 {
 	forgetAdjacencyMap(this);
+	forgetPlayerBorderMap(this);
 	m_ownedPlotIndex.clear();
 	if (!plotsInitialized()) return;
 	m_ownedPlotIndex.begin(getType(), MAX_PLAYERS);
@@ -204,6 +207,7 @@ void CvMap::updateOwnedPlotIndex(const CvPlot& plot, PlayerTypes oldOwner)
 		invalidateAdjacentLandPlots(oldTeam);
 		invalidateAdjacentLandPlots(newTeam);
 	}
+	if (oldOwner != plot.getOwner()) invalidatePlayerBorders(plot, oldOwner);
 	m_ownedPlotIndex.updateOwner(plotNum(plot.getX(), plot.getY()), oldOwner, plot.getOwner());
 }
 

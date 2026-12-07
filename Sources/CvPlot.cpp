@@ -6826,6 +6826,7 @@ void CvPlot::setPlotType(PlotTypes eNewValue, bool bRecalculate, bool bRebuildGr
 	const bool bWasWater = eOldPlotType == PLOT_OCEAN;
 	const bool bIsWater = eNewValue == PLOT_OCEAN;
 	const TeamTypes adjacencyOldTeam = getTeam();
+	if (bWasWater != bIsWater) GC.getMap().invalidatePlayerBorders(*this, getOwner());
 
 	if (bWasWater || bIsWater)
 	{
@@ -6849,6 +6850,7 @@ void CvPlot::setPlotType(PlotTypes eNewValue, bool bRecalculate, bool bRebuildGr
 		GC.getMap().invalidateAdjacentLandPlots(adjacencyOldTeam);
 		GC.getMap().invalidateAdjacentLandPlots(getTeam());
 	}
+	if (bWasWater != bIsWater) GC.getMap().invalidatePlayerBorders(*this, getOwner());
 
 	// Elevation changes (flat/hills/peak) can invalidate an existing feature (e.g. Mangrove requires flatlands);
 	// water/land transitions are already handled by erase() above.
