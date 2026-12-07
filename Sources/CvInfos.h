@@ -797,7 +797,6 @@ public:
 	int getNumHealSupport() const;
 	int getExcileChange() const;
 	int getPassageChange() const;
-	int getNoNonOwnedCityEntryChange() const;
 	int getBarbCoExistChange() const;
 	int getBlendIntoCityChange() const;
 	int getUpgradeAnywhereChange() const;
@@ -1303,7 +1302,6 @@ protected:
 	int m_iNumHealSupport;
 	int m_iExcileChange;
 	int m_iPassageChange;
-	int m_iNoNonOwnedCityEntryChange;
 	int m_iBarbCoExistChange;
 	int m_iBlendIntoCityChange;
 	int m_iUpgradeAnywhereChange;
@@ -1947,7 +1945,6 @@ public:
 	bool isNoSelfHeal() const;
 	bool isExcile() const;
 	bool isPassage() const;
-	bool isNoNonOwnedCityEntry() const;
 	bool isBarbCoExist() const;
 	bool isBlendIntoCity() const;
 	bool isUpgradeAnywhere() const;
@@ -2611,7 +2608,6 @@ private:
 	bool m_bNoSelfHeal;
 	bool m_bExcile;
 	bool m_bPassage;
-	bool m_bNoNonOwnedCityEntry;
 	bool m_bBarbCoExist;
 	bool m_bBlendIntoCity;
 	bool m_bUpgradeAnywhere;

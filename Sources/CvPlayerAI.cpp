@@ -28061,7 +28061,6 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 		}
 	}
 
-	//#12 iTemp = kPromotion.getNoNonOwnedCityEntryChange();
 	//#13 iTemp = kPromotion.getBlendIntoCityChange();
 	//Perhaps these will be interesting for differing AI types so it's here as a reminder
 	//No automatic value to be assigned at the moment.

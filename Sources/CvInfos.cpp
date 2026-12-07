@@ -2049,7 +2049,6 @@ m_iSelfHealModifier(0),
 m_iNumHealSupport(0),
 m_iExcileChange(0),
 m_iPassageChange(0),
-m_iNoNonOwnedCityEntryChange(0),
 m_iBarbCoExistChange(0),
 m_iBlendIntoCityChange(0),
 m_iUpgradeAnywhereChange(0),
@@ -3172,11 +3171,6 @@ int CvPromotionInfo::getExcileChange() const
 int CvPromotionInfo::getPassageChange() const
 {
 	return m_iPassageChange;
-}
-
-int CvPromotionInfo::getNoNonOwnedCityEntryChange() const
-{
-	return m_iNoNonOwnedCityEntryChange;
 }
 
 int CvPromotionInfo::getBarbCoExistChange() const
@@ -4970,7 +4964,6 @@ bool CvPromotionInfo::read(CvXMLLoadUtility* pXML)
 	pXML->GetOptionalChildXmlValByName(&m_iNumHealSupport, L"iNumHealSupport");
 	pXML->GetOptionalChildXmlValByName(&m_iExcileChange, L"iExcileChange");
 	pXML->GetOptionalChildXmlValByName(&m_iPassageChange, L"iPassageChange");
-	pXML->GetOptionalChildXmlValByName(&m_iNoNonOwnedCityEntryChange, L"iNoNonOwnedCityEntryChange");
 	pXML->GetOptionalChildXmlValByName(&m_iBarbCoExistChange, L"iBarbCoExistChange");
 	pXML->GetOptionalChildXmlValByName(&m_iBlendIntoCityChange, L"iBlendIntoCityChange");
 	pXML->GetOptionalChildXmlValByName(&m_iUpgradeAnywhereChange, L"iUpgradeAnywhereChange");
@@ -5751,7 +5744,6 @@ void CvPromotionInfo::copyNonDefaults(const CvPromotionInfo* pClassInfo)
 	if (getNumHealSupport() == iDefault) m_iNumHealSupport = pClassInfo->getNumHealSupport();
 	if (getExcileChange() == iDefault) m_iExcileChange = pClassInfo->getExcileChange();
 	if (getPassageChange() == iDefault) m_iPassageChange = pClassInfo->getPassageChange();
-	if (getNoNonOwnedCityEntryChange() == iDefault) m_iNoNonOwnedCityEntryChange = pClassInfo->getNoNonOwnedCityEntryChange();
 	if (getBarbCoExistChange() == iDefault) m_iBarbCoExistChange = pClassInfo->getBarbCoExistChange();
 	if (getBlendIntoCityChange() == iDefault) m_iBlendIntoCityChange = pClassInfo->getBlendIntoCityChange();
 	if (getUpgradeAnywhereChange() == iDefault) m_iUpgradeAnywhereChange = pClassInfo->getUpgradeAnywhereChange();
@@ -6438,7 +6430,6 @@ void CvPromotionInfo::getCheckSum(uint32_t& iSum) const
 	CheckSum(iSum, m_iNumHealSupport);
 	CheckSum(iSum, m_iExcileChange);
 	CheckSum(iSum, m_iPassageChange);
-	CheckSum(iSum, m_iNoNonOwnedCityEntryChange);
 	CheckSum(iSum, m_iBarbCoExistChange);
 	CheckSum(iSum, m_iBlendIntoCityChange);
 	CheckSum(iSum, m_iUpgradeAnywhereChange);

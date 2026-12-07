@@ -6391,7 +6391,6 @@
 			<bUpgradeAnywhere>1</bUpgradeAnywhere>
 			<bIgnoreNoEntryLevel>1</bIgnoreNoEntryLevel>
 			<bIgnoreZoneofControl>1</bIgnoreZoneofControl>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<UnitCombatTargets>
 				<UnitCombatTarget>
 					<UnitCombatTargetType>UNITCOMBAT_MOUNTED</UnitCombatTargetType>
@@ -9201,7 +9200,6 @@
 			<bHiddenNationality>1</bHiddenNationality>
 			<bAlwaysHostile>1</bAlwaysHostile>
 			<bUpgradeAnywhere>1</bUpgradeAnywhere>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<bBarbCoExist>1</bBarbCoExist>
 			<bStealthDefense>1</bStealthDefense>
 			<UnitCombatTargets>
@@ -21798,7 +21796,6 @@
 			<bMilitaryProduction>1</bMilitaryProduction>
 			<bMilitarySupport>1</bMilitarySupport>
 			<bNoDefensiveBonus>1</bNoDefensiveBonus>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<bPillage>1</bPillage>
 			<bStealthDefense>1</bStealthDefense>
 			<bUpgradeAnywhere>1</bUpgradeAnywhere>
@@ -23518,7 +23515,6 @@
 			<bMilitaryProduction>1</bMilitaryProduction>
 			<bMilitarySupport>1</bMilitarySupport>
 			<bNoDefensiveBonus>1</bNoDefensiveBonus>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<bPillage>1</bPillage>
 			<bStealthDefense>1</bStealthDefense>
 			<bUpgradeAnywhere>1</bUpgradeAnywhere>
@@ -32792,7 +32788,6 @@
 			<bMilitaryProduction>1</bMilitaryProduction>
 			<bMilitarySupport>1</bMilitarySupport>
 			<bNoDefensiveBonus>1</bNoDefensiveBonus>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<bPillage>1</bPillage>
 			<bStealthDefense>1</bStealthDefense>
 			<bUpgradeAnywhere>1</bUpgradeAnywhere>

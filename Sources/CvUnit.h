@@ -1535,7 +1535,7 @@ public:
 
 	CvUnit* getTransportUnit() const;
 	bool isCargo() const;
-	void setTransportUnit(CvUnit* pTransportUnit);
+	void setTransportUnit(CvUnit* pTransportUnit, bool bSuppressMoveConsumption = false);
 
 	int getExtraDomainModifier(DomainTypes eIndex) const;
 	void changeExtraDomainModifier(DomainTypes eIndex, int iChange);
@@ -1895,7 +1895,6 @@ protected:
 	int m_iNoSelfHealCount;
 	int m_iExcileCount;
 	int m_iPassageCount;
-	int m_iNoNonOwnedCityEntryCount;
 	int m_iBarbCoExistCount;
 	int m_iBlendIntoCityCount;
 	int m_iUpgradeAnywhereCount;
@@ -2736,9 +2735,6 @@ public:
 
 	bool isPassage() const;
 	void changePassageCount(int iChange);
-
-	bool isNoNonOwnedCityEntry() const;
-	void changeNoNonOwnedCityEntryCount(int iChange);
 
 	bool isBarbCoExist() const;
 	void changeBarbCoExistCount(int iChange);

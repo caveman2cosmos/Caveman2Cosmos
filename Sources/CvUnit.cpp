@@ -805,7 +805,6 @@ void CvUnit::reset(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool bConstruct
 	m_iZoneOfControlCount = 0;
 	m_iExcileCount = 0;
 	m_iPassageCount = 0;
-	m_iNoNonOwnedCityEntryCount = 0;
 	m_iBarbCoExistCount = 0;
 	m_iBlendIntoCityCount = 0;
 	m_iUpgradeAnywhereCount = 0;
@@ -1176,7 +1175,6 @@ CvUnit& CvUnit::operator=(const CvUnit& other)
 	m_iZoneOfControlCount = other.m_iZoneOfControlCount;
 	m_iExcileCount = other.m_iExcileCount;
 	m_iPassageCount = other.m_iPassageCount;
-	m_iNoNonOwnedCityEntryCount = other.m_iNoNonOwnedCityEntryCount;
 	m_iBarbCoExistCount = other.m_iBarbCoExistCount;
 	m_iBlendIntoCityCount = other.m_iBlendIntoCityCount;
 	m_iUpgradeAnywhereCount = other.m_iUpgradeAnywhereCount;
@@ -19698,7 +19696,7 @@ bool CvUnit::isCargo() const
 }
 
 
-void CvUnit::setTransportUnit(CvUnit* pTransportUnit)
+void CvUnit::setTransportUnit(CvUnit* pTransportUnit, bool bSuppressMoveConsumption)
 {
 	if (plot()) plot()->invalidateStackSupport();
 	CvUnit* pOldTransportUnit = getTransportUnit();
@@ -19738,7 +19736,7 @@ void CvUnit::setTransportUnit(CvUnit* pTransportUnit)
 				getGroup()->setActivityType(ACTIVITY_SLEEP);
 			}
 
-			if (GC.getGame().isFinalInitialized())
+			if (!bSuppressMoveConsumption && GC.getGame().isFinalInitialized())
 			{
 				finishMoves();
 			}
@@ -21249,7 +21247,6 @@ void CvUnit::processUnitCombat(UnitCombatTypes eIndex, bool bAdding, bool bByPro
 	//
 	changeExcileCount(kUnitCombat.getExcileChange() * iChange);
 	changePassageCount(kUnitCombat.getPassageChange() * iChange);
-	changeNoNonOwnedCityEntryCount(kUnitCombat.getNoNonOwnedCityEntryChange() * iChange);
 	changeBarbCoExistCount(kUnitCombat.getBarbCoExistChange() * iChange);
 	changeBlendIntoCityCount(kUnitCombat.getBlendIntoCityChange() * iChange);
 	//
@@ -21870,7 +21867,6 @@ void CvUnit::processPromotion(PromotionTypes eIndex, bool bAdding, bool bInitial
 	changeExtraTaunt(kPromotion.getTauntChange() * iChange);
 	changeExcileCount(kPromotion.getExcileChange() * iChange);
 	changePassageCount(kPromotion.getPassageChange() * iChange);
-	changeNoNonOwnedCityEntryCount(kPromotion.getNoNonOwnedCityEntryChange() * iChange);
 	changeBarbCoExistCount(kPromotion.getBarbCoExistChange() * iChange);
 	changeBlendIntoCityCount(kPromotion.getBlendIntoCityChange() * iChange);
 	changeUpgradeAnywhereCount(kPromotion.getUpgradeAnywhereChange() * iChange);
@@ -23613,7 +23609,6 @@ void CvUnit::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "CvUnit", &m_eCapturingUnit.iID);
 	WRAPPER_READ(wrapper, "CvUnit", &m_iExcileCount);
 	WRAPPER_READ(wrapper, "CvUnit", &m_iPassageCount);
-	WRAPPER_READ(wrapper, "CvUnit", &m_iNoNonOwnedCityEntryCount);
 	WRAPPER_READ(wrapper, "CvUnit", &m_iBarbCoExistCount);
 	WRAPPER_READ(wrapper, "CvUnit", &m_iBlendIntoCityCount);
 	WRAPPER_READ(wrapper, "CvUnit", &m_iUpgradeAnywhereCount);
@@ -24609,7 +24604,6 @@ void CvUnit::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvUnit", m_eCapturingUnit.iID);
 	WRAPPER_WRITE(wrapper, "CvUnit", m_iExcileCount);
 	WRAPPER_WRITE(wrapper, "CvUnit", m_iPassageCount);
-	WRAPPER_WRITE(wrapper, "CvUnit", m_iNoNonOwnedCityEntryCount);
 	WRAPPER_WRITE(wrapper, "CvUnit", m_iBarbCoExistCount);
 	WRAPPER_WRITE(wrapper, "CvUnit", m_iBlendIntoCityCount);
 	WRAPPER_WRITE(wrapper, "CvUnit", m_iUpgradeAnywhereCount);
@@ -36898,7 +36892,10 @@ void CvUnit::setSMValues(bool bForLoad)
 	if (!bForLoad && isCargo())
 	{
 		pTransportUnit = getTransportUnit();
-		setTransportUnit(NULL);
+		// Suppress finishMoves() -- this detach is synthetic (purely to let
+		// the Size Matters recalc below treat the unit as standalone) and
+		// must not consume the unit's moves as if it had really unloaded.
+		setTransportUnit(NULL, true);
 	}
 	setSMStrength();
 	setSMHPValue();
@@ -36918,7 +36915,7 @@ void CvUnit::setSMValues(bool bForLoad)
 		//for now property modifying unit types as defined by their general CC categories will have to remain unmergable/unsplittable.
 	if (!bForLoad && pTransportUnit != NULL)
 	{
-		setTransportUnit(pTransportUnit);
+		setTransportUnit(pTransportUnit, true);
 	}
 }
 
@@ -37784,21 +37781,6 @@ bool CvUnit::isPassage() const
 void CvUnit::changePassageCount(int iChange)
 {
 	m_iPassageCount += iChange;
-}
-
-bool CvUnit::isNoNonOwnedCityEntry() const
-{
-	int iCount = m_iNoNonOwnedCityEntryCount;
-	if (m_pUnitInfo->isNoNonOwnedCityEntry())
-	{
-		iCount++;
-	}
-	return (iCount > 0);
-}
-
-void CvUnit::changeNoNonOwnedCityEntryCount(int iChange)
-{
-	m_iNoNonOwnedCityEntryCount += iChange;
 }
 
 bool CvUnit::isBarbCoExist() const

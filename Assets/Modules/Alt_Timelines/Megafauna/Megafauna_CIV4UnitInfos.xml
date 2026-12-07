@@ -2570,7 +2570,6 @@
 			<bAlwaysHostile>1</bAlwaysHostile>
 			<bIgnoreNoEntryLevel>1</bIgnoreNoEntryLevel>
 			<bIgnoreZoneofControl>1</bIgnoreZoneofControl>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<UnitCombatTargets>
 				<UnitCombatTarget>
 					<UnitCombatTargetType>UNITCOMBAT_STRIKE_TEAM</UnitCombatTargetType>
@@ -2689,7 +2688,6 @@
 			<bMilitarySupport>1</bMilitarySupport>
 			<bNoCapture>1</bNoCapture>
 			<bNoDefensiveBonus>1</bNoDefensiveBonus>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<PrereqTech>TECH_MILITARY_TRAINING</PrereqTech>
 			<TechTypes>
 				<PrereqTech>TECH_MEGAFAUNA_DOMESTICATION</PrereqTech>
@@ -2861,7 +2859,6 @@
 			<bAlwaysHostile>1</bAlwaysHostile>
 			<bIgnoreNoEntryLevel>1</bIgnoreNoEntryLevel>
 			<bIgnoreZoneofControl>1</bIgnoreZoneofControl>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<UnitCombatTargets>
 				<UnitCombatTarget>
 					<UnitCombatTargetType>UNITCOMBAT_STRIKE_TEAM</UnitCombatTargetType>
@@ -3011,7 +3008,6 @@
 			<bAlwaysHostile>1</bAlwaysHostile>
 			<bIgnoreNoEntryLevel>1</bIgnoreNoEntryLevel>
 			<bIgnoreZoneofControl>1</bIgnoreZoneofControl>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<bCounterSpy>1</bCounterSpy>
 			<UnitCombatTargets>
 				<UnitCombatTarget>
@@ -3193,7 +3189,6 @@
 			<bAlwaysHostile>1</bAlwaysHostile>
 			<bIgnoreNoEntryLevel>1</bIgnoreNoEntryLevel>
 			<bIgnoreZoneofControl>1</bIgnoreZoneofControl>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<bCounterSpy>1</bCounterSpy>
 			<UnitCombatTargets>
 				<UnitCombatTarget>

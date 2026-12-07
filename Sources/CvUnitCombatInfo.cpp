@@ -130,7 +130,6 @@ CvUnitCombatInfo::CvUnitCombatInfo()
 	, m_iNumHealSupport(0)
 	, m_iExcileChange(0)
 	, m_iPassageChange(0)
-	, m_iNoNonOwnedCityEntryChange(0)
 	, m_iBarbCoExistChange(0)
 	, m_iBlendIntoCityChange(0)
 	, m_iInsidiousnessChange(0)
@@ -967,11 +966,6 @@ int CvUnitCombatInfo::getExcileChange() const
 int CvUnitCombatInfo::getPassageChange() const
 {
 	return m_iPassageChange;
-}
-
-int CvUnitCombatInfo::getNoNonOwnedCityEntryChange() const
-{
-	return m_iNoNonOwnedCityEntryChange;
 }
 
 int CvUnitCombatInfo::getBarbCoExistChange() const
@@ -2148,7 +2142,6 @@ bool CvUnitCombatInfo::read(CvXMLLoadUtility* pXML)
 	pXML->GetOptionalChildXmlValByName(&m_iNumHealSupport, L"iNumHealSupport");
 	pXML->GetOptionalChildXmlValByName(&m_iExcileChange, L"iExcileChange");
 	pXML->GetOptionalChildXmlValByName(&m_iPassageChange, L"iPassageChange");
-	pXML->GetOptionalChildXmlValByName(&m_iNoNonOwnedCityEntryChange, L"iNoNonOwnedCityEntryChange");
 	pXML->GetOptionalChildXmlValByName(&m_iBarbCoExistChange, L"iBarbCoExistChange");
 	pXML->GetOptionalChildXmlValByName(&m_iBlendIntoCityChange, L"iBlendIntoCityChange");
 	pXML->GetOptionalChildXmlValByName(&m_iInsidiousnessChange, L"iInsidiousnessChange");
@@ -3360,7 +3353,6 @@ void CvUnitCombatInfo::copyNonDefaults(CvUnitCombatInfo* pClassInfo)
 	if (getNumHealSupport() == iDefault) m_iNumHealSupport = pClassInfo->getNumHealSupport();
 	if (getExcileChange() == iDefault) m_iExcileChange = pClassInfo->getExcileChange();
 	if (getPassageChange() == iDefault) m_iPassageChange = pClassInfo->getPassageChange();
-	if (getNoNonOwnedCityEntryChange() == iDefault) m_iNoNonOwnedCityEntryChange = pClassInfo->getNoNonOwnedCityEntryChange();
 	if (getBarbCoExistChange() == iDefault) m_iBarbCoExistChange = pClassInfo->getBarbCoExistChange();
 	if (getBlendIntoCityChange() == iDefault) m_iBlendIntoCityChange = pClassInfo->getBlendIntoCityChange();
 	if (getInsidiousnessChange() == iDefault) m_iInsidiousnessChange = pClassInfo->getInsidiousnessChange();
@@ -3976,7 +3968,6 @@ void CvUnitCombatInfo::getCheckSum(uint32_t& iSum) const
 	CheckSum(iSum, m_iNumHealSupport);
 	CheckSum(iSum, m_iExcileChange);
 	CheckSum(iSum, m_iPassageChange);
-	CheckSum(iSum, m_iNoNonOwnedCityEntryChange);
 	CheckSum(iSum, m_iBarbCoExistChange);
 	CheckSum(iSum, m_iBlendIntoCityChange);
 	CheckSum(iSum, m_iInsidiousnessChange);

@@ -31546,7 +31546,6 @@
 			<bIgnoreTerrainCost>1</bIgnoreTerrainCost>
 			<bMilitaryProduction>1</bMilitaryProduction>
 			<bMilitarySupport>1</bMilitarySupport>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<bPillage>1</bPillage>
 			<bStealthDefense>1</bStealthDefense>
 			<bUpgradeAnywhere>1</bUpgradeAnywhere>
@@ -31732,7 +31731,6 @@
 			<bHiddenNationality>1</bHiddenNationality>
 			<bAlwaysHostile>1</bAlwaysHostile>
 			<bUpgradeAnywhere>1</bUpgradeAnywhere>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<bBarbCoExist>1</bBarbCoExist>
 			<bStealthDefense>1</bStealthDefense>
 			<UnitCombatTargets>
@@ -31873,7 +31871,6 @@
 			<bMilitaryProduction>1</bMilitaryProduction>
 			<bMilitarySupport>1</bMilitarySupport>
 			<bNoDefensiveBonus>1</bNoDefensiveBonus>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<bPillage>1</bPillage>
 			<bStealthDefense>1</bStealthDefense>
 			<bUpgradeAnywhere>1</bUpgradeAnywhere>
@@ -32058,7 +32055,6 @@
 			<bMilitaryProduction>1</bMilitaryProduction>
 			<bMilitarySupport>1</bMilitarySupport>
 			<bNoDefensiveBonus>1</bNoDefensiveBonus>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<bPillage>1</bPillage>
 			<bStealthDefense>1</bStealthDefense>
 			<bUpgradeAnywhere>1</bUpgradeAnywhere>
@@ -32465,7 +32461,6 @@
 			<bMilitaryProduction>1</bMilitaryProduction>
 			<bMilitarySupport>1</bMilitarySupport>
             <bMilitaryTrade>1</bMilitaryTrade>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<bSabotage>1</bSabotage>
 			<bStealPlans>1</bStealPlans>
 			<UnitCombatTargets>
@@ -32649,7 +32644,6 @@
 			<bAlwaysHostile>1</bAlwaysHostile>
 			<bIgnoreNoEntryLevel>1</bIgnoreNoEntryLevel>
 			<bIgnoreZoneofControl>1</bIgnoreZoneofControl>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<UnitCombatTargets>
 				<UnitCombatTarget>
 					<UnitCombatTargetType>UNITCOMBAT_EXPLORER</UnitCombatTargetType>
@@ -33370,7 +33364,6 @@
 			<bUpgradeAnywhere>1</bUpgradeAnywhere>
 			<bIgnoreNoEntryLevel>1</bIgnoreNoEntryLevel>
 			<bIgnoreZoneofControl>1</bIgnoreZoneofControl>
-			<bNoNonOwnedCityEntry>1</bNoNonOwnedCityEntry>
 			<bAssassin>1</bAssassin>
 			<UnitCombatTargets>
 				<UnitCombatTarget>

@@ -2565,7 +2565,10 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, 
 				szString.append(gDLL->getText("TXT_KEY_PASSAGE"));
 			}
 
-			if (pUnit->isNoNonOwnedCityEntry())
+			// Issue #306: NoNonOwnedCityEntry as a standalone flag was always set
+			// on exactly the units that are hidden-nationality and don't blend
+			// into cities - derive it from those instead of a redundant flag.
+			if (pUnit->isHiddenNationality() && !pUnit->isBlendIntoCity())
 			{
 				szString.append(NEWLINE);
 				szString.append(gDLL->getText("TXT_KEY_NO_NON_OWNED_CITY"));
@@ -13471,7 +13474,6 @@ void CvGameTextMgr::parsePromotionHelpInternal(CvWStringBuffer &szBuffer, Promot
 	int	iGetCommandRange = 0;
 	int	iExcileChange = 0;
 	int	iPassageChange = 0;
-	int	iNoNonOwnedCityEntryChange = 0;
 	int	iBarbCoExistChange = 0;
 	int	iBlendIntoCityChange = 0;
 	int	iUpgradeAnywhereChange = 0;
@@ -13614,7 +13616,6 @@ void CvGameTextMgr::parsePromotionHelpInternal(CvWStringBuffer &szBuffer, Promot
 		iGetCommandRange += promoX.getCommandRange();
 		iExcileChange += promoX.getExcileChange();
 		iPassageChange += promoX.getPassageChange();
-		iNoNonOwnedCityEntryChange += promoX.getNoNonOwnedCityEntryChange();
 		iBarbCoExistChange += promoX.getBarbCoExistChange();
 		iBlendIntoCityChange += promoX.getBlendIntoCityChange();
 		iUpgradeAnywhereChange += promoX.getUpgradeAnywhereChange();
@@ -13812,16 +13813,6 @@ void CvGameTextMgr::parsePromotionHelpInternal(CvWStringBuffer &szBuffer, Promot
 	{
 		szBuffer.append(NEWLINE);
 		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_PASSAGE_REMOVE"));
-	}
-	if (iNoNonOwnedCityEntryChange > 0)
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_NONONOWNED_ADD"));
-	}
-	if (iNoNonOwnedCityEntryChange < 0)
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_NONONOWNED_REMOVE"));
 	}
 	if (iBarbCoExistChange > 0)
 	{
@@ -19710,7 +19701,8 @@ void CvGameTextMgr::setBasicUnitHelpWithCity(CvWStringBuffer &szBuffer, UnitType
 			szBuffer.append(gDLL->getText("TXT_KEY_PASSAGE"));
 		}
 
-		if (kUnit.isNoNonOwnedCityEntry())
+		// Issue #306: see CvGameTextMgr's other TXT_KEY_NO_NON_OWNED_CITY site
+		if (kUnit.isHiddenNationality() && !kUnit.isBlendIntoCity())
 		{
 			szBuffer.append(NEWLINE);
 			szBuffer.append(gDLL->getText("TXT_KEY_NO_NON_OWNED_CITY"));
@@ -28310,17 +28302,6 @@ void CvGameTextMgr::setUnitCombatHelp(CvWStringBuffer& szBuffer, UnitCombatTypes
 	{
 		szBuffer.append(NEWLINE);
 		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_PASSAGE_REMOVE"));
-	}
-
-	if (info.getNoNonOwnedCityEntryChange() > 0)
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_NONONOWNED_ADD"));
-	}
-	if (info.getNoNonOwnedCityEntryChange() < 0)
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_NONONOWNED_REMOVE"));
 	}
 
 	if (info.getBarbCoExistChange() > 0)
