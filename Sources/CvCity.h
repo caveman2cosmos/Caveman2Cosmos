@@ -1204,7 +1204,7 @@ public:
 	//CLLNode<OrderData>* headOrderQueueNode() const;
 	DllExport int getNumOrdersQueued() const { return m_orderQueue.size(); };
 	DllExport OrderData getOrderData(int iIndex) const;
-	bool pushFirstValidBuildListOrder(int iListID);
+	bool pushFirstValidBuildListOrder(OrderData& listOrder);
 
 	// fill the kVisible array with buildings that you want shown in city, as well as the number of generics
 	// This function is called whenever CvCity::setLayoutDirty() is called

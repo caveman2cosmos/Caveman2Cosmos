@@ -1463,6 +1463,19 @@ void CvGame::handleAction(int iAction)
 				}
 			}
 
+			// Issue #229: confirm which Great Person unit(s) will be consumed before committing,
+			// instead of silently chaining through every eligible unit.
+			if (eMission == MISSION_GOLDEN_AGE)
+			{
+				CvPopupInfo* pInfo = new CvPopupInfo(BUTTONPOPUP_GOLDEN_AGE_CONFIRM);
+				if (pInfo)
+				{
+					pInfo->setOption1(bAlt);
+					bSkip = true;
+					gDLL->getInterfaceIFace()->addPopup(pInfo);
+				}
+			}
+
 			if (!bSkip)
 			{
 				selectionListGameNetMessage(GAMEMESSAGE_PUSH_MISSION, eMission, action.getMissionData(), -1, 0, bAlt, bShift);

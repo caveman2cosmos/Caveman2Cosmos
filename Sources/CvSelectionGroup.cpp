@@ -1794,6 +1794,7 @@ bool CvSelectionGroup::startMission()
 							else if (pLoopUnit->goldenAge())
 							{
 								bAction = true;
+								pUnitNode = NULL; // Only one unit triggers it; goldenAge() already pulls in whatever other units are needed.
 							}
 							break;
 						}

@@ -21167,6 +21167,10 @@
 		<Spanish>¿Seguro que queréis %s1_ActionName?</Spanish>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_POPUP_GOLDEN_AGE_CONFIRM</Tag>
+		<English>Starting a Golden Age will consume the following Great Person(s): %s1_UnitList. Continue?</English>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_POPUP_BUILDING_DEFENSE_DEMAND</Tag>
 		<English>Sire, the defenses of %s1_CityName are very weak, making us an inviting target! Remember, good fences make good neighbors. The construction of [COLOR_BUILDING_TEXT]%s2_BldgName[COLOR_REVERT] would give our people safety at last!</English>
 		<French>Sire, les défenses de la ville de %s1_CityName sont très faibles, ce qui fait de nous une cible bien vulnérable ! N'oubliez pas que mieux vaut prévenir que guérir ! La construction d'un bâtiment ([COLOR_BUILDING_TEXT]%s2_BldgName[COLOR_REVERT]) permettrait d'assurer la sécurité de notre peuple !</French>

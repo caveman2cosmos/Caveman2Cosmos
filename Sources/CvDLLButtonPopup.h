@@ -78,6 +78,7 @@ private:
 
 	bool launchSelectShadowUnitPopup(CvPopup* pPopup, CvPopupInfo &info);
 	bool launchSelectDiscoveryTechPopup(CvPopup* pPopup, CvPopupInfo &info);
+	bool launchGoldenAgeConfirmPopup(CvPopup* pPopup, CvPopupInfo &info);
 
 	bool launchChooseBuildUpPopup(CvPopup* pPopup, CvPopupInfo &info);
 	bool launchChooseTraitPopup(CvPopup* pPopup, CvPopupInfo &info);

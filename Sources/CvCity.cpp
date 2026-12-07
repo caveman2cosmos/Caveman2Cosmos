@@ -15794,21 +15794,31 @@ void CvCity::clearOrderQueue()
 }
 
 
-bool CvCity::pushFirstValidBuildListOrder(int iListID)
+// listOrder is this city's own ORDER_LIST placeholder entry (the one sitting in m_orderQueue).
+// canContinueProduction() is a stateless capability check, so for an infinitely-repeatable entry
+// (e.g. a basic unit) it never goes false - always restarting the scan at index 0 would get stuck
+// re-matching that one entry forever. Instead, resume from wherever this city last left off
+// (listOrder.orderlist.padding, an otherwise-unused field) and wrap around, so the list chains
+// through all its entries in order instead of stalling on the first eligible one.
+bool CvCity::pushFirstValidBuildListOrder(OrderData& listOrder)
 {
 	PROFILE_EXTRA_FUNC();
 	const CvPlayerAI& kPlayer = GET_PLAYER(getOwner());
-	int index = kPlayer.m_pBuildLists->getIndexByID(iListID);
+	int index = kPlayer.m_pBuildLists->getIndexByID(listOrder.orderlist.id);
 	if (index < 0)
 		return false;
 	const int iNum = kPlayer.m_pBuildLists->getListLength(index);
-	for (int i = 0; i < iNum; i++)
+	if (iNum <= 0)
+		return false;
+	for (int offset = 0; offset < iNum; offset++)
 	{
+		const int i = (listOrder.orderlist.padding + offset) % iNum;
 		const OrderData* pOrder = kPlayer.m_pBuildLists->getOrder(index, i);
 
 		if (canContinueProduction(*pOrder))
 		{
 			pushOrder(pOrder->eOrderType, pOrder->iData1, pOrder->iData2, pOrder->bSave, false, true); //Calvitix, append buildings, not insert
+			listOrder.orderlist.padding = (i + 1) % iNum;
 			return true;
 		}
 	}
@@ -16025,7 +16035,7 @@ void CvCity::pushOrder(OrderTypes eOrder, int iData1, int iData2, bool bSave, bo
 		{
 			startHeadOrder();
 		}
-		else if (!pushFirstValidBuildListOrder(iData1))
+		else if (!pushFirstValidBuildListOrder(m_orderQueue.front()))
 		{
 			// pop the list if there is nothing to construct on it any more
 			popOrder(0);
@@ -16459,7 +16469,7 @@ void CvCity::popOrder(int orderIndex, bool bFinish, bool bChoose, bool bResolveL
 		bst::optional<OrderData> nextOrder = getHeadOrder();
 		if (nextOrder && nextOrder->eOrderType == ORDER_LIST)
 		{
-			if (!pushFirstValidBuildListOrder(nextOrder->orderlist.id))
+			if (!pushFirstValidBuildListOrder(m_orderQueue.front()))
 			{
 				// pop the list if there is nothing to construct on it any more
 				popOrder(0);

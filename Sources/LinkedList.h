@@ -469,6 +469,7 @@ inline void CLinkList< T >::ReadNonWrapperSubset( FDataStreamBase* pStream)
 	for ( int i = index; i < index + iNum; i++ )
 	{
 		pStream->Read( sizeof ( T ), (uint8_t*)&(pNode->m_data) );
+		pNode = next( pNode );
 	}
 }
 

@@ -206,6 +206,14 @@ def showBuildListScreen():
 	if CyGame().getActivePlayer() != -1:
 		screenMap[BUILD_LIST_SCREEN].interfaceScreen()
 
+def refreshBuildListQueue():
+	if CyGame().getActivePlayer() != -1:
+		screenMap[BUILD_LIST_SCREEN].refreshQueue()
+
+def refreshBuildListLists():
+	if CyGame().getActivePlayer() != -1:
+		screenMap[BUILD_LIST_SCREEN].refreshLists()
+
 def showForgetfulScreen():
 	screenMap[FORGETFUL_SCREEN].interfaceScreen(FORGETFUL_SCREEN)
 

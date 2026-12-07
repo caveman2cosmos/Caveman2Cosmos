@@ -399,6 +399,7 @@ public:
 	int unitsRequiredForGoldenAge() const;
 	int unitsGoldenAgeCapable() const;
 	int unitsGoldenAgeReady() const;
+	std::vector<CvUnit*> getGoldenAgeUnitsToConsume(CvUnit* pUnitAlive) const;
 	void killGoldenAgeUnits(CvUnit* pUnitAlive);
 
 	int greatPeopleThresholdMilitary() const;
