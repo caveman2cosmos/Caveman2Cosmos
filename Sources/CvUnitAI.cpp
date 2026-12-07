@@ -15213,6 +15213,7 @@ int CvUnitAI::getBestConstructValue(int iMaxCount, int iMaxSingleBuildingCount, 
 	const CityConstructMap constructions = getConstructBuildings(player, getGroup());
 	const CvReachablePlotSet plotSet(getGroup(), MOVE_NO_ENEMY_TERRITORY, MAX_INT);
 
+	const int iMaxPathTurns = AI_getUnitAIType() == UNITAI_SUBDUED_ANIMAL ? 3 : MAX_INT;
 	int iBestWeightedValue = 0;
 
 	foreach_(CvCity * pLoopCity, player.cities())
@@ -15255,7 +15256,7 @@ int CvUnitAI::getBestConstructValue(int iMaxCount, int iMaxSingleBuildingCount, 
 				PROFILE("CvUnitAI::getBestConstructValue.Pathing");
 
 				int iPathTurns;
-				if (generatePath(pLoopCity->plot(), MOVE_NO_ENEMY_TERRITORY, true, &iPathTurns))
+				if (generatePath(pLoopCity->plot(), MOVE_NO_ENEMY_TERRITORY, true, &iPathTurns, iMaxPathTurns))
 				{
 					//	When evaluating whether a hero unit should instead go and produce a building
 					//	we want to avoid expensive calculations for every city, when in practise the kinds
