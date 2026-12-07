@@ -30387,8 +30387,8 @@ namespace {
 
 				// This gets ALL property control missions, not just for this property...
 				// TODO: filter by property somehow...
-				int iResponders = player.AI_plotTargetMissionAIs(city->plot(), MISSIONAI_PROPERTY_CONTROL_RESPONSE, NULL, 0);
-				int iExisting = player.AI_plotTargetMissionAIs(city->plot(), MISSIONAI_PROPERTY_CONTROL_MAINTAIN, NULL, 0);
+				int iResponders = player.AI_plotTargetMissionAIs(city->plot(), MISSIONAI_PROPERTY_CONTROL_RESPONSE, unit->getGroup(), 0);
+				int iExisting = player.AI_plotTargetMissionAIs(city->plot(), MISSIONAI_PROPERTY_CONTROL_MAINTAIN, unit->getGroup(), 0);
 
 				if (iResponders > 0 || iExisting > 0)
 				{
@@ -30502,7 +30502,7 @@ bool CvUnitAI::AI_fulfillPropertyControlNeed()
 		if (bestCityScore.result.score <= 110)
 		{  // No need. Set to Reserve
 
-			int iNbControlForces = player.AI_plotTargetMissionAIs(bestCity->plot(), MISSIONAI_PROPERTY_CONTROL_MAINTAIN, NULL, 0);
+			int iNbControlForces = player.AI_plotTargetMissionAIs(bestCity->plot(), MISSIONAI_PROPERTY_CONTROL_MAINTAIN, getGroup(), 0);
 			const CvPlayerAI& playerAI = GET_PLAYER(getOwner());
 			if (playerAI.AI_getTotalProperty(BestProperty) < -2000) //Global Property is OK
 			{

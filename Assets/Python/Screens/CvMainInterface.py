@@ -3489,6 +3489,7 @@ class CvMainInterface:
 		screen.hide("CT|UnitGrouping")
 		screen.hide("CT|UnitSorting")
 		screen.hide("CT|BuildingSorting")
+		screen.hide("CT|BuildAllFiltered")
 
 		if self.iCityTab == CITYTAB_ADMIN and self.iCityTab != iTab:
 			screen.deleteWidget("CT|AdminLastOutput")
@@ -3592,7 +3593,14 @@ class CvMainInterface:
 	def fillBuildingCityTabHeader(self, screen):
 		CyCity = self.InCity.CyCity
 		# Filter and grouping
+		# Reserve room for the Build All button (only shown on CITYTAB_BUILDING,
+		# not CITYTAB_WONDER, which also calls this) between the filters and the
+		# sort dropdown, so the two never fight over the same pixels.
+		wBuildAll = 85
+		gapBuildAll = 6
 		iFilterWidth = self.xRes/2 - self.wBuildingSortButton - 38
+		if self.iCityTab == CITYTAB_BUILDING:
+			iFilterWidth -= wBuildAll + gapBuildAll
 		if iFilterWidth > 20 * 30 + 24:
 			iFilterWidth = 20 * 30 + 24
 		else:
@@ -3645,6 +3653,19 @@ class CvMainInterface:
 
 		screen.moveToFront("CT|BuildingSorting")
 		screen.show("CT|BuildingSorting")
+
+		# Build-all-filtered button: only for the regular Buildings tab, not
+		# Wonders (this function is shared by both), since bulk-queueing unique
+		# wonders would be destructive rather than a convenience. Sits inline,
+		# directly left of the sort dropdown, in the room reserved for it above.
+		if self.iCityTab == CITYTAB_BUILDING:
+			x0 = self.xRes - self.xRes/4 - 50
+			x = x0 - self.wBuildingSortButton - gapBuildAll - wBuildAll
+			screen.setButtonGFC("CT|BuildAllFiltered", TRNSLTR.getText("TXT_KEY_BUILDINGHELP_BUILD_ALL_FILTERED", ()), "", x, 141, wBuildAll, 30, WidgetTypes.WIDGET_GENERAL, 0, 0, ButtonStyles.BUTTON_STYLE_STANDARD)
+			screen.moveToFront("CT|BuildAllFiltered")
+			screen.show("CT|BuildAllFiltered")
+		else:
+			screen.hide("CT|BuildAllFiltered")
 
 
 	def updateCityTab(self, screen, x=-1, y0=166, w=-1, h=-1):
@@ -4041,6 +4062,7 @@ class CvMainInterface:
 		screen.hide("CT|UnitGrouping")
 		screen.hide("CT|UnitSorting")
 		screen.hide("CT|BuildingSorting")
+		screen.hide("CT|BuildAllFiltered")
 		self.iCityTab = -1
 
 	# Will update the info pane strings
@@ -5189,7 +5211,7 @@ class CvMainInterface:
 
 		# if shift pressed for plot help with unit on.
 		plot = CyIF.getMouseOverPlot()
-		if plot and self.InputData.getModifierKeys()[2]:
+		if plot and GAME.isShiftKeyDown():
 			unit = CyIF.getInterfacePlotUnit(plot, 0)
 			if unit:
 				self.bLockPlotHelp = True
@@ -5358,7 +5380,7 @@ class CvMainInterface:
 		if self.cityOptions:
 			return self.cityOptions.handleInput(screen, inputClass, self)
 
-		bAlt, bCtrl, bShift = self.InputData.getModifierKeys()
+		bAlt, bCtrl, bShift = GAME.isAltKeyDown(), GAME.isCtrlKeyDown(), GAME.isShiftKeyDown()
 		iCode	= inputClass.eNotifyCode
 		iData	= inputClass.iData
 		ID		= inputClass.iItemID
@@ -5962,6 +5984,34 @@ class CvMainInterface:
 					self.InCity.CyCity.setBuildingListFilterActive(ID, bNewState)
 					screen.setState("CT|BuildingFilter" + str(ID), bNewState)
 					self.updateCityTab(screen)
+
+				elif TYPE == "BuildAllFiltered":
+					# Queues one of every constructible building currently shown in the
+					# filtered Buildings tab (group 0 of the city's building list -
+					# matches the list updateCityTab renders for CITYTAB_BUILDING, so
+					# wonders are never swept up by this). Always appends (bShift=True,
+					# bCtrl=False) so each push lands at the end of the queue in filter
+					# order, rather than every push fighting over the same "insert
+					# after current production" slot.
+					InCity = self.InCity
+					if InCity:
+						CyCity = InCity.CyCity
+						iNumInGroup = CyCity.getBuildingListNumInGroup(0)
+						i = 0
+						while i < iNumInGroup:
+							iBuildType = CyCity.getBuildingListType(0, i)
+							if isLimitedWonder(iBuildType):
+								break
+							i += 1
+							if CyCity.canConstruct(iBuildType, False, False, False):
+								GAME.selectedCitiesGameNetMessage(GameMessageTypes.GAMEMESSAGE_PUSH_ORDER, OrderTypes.ORDER_CONSTRUCT, iBuildType, 0, False, False, True, False)
+						# Deferred refresh (same flags the normal single-building push already
+						# relies on, e.g. line ~5845) - the pushes above are network messages,
+						# not applied yet on this same tick, so refreshing immediately here would
+						# just redraw the still-stale pre-push state. These flags get consumed
+						# one tick later, by which point the server has actually applied them.
+						self.bUpdateCityTab = True
+						self.bBuildWorkQueue = True
 
 				elif TYPE == "Options":
 					import CityOptions

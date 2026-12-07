@@ -9150,16 +9150,16 @@ bool CvUnit::pillage(const bool bAutoPillage)
 			// Use python to determine pillage amounts...
 			iPillageGold = Cy::call<int>(PYGameModule, "doPillageGold", Cy::Args() << pPlot << this);
 
+			// Issue #246: the culture transfer should happen on any pillage, not just ones
+			// that happen to yield gold -- the improvement and its culture are destroyed either way.
+			int iInfluenceRatio = 0;
+			if (GC.isIDW_ENABLED() && GC.isIDW_PILLAGE_INFLUENCE_ENABLED() && atWar(pPlot->getTeam(), getTeam()))
+			{
+				iInfluenceRatio = doPillageInfluence();
+			}
+
 			if (iPillageGold > 0)
 			{
-				const int iInfluenceRatio =
-				(
-					GC.isIDW_ENABLED() && GC.isIDW_PILLAGE_INFLUENCE_ENABLED() && atWar(pPlot->getTeam(), getTeam())
-					?
-					doPillageInfluence()
-					:
-					0
-				);
 				iPillageGold += iPillageGold * getPillageChange() / 100;
 				player.changeGold(iPillageGold);
 

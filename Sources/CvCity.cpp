@@ -14379,7 +14379,10 @@ void CvCity::setForceSpecialistCount(SpecialistTypes eIndex, int iNewValue)
 int CvCity::getFreeSpecialistCount(SpecialistTypes eIndex) const
 {
 	FASSERT_BOUNDS(0, GC.getNumSpecialistInfos(), eIndex);
-	return m_paiFreeSpecialistCount[eIndex];
+	// Issue #253: recalculateModifiers() adds the unattributed count back in directly
+	// (bypassing setFreeSpecialistCount's bookkeeping), and that count can be negative;
+	// never expose a negative "free specialist slots" value to callers.
+	return std::max(0, m_paiFreeSpecialistCount[eIndex]);
 }
 
 int CvCity::getAddedFreeSpecialistCount(SpecialistTypes eIndex) const

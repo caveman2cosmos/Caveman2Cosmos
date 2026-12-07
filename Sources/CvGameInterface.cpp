@@ -910,8 +910,14 @@ void CvGame::cycleCities(bool bForward, bool bAdd) const
 
 void CvGame::cycleSelectionGroups(bool bClear, bool bForward, bool bWorkers, bool bSetCamera, bool bAllowViewportSwitch) const
 {
-	if (GET_PLAYER(getActivePlayer()).hasIdleCity() && GET_PLAYER(getActivePlayer()).isForcedCityCycle())
+	CvPlayer& activePlayer = GET_PLAYER(getActivePlayer());
+	if (activePlayer.hasIdleCity() && activePlayer.isForcedCityCycle())
 	{
+		// Issue #266: this is meant to nag about the idle city once, right when the player
+		// tries to end their turn (set by CvPlayer::changeEndTurn) -- not keep hijacking
+		// every later attempt to cycle to the next unit for the rest of the turn, which
+		// was stealing focus away mid-combat (e.g. during a multi-attack Blitz sequence).
+		activePlayer.setForcedCityCycle(false);
 		return;
 	}
 	CvSelectionGroup* pNextSelectionGroup;

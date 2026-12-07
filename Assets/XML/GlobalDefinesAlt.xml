@@ -48,7 +48,7 @@
 	<Define>
 		<DefineName>IDW_BASE_COMBAT_INFLUENCE</DefineName>
 		<!-- With no other modifiers: What % of loser's culture should be given to attacker? -->
-		<iDefineIntVal>5</iDefineIntVal>
+		<iDefineIntVal>10</iDefineIntVal>
 	</Define>
 	<Define>
 		<DefineName>IDW_NO_CITY_DEFENDER_MULTIPLIER</DefineName>
@@ -126,7 +126,7 @@
 	<Define>
 		<DefineName>IDW_BASE_PILLAGE_INFLUENCE</DefineName>
 		<!-- What % of culture from pillaged tile should be given to pillager's faction? -->
-		<iDefineIntVal>10</iDefineIntVal>
+		<iDefineIntVal>20</iDefineIntVal>
 	</Define>
 	<Define>
 		<DefineName>IDW_CITY_TILE_MULTIPLIER</DefineName>

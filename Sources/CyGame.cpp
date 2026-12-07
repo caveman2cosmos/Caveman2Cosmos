@@ -57,6 +57,21 @@ void CyGame::cityPushOrder(const CyCity* pCity, OrderTypes eOrder, int iData, bo
 	GC.getGame().cityPushOrder(pCity->getCity(), eOrder, iData, bAlt, bShift, bCtrl);
 }
 
+bool CyGame::isAltKeyDown() const
+{
+	return gDLL->altKey();
+}
+
+bool CyGame::isCtrlKeyDown() const
+{
+	return gDLL->ctrlKey();
+}
+
+bool CyGame::isShiftKeyDown() const
+{
+	return gDLL->shiftKey();
+}
+
 int CyGame::getSymbolID(int iSymbol) const
 {
 	return m_pGame.getSymbolID(iSymbol);

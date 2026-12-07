@@ -41,7 +41,7 @@
 			<option id="IDW_ENABLED" key="IDW_ENABLED" type="boolean" default="True" get="isIDW_ENABLED" set="setIDW_ENABLED">
 				<change module="RevDCM" function="changedIDW_ENABLED"/>
 			</option>
-			<option id="IDW_EMERGENCY_DRAFT_ENABLED" key="IDW_EMERGENCY_DRAFT_ENABLED" type="boolean" default="False" get="isIDW_EMERGENCY_DRAFT_ENABLED" set="setIDW_EMERGENCY_DRAFT_ENABLED">
+			<option id="IDW_EMERGENCY_DRAFT_ENABLED" key="IDW_EMERGENCY_DRAFT_ENABLED" type="boolean" default="True" get="isIDW_EMERGENCY_DRAFT_ENABLED" set="setIDW_EMERGENCY_DRAFT_ENABLED">
 				<change module="RevDCM" function="changedIDW_EMERGENCY_DRAFT_ENABLED"/>
 			</option>
 			<option id="IDW_NO_BARBARIAN_INFLUENCE" key="IDW_NO_BARBARIAN_INFLUENCE" type="boolean" default="False" get="isIDW_NO_BARBARIAN_INFLUENCE" set="setIDW_NO_BARBARIAN_INFLUENCE">
