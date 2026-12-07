@@ -15211,7 +15211,8 @@ int CvUnitAI::getBestConstructValue(int iMaxCount, int iMaxSingleBuildingCount, 
 	}
 
 	const CityConstructMap constructions = getConstructBuildings(player, getGroup());
-	const CvReachablePlotSet plotSet(getGroup(), MOVE_NO_ENEMY_TERRITORY, MAX_INT);
+	const bool bLocalAnimal = AI_getUnitAIType() == UNITAI_SUBDUED_ANIMAL;
+	const CvReachablePlotSet plotSet(getGroup(), MOVE_NO_ENEMY_TERRITORY, bLocalAnimal ? -1 : MAX_INT);
 
 	const int iMaxPathTurns = AI_getUnitAIType() == UNITAI_SUBDUED_ANIMAL ? 3 : MAX_INT;
 	int iBestWeightedValue = 0;
@@ -15219,10 +15220,15 @@ int CvUnitAI::getBestConstructValue(int iMaxCount, int iMaxSingleBuildingCount, 
 	foreach_(CvCity * pLoopCity, player.cities())
 	{
 		//if (AI_plotValid(pLoopCity->plot()) && pLoopCity->area() == area())
-		if (plotSet.find(pLoopCity->plot()) == plotSet.end())
+		if (!bLocalAnimal && plotSet.find(pLoopCity->plot()) == plotSet.end())
 			continue;
 		if (pLoopCity->plot()->isVisibleEnemyUnit(this)) // Koshling - this line is questionable
 			continue;
+
+		bool bCityPathReady = false;
+		bool bCityHasPath = false;
+		int iCityPathTurns = 0;
+		CvPlot* pCityEndTurnPlot = NULL;
 
 		for (PossibleBuildingsMap::iterator itr = possibleBuildings.begin(); itr != possibleBuildings.end(); ++itr)
 		{
@@ -15253,10 +15259,23 @@ int CvUnitAI::getBestConstructValue(int iMaxCount, int iMaxSingleBuildingCount, 
 				&& canConstruct(pLoopCity->plot(), buildingType)
 				)
 			{
+				int iAnimalValue = 0;
+				if (bLocalAnimal && assumeSameValueEverywhere)
+				{
+					iAnimalValue = itr->second > 0 ? itr->second : pLoopCity->AI_buildingValue(buildingType);
+					if (iAnimalValue <= 0) continue;
+				}
+
 				PROFILE("CvUnitAI::getBestConstructValue.Pathing");
 
-				int iPathTurns;
-				if (generatePath(pLoopCity->plot(), MOVE_NO_ENEMY_TERRITORY, true, &iPathTurns, iMaxPathTurns))
+				if (!bLocalAnimal || !bCityPathReady)
+				{
+					bCityHasPath = generatePath(pLoopCity->plot(), MOVE_NO_ENEMY_TERRITORY, true, &iCityPathTurns, iMaxPathTurns);
+					bCityPathReady = true;
+					if (bLocalAnimal && bCityHasPath) pCityEndTurnPlot = getPathEndTurnPlot();
+				}
+				const int iPathTurns = iCityPathTurns;
+				if (bCityHasPath)
 				{
 					//	When evaluating whether a hero unit should instead go and produce a building
 					//	we want to avoid expensive calculations for every city, when in practise the kinds
@@ -15272,7 +15291,7 @@ int CvUnitAI::getBestConstructValue(int iMaxCount, int iMaxSingleBuildingCount, 
 					}
 					else
 					{
-						iValue = doctrineValue > 0 ? doctrineValue : pLoopCity->AI_buildingValue(buildingType);
+						iValue = bLocalAnimal && assumeSameValueEverywhere ? iAnimalValue : (doctrineValue > 0 ? doctrineValue : pLoopCity->AI_buildingValue(buildingType));
 
 						itr->second = iValue;
 					}
@@ -15290,7 +15309,7 @@ int CvUnitAI::getBestConstructValue(int iMaxCount, int iMaxSingleBuildingCount, 
 					{
 						iBestValue = iValue;
 						iBestWeightedValue = iWeightedValue;
-						pBestPlot = getPathEndTurnPlot();
+						pBestPlot = bLocalAnimal ? pCityEndTurnPlot : getPathEndTurnPlot();
 						pBestConstructPlot = pLoopCity->plot();
 						eBestBuilding = buildingType;
 						pBestTargetingUnit = targetingUnit;
@@ -15585,7 +15604,9 @@ bool CvUnitAI::AI_outcomeMission()
 	}
 	const bool bOnSiteAnimalUse = bLocalAnimal && pBestMissionPlot == plot();
 
-	CvReachablePlotSet	plotSet(getGroup(), MOVE_NO_ENEMY_TERRITORY, MAX_INT);
+	typedef std::vector<std::pair<const CvPlot*, std::pair<int, CvPlot*> > > AnimalUsePaths;
+	AnimalUsePaths animalUsePaths;
+	CvReachablePlotSet plotSet(getGroup(), MOVE_NO_ENEMY_TERRITORY, bLocalAnimal ? -1 : MAX_INT);
 
 	for (std::vector<std::pair<MissionTypes, const CvOutcomeList*> >::iterator it = aMissions.begin(); it != aMissions.end() && !bOnSiteAnimalUse; ++it)
 	{
@@ -15601,7 +15622,7 @@ bool CvUnitAI::AI_outcomeMission()
 					foreach_(const CvCity * pLoopCity, GET_PLAYER(getOwner()).cities())
 					{
 						//if (pLoopCity->area() == area())
-						if (plotSet.find(pLoopCity->plot()) != plotSet.end())
+						if (bLocalAnimal || plotSet.find(pLoopCity->plot()) != plotSet.end())
 						{
 							if (pOutcomeList->isPossibleInPlot(*this, *(pLoopCity->plot())))
 							{
@@ -15609,12 +15630,31 @@ bool CvUnitAI::AI_outcomeMission()
 								if (iValue > 0 && (bLocalAnimal || iValue > iBestValue))
 								{
 									int iPathTurns = 0;
-									if (generatePath(pLoopCity->plot(), MOVE_NO_ENEMY_TERRITORY, true, &iPathTurns, bLocalAnimal ? 3 : MAX_INT)
+									CvPlot* pOutcomeEnd = NULL;
+									bool bHasPath;
+									if (bLocalAnimal)
+									{
+										AnimalUsePaths::iterator cached = animalUsePaths.begin();
+										while (cached != animalUsePaths.end() && cached->first != pLoopCity->plot()) ++cached;
+										if (cached == animalUsePaths.end())
+										{
+											bHasPath = generatePath(pLoopCity->plot(), MOVE_NO_ENEMY_TERRITORY, true, &iPathTurns, std::min(3, iBestAnimalTurns));
+											pOutcomeEnd = bHasPath ? getPathEndTurnPlot() : NULL;
+											animalUsePaths.push_back(std::make_pair(pLoopCity->plot(), std::make_pair(bHasPath ? iPathTurns : -1, pOutcomeEnd)));
+											cached = animalUsePaths.end();
+											--cached;
+										}
+										iPathTurns = cached->second.first;
+										pOutcomeEnd = cached->second.second;
+										bHasPath = iPathTurns >= 0;
+									}
+									else bHasPath = generatePath(pLoopCity->plot(), MOVE_NO_ENEMY_TERRITORY, true, &iPathTurns);
+									if (bHasPath
 									&& (!bLocalAnimal || iPathTurns < iBestAnimalTurns || (iPathTurns == iBestAnimalTurns && iValue > iBestValue)))
 									{
 										iBestValue = iValue;
 										iBestAnimalTurns = iPathTurns;
-										pBestPlot = getPathEndTurnPlot();
+										pBestPlot = bLocalAnimal ? pOutcomeEnd : getPathEndTurnPlot();
 										pBestMissionPlot = pLoopCity->plot();
 										eBestMission = eMission;
 									}
