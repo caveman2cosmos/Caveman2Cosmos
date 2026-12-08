@@ -18444,8 +18444,12 @@ void CvPlayerAI::AI_doDiplo()
 
 				foreach_(CvDeal & kLoopDeal, GC.getGame().deals())
 				{
-					if (kLoopDeal.isCancelable(getID())
-					&& GC.getGame().getGameTurn() - kLoopDeal.getInitialGameTurn() >= getTreatyLength() * 2)
+					if (((kLoopDeal.getFirstPlayer() == getID()
+					      && kLoopDeal.getSecondPlayer() == (PlayerTypes)iI)
+					     || (kLoopDeal.getFirstPlayer() == (PlayerTypes)iI
+					         && kLoopDeal.getSecondPlayer() == getID()))
+					&& GC.getGame().getGameTurn() - kLoopDeal.getInitialGameTurn() >= getTreatyLength() * 2
+					&& kLoopDeal.isCancelable(getID()))
 					{
 						bool bCancelDeal = false;
 
