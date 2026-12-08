@@ -12711,7 +12711,7 @@ bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 				if (bDefend)
 				{
 					//	Need to defend city vicinity but not necessarily the city itself
-					bool bGuardInCity = !pCity->AI_isAdequateHappinessMilitary(-1);
+					bool bGuardInCity = !pCity->AI_isAdequateHappinessMilitary(atPlot(pPlot) ? -1 : 0);
 
 					if (!bGuardInCity && canDefend())
 					{
