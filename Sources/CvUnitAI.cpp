@@ -12629,6 +12629,26 @@ bool CvUnitAI::AI_guardCityMinDefender(bool bSearch)
 }
 
 // Returns true if a mission was pushed...
+bool CvUnitAI::AI_keepCityGuardPost(const CvCity* pCity)
+{
+	if (!AI_isCityAIType() || !AI_isCityGarrison(pCity)
+		|| getGroup()->getNumUnits() != 1
+		|| pCity->AI_isDanger() || plot() == pCity->plot()
+		|| plot()->getOwner() != getOwner()
+		|| plot()->getNumVisibleEnemyUnits(getOwner()) != 0
+		|| plot()->defenseModifier(getTeam(), false) <= 0
+		|| plot()->getDangerCount(getTeam()) != 0
+		|| plot()->getTotalTurnDamage(getGroup()) > 0
+		|| plot()->getFeatureTurnDamage() > 0
+		|| exposedToDanger(plot(), 60, true)) return false;
+	// A newly arrived guard has not fortified yet. Retargeting it here can
+	// alternate between equally useful posts forever, before either is held.
+	// AI_update clears an un-reaffirmed garrison after this decision.
+	getGroup()->AI_setAsGarrison(pCity);
+	getGroup()->pushMission(MISSION_SKIP, -1, -1, 0, false, false, MISSIONAI_GUARD_CITY, NULL);
+	return true;
+}
+
 bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 {
 	PROFILE_FUNC();
@@ -12711,7 +12731,7 @@ bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 				if (bDefend)
 				{
 					//	Need to defend city vicinity but not necessarily the city itself
-					bool bGuardInCity = !pCity->AI_isAdequateHappinessMilitary(-1);
+					bool bGuardInCity = !pCity->AI_isAdequateHappinessMilitary(atPlot(pPlot) ? -1 : 0);
 
 					if (!bGuardInCity && canDefend())
 					{
@@ -12731,6 +12751,8 @@ bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 							}
 						}
 					}
+
+					if (!bGuardInCity && AI_keepCityGuardPost(pCity)) return true;
 
 					CvPlot* pBestPlot = NULL;
 					CvPlot* pBestGuardPlot = NULL;
@@ -18802,6 +18824,54 @@ bool CvUnitAI::AI_cityAttack(int iRange, int iOddsThreshold, bool bFollow)
 }
 
 
+bool CvUnitAI::AI_hasLocalAttackCandidate(int iSearchRange, int iMinStack, bool bAllowCities)
+{
+	const bool landGroup = getDomainType() == DOMAIN_LAND;
+	const bool canClaim = landGroup && canClaimTerritory(NULL);
+	bool hasMobileAttacker = !landGroup;
+	if (landGroup)
+	{
+		foreach_(const CvUnit* attacker, getGroup()->units())
+		{
+			if (attacker->canMove() && attacker->canAttack())
+			{
+				hasMobileAttacker = true;
+				break;
+			}
+		}
+		if (!hasMobileAttacker && !canClaim) return false;
+	}
+
+	// Ambush and ranged fire already ran. A positive answer only permits
+	// the original reachability, odds, path and fort-claim checks to run.
+	foreach_(CvPlot* candidate, plot()->rect(iSearchRange, iSearchRange))
+	{
+		if (hasMobileAttacker && (bAllowCities || !candidate->isCity(true))
+			&& (candidate->isVisibleEnemyUnit(this)
+				|| (candidate->isCity(true) && AI_potentialEnemy(candidate->getTeam())))
+			&& (iMinStack <= 0 || candidate->getNumVisibleEnemyTargetUnits(this) >= iMinStack)
+			&& getGroup()->canEnterOrAttackPlot(candidate, true))
+		{
+			if (getDomainType() == DOMAIN_SEA) return true;
+			foreach_(const CvUnit* attacker, getGroup()->units())
+			{
+				if (attacker->canMove() && attacker->canAttack()
+					&& attacker->canEnterPlot(candidate,
+						MoveCheck::Attack | MoveCheck::DeclareWar | MoveCheck::IgnoreLocation)) return true;
+			}
+		}
+		if (canClaim && candidate->area() == area())
+		{
+			const ImprovementTypes improvement = candidate->getImprovementType();
+			if (improvement != NO_IMPROVEMENT && GC.getImprovementInfo(improvement).getCulture() > 0
+				&& (candidate->getOwner() == NO_PLAYER || potentialWarAction(candidate))
+				&& canClaimTerritory(candidate)) return true;
+		}
+	}
+	return false;
+}
+
+
 bool CvUnitAI::AI_anyAttack(int iRange, int iOddsThreshold, int iMinStack, bool bAllowCities, bool bFollow)
 {
 	PROFILE_FUNC();
@@ -18823,8 +18893,15 @@ bool CvUnitAI::AI_anyAttack(int iRange, int iOddsThreshold, int iMinStack, bool 
 	}
 
 	const int iSearchRange = bFollow ? 1 : AI_searchRange(iRange);
+	if ((getDomainType() == DOMAIN_LAND || getDomainType() == DOMAIN_SEA)
+		&& !AI_hasLocalAttackCandidate(iSearchRange, iMinStack, bAllowCities)) return false;
 
 	CvReachablePlotSet plotSet(getGroup(), MOVE_THROUGH_ENEMY, iSearchRange);
+	// City garrisons only commit to an actual same-turn counterattack.
+	const CvCity* defendedCity = plot()->getPlotCity();
+	const bool immediateGarrisonAttack = getDomainType() == DOMAIN_LAND
+		&& defendedCity != NULL && defendedCity->getOwner() == getOwner()
+		&& getGroup()->AI_isCityGarrison(defendedCity);
 
 	if (getDomainType() == DOMAIN_LAND && AI_claimForts(&plotSet, 0, iRange + 1))
 	{
@@ -18905,6 +18982,7 @@ bool CvUnitAI::AI_anyAttack(int iRange, int iOddsThreshold, int iMinStack, bool 
 				PROFILE("CvUnitAI::AI_anyAttack.SuccessfulPath");
 
 				CvPlot* endTurnPlot = getPathEndTurnPlot();
+				if (!bFollow && immediateGarrisonAttack && endTurnPlot != plotX) continue;
 				if (TerritoryIncursions::localTarget(*this,*plotX)
 					&& ((!bFollow && endTurnPlot!=plotX) || !TerritoryIncursions::mayLeaveGarrison(*this))) continue;
 
@@ -19005,7 +19083,7 @@ bool CvUnitAI::AI_rangeAttack(int iRange)
 		return false;
 	}
 
-	const int iSearchRange = AI_searchRange(iRange);
+	const int iSearchRange = std::min(AI_searchRange(iRange), airRange());
 	int iBestValue = 0;
 	const CvPlot* pBestPlot = NULL;
 

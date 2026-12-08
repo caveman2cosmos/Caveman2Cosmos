@@ -9,6 +9,7 @@ class CvCity;
 class CvPlot;
 class CvSelectionGroup;
 class CvUnit;
+template<class Unit, class Plot> class AttackSelectionStrengthCache;
 
 class CvSelectionGroupAI : public CvSelectionGroup
 {
@@ -77,6 +78,13 @@ public:
 
 	void read(FDataStreamBase* pStream);
 	void write(FDataStreamBase* pStream);
+
+private:
+	CvUnit* AI_getBestGroupAttackerWithCache(
+		AttackSelectionStrengthCache<CvUnit, CvPlot>& strengths,
+		const CvPlot* pPlot, bool bPotentialEnemy, int& iUnitOdds, bool bForce,
+		CvUnit** ppDefender, bool bAssassinate, bool bSuprise, bool bIgnoreMadeAttack,
+		const std::set<int>& ignoreUnitID) const;
 
 protected:
 	bool AI_isAwaitingContract() const;

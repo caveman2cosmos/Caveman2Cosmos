@@ -1173,6 +1173,7 @@ protected:
      *   4. Returns true if a mission was pushed.
      */
 	bool AI_guardCity(bool bLeave = false, bool bSearch = false, int iMaxPath = MAX_INT);
+	bool AI_keepCityGuardPost(const CvCity* pCity);
 
     /**
      * Attempts to airlift the unit to a city needing defense.
@@ -1708,6 +1709,7 @@ protected:
      *   3. Returns true if attack was performed.
      */
 	bool AI_anyAttack(int iRange, int iOddsThreshold, int iMinStack = 0, bool bAllowCities = true, bool bFollow = false);
+	bool AI_hasLocalAttackCandidate(int iSearchRange, int iMinStack, bool bAllowCities);
 
     /**
      * Attempts a ranged bombardment on a plot.

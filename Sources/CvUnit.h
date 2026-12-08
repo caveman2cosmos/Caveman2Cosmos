@@ -929,6 +929,7 @@ public:
 	/*** Dexy - Surround and Destroy  END  ****/
 	int currFirepower(const CvPlot* pPlot, const CvUnit* pAttacker) const;
 	int currEffectiveStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDetails* pCombatDetails = NULL) const;
+	int currEffectiveStrFromMax(int iMaxStr) const;
 
 	bool canAttackNow() const;
 	bool canAttack() const;
@@ -2165,6 +2166,7 @@ public:
 	std::map<PromotionLineTypes, PromotionLineKeyedInfo>&  getPromotionLineKeyedInfo() const;
 
 private:
+	int currCombatStrFromMax(int iMaxStr) const;
 	bool	bGraphicsSetup;
 	int m_iXOrigin;
 	int m_iYOrigin;
