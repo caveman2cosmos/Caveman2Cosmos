@@ -12629,6 +12629,26 @@ bool CvUnitAI::AI_guardCityMinDefender(bool bSearch)
 }
 
 // Returns true if a mission was pushed...
+bool CvUnitAI::AI_keepCityGuardPost(const CvCity* pCity)
+{
+	if (!AI_isCityAIType() || !AI_isCityGarrison(pCity)
+		|| getGroup()->getNumUnits() != 1
+		|| pCity->AI_isDanger() || plot() == pCity->plot()
+		|| plot()->getOwner() != getOwner()
+		|| plot()->getNumVisibleEnemyUnits(getOwner()) != 0
+		|| plot()->defenseModifier(getTeam(), false) <= 0
+		|| plot()->getDangerCount(getTeam()) != 0
+		|| plot()->getTotalTurnDamage(getGroup()) > 0
+		|| plot()->getFeatureTurnDamage() > 0
+		|| exposedToDanger(plot(), 60, true)) return false;
+	// A newly arrived guard has not fortified yet. Retargeting it here can
+	// alternate between equally useful posts forever, before either is held.
+	// AI_update clears an un-reaffirmed garrison after this decision.
+	getGroup()->AI_setAsGarrison(pCity);
+	getGroup()->pushMission(MISSION_SKIP, -1, -1, 0, false, false, MISSIONAI_GUARD_CITY, NULL);
+	return true;
+}
+
 bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 {
 	PROFILE_FUNC();
@@ -12731,6 +12751,8 @@ bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 							}
 						}
 					}
+
+					if (!bGuardInCity && AI_keepCityGuardPost(pCity)) return true;
 
 					CvPlot* pBestPlot = NULL;
 					CvPlot* pBestGuardPlot = NULL;
