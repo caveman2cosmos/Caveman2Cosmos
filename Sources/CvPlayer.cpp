@@ -30250,16 +30250,23 @@ uint64_t CvPlayer::getLeaderLevelupNextCultureTotal() const
 		iX = 10;
 		iY = 8 * iReqPercent / 100;
 	}
+	// Growth here is roughly geometric (iX multiplies by ~iY each iteration), so on long games
+	// (Eternity speed, high leader levels) this can overflow uint64_t and wrap to a small value.
+	// That makes canLeaderPromote() spuriously true forever, turning the "do { doPromoteLeader(); }
+	// while (canLeaderPromote());" loops into an effectively infinite loop / turn-end hang (#1605).
+	// Cap growth well below where it, or the "* speedPercent" below, could ever overflow.
+	const uint64_t iSafeCeiling = ~uint64_t(0) / 1000000ULL;
+
 	const int iIteratorA = getLeaderHeadLevel() + 1;
-	for (int x = 0; x < iIteratorA; x++)
+	for (int x = 0; x < iIteratorA && iX < iSafeCeiling; x++)
 	{
 		const uint64_t iZ = (iX * iY);
-		iPromoThreshold = iX + iZ;
+		iPromoThreshold = std::min(iSafeCeiling, iX + iZ);
 		iX = iPromoThreshold;
 		iY--;
 		iY = std::max(1, iY);
 	}
-	return iPromoThreshold * GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getSpeedPercent() / 25;
+	return std::min(iSafeCeiling, iPromoThreshold) * GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getSpeedPercent() / 25;
 }
 
 uint64_t CvPlayer::getLeaderLevelupCultureToEarn() const

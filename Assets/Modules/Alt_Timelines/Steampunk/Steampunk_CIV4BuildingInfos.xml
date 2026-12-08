@@ -372,6 +372,7 @@
 			<MapCategoryTypes>
 				<MapCategoryType>MAPCATEGORY_EARTH</MapCategoryType>
 			</MapCategoryTypes>
+			<ObsoleteTech>TECH_ATOMIC_LIFESTYLE</ObsoleteTech>
 			<Bonus>BONUS_STEAMPUNK</Bonus>
 			<PrereqBonuses>
 				<Bonus>BONUS_TIRES</Bonus>
