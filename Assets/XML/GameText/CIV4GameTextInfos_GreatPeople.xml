@@ -2336,15 +2336,12 @@
 		<Polish>[BOLD][H1]Charlotte Corday[\H1][\BOLD][NEWLINE][BOLD](27 Lipca 1768 - 17 Lipca 1793)[\BOLD][NEWLINE]Morderczyni Jean-Paula Marata, zasztyletowa&#179;a go 12 lipca 1793 r. w jego w&#179;asnej wannie. Aresztowano j&#185; w jej mieszkaniu nast&#234;pnego dnia i postawiono przed s&#185;dem. Nie broni&#179;a si&#234; i nie &#191;a&#179;owa&#179;a pope&#179;nionego czynu - mia&#179;a powiedzie&#230;, &#191;e ch&#234;tnie zrobi&#179;aby to jeszcze raz. By&#179;a &#191;yrondystk&#185;, kt&#243;ra poprzez zab&#243;jstwo Marata chcia&#179;a zaprotestowa&#230; przeciw zniszczeniu tej partii. Zosta&#179;a &#156;ci&#234;ta za morderstwo i "zdrad&#234; kraju" 17 lipca 1793 w Pary&#191;u.</Polish>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_GREAT_PERSON_CHICHATOYOTL</Tag>
-		<English>Chichatoyotl</English>
-		<Russian>×è÷àòîéîòë</Russian>
+		<Tag>TXT_KEY_GREAT_PERSON_OXOMOCO</Tag>
+		<English>Oxomoco</English>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_GREAT_PERSON_CHICHATOYOTL_PEDIA</Tag>
-		<English>[BOLD][H1]Chichatoyotl[\H1][\BOLD][NEWLINE]Goddess of astrology and the calendar Tlazolteotl (Oxomoco).</English>
-		<French>[BOLD][H1]Chichatoyotl[\H1][\BOLD][NEWLINE]Déesse de l'astrologie et du calendrier Tlazolteotl (Oxomoco).</French>
-		<Polish>[BOLD][H1]Chichatoyotl[\H1][\BOLD][NEWLINE]Boginii astrologii i kalendarza Tlazolteotl (Oxomoco).</Polish>
+		<Tag>TXT_KEY_GREAT_PERSON_OXOMOCO_PEDIA</Tag>
+		<English>[BOLD][H1]Oxomoco[\H1][\BOLD][NEWLINE]In Aztec mythology, the elderly goddess credited, alongside her consort Cipactonal, with inventing astrology and the calendar, and with being the first to practice divination.</English>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GREAT_PERSON_CHIMALPOPOCA</Tag>
@@ -11137,15 +11134,12 @@ Il était le quatrième fils de Mourad II2. Il serait né le 30 mars 1432 à Edi
 		<Polish>[BOLD][H1]Qin Wuyang[\H1][\BOLD][NEWLINE]By&#179; m&#179;odzie&#241;cem pod&#185;&#191;aj&#185;cym za Jing Ke, kt&#243;ry wyruszy&#179; z misj&#185; zabicia Ying Zheng, kr&#243;la Qin. Oboje Jing i Qin byli pocz&#185;tkowo przebrani jako wys&#179;a&#241;cy z kraju Yan i mieli zaprezentowa&#230; obci&#234;t&#185; g&#179;ow&#234; "Fan Yuqi", zdrajcy z Qin, oraz map&#234; krainy Dukang.</Polish>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_GREAT_PERSON_QUAKEOTZLITOPOTEC</Tag>
-		<English>Quakeotzlitopotec</English>
-		<Russian>Êâåéêîòçëèòîïîòåê</Russian>
+		<Tag>TXT_KEY_GREAT_PERSON_CIPACTONAL</Tag>
+		<English>Cipactonal</English>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_GREAT_PERSON_QUAKEOTZLITOPOTEC_PEDIA</Tag>
-		<English>[BOLD][H1]Quakeotzlitopotec[\H1][\BOLD][NEWLINE]Goddess of astrology and calendar Tlazolteotl (Oxomoco).</English>
-		<French>[BOLD][H1]Quakeotzlitopotec[\H1][\BOLD][NEWLINE]Déesse de l'astrologie et du calendrier Tlazolteotl (Oxomoco).</French>
-		<Polish>[BOLD][H1]Quakeotzlitopotec[\H1][\BOLD][NEWLINE]Boginii astologii i kalendarza z Tlazolteotl (Oxomoco).</Polish>
+		<Tag>TXT_KEY_GREAT_PERSON_CIPACTONAL_PEDIA</Tag>
+		<English>[BOLD][H1]Cipactonal[\H1][\BOLD][NEWLINE]In Aztec mythology, the elderly god credited, alongside his consort Oxomoco, with inventing divination and medicine, and with being the first to practice the art of healing.</English>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GREAT_PERSON_QU_YUAN</Tag>
