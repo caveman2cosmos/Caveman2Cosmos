@@ -989,9 +989,6 @@
     <ClInclude Include="CvOutcomeList.h">
       <Filter>Source\UI</Filter>
     </ClInclude>
-    <ClInclude Include="FFreeListArray.h">
-      <Filter>Source\Infrastructure\DataStorage</Filter>
-    </ClInclude>
     <ClInclude Include="FFreeListArrayBase.h">
       <Filter>Source\Infrastructure\DataStorage</Filter>
     </ClInclude>

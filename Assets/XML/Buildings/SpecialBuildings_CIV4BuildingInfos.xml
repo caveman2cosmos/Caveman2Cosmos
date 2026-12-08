@@ -14656,7 +14656,10 @@
 			<Civilopedia>TXT_KEY_BUILDING_HOUSING_STONE_HUTS_PEDIA</Civilopedia>
 			<PrereqTech>TECH_STONE_BUILDING</PrereqTech>
 			<ObsoleteTech>TECH_SANITATION</ObsoleteTech>
-			<Bonus>BONUS_STONE</Bonus>
+			<PrereqBonuses>
+				<Bonus>BONUS_STONE</Bonus>
+				<Bonus>BONUS_FLINT</Bonus>
+			</PrereqBonuses>
 			<ReplacementBuildings>
 				<BuildingType>BUILDING_HOUSING_MUD_HUTS</BuildingType>
 				<BuildingType>BUILDING_HOUSING_DOMUS</BuildingType>

@@ -69553,9 +69553,10 @@
 				<MapCategoryType>MAPCATEGORY_EARTH</MapCategoryType>
 			</MapCategoryTypes>
 			<PrereqTech>TECH_MASONRY</PrereqTech>
-			<Bonus>BONUS_STONE</Bonus>
+			<Bonus>BONUS_BRICKS</Bonus>
 			<PrereqBonuses>
-				<Bonus>BONUS_BRICKS</Bonus>
+				<Bonus>BONUS_STONE</Bonus>
+				<Bonus>BONUS_FLINT</Bonus>
 			</PrereqBonuses>
 			<PrereqOrTerrain>
 				<PrereqTerrain>
@@ -76015,7 +76016,10 @@
 				<MapCategoryType>MAPCATEGORY_EARTH</MapCategoryType>
 			</MapCategoryTypes>
 			<PrereqTech>TECH_COMBAT_SPORTS</PrereqTech>
-			<Bonus>BONUS_STONE</Bonus>
+			<PrereqBonuses>
+				<Bonus>BONUS_STONE</Bonus>
+				<Bonus>BONUS_FLINT</Bonus>
+			</PrereqBonuses>
 			<PrereqReligion>RELIGION_NAGHUALISM</PrereqReligion>
 			<ObsoleteTech>TECH_MODERN_SPORTS</ObsoleteTech>
 			<ObsoletesToBuilding>BUILDING_MINOR_LEAGUE_STADIUM</ObsoletesToBuilding>
@@ -101286,6 +101290,7 @@
 			<Bonus>BONUS_GRAINS</Bonus>
 			<PrereqBonuses>
 				<Bonus>BONUS_STONE</Bonus>
+				<Bonus>BONUS_FLINT</Bonus>
 			</PrereqBonuses>
 			<ObsoleteTech>TECH_REFRIGERATION</ObsoleteTech>
 			<ReplacementBuildings>
@@ -105260,7 +105265,10 @@
 				<BuildingType>BUILDING_CITY_PARK</BuildingType>
 			</ReplacementBuildings>
 			<ObsoletesToBuilding>BUILDING_CITY_PARK</ObsoletesToBuilding>
-			<Bonus>BONUS_STONE</Bonus>
+			<PrereqBonuses>
+				<Bonus>BONUS_STONE</Bonus>
+				<Bonus>BONUS_FLINT</Bonus>
+			</PrereqBonuses>
 			<iCost>216</iCost>
 			<CostSizeModifier>BUILDINGCOSTSIZE_MEDIUM</CostSizeModifier>
 			<CostCountModifier>BUILDINGCOSTCOUNT_FEW</CostCountModifier>
@@ -118202,7 +118210,10 @@
 			</MapCategoryTypes>
 			<PrereqTech>TECH_MASONRY</PrereqTech>
 			<bRiver>1</bRiver>
-			<Bonus>BONUS_STONE</Bonus>
+			<PrereqBonuses>
+				<Bonus>BONUS_STONE</Bonus>
+				<Bonus>BONUS_FLINT</Bonus>
+			</PrereqBonuses>
 			<PrereqOrBuildings>
 				<BuildingType>BUILDING_TRAILS</BuildingType>
 				<BuildingType>BUILDING_ROADS</BuildingType>
