@@ -12741,7 +12741,7 @@ bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 						//	Guard a good spot outside the city but in its vicinity
 						int iBestValue = 0;
 
-						foreach_(CvPlot * pLoopPlot, pPlot->rect(NUM_CITY_PLOTS_2, NUM_CITY_PLOTS_2))
+						foreach_(CvPlot * pLoopPlot, pCity->plots(std::min(pCity->getNumCityPlots(), NUM_CITY_PLOTS_2)))
 						{
 							if (AI_plotValid(pLoopPlot) && pLoopPlot->area() == area())
 							{
