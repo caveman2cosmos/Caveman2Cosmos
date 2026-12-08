@@ -18802,6 +18802,54 @@ bool CvUnitAI::AI_cityAttack(int iRange, int iOddsThreshold, bool bFollow)
 }
 
 
+bool CvUnitAI::AI_hasLocalAttackCandidate(int iSearchRange, int iMinStack, bool bAllowCities)
+{
+	const bool landGroup = getDomainType() == DOMAIN_LAND;
+	const bool canClaim = landGroup && canClaimTerritory(NULL);
+	bool hasMobileAttacker = !landGroup;
+	if (landGroup)
+	{
+		foreach_(const CvUnit* attacker, getGroup()->units())
+		{
+			if (attacker->canMove() && attacker->canAttack())
+			{
+				hasMobileAttacker = true;
+				break;
+			}
+		}
+		if (!hasMobileAttacker && !canClaim) return false;
+	}
+
+	// Ambush and ranged fire already ran. A positive answer only permits
+	// the original reachability, odds, path and fort-claim checks to run.
+	foreach_(CvPlot* candidate, plot()->rect(iSearchRange, iSearchRange))
+	{
+		if (hasMobileAttacker && (bAllowCities || !candidate->isCity(true))
+			&& (candidate->isVisibleEnemyUnit(this)
+				|| (candidate->isCity(true) && AI_potentialEnemy(candidate->getTeam())))
+			&& (iMinStack <= 0 || candidate->getNumVisibleEnemyTargetUnits(this) >= iMinStack)
+			&& getGroup()->canEnterOrAttackPlot(candidate, true))
+		{
+			if (getDomainType() == DOMAIN_SEA) return true;
+			foreach_(const CvUnit* attacker, getGroup()->units())
+			{
+				if (attacker->canMove() && attacker->canAttack()
+					&& attacker->canEnterPlot(candidate,
+						MoveCheck::Attack | MoveCheck::DeclareWar | MoveCheck::IgnoreLocation)) return true;
+			}
+		}
+		if (canClaim && candidate->area() == area())
+		{
+			const ImprovementTypes improvement = candidate->getImprovementType();
+			if (improvement != NO_IMPROVEMENT && GC.getImprovementInfo(improvement).getCulture() > 0
+				&& (candidate->getOwner() == NO_PLAYER || potentialWarAction(candidate))
+				&& canClaimTerritory(candidate)) return true;
+		}
+	}
+	return false;
+}
+
+
 bool CvUnitAI::AI_anyAttack(int iRange, int iOddsThreshold, int iMinStack, bool bAllowCities, bool bFollow)
 {
 	PROFILE_FUNC();
@@ -18823,6 +18871,8 @@ bool CvUnitAI::AI_anyAttack(int iRange, int iOddsThreshold, int iMinStack, bool 
 	}
 
 	const int iSearchRange = bFollow ? 1 : AI_searchRange(iRange);
+	if ((getDomainType() == DOMAIN_LAND || getDomainType() == DOMAIN_SEA)
+		&& !AI_hasLocalAttackCandidate(iSearchRange, iMinStack, bAllowCities)) return false;
 
 	CvReachablePlotSet plotSet(getGroup(), MOVE_THROUGH_ENEMY, iSearchRange);
 
