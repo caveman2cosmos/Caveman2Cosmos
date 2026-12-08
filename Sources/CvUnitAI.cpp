@@ -18847,12 +18847,12 @@ bool CvUnitAI::AI_anyAttack(int iRange, int iOddsThreshold, int iMinStack, bool 
 
 		CvPlot* plotX = itr.plot();
 
-		if (CvSelectionGroup::getPathGenerator()->haveRouteLength(plotX, getGroup(), 0, iPathTurns) && iPathTurns > iRange
-		|| !bAllowCities && plotX->isCity(true)
-		|| !getGroup()->canEnterOrAttackPlot(plotX, true)
+		if (!bAllowCities && plotX->isCity(true)
 		|| !plotX->isVisibleEnemyUnit(this)
 		&& (!plotX->isCity(true) || !AI_potentialEnemy(plotX->getTeam()))
-		|| plotX->getNumVisibleEnemyTargetUnits(this) < iMinStack)
+		|| (iMinStack > 0 && plotX->getNumVisibleEnemyTargetUnits(this) < iMinStack)
+		|| CvSelectionGroup::getPathGenerator()->haveRouteLength(plotX, getGroup(), 0, iPathTurns) && iPathTurns > iRange
+		|| !getGroup()->canEnterOrAttackPlot(plotX, true))
 		{
 			continue;
 		}
@@ -18862,7 +18862,7 @@ bool CvUnitAI::AI_anyAttack(int iRange, int iOddsThreshold, int iMinStack, bool 
 
 		PROFILE("CvUnitAI::AI_anyAttack.FoundTarget");
 
-		if (plotX->getNumVisiblePotentialEnemyDefenders(this) > 0)
+		if (plotX->isVisiblePotentialEnemyDefender(this))
 		{
 			iValue += getGroup()->AI_attackOdds(plotX, true, false, &bWinLikely, iOddsThreshold);
 			iAdjustedOddsThreshold = AI_finalOddsThreshold(plotX, iOddsThreshold);
