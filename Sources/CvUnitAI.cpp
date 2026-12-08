@@ -19005,7 +19005,7 @@ bool CvUnitAI::AI_rangeAttack(int iRange)
 		return false;
 	}
 
-	const int iSearchRange = AI_searchRange(iRange);
+	const int iSearchRange = std::min(AI_searchRange(iRange), airRange());
 	int iBestValue = 0;
 	const CvPlot* pBestPlot = NULL;
 
