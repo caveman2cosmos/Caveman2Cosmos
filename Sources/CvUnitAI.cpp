@@ -12658,7 +12658,8 @@ bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 	{
 		return false;
 	}
-	CvReachablePlotSet plotSet(getGroup(), 0, 2);
+	CvReachablePlotSet plotSet(getGroup(), 0);
+	bool bReachabilityReady = false;
 
 	//	If we're already close to a city we may be considered part of it's defensive posture - check for those cases first
 	for (int iPlotIndex = 0; iPlotIndex < NUM_CITY_PLOTS_2; iPlotIndex++)
@@ -12669,7 +12670,12 @@ bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 		{
 			CvCity* pCity = pPlot->getPlotCity();
 
-			if (pCity != NULL && plotSet.find(pPlot) != plotSet.end())
+			if (pCity != NULL && !atPlot(pPlot) && !bReachabilityReady)
+			{
+				plotSet.Populate(2);
+				bReachabilityReady = true;
+			}
+			if (pCity != NULL && (atPlot(pPlot) || plotSet.find(pPlot) != plotSet.end()))
 			{
 				// NB: removed the property-control ejection/flip that used to re-type a garrisoned
                 // unit to UNITAI_PROPERTY_CONTROL here. It used a broad capability test
