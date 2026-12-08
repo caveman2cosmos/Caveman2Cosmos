@@ -9317,8 +9317,9 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 
 				{
 					PROFILE("CvPlayerAI::AI_baseBonusVal::recalculate Unit Value");
-					for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
+					foreach_(const UnitTypes eUnit, GC.getBonusAssociatedUnits(eBonus))
 					{
+						const int iI = eUnit;
 						const CvUnitInfo& kLoopUnit = GC.getUnitInfo((UnitTypes)iI);
 
 						//	Don't consider units more than one era ahead of us
@@ -9918,8 +9919,9 @@ DenialTypes CvPlayerAI::AI_bonusTrade(BonusTypes eBonus, PlayerTypes ePlayer) co
     	{
     		return NO_DENIAL;
     	}
-	for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
+	foreach_(const UnitTypes eUnit, GC.getBonusAssociatedUnits(eBonus))
 	{
+		const int iI = eUnit;
 		const CvUnitInfo& unit = GC.getUnitInfo((UnitTypes)iI);
 		if (unit.getPrereqAndBonus() != eBonus
 		&& !algo::any_of_equal(unit.getPrereqOrBonuses(), eBonus)) continue;

@@ -750,6 +750,7 @@ CvModLoadControlInfo& cvInternalGlobals::getModLoadControlInfos(int iIndex) cons
 
 void cvInternalGlobals::updateReplacements()
 {
+	m_bonusAssociatedUnits.clear();
 //ReplacementStep
 	m_WorldInfoReplacements.updateReplacements(m_paWorldInfo);
 	m_UnitInfoReplacements.updateReplacements(m_paUnitInfo);
@@ -2683,6 +2684,7 @@ const char* cvInternalGlobals::alternateProfileSampleName() const
 
 void cvInternalGlobals::deleteInfoArrays()
 {
+	m_bonusAssociatedUnits.clear();
 	algo::for_each(m_aInfoVectors, bind(deleteInfoArray, _1));
 
 	m_paModLoadControlVector.clear();
@@ -2812,6 +2814,7 @@ void cvInternalGlobals::addToInfosVectors(void* infoVector, InfoClassTypes eInfo
 
 void cvInternalGlobals::infosReset()
 {
+	m_bonusAssociatedUnits.clear();
 	PROFILE_EXTRA_FUNC();
 	foreach_(const std::vector<CvInfoBase*>* infoVector, m_aInfoVectors)
 	{
@@ -3135,6 +3138,7 @@ uint32_t cvInternalGlobals::getAssetCheckSum() const
 
 void cvInternalGlobals::doPostLoadCaching()
 {
+	m_bonusAssociatedUnits.clear();
 	PROFILE_EXTRA_FUNC();
 	checkInitialCivics();
 
@@ -3329,6 +3333,32 @@ void cvInternalGlobals::cacheGameSpecificValues()
 		}
 		else info->setLevel(-1);
 	}
+}
+
+const std::vector<UnitTypes>& cvInternalGlobals::getBonusAssociatedUnits(BonusTypes eBonus) const
+{
+	FASSERT_BOUNDS(0, getNumBonusInfos(), eBonus);
+	if (m_bonusAssociatedUnits.empty())
+	{
+		m_bonusAssociatedUnits.resize(getNumBonusInfos());
+		for (int iUnit = 0; iUnit < getNumUnitInfos(); ++iUnit)
+		{
+			const UnitTypes eUnit = static_cast<UnitTypes>(iUnit);
+			const CvUnitInfo& unit = getUnitInfo(eUnit);
+			for (int iBonus = 0; iBonus < getNumBonusInfos(); ++iBonus)
+			{
+				const BonusTypes eRelatedBonus = static_cast<BonusTypes>(iBonus);
+				// Production-only and negative modifiers also affect bonus valuation.
+				if (unit.getPrereqAndBonus() == eRelatedBonus
+				|| algo::any_of_equal(unit.getPrereqOrBonuses(), eRelatedBonus)
+				|| unit.getBonusProductionModifier(eRelatedBonus) != 0)
+				{
+					m_bonusAssociatedUnits[iBonus].push_back(eUnit);
+				}
+			}
+		}
+	}
+	return m_bonusAssociatedUnits[eBonus];
 }
 
 const std::vector<BuildingTypes>& cvInternalGlobals::getBonusAssociatedBuildings(BonusTypes eBonus) const
