@@ -19703,7 +19703,9 @@ bool CvUnitAI::AI_pillage(int iBonusValueThreshold)
 	CvPlot* pBestPlot = NULL;
 	CvPlot* pBestPillagePlot = NULL;
 
-	CvReachablePlotSet plotSet(getGroup(), 0, MAX_INT);
+	const int iMaxPillageTurns = isHuman() ? MAX_INT : 3;
+	const int iSearchRange = isHuman() ? MAX_INT : AI_searchRange(iMaxPillageTurns);
+	CvReachablePlotSet plotSet(getGroup(), 0, iSearchRange);
 
 	for (CvReachablePlotSet::const_iterator itr = plotSet.begin(); itr != plotSet.end(); ++itr)
 	{
@@ -19736,7 +19738,9 @@ bool CvUnitAI::AI_pillage(int iBonusValueThreshold)
 				if (iValue > iBestValue)
 				{
 					int iPathTurns;
-					if (generatePath(plotX, 0, true, &iPathTurns))
+					const int iPathLimit = !isHuman() && iBestValue > 0
+						? std::min(iMaxPillageTurns, iValue / (iBestValue + 1) - 1) : iMaxPillageTurns;
+					if (generatePath(plotX, 0, true, &iPathTurns, iPathLimit))
 					{
 						iValue /= iPathTurns + 1;
 
