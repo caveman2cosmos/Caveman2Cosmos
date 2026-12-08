@@ -12396,6 +12396,1322 @@
 		<Russian>Тороидальный</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_MAP_SIZE</Tag>
+		<English>Map size override:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_CONTINENTS</Tag>
+		<English>Continents:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_CONT_SEPARATION</Tag>
+		<English>Continent separation:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_CONT_DISTRIBUTION</Tag>
+		<English>Continent distribution:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_CONT_SHAPE</Tag>
+		<English>Continent shape:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_CONT_SCATTERING</Tag>
+		<English>Continent scattering:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_CONT_SIZE</Tag>
+		<English>Relative continent size:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_OCEAN_PCT</Tag>
+		<English>Percentage of ocean:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_LAND_NEAR_ICE</Tag>
+		<English>Land near pole ice:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_LONELY_ISLANDS</Tag>
+		<English>Lonely islands:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_LONELY_ISLAND_SIZE</Tag>
+		<English>Lonely island size:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_ONE_TILE_ISLANDS</Tag>
+		<English>One tile islands allowed:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_PEAKS</Tag>
+		<English>Mountains (peaks):</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_HILLS</Tag>
+		<English>Hills:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_CLIMATE_VARIATION</Tag>
+		<English>Climate variation:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_HUMIDITY</Tag>
+		<English>Humidity:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_TEMPERATURE</Tag>
+		<English>Temperature:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_FLOOD_PLAINS</Tag>
+		<English>Flood plains:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OPT_RESOURCES</Tag>
+		<English>Resources:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_MAP_SIZE_V0</Tag>
+		<English>No override (use selected map size)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_MAP_SIZE_V1</Tag>
+		<English>48 x 32</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_MAP_SIZE_V2</Tag>
+		<English>72 x 48</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_MAP_SIZE_V3</Tag>
+		<English>84 x 56</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_MAP_SIZE_V4</Tag>
+		<English>96 x 64</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_MAP_SIZE_V5</Tag>
+		<English>108 x 72</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_MAP_SIZE_V6</Tag>
+		<English>120 x 80</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_MAP_SIZE_V7</Tag>
+		<English>132 x 88</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_MAP_SIZE_V8</Tag>
+		<English>144 x 96</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V0</Tag>
+		<English>First Time (FT) Random</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V1</Tag>
+		<English>FT Random (1 - 3 continents)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V2</Tag>
+		<English>FT Random (1 - 5 continents)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V3</Tag>
+		<English>FT Random (1 - 7 continents)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V4</Tag>
+		<English>FT Random (2 - 5 continents, default)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V5</Tag>
+		<English>FT Random (2 - 7 continents)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V6</Tag>
+		<English>FT Random (2 - 13 continents)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V7</Tag>
+		<English>FT Random (2 - 15 continents)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V8</Tag>
+		<English>FT Random (3 - 7 continents)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V9</Tag>
+		<English>FT Random (3 - 13 continents)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V10</Tag>
+		<English>FT Random (3 - 15 continents)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V11</Tag>
+		<English>FT Random (3 - 18 continents)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V12</Tag>
+		<English>One continent</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V13</Tag>
+		<English>2 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V14</Tag>
+		<English>3 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V15</Tag>
+		<English>4 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V16</Tag>
+		<English>5 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V17</Tag>
+		<English>6 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V18</Tag>
+		<English>7 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V19</Tag>
+		<English>8 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V20</Tag>
+		<English>9 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V21</Tag>
+		<English>10 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V22</Tag>
+		<English>11 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V23</Tag>
+		<English>12 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V24</Tag>
+		<English>13 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V25</Tag>
+		<English>14 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V26</Tag>
+		<English>15 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V27</Tag>
+		<English>16 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V28</Tag>
+		<English>17 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONTINENTS_V29</Tag>
+		<English>18 continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SEPARATION_V0</Tag>
+		<English>FT Random (include all)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SEPARATION_V1</Tag>
+		<English>FT Random (2 - 4)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SEPARATION_V2</Tag>
+		<English>Min 1 water tile (for small maps)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SEPARATION_V3</Tag>
+		<English>Min 2 water tiles</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SEPARATION_V4</Tag>
+		<English>Min 3 water tiles (recommended)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SEPARATION_V5</Tag>
+		<English>Min 4 water tiles (late civ contact)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SEPARATION_V6</Tag>
+		<English>Min 5 water tiles (for very huge maps)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SEPARATION_V7</Tag>
+		<English>Min 6 water tiles</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SEPARATION_V8</Tag>
+		<English>Min 7 water tiles</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SEPARATION_V9</Tag>
+		<English>Min 8 water tiles</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SEPARATION_V10</Tag>
+		<English>Min 9 water tiles</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SEPARATION_V11</Tag>
+		<English>Min 10 water tiles</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_DISTRIBUTION_V0</Tag>
+		<English>Smart Selection (default)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_DISTRIBUTION_V1</Tag>
+		<English>Must have square on equator</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_DISTRIBUTION_V2</Tag>
+		<English>Around center</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_DISTRIBUTION_V3</Tag>
+		<English>Two Rows</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_DISTRIBUTION_V4</Tag>
+		<English>Three Rows</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SHAPE_V0</Tag>
+		<English>Random</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SHAPE_V1</Tag>
+		<English>Smart Random for each continent</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SHAPE_V2</Tag>
+		<English>Unpredictable (default)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SHAPE_V3</Tag>
+		<English>Snaky - very thin</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SHAPE_V4</Tag>
+		<English>Snaky</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SHAPE_V5</Tag>
+		<English>Short, wide snaky</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SHAPE_V6</Tag>
+		<English>Drifting landmass</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SHAPE_V7</Tag>
+		<English>Landmass</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SHAPE_V8</Tag>
+		<English>Landmass (rough edges)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SHAPE_V9</Tag>
+		<English>Round</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SCATTERING_V0</Tag>
+		<English>Random (without archipelago)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SCATTERING_V1</Tag>
+		<English>Solid, no islands around</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SCATTERING_V2</Tag>
+		<English>Rare small islands (default)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SCATTERING_V3</Tag>
+		<English>Common islands</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SCATTERING_V4</Tag>
+		<English>Rare islands - common islands</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SCATTERING_V5</Tag>
+		<English>Rare islands - many islands</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SCATTERING_V6</Tag>
+		<English>Common islands - many islands</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SCATTERING_V7</Tag>
+		<English>Coast varies alot</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SCATTERING_V8</Tag>
+		<English>Archipelago continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SIZE_V0</Tag>
+		<English>Random selection</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SIZE_V1</Tag>
+		<English>Equal size (default)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SIZE_V2</Tag>
+		<English>By player count</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CONT_SIZE_V3</Tag>
+		<English>May vary</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OCEAN_PCT_V0</Tag>
+		<English>Random (include all)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OCEAN_PCT_V1</Tag>
+		<English>Random (60% - 70%)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OCEAN_PCT_V2</Tag>
+		<English>Random (50% - 60%)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OCEAN_PCT_V3</Tag>
+		<English>Random (40% - 70%)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OCEAN_PCT_V4</Tag>
+		<English>Minimize ocean size</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OCEAN_PCT_V5</Tag>
+		<English>More than 30%</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OCEAN_PCT_V6</Tag>
+		<English>More than 40%</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OCEAN_PCT_V7</Tag>
+		<English>More than 50%</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OCEAN_PCT_V8</Tag>
+		<English>More than 60% (normal)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OCEAN_PCT_V9</Tag>
+		<English>More than 70%</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OCEAN_PCT_V10</Tag>
+		<English>More than 80%</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_OCEAN_PCT_V11</Tag>
+		<English>More than 90%</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LAND_NEAR_ICE_V0</Tag>
+		<English>Sometimes (default)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LAND_NEAR_ICE_V1</Tag>
+		<English>Never</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LONELY_ISLANDS_V0</Tag>
+		<English>Random</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LONELY_ISLANDS_V1</Tag>
+		<English>Use every empty area in ocean</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LONELY_ISLANDS_V2</Tag>
+		<English>75% of empty area</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LONELY_ISLANDS_V3</Tag>
+		<English>50% of empty area</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LONELY_ISLANDS_V4</Tag>
+		<English>25% of empty area</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LONELY_ISLANDS_V5</Tag>
+		<English>One island somewhere (if possible)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LONELY_ISLANDS_V6</Tag>
+		<English>2 islands (if possible)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LONELY_ISLANDS_V7</Tag>
+		<English>3 islands (if possible, default)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LONELY_ISLANDS_V8</Tag>
+		<English>4 islands (if possible)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LONELY_ISLANDS_V9</Tag>
+		<English>5 islands (if possible)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LONELY_ISLANDS_V10</Tag>
+		<English>No islands</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LONELY_ISLAND_SIZE_V0</Tag>
+		<English>Small</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LONELY_ISLAND_SIZE_V1</Tag>
+		<English>Medium (default)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_LONELY_ISLAND_SIZE_V2</Tag>
+		<English>Big</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_ONE_TILE_ISLANDS_V0</Tag>
+		<English>Random</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_ONE_TILE_ISLANDS_V1</Tag>
+		<English>No (default)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_ONE_TILE_ISLANDS_V2</Tag>
+		<English>Yes</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V0</Tag>
+		<English>Random (without extreme)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V1</Tag>
+		<English>None</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V2</Tag>
+		<English>Few peaks, Groups up to 3</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V3</Tag>
+		<English>Few peaks, Groups up to 5</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V4</Tag>
+		<English>Few peaks, Groups up to 10</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V5</Tag>
+		<English>Some peaks, No groups</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V6</Tag>
+		<English>Some peaks, Groups up to 2</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V7</Tag>
+		<English>Some peaks, Groups up to 5 (default)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V8</Tag>
+		<English>Some peaks, Groups up to 7</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V9</Tag>
+		<English>Some peaks, Groups up to 11</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V10</Tag>
+		<English>Many peaks, No groups</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V11</Tag>
+		<English>Many peaks, Groups up to 3</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V12</Tag>
+		<English>Many peaks, Groups up to 5</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V13</Tag>
+		<English>Many peaks, Groups up to 10</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V14</Tag>
+		<English>Many peaks, Groups up to 14</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V15</Tag>
+		<English>Groups up to 100, for fun or pain</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_PEAKS_V16</Tag>
+		<English>Extreme peaks, for fun or pain</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HILLS_V0</Tag>
+		<English>Random</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HILLS_V1</Tag>
+		<English>None</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HILLS_V2</Tag>
+		<English>Few hills, No groups</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HILLS_V3</Tag>
+		<English>Few hills, Groups up to 2</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HILLS_V4</Tag>
+		<English>Few hills, Groups up to 5</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HILLS_V5</Tag>
+		<English>Normal hills, No groups</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HILLS_V6</Tag>
+		<English>Normal hills, Groups up to 2 (default)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HILLS_V7</Tag>
+		<English>Normal hills, Groups up to 5</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HILLS_V8</Tag>
+		<English>Many hills, No groups</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HILLS_V9</Tag>
+		<English>Many hills, Groups up to 2</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HILLS_V10</Tag>
+		<English>Many hills, Groups up to 5</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HILLS_V11</Tag>
+		<English>Many hills, Groups up to 9</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CLIMATE_VARIATION_V0</Tag>
+		<English>FT Random</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CLIMATE_VARIATION_V1</Tag>
+		<English>Very soft</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CLIMATE_VARIATION_V2</Tag>
+		<English>Soft</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CLIMATE_VARIATION_V3</Tag>
+		<English>Normal</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CLIMATE_VARIATION_V4</Tag>
+		<English>Hard</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_CLIMATE_VARIATION_V5</Tag>
+		<English>Drastic</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HUMIDITY_V0</Tag>
+		<English>Random</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HUMIDITY_V1</Tag>
+		<English>Very small (least plants)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HUMIDITY_V2</Tag>
+		<English>Small</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HUMIDITY_V3</Tag>
+		<English>Normal</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HUMIDITY_V4</Tag>
+		<English>Wet</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HUMIDITY_V5</Tag>
+		<English>Rainy</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_HUMIDITY_V6</Tag>
+		<English>Very rainy (many plants)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_TEMPERATURE_V0</Tag>
+		<English>FT Random (include all)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_TEMPERATURE_V1</Tag>
+		<English>FT Random (normal)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_TEMPERATURE_V2</Tag>
+		<English>Extremely cold</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_TEMPERATURE_V3</Tag>
+		<English>Very cold (tundra in the middle)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_TEMPERATURE_V4</Tag>
+		<English>Cold (forests in the middle)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_TEMPERATURE_V5</Tag>
+		<English>Cool (light jungle, no deserts)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_TEMPERATURE_V6</Tag>
+		<English>Normal</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_TEMPERATURE_V7</Tag>
+		<English>Warm (more deserts or jungle)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_TEMPERATURE_V8</Tag>
+		<English>Hot</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_TEMPERATURE_V9</Tag>
+		<English>Extremely hot</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_FLOOD_PLAINS_V0</Tag>
+		<English>Random (include all)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_FLOOD_PLAINS_V1</Tag>
+		<English>Standard placement (default)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_FLOOD_PLAINS_V2</Tag>
+		<English>Any terrain - Rare, near fresh water</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_FLOOD_PLAINS_V3</Tag>
+		<English>Any terrain - Common, also near oceans</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_FLOOD_PLAINS_V4</Tag>
+		<English>Any terrain - Many (spreads more)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_FLOOD_PLAINS_V5</Tag>
+		<English>Any terrain - Extreme</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PLANETGEN_RESOURCES_V0</Tag>
+		<English>Standard generator</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_NEW_WORLD</Tag>
+		<English>Civ placement</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_PANGAEA</Tag>
+		<English>Pangaea Rule</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_WRAP</Tag>
+		<English>Wrap Option</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_MAP_SEED</Tag>
+		<English>Map seed</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_ISLAND_FACTOR</Tag>
+		<English>Continent amount</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_PATIENCE</Tag>
+		<English>Patience amount</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_MAP_RATIO</Tag>
+		<English>Map ratio</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_HANDICAP</Tag>
+		<English>Player bonus resources</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_MAP_RESOURCES</Tag>
+		<English>Map resources</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_NO_ROTATE</Tag>
+		<English>Wrap land</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_SMOOTH_PEAKS</Tag>
+		<English>Reduce Mountains</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_NEW_WORLD_V0</Tag>
+		<English>Keep New World empty</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_NEW_WORLD_V1</Tag>
+		<English>Start anywhere reasonable</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_NEW_WORLD_V2</Tag>
+		<English>Everyone on same landmass</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_PANGAEA_V0</Tag>
+		<English>Break Pangaeas</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_PANGAEA_V1</Tag>
+		<English>Allow Pangaeas</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_WRAP_V0</Tag>
+		<English>Cylindrical</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_WRAP_V1</Tag>
+		<English>Toroidal</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_WRAP_V2</Tag>
+		<English>Flat</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_WRAP_V3</Tag>
+		<English>Toric w/ ice band</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V0</Tag>
+		<English>Random</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V1</Tag>
+		<English>Preset #1 (Totestra)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V2</Tag>
+		<English>Preset #2 (Cephalo)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V3</Tag>
+		<English>Preset #3 (Caulixtla)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V4</Tag>
+		<English>Preset #4 (En Dotter 1)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V5</Tag>
+		<English>Preset #5 (En Dotter 2)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V6</Tag>
+		<English>Preset #6 (Atlixco)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V7</Tag>
+		<English>Unknown, using Caulixtla</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_ISLAND_FACTOR_V0</Tag>
+		<English>Few (faster)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_ISLAND_FACTOR_V1</Tag>
+		<English>Some</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_ISLAND_FACTOR_V2</Tag>
+		<English>Many</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_ISLAND_FACTOR_V3</Tag>
+		<English>Lots (slow)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_PATIENCE_V0</Tag>
+		<English>Not very (Faster mapgen)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_PATIENCE_V1</Tag>
+		<English>A little (faster mapgen)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_PATIENCE_V2</Tag>
+		<English>Somewhat</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_PATIENCE_V3</Tag>
+		<English>Extremely (nicer map)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V0</Tag>
+		<English>2:3 (Tall map)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V1</Tag>
+		<English>1:1 (Square map)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V2</Tag>
+		<English>3:2 (Earth-like)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V3</Tag>
+		<English>2:1 (Wide map)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V4</Tag>
+		<English>7:1 (Ringworld)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V5</Tag>
+		<English>3:3 (Big square)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V6</Tag>
+		<English>6:4 (Huge earth-like; can be buggy)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V7</Tag>
+		<English>1:2 (BUGGY)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_HANDICAP_V0</Tag>
+		<English>None (Player equal to AI)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_HANDICAP_V1</Tag>
+		<English>A little</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_HANDICAP_V2</Tag>
+		<English>Some</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_HANDICAP_V3</Tag>
+		<English>Lots (Easier for player)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RESOURCES_V0</Tag>
+		<English>Like Perfect World</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RESOURCES_V1</Tag>
+		<English>Resources evenly spread</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RESOURCES_V2</Tag>
+		<English>Full of resources</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_NO_ROTATE_V0</Tag>
+		<English>Fix continent split</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_NO_ROTATE_V1</Tag>
+		<English>PerfectWorld style</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_SMOOTH_PEAKS_V0</Tag>
+		<English>No</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_TOTESTRA_SMOOTH_PEAKS_V1</Tag>
+		<English>Yes</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_OPT_HILLS</Tag>
+		<English>Hills:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_OPT_PEAKS</Tag>
+		<English>Peaks:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_OPT_LANDFORM</Tag>
+		<English>Landform:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_OPT_WORLD_WRAP</Tag>
+		<English>World Wrap:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_OPT_START</Tag>
+		<English>Start:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_OPT_RIVERS</Tag>
+		<English>Rivers:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_OPT_RESOURCES</Tag>
+		<English>Resources:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_OPT_PANGEA_BREAKER</Tag>
+		<English>Pangea Breaker:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_LANDFORM_V0</Tag>
+		<English>Dryland</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_LANDFORM_V1</Tag>
+		<English>Pangea</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_LANDFORM_V2</Tag>
+		<English>Continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_LANDFORM_V3</Tag>
+		<English>Archipelago</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_LANDFORM_V4</Tag>
+		<English>Waterworld</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_WORLD_WRAP_V0</Tag>
+		<English>Cylindrical</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_WORLD_WRAP_V1</Tag>
+		<English>Toroidal</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_WORLD_WRAP_V2</Tag>
+		<English>Flat</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_START_V0</Tag>
+		<English>Everywhere</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_START_V1</Tag>
+		<English>Everywhere (Dryland|Pangea)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_START_V2</Tag>
+		<English>Old World</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_RESOURCES_V0</Tag>
+		<English>None</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_PANGEA_BREAKER_V0</Tag>
+		<English>Off (Dryland|Pangea)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_PANGEA_BREAKER_V1</Tag>
+		<English>On</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLD_PANGEA_BREAKER_V2</Tag>
+		<English>Off</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_OPT_PANGAEAS</Tag>
+		<English>Pangaeas:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_OPT_USE</Tag>
+		<English>Use:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_OPT_WORLD_WRAP</Tag>
+		<English>World Wrap:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_OPT_START</Tag>
+		<English>Start:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_OPT_RIVERS</Tag>
+		<English>Rivers:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_OPT_RESOURCES</Tag>
+		<English>Resources:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_PANGAEAS_ALLOW</Tag>
+		<English>Allow (Do Nothing)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_PANGAEAS_BREAK</Tag>
+		<English>Break with Meteors</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_USE_PW3</Tag>
+		<English>PW3 Climate System</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_USE_PW2</Tag>
+		<English>PW2 Climate System</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_WORLD_WRAP_V0</Tag>
+		<English>Cylindrical</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_WORLD_WRAP_V1</Tag>
+		<English>Toroidal</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_WORLD_WRAP_V2</Tag>
+		<English>Flat</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_START_OLD_WORLD</Tag>
+		<English>Old World</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_START_EVERYWHERE</Tag>
+		<English>Everywhere</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_RIVERS_FEW</Tag>
+		<English>Few</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_RIVERS_DEFAULT</Tag>
+		<English>Default</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_RIVERS_PLENTY</Tag>
+		<English>Plenty</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_RESOURCES_FEW</Tag>
+		<English>Few</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_RESOURCES_DEFAULT</Tag>
+		<English>Default</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_RESOURCES_PLENTY</Tag>
+		<English>Plenty</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_OPT_HILLS</Tag>
+		<English>Hills:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_OPT_PEAKS</Tag>
+		<English>Peaks:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_OPT_LANDFORM</Tag>
+		<English>Landform:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_OPT_WORLD_WRAP</Tag>
+		<English>World Wrap:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_OPT_START</Tag>
+		<English>Start:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_OPT_RIVERS</Tag>
+		<English>Rivers:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_OPT_RESOURCES</Tag>
+		<English>Resources:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_OPT_PANGEA_BREAKER</Tag>
+		<English>Pangea Breaker:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_LANDFORM_V0</Tag>
+		<English>Dryland</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_LANDFORM_V1</Tag>
+		<English>Pangea</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_LANDFORM_V2</Tag>
+		<English>Continents</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_LANDFORM_V3</Tag>
+		<English>Archipelago</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_LANDFORM_V4</Tag>
+		<English>Waterworld</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_WORLD_WRAP_V0</Tag>
+		<English>Cylindrical</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_WORLD_WRAP_V1</Tag>
+		<English>Toroidal</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_WORLD_WRAP_V2</Tag>
+		<English>Flat</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_START_V0</Tag>
+		<English>Everywhere</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_START_V1</Tag>
+		<English>Everywhere (Dryland|Pangea)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_START_V2</Tag>
+		<English>Old World</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_RESOURCES_V0</Tag>
+		<English>None</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_PANGEA_BREAKER_V0</Tag>
+		<English>Off (Dryland|Pangea)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_PANGEA_BREAKER_V1</Tag>
+		<English>On</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_WORLDREMIXED_PANGEA_BREAKER_V2</Tag>
+		<English>Off</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTWORLD_OPT_NEW_WORLD_RULES</Tag>
+		<English>New World Rules</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTWORLD_OPT_PANGAEA_RULES</Tag>
+		<English>Pangaea Rules</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTWORLD_OPT_WRAP_OPTION</Tag>
+		<English>Wrap Option</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTWORLD_NEW_WORLD_START_OLD</Tag>
+		<English>Start in Old World</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTWORLD_NEW_WORLD_START_ANYWHERE</Tag>
+		<English>Start Anywhere</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTWORLD_PANGAEA_ALLOW</Tag>
+		<English>Allow Pangaeas</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTWORLD_PANGAEA_BREAK</Tag>
+		<English>Break Pangaeas</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTWORLD_WRAP_V0</Tag>
+		<English>Cylindrical</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTWORLD_WRAP_V1</Tag>
+		<English>Toroidal</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_PERFECTWORLD_WRAP_V2</Tag>
+		<English>Flat</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_INLANDSEA_OPT_TEAM_START</Tag>
+		<English>Team Start</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_INLANDSEA_WRAP_X</Tag>
+		<English>Cylindrical (X-Wraped)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_INLANDSEA_WRAP_Y</Tag>
+		<English>Tubular (Y-Wraped)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_INLANDSEA_WRAP_XY</Tag>
+		<English>Toroidal (XY-Wraped)</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_INLANDSEA_RESOURCES_STANDARD</Tag>
+		<English>Standard</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_INLANDSEA_RESOURCES_BALANCED</Tag>
+		<English>Balanced</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_INLANDSEA_TEAM_START_NEIGHBORS</Tag>
+		<English>Team Neighbors</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_INLANDSEA_TEAM_START_SEPARATED</Tag>
+		<English>Team Separated</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MAPSCRIPT_INLANDSEA_TEAM_START_RANDOM</Tag>
+		<English>Randomly Placed</English>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_MARAUDER_FROM</Tag>
 		<English>[COLOR_SELECTED_TEXT]%s1 has plundered %d2 [ICON_GOLD] from you![COLOR_REVERT]</English>
 		<French>[COLOR_SELECTED_TEXT]%s1 vous a volé %d2 [ICON_GOLD]![COLOR_REVERT]</French>

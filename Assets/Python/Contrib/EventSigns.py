@@ -291,7 +291,10 @@ class MapSigns:
 		if ePlayer == -1:
 			if pPlot.isInViewport():
 				print "MapSigns.displaySign() landmark (%s) shown for player %d on plot %s" %(szCaption, ePlayer, str(thisKey))
-				engine.addLandmark(pPlot.cloneToViewport(), szCaption.encode('latin_1'))
+				# 'mbcs' matches the OS's configured codepage (e.g. CP1251 on Russian
+				# Windows) instead of hardcoding Western-European 'latin_1', which
+				# can't represent Cyrillic (or most other non-Latin scripts) at all.
+				engine.addLandmark(pPlot.cloneToViewport(), szCaption.encode('mbcs'))
 		else:
 			pPlayer = GC.getPlayer(ePlayer)
 			if not pPlayer:
@@ -301,7 +304,8 @@ class MapSigns:
 			if pPlot.isRevealed(eTeam, False):
 				if pPlot.isInViewport():
 					print "MapSigns.displaySign() sign (%s) shown for player %d on plot %s" %(szCaption, ePlayer, str(thisKey))
-					engine.addSign(pPlot.cloneToViewport(), ePlayer, szCaption.encode('latin_1'))
+					# See the addLandmark call above for why 'mbcs' instead of 'latin_1'.
+					engine.addSign(pPlot.cloneToViewport(), ePlayer, szCaption.encode('mbcs'))
 				return True
 			else:
 				print "MapSigns.displaySign() could not show sign; player %d cannot see plot %s" %(ePlayer, str(thisKey))

@@ -4674,17 +4674,17 @@ def getNumCustomMapOptions():
 def getCustomMapOptionName(argsList):
 		optionID = argsList[0]
 		if optionID == 0:
-			return "Pangaeas:"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_OPT_PANGAEAS", ()))
 		elif optionID == 1:
-			return "Use:"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_OPT_USE", ()))
 		elif optionID == 2:
-			return "World Wrap:"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_OPT_WORLD_WRAP", ()))
 		elif optionID == 3:
-			return "Start:"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_OPT_START", ()))
 		elif optionID == 4:
-			return "Rivers:"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_OPT_RIVERS", ()))
 		elif optionID == 5:
-			return "Resources:"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_OPT_RESOURCES", ()))
 		return u""
 
 
@@ -4711,57 +4711,57 @@ def getCustomMapOptionDescAt(argsList):
 	if optionID == 0:
 		if selectionID == 0:
 			if mc.AllowPangeas:
-				return "Allow (Do Nothing)"
+				return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_PANGAEAS_ALLOW", ()))
 			else:
-				return "Break with Meteors"
+				return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_PANGAEAS_BREAK", ()))
 		elif selectionID == 1:
 			if mc.AllowPangeas:
-				return "Break with Meteors"
+				return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_PANGAEAS_BREAK", ()))
 			else:
-				return "Allow (Do Nothing)"
+				return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_PANGAEAS_ALLOW", ()))
 	elif optionID == 1:
 		if selectionID == 0:
 			if mc.UseNewClimateSystem:
-				return "PW3 Climate System"
+				return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_USE_PW3", ()))
 			else:
-				return "PW2 Climate System"
+				return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_USE_PW2", ()))
 		elif selectionID == 1:
 			if mc.UseNewClimateSystem:
-				return "PW2 Climate System"
+				return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_USE_PW2", ()))
 			else:
-				return "PW3 Climate System"
+				return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_USE_PW3", ()))
 	elif optionID == 2:
 		if selectionID == 0:
-			return "Cylindrical"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_WORLD_WRAP_V0", ()))
 		elif selectionID == 1:
-			return "Toroidal"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_WORLD_WRAP_V1", ()))
 		elif selectionID == 2:
-			return "Flat"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_WORLD_WRAP_V2", ()))
 	elif optionID == 3:
 		if selectionID == 0:
 			if mc.AllowNewWorld:
-				return "Old World"
+				return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_START_OLD_WORLD", ()))
 			else:
-				return "Everywhere"
+				return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_START_EVERYWHERE", ()))
 		elif selectionID == 1:
 			if mc.AllowNewWorld:
-				return "Everywhere"
+				return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_START_EVERYWHERE", ()))
 			else:
-				return "Old World"
+				return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_START_OLD_WORLD", ()))
 	elif optionID == 4:
 		if selectionID == 0:
-			return "Few"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_RIVERS_FEW", ()))
 		elif selectionID == 1:
-			return "Default"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_RIVERS_DEFAULT", ()))
 		elif selectionID == 2:
-			return "Plenty"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_RIVERS_PLENTY", ()))
 	elif optionID == 5:
 		if selectionID == 0:
-			return "Few"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_RESOURCES_FEW", ()))
 		elif selectionID == 1:
-			return "Default"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_RESOURCES_DEFAULT", ()))
 		elif selectionID == 2:
-			return "Plenty"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTMONGOOSE_RESOURCES_PLENTY", ()))
 	return u""
 
 
