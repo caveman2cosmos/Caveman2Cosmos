@@ -458,6 +458,7 @@ class EventSignsEventHandler:
 		eventManager.addEventHandler("OnPreSave", self.onPreSave)
 		eventManager.addEventHandler("plotRevealed", self.onPlotRevealed)
 		eventManager.addEventHandler("BeginActivePlayerTurn", self.onBeginActivePlayerTurn)
+		eventManager.addEventHandler("gameUpdate", self.onGameUpdate)
 
 	def onGameStart(self, argsList):
 		""" Called when a new game is started """
@@ -480,9 +481,19 @@ class EventSignsEventHandler:
 		g_bForceUpdate = True
 
 	def onPreSave(self, argsList):
-		""" Called before a game is actually saved """
-#		if (gSavedSigns and (not gSavedSigns.isEmpty())):
-#			SdToolKit.sdSetGlobal(SD_MOD_ID, SD_VAR_ID, gSavedSigns)
+		""" Called before a game is actually saved.
+
+		Civ4's native signs/landmarks can silently vanish from the 3D map
+		around a save, even with no reload - a long-standing, unresolved
+		engine quirk (acknowledged as such by the wider Civ4 modding community,
+		not something specific to this mod). gSavedSigns' own data isn't lost
+		(SdToolKit/BugData already hold a live, continuously up-to-date
+		reference to it - the old commented-out re-persist here was redundant),
+		it's purely the visual billboard that disappears. Flag a re-display the
+		same way a post-load refresh already does.
+		"""
+		global g_bForceUpdate
+		g_bForceUpdate = True
 
 	def onPlotRevealed(self, argsList):
 		""" Called when plot is revealed to team. """
@@ -495,6 +506,18 @@ class EventSignsEventHandler:
 
 	def onBeginActivePlayerTurn(self, argsList):
 		""" Called at start of active player's turn """
+		global g_bForceUpdate
+		if g_bForceUpdate:
+			gSavedSigns.processSigns(g_bShowSigns)
+			g_bForceUpdate = False
+
+	def onGameUpdate(self, argsList):
+		""" Called on every engine update tick - much more frequent than
+		BeginActivePlayerTurn, which only fires again on the player's *next*
+		turn. Needed so a g_bForceUpdate set by onPreSave gets consumed
+		promptly instead of leaving signs invisible for the rest of whatever
+		turn the player saved on.
+		"""
 		global g_bForceUpdate
 		if g_bForceUpdate:
 			gSavedSigns.processSigns(g_bShowSigns)

@@ -2881,10 +2881,6 @@
 			<Path>Art/interface/great_people/frederick_banting.dds</Path>
 		</InterfaceArtInfo>
 		<InterfaceArtInfo>
-			<Type>ART_DEF_GREAT_PERSON_FREDERICK_I</Type>
-			<Path>Art/interface/great_people/frederick_i.dds</Path>
-		</InterfaceArtInfo>
-		<InterfaceArtInfo>
 			<Type>ART_DEF_GREAT_PERSON_FREYGEIRR</Type>
 			<Path>Art/interface/great_people/freygeirr.dds</Path>
 		</InterfaceArtInfo>

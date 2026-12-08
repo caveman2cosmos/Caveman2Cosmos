@@ -183,7 +183,7 @@ class Pedia:
 		szCatHints				= TRNSLTR.getText("TXT_KEY_PEDIA_CATEGORY_HINTS", ())
 		szCatShortcuts			= TRNSLTR.getText("TXT_KEY_PEDIA_CATEGORY_SHORTCUTS", ())
 		szCatStrategy			= TRNSLTR.getText("TXT_KEY_PEDIA_CATEGORY_STRATEGY", ())
-		szCatEras				= TRNSLTR.getText("TXT_KEY_PEDIA_CATEGORY_ERAS", ())
+		self.szCatEras = szCatEras	= TRNSLTR.getText("TXT_KEY_PEDIA_CATEGORY_ERAS", ())
 		szCatBuilds				= TRNSLTR.getText("TXT_KEY_PEDIA_CATEGORY_WORKER_BUILDS", ())
 		szCatGroupWonders		= TRNSLTR.getText("TXT_KEY_PEDIA_CATEGORY_GROUP_WONDERS", ())
 
@@ -593,7 +593,7 @@ class Pedia:
 				szSubCat = self.mapSubCat.get(iCategory)[4]
 
 		elif iCategory == self.PEDIA_CONCEPTS:
-			if szSubCat != "Eras":
+			if szSubCat != self.szCatEras:
 				bConcept = True
 				bNewConcept = False
 				if szSubCat == "NEW":
@@ -1518,7 +1518,7 @@ class Pedia:
 					if CvInfoBase is not None and CvInfoBase.getType() == szLink:
 						return self.pediaJump(self.PEDIA_CONCEPTS, "NEW", iType)
 				elif aSplit[1] == "ERA":
-					return self.pediaJump(self.PEDIA_CONCEPTS, "Eras", iType)
+					return self.pediaJump(self.PEDIA_CONCEPTS, self.szCatEras, iType)
 
 		print "[ERROR] - Invalid Link"
 
