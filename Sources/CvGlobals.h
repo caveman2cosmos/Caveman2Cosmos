@@ -384,6 +384,7 @@ public:
 	const std::vector<CvBonusInfo*>& getBonusInfos() const;
 	CvBonusInfo& getBonusInfo(BonusTypes eBonusNum) const;
 	const std::vector<BuildingTypes>& getBonusAssociatedBuildings(BonusTypes eBonus) const;
+	const std::vector<UnitTypes>& getBonusAssociatedUnits(BonusTypes eBonus) const;
 
 	int getNumMapBonuses() const;
 	BonusTypes getMapBonus(const int i) const;
@@ -870,6 +871,7 @@ protected:
 	std::vector<CvInterfaceModeInfo*> m_paInterfaceModeInfo;
 
 	std::vector<BuildingTypes>* m_ppbBonusAssociatedBuildings;
+	mutable std::vector<std::vector<UnitTypes> > m_bonusAssociatedUnits;
 
 	/***********************************************************************************************************************
 	Globals loaded from XML
