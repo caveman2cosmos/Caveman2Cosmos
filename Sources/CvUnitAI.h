@@ -1173,6 +1173,7 @@ protected:
      *   4. Returns true if a mission was pushed.
      */
 	bool AI_guardCity(bool bLeave = false, bool bSearch = false, int iMaxPath = MAX_INT);
+	bool AI_keepCityGuardPost(const CvCity* pCity);
 
     /**
      * Attempts to airlift the unit to a city needing defense.
