@@ -9920,6 +9920,9 @@ DenialTypes CvPlayerAI::AI_bonusTrade(BonusTypes eBonus, PlayerTypes ePlayer) co
     	}
 	for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
 	{
+		const CvUnitInfo& unit = GC.getUnitInfo((UnitTypes)iI);
+		if (unit.getPrereqAndBonus() != eBonus
+		&& !algo::any_of_equal(unit.getPrereqOrBonuses(), eBonus)) continue;
 		if (!GC.getGame().canEverTrain((UnitTypes)iI)
 		|| pCapitalCity->allUpgradesAvailable((UnitTypes)iI) != NO_UNIT)
 		{
@@ -9938,6 +9941,9 @@ DenialTypes CvPlayerAI::AI_bonusTrade(BonusTypes eBonus, PlayerTypes ePlayer) co
 	{
 		for (int iI = 0; iI < GC.getNumBuildingInfos(); iI++)
 		{
+			const CvBuildingInfo& building = GC.getBuildingInfo((BuildingTypes)iI);
+			if (building.getPrereqAndBonus() != eBonus
+			&& !algo::any_of_equal(building.getPrereqOrBonuses(), eBonus)) continue;
 			if (GET_TEAM(getTeam()).isObsoleteBuilding((BuildingTypes)iI)
 			|| !GC.getGame().canEverConstruct((BuildingTypes)iI))
 			{
