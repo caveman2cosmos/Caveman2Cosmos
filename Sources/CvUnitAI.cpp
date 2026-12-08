@@ -18825,6 +18825,11 @@ bool CvUnitAI::AI_anyAttack(int iRange, int iOddsThreshold, int iMinStack, bool 
 	const int iSearchRange = bFollow ? 1 : AI_searchRange(iRange);
 
 	CvReachablePlotSet plotSet(getGroup(), MOVE_THROUGH_ENEMY, iSearchRange);
+	// City garrisons only commit to an actual same-turn counterattack.
+	const CvCity* defendedCity = plot()->getPlotCity();
+	const bool immediateGarrisonAttack = getDomainType() == DOMAIN_LAND
+		&& defendedCity != NULL && defendedCity->getOwner() == getOwner()
+		&& getGroup()->AI_isCityGarrison(defendedCity);
 
 	if (getDomainType() == DOMAIN_LAND && AI_claimForts(&plotSet, 0, iRange + 1))
 	{
@@ -18905,6 +18910,7 @@ bool CvUnitAI::AI_anyAttack(int iRange, int iOddsThreshold, int iMinStack, bool 
 				PROFILE("CvUnitAI::AI_anyAttack.SuccessfulPath");
 
 				CvPlot* endTurnPlot = getPathEndTurnPlot();
+				if (!bFollow && immediateGarrisonAttack && endTurnPlot != plotX) continue;
 				if (TerritoryIncursions::localTarget(*this,*plotX)
 					&& ((!bFollow && endTurnPlot!=plotX) || !TerritoryIncursions::mayLeaveGarrison(*this))) continue;
 
