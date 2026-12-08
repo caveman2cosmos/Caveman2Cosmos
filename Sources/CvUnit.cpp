@@ -13839,9 +13839,13 @@ int CvUnit::maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDet
 
 int CvUnit::currCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDetails* pCombatDetails, bool bSurroundedModifier) const
 {
-	const int iMaxStr = maxCombatStr(pPlot, pAttacker, pCombatDetails, bSurroundedModifier);
+	return currCombatStrFromMax(maxCombatStr(pPlot, pAttacker, pCombatDetails, bSurroundedModifier));
+}
 
-	return iMaxStr * getHP() / getMaxHP() + (iMaxStr * getHP() / getMaxHP()) * currentStrAdjperRndTotal() / 100;
+int CvUnit::currCombatStrFromMax(int iMaxStr) const
+{
+	const int iCurrentStrength = iMaxStr * getHP() / getMaxHP();
+	return iCurrentStrength + iCurrentStrength * currentStrAdjperRndTotal() / 100;
 }
 
 
@@ -13855,7 +13859,12 @@ int CvUnit::currFirepower(const CvPlot* pPlot, const CvUnit* pAttacker) const
 // doing the algebra, this means we mulitply by 1/2(1 + currHP)/maxHP = (maxHP + currHP) / (2 * maxHP)
 int CvUnit::currEffectiveStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDetails* pCombatDetails) const
 {
-	int currStr = currCombatStr(pPlot, pAttacker, pCombatDetails);
+	return currEffectiveStrFromMax(maxCombatStr(pPlot, pAttacker, pCombatDetails));
+}
+
+int CvUnit::currEffectiveStrFromMax(int iMaxStr) const
+{
+	int currStr = currCombatStrFromMax(iMaxStr);
 
 	currStr *= getMaxHP() + getHP();
 	currStr /= 2 * getMaxHP();
