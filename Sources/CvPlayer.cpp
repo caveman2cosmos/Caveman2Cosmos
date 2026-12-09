@@ -27875,6 +27875,11 @@ void CvPlayer::recalculateResourceConsumption(BonusTypes eBonus)
 		}
 
 		// --- Building Effects ---
+		int aiBaseYieldRate[NUM_YIELD_TYPES];
+		for (int iJ = 0; iJ < NUM_YIELD_TYPES; ++iJ)
+		{
+			aiBaseYieldRate[iJ] = cityX->getBaseYieldRate((YieldTypes)iJ);
+		}
 		const std::vector<BuildingTypes>& hasBuildings = cityX->getHasBuildings();
 		for (std::vector<BuildingTypes>::const_iterator bldIt = hasBuildings.begin(); bldIt != hasBuildings.end(); ++bldIt)
 		{
@@ -27889,17 +27894,23 @@ void CvPlayer::recalculateResourceConsumption(BonusTypes eBonus)
 				+	buildingX.getBonusDefenseChanges(eBonus)
 			);
 
-			for (int iJ = 0; iJ < NUM_YIELD_TYPES; ++iJ)
+			const int* changes = buildingX.isAnyBonusYieldChanges() ? buildingX.getBonusYieldChangesArray(eBonus) : NULL;
+			const int* modifiers = buildingX.isAnyBonusYieldModifiers() ? buildingX.getBonusYieldModifierArray(eBonus) : NULL;
+			if (changes || modifiers)
 			{
-				int baseYield = cityX->getBaseYieldRate((YieldTypes)iJ);
-				iConsumption += (
-						buildingX.getBonusYieldChanges(eBonus, iJ) * 3
-					+ buildingX.getBonusYieldModifier(eBonus, iJ) * baseYield / 33
-				);
+				for (int iJ = 0; iJ < NUM_YIELD_TYPES; ++iJ)
+				{
+					iConsumption += (changes ? changes[iJ] * 3 : 0)
+						+ (modifiers ? modifiers[iJ] * aiBaseYieldRate[iJ] / 33 : 0);
+				}
 			}
-			for (int iJ = 0; iJ < NUM_COMMERCE_TYPES; ++iJ)
+			const int* commerce = buildingX.isAnyBonusCommerceModifiers() ? buildingX.getBonusCommerceModifierArray(eBonus) : NULL;
+			if (commerce)
 			{
-				iConsumption += aiBaseCommerceRate[iJ] * buildingX.getBonusCommerceModifier(eBonus, iJ) / 33;
+				for (int iJ = 0; iJ < NUM_COMMERCE_TYPES; ++iJ)
+				{
+					iConsumption += aiBaseCommerceRate[iJ] * commerce[iJ] / 33;
+				}
 			}
 		}
 	}
