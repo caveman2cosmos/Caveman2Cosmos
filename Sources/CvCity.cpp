@@ -569,6 +569,7 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 	m_iSpecialistInvestigation = 0;
 	m_icachedPropertyNeedsTurn = 0;
 	m_fPopulationgrowthratepercentageLog = 0.0;
+	m_bPopulationGrowthRateDirty = true;
 	m_iImprovementGoodHealth = 0;
 	m_iImprovementBadHealth = 0;
 	m_iSpecialistGoodHealth = 0;
@@ -20706,17 +20707,20 @@ bool CvCity::hadRawVicinityBonus(BonusTypes eIndex) const
 void CvCity::recalculatePopulationgrowthratepercentage()
 {
 	PROFILE_FUNC();
+	if (!m_bPopulationGrowthRateDirty) return;
 
 	m_fPopulationgrowthratepercentageLog = 0;
 
-	for (int iI = 0; iI < GC.getNumBuildingInfos(); iI++)
+	// The existing ledger has exactly the original ascending definition order.
+	for (std::map<BuildingTypes, BuiltBuildingData>::const_iterator building = m_buildingLedger.begin(); building != m_buildingLedger.end(); ++building)
 	{
-		const BuildingTypes eLoopBuilding = static_cast<BuildingTypes>(iI);
+		const BuildingTypes eLoopBuilding = building->first;
 		if (isActiveBuilding(eLoopBuilding) && GC.getBuildingInfo(eLoopBuilding).getPopulationgrowthratepercentage() != 0)
 		{
 			changePopulationgrowthratepercentage(GC.getBuildingInfo(eLoopBuilding).getPopulationgrowthratepercentage(), true);
 		}
 	}
+	m_bPopulationGrowthRateDirty = false;
 }
 
 int CvCity::getPopulationgrowthratepercentage() const
@@ -20726,6 +20730,7 @@ int CvCity::getPopulationgrowthratepercentage() const
 
 void CvCity::changePopulationgrowthratepercentage(int iChange, bool bAdd)
 {
+	if (iChange != 0) m_bPopulationGrowthRateDirty = true;
 	PortableGrowthMath::change(m_fPopulationgrowthratepercentageLog, iChange, bAdd);
 }
 
@@ -21633,6 +21638,9 @@ void CvCity::setDisabledBuilding(const BuildingTypes eIndex, const bool bNewValu
 	FASSERT_BOUNDS(0, GC.getNumBuildingInfos(), eIndex);
 
 	std::vector<short>::iterator itr = find(m_vDisabledBuildings.begin(), m_vDisabledBuildings.end(), (short)eIndex);
+	if ((itr != m_vDisabledBuildings.end()) != bNewValue
+		&& GC.getBuildingInfo(eIndex).getPopulationgrowthratepercentage() != 0)
+		m_bPopulationGrowthRateDirty = true;
 
 	if (bNewValue)
 	{
@@ -22572,6 +22580,7 @@ void CvCity::clearModifierTotals()
 	m_iSpecialistFreeExperience = 0;
 	m_iEspionageDefenseModifier = 0;
 	m_fPopulationgrowthratepercentageLog = 0.0;
+	m_bPopulationGrowthRateDirty = true;
 	m_iImprovementGoodHealth = 0;
 	m_iImprovementBadHealth = 0;
 	m_iSpecialistGoodHealth = 0;
@@ -24858,6 +24867,8 @@ void CvCity::alterBuildingLedger(const BuildingTypes eType, const bool bAdd, con
 {
 	PROFILE_EXTRA_FUNC();
 	FASSERT_BOUNDS(0, GC.getNumBuildingInfos(), eType);
+	if (GC.getBuildingInfo(eType).getPopulationgrowthratepercentage() != 0)
+		m_bPopulationGrowthRateDirty = true;
 
 	std::map<BuildingTypes, BuiltBuildingData>::const_iterator itr = m_buildingLedger.find(eType);
 
