@@ -1664,6 +1664,7 @@ protected:
 
 	bool m_bBuiltFoodProducedUnit;
 	bool m_bResetTechs;
+	bool m_bPopulationGrowthRateDirty; // Reuses the existing growth sum; transient.
 	int m_iLineOfSight;
 	int m_iLandmarkAngerTimer;
 	int m_iAdjacentDamagePercent;
