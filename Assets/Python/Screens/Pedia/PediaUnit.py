@@ -212,7 +212,6 @@ class PediaUnit:
 		# Bonus Req
 		szChild = PF + "BONUS"
 		nOr = 0
-		nGOMOr = 0
 
 		# GOM bonus requirements
 		aGOMBUnitReqList = []
@@ -224,10 +223,8 @@ class PediaUnit:
 			aList0.append(iType)
 			n += 1
 			nOr += 1
-		for iType in xrange(len(aGOMBUnitReqList[BoolExprTypes.BOOLEXPR_OR])):
-			aList2.append(aGOMBUnitReqList[BoolExprTypes.BOOLEXPR_OR][iType])
-			n += 1
-			nGOMOr += 1
+		# Keep each sibling Or-group separate so it gets its own bracket instead of being merged with others
+		aList2 = aGOMBUnitReqList[BoolExprTypes.BOOLEXPR_OR]
 		iType = CvTheUnitInfo.getPrereqAndBonus()
 		if iType != -1 or aList0 or aList2:
 			if aReqList:
@@ -255,19 +252,21 @@ class PediaUnit:
 					aReqList.append(braR)
 				aList0 = []
 				nOr = 0
-			if aList2:
-				if nGOMOr > 1:
+			for aGroup in aList2:
+				if not aGroup:
+					continue
+				if len(aGroup) > 1:
 					aReqList.append(braL)
-				iType = aList2.pop(0)
+				iType = aGroup[0]
 				aReqList.append([szChild + str(iType) + "|" + str(n), GC.getBonusInfo(iType).getButton()])
 				n += 1
-				for iType in aList2:
+				for iType in aGroup[1:]:
 					aReqList.append(OR)
 					aReqList.append([szChild + str(iType) + "|" + str(n), GC.getBonusInfo(iType).getButton()])
 					n += 1
-				if nGOMOr > 1:
+				if len(aGroup) > 1:
 					aReqList.append(braR)
-				aList2 = []
+			aList2 = []
 
 		# Civic Req
 		szChild = PF + "CIVIC"
@@ -315,11 +314,8 @@ class PediaUnit:
 		for GOMBuilding in xrange(len(aGOMBUnitReqList[BoolExprTypes.BOOLEXPR_AND])):
 			aList2.append(aGOMBUnitReqList[BoolExprTypes.BOOLEXPR_AND][GOMBuilding])
 
-		# GOM OR requirements
-		nGOMOr = 0
-		for GOMBuilding in xrange(len(aGOMBUnitReqList[BoolExprTypes.BOOLEXPR_OR])):
-			aList3.append(aGOMBUnitReqList[BoolExprTypes.BOOLEXPR_OR][GOMBuilding])
-			nGOMOr += 1
+		# GOM OR requirements - keep each sibling Or-group separate so it gets its own bracket instead of being merged with others
+		aList3 = aGOMBUnitReqList[BoolExprTypes.BOOLEXPR_OR]
 
 		if aList0 or aList1 or aList2 or aList3:
 			if aReqList:
@@ -347,17 +343,19 @@ class PediaUnit:
 				if nOr > 1:
 					aReqList.append(braR)
 
-			if aList3:
-				if nGOMOr > 1:
+			for aGroup in aList3:
+				if not aGroup:
+					continue
+				if len(aGroup) > 1:
 					aReqList.append(braL)
-				iType = aList3.pop(0)
+				iType = aGroup[0]
 				aReqList.append([szChild + str(iType) + "|" + str(n), GC.getBuildingInfo(iType).getButton()])
 				n += 1
-				for iType in aList3:
+				for iType in aGroup[1:]:
 					aReqList.append(OR)
 					aReqList.append([szChild + str(iType) + "|" + str(n), GC.getBuildingInfo(iType).getButton()])
 					n += 1
-				if nGOMOr > 1:
+				if len(aGroup) > 1:
 					aReqList.append(braR)
 
 		# Upgrades To

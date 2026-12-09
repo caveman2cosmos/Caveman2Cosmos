@@ -2863,7 +2863,7 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_CDA_EXPAND_COLUMN</Tag>
-		<English>[COLOR_HIGHLIGHT_TEXT]Expand Column[COLOR_REVERT][NEWLINE]Make the selected column(s) wider</English>
+		<English>[COLOR_HIGHLIGHT_TEXT]Expand Column[COLOR_REVERT][NEWLINE]Make the selected column(s) wider[NEWLINE][NEWLINE]Hold shift to modify by 10, ctrl to modify by 5 or both to modify by 20.</English>
 		<French>[COLOR_HIGHLIGHT_TEXT]Etendre Colonne[COLOR_REVERT][NEWLINE]Augmente la taille de la ou les coloones sélectionnées</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Spalte vergrößern[COLOR_REVERT][NEWLINE]Vergrößert eine oder mehrere ausgewählte Spalten und macht sie breiter</German>
 		<Italian>[COLOR_HIGHLIGHT_TEXT][COLOR_HIGHLIGHT_TEXT]Allarga la colonna[COLOR_REVERT] selezionata (selezione multipla disponibile)</Italian> <!--infoscreen city list-->
@@ -2993,7 +2993,7 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_CDA_SHRINK_COLUMN</Tag>
-		<English>[COLOR_HIGHLIGHT_TEXT]Shrink Column[COLOR_REVERT][NEWLINE]Make the selected column(s) narrower</English>
+		<English>[COLOR_HIGHLIGHT_TEXT]Shrink Column[COLOR_REVERT][NEWLINE]Make the selected column(s) narrower[NEWLINE][NEWLINE]Hold shift to modify by 10, ctrl to modify by 5 or both to modify by 20.</English>
 		<French>[COLOR_HIGHLIGHT_TEXT]Réduire Colonne[COLOR_REVERT][NEWLINE]Réduit la taille de la ou les colonnes sélectionnées</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Spalte verkleinern[COLOR_REVERT][NEWLINE]Verkleinert eine oder mehrere ausgewählte Spalten und macht sie schmaler</German>
 		<Italian>[COLOR_HIGHLIGHT_TEXT][COLOR_HIGHLIGHT_TEXT]Stringi la colonna[COLOR_REVERT] selezionata (selezione multipla disponibile)</Italian> <!--infoscreen city list-->

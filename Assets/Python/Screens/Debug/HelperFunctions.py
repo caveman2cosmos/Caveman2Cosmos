@@ -102,9 +102,6 @@ class HelperFunctions:
 		aTechGOMReqList = []
 		aTechGOMAndLocList = []
 		aTechGOMAndRowList = []
-		aTechGOMOrLocList = []
-		aTechGOMOrRowList = []
-		aTechGOMOrTypeList = []
 		for i in range(2):
 			aTechGOMReqList.append([])
 		self.getGOMReqs(CvBuildingInfo.getConstructCondition(), GOMTypes.GOM_TECH, aTechGOMReqList)
@@ -125,23 +122,25 @@ class HelperFunctions:
 			iTechGOMAndLoc = 0
 			iTechGOMAndRow = 0
 
-		#Extract GOM OR requirements
-		for iTech in xrange(len(aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR])):
-			aTechGOMOrLocList.append(GC.getTechInfo(aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR][iTech]).getGridX())
-			aTechGOMOrRowList.append(GC.getTechInfo(aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR][iTech]).getGridY())
-			aTechGOMOrTypeList.append(GC.getTechInfo(aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR][iTech]).getType())
-		if len(aTechGOMOrLocList) > 0 and len(aTechGOMOrRowList) > 0:
-			iTechGOMOrLoc = min(aTechGOMOrLocList)
-			aTechGridXList.append(iTechGOMOrLoc)
-			for iTechLoc in xrange(len(aTechGOMOrLocList)):
-				if aTechGOMOrLocList[iTechLoc] == min(aTechGOMOrLocList):
-					iTechGOMOrRow = aTechGOMOrRowList[iTechLoc]
-					sTechGOMOrType = aTechGOMOrTypeList[iTechLoc]
-					aTechList.append(sTechGOMOrType)
-					aTechXY.append(100*iTechGOMOrLoc+iTechGOMOrRow)
-		else:
-			iTechGOMOrLoc = 0
-			iTechGOMOrRow = 0
+		#Extract GOM OR requirements - each sibling Or-group only needs its own cheapest (min) tech;
+		#since separate Or-groups are And-ed together, the overall floor is the hardest (max) of those per-group minimums.
+		iTechGOMOrLoc = 0
+		iTechGOMOrRow = 0
+		for aOrGroup in aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR]:
+			if not aOrGroup:
+				continue
+			aGroupLocList = [GC.getTechInfo(iTech).getGridX() for iTech in aOrGroup]
+			aGroupRowList = [GC.getTechInfo(iTech).getGridY() for iTech in aOrGroup]
+			aGroupTypeList = [GC.getTechInfo(iTech).getType() for iTech in aOrGroup]
+			iGroupMinLoc = min(aGroupLocList)
+			for iTechLoc in xrange(len(aGroupLocList)):
+				if aGroupLocList[iTechLoc] == iGroupMinLoc:
+					aTechList.append(aGroupTypeList[iTechLoc])
+					aTechGridXList.append(iGroupMinLoc)
+					aTechXY.append(100*iGroupMinLoc+aGroupRowList[iTechLoc])
+					if iGroupMinLoc > iTechGOMOrLoc:
+						iTechGOMOrLoc = iGroupMinLoc
+						iTechGOMOrRow = aGroupRowList[iTechLoc]
 
 		#Pick most advanced column
 		iTechLoc = max(iTechMainLoc, iTechTypeLoc, iTechSpecialLoc, iTechReligionLoc, iTechAnimalLoc, iTechGOMAndLoc, iTechGOMOrLoc)
@@ -229,12 +228,14 @@ class HelperFunctions:
 			if GC.getTechInfo(aTechGOMReqList[BoolExprTypes.BOOLEXPR_AND][iTech]).getEra() > iEra:
 				iEra = GC.getTechInfo(aTechGOMReqList[BoolExprTypes.BOOLEXPR_AND][iTech]).getEra()
 
-		#Extract GOM OR requirements - those are OR type requirements, so pick earliest one.
-		aEraList = []
-		for iTech in xrange(len(aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR])):
-			aEraList.append(GC.getTechInfo(aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR][iTech]).getEra())
-		if len(aEraList) > 0 and min(aEraList) > iEra:
-			iEra = min(aEraList)
+		#Extract GOM OR requirements - each sibling Or-group only needs its own earliest (min era) tech;
+		#separate Or-groups are And-ed together, so each group's own minimum era must still be met.
+		for aOrGroup in aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR]:
+			if not aOrGroup:
+				continue
+			iGroupMinEra = min(GC.getTechInfo(iTech).getEra() for iTech in aOrGroup)
+			if iGroupMinEra > iEra:
+				iEra = iGroupMinEra
 
 		return iEra
 
@@ -268,8 +269,6 @@ class HelperFunctions:
 		aTechGOMReqList = []
 		aTechGOMAndLocList = []
 		aTechGOMAndRowList = []
-		aTechGOMOrLocList = []
-		aTechGOMOrRowList = []
 		for i in range(2):
 			aTechGOMReqList.append([])
 		self.getGOMReqs(CvUnitInfo.getTrainCondition(), GOMTypes.GOM_TECH, aTechGOMReqList)
@@ -287,18 +286,22 @@ class HelperFunctions:
 			iTechGOMAndLoc = 0
 			iTechGOMAndRow = 0
 
-		#Extract GOM OR requirements
-		for iTech in xrange(len(aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR])):
-			aTechGOMOrLocList.append(GC.getTechInfo(aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR][iTech]).getGridX())
-			aTechGOMOrRowList.append(GC.getTechInfo(aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR][iTech]).getGridY())
-		if len(aTechGOMOrLocList) > 0 and len(aTechGOMOrRowList) > 0:
-			iTechGOMOrLoc = min(aTechGOMOrLocList)
-			for iTechLoc in xrange(len(aTechGOMOrLocList)):
-				if aTechGOMOrLocList[iTechLoc] == min(aTechGOMOrLocList):
-					iTechGOMOrRow = aTechGOMOrRowList[iTechLoc]
-		else:
-			iTechGOMOrLoc = 0
-			iTechGOMOrRow = 0
+		#Extract GOM OR requirements - each sibling Or-group only needs its own cheapest (min) tech;
+		#since separate Or-groups are And-ed together, use the hardest (max) of each group's minimum.
+		iTechGOMOrLoc = 0
+		iTechGOMOrRow = 0
+		for aOrGroup in aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR]:
+			if not aOrGroup:
+				continue
+			aGroupLocList = [GC.getTechInfo(iTech).getGridX() for iTech in aOrGroup]
+			aGroupRowList = [GC.getTechInfo(iTech).getGridY() for iTech in aOrGroup]
+			iGroupMinLoc = min(aGroupLocList)
+			if iGroupMinLoc > iTechGOMOrLoc:
+				iTechGOMOrLoc = iGroupMinLoc
+				for iTechLoc in xrange(len(aGroupLocList)):
+					if aGroupLocList[iTechLoc] == iGroupMinLoc:
+						iTechGOMOrRow = aGroupRowList[iTechLoc]
+						break
 
 		#Pick most advanced tech
 		iTechLoc = max(iTechMainLoc, iTechTypeLoc, iTechGOMAndLoc, iTechGOMOrLoc)
@@ -459,18 +462,29 @@ class HelperFunctions:
 	#getGOMReqs(CvBuildingInfo.getConstructCondition(), GOMTypes.GOM_BONUS, aGOMReqList) - for buildings
 	#getGOMReqs(CvUnitInfo.getTrainCondition(), GOMTypes.GOM_BONUS, aGOMReqList) - for units
 	#Array is filled with enums - GC.getBonusInfo(aGOMReqList[BoolExprTypes.BOOLEXPR_AND][i]).getType() will extract type of bonus at i-th place.
-	#Array is filled with enums - GC.getBonusInfo(aGOMReqList[BoolExprTypes.BOOLEXPR_OR][i]).getType() will extract type of bonus at i-th place.
+	#aGOMReqList[BoolExprTypes.BOOLEXPR_OR] is a list of Or-groups (one list per sibling <Or> block in the condition), each a list of bonus enums -
+	#this keeps independent Or-groups (e.g. "(A or B) and (C or D)") from being flattened into a single merged Or-set.
 
-	def getGOMReqs(self, CyBoolExpr, GOMType, GOMReqList, eParentExpr = BoolExprTypes.NO_BOOLEXPR):
+	def getGOMReqs(self, CyBoolExpr, GOMType, GOMReqList, bInsideOrGroup = False, aCurrentOrGroup = None):
 		if CyBoolExpr is not None:
 			eExpr = CyBoolExpr.getType()
-			if eExpr == BoolExprTypes.BOOLEXPR_AND \
-			or eExpr == BoolExprTypes.BOOLEXPR_OR:
-				self.getGOMReqs(CyBoolExpr.getFirstExpr(), GOMType, GOMReqList, eExpr)
-				self.getGOMReqs(CyBoolExpr.getSecondExpr(), GOMType, GOMReqList, eExpr)
+			if eExpr == BoolExprTypes.BOOLEXPR_AND:
+				self.getGOMReqs(CyBoolExpr.getFirstExpr(), GOMType, GOMReqList, False, None)
+				self.getGOMReqs(CyBoolExpr.getSecondExpr(), GOMType, GOMReqList, False, None)
+
+			elif eExpr == BoolExprTypes.BOOLEXPR_OR:
+				if not bInsideOrGroup:
+					# Entering a fresh sibling Or-group (not a continuation of the current chain) - give it its own bucket.
+					aCurrentOrGroup = []
+					GOMReqList[BoolExprTypes.BOOLEXPR_OR].append(aCurrentOrGroup)
+				self.getGOMReqs(CyBoolExpr.getFirstExpr(), GOMType, GOMReqList, True, aCurrentOrGroup)
+				self.getGOMReqs(CyBoolExpr.getSecondExpr(), GOMType, GOMReqList, True, aCurrentOrGroup)
 
 			elif eExpr == BoolExprTypes.BOOLEXPR_HAS and CyBoolExpr.getGOMType() == GOMType:
-				GOMReqList[eParentExpr].append(CyBoolExpr.getID())
+				if bInsideOrGroup:
+					aCurrentOrGroup.append(CyBoolExpr.getID())
+				else:
+					GOMReqList[BoolExprTypes.BOOLEXPR_AND].append(CyBoolExpr.getID())
 
 	#^^^^ GOM REQUIREMENT READER FUNCTIONS ^^^^#
 

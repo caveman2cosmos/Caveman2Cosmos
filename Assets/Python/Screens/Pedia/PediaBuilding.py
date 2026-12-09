@@ -326,13 +326,15 @@ class PediaBuilding:
 			bPlus = True
 			i += 1
 
-		# GOM OR requirements
-		if len(aGOMTechReqList[BoolExprTypes.BOOLEXPR_OR]) > 0:
+		# GOM OR requirements - each sibling Or-group gets its own bracket pair, so distinct groups aren't merged into one
+		for aOrGroup in aGOMTechReqList[BoolExprTypes.BOOLEXPR_OR]:
+			if not aOrGroup:
+				continue
 			screen.attachLabel(panelName, "", szBracketL)
-			for GOMTech in xrange(len(aGOMTechReqList[BoolExprTypes.BOOLEXPR_OR])):
-				iType = aGOMTechReqList[BoolExprTypes.BOOLEXPR_OR][GOMTech]
+			for GOMTech in xrange(len(aOrGroup)):
+				iType = aOrGroup[GOMTech]
 				screen.attachImageButton(panelName, szChild + str(iType), GC.getTechInfo(iType).getButton(), enumGBS, eWidGen, 1, 1, False)
-				if GOMTech+1 != len(aGOMTechReqList[BoolExprTypes.BOOLEXPR_OR]):
+				if GOMTech+1 != len(aOrGroup):
 					screen.attachLabel(panelName, "", szOr)
 				bPlus = True
 				i += 1
@@ -432,9 +434,8 @@ class PediaBuilding:
 		for GOMBuilding in xrange(len(aGOMBuildingReqList[BoolExprTypes.BOOLEXPR_AND])):
 			aList4.append(aGOMBuildingReqList[BoolExprTypes.BOOLEXPR_AND][GOMBuilding])
 
-		#GOM OR prereqs
-		for GOMBuilding in xrange(len(aGOMBuildingReqList[BoolExprTypes.BOOLEXPR_OR])):
-			aList5.append(aGOMBuildingReqList[BoolExprTypes.BOOLEXPR_OR][GOMBuilding])
+		#GOM OR prereqs - keep each sibling Or-group separate so it gets its own bracket instead of being merged with others
+		aList5 = aGOMBuildingReqList[BoolExprTypes.BOOLEXPR_OR]
 
 
 		if aList1 or aList2 or aList3 or aList4 or aList5:
@@ -475,16 +476,19 @@ class PediaBuilding:
 					screen.attachImageButton(panelName, szChild + str(iType), GC.getBuildingInfo(iType).getButton(), enumGBS, eWidGen, 1, 1, False)
 				aList4 = []
 			if aList5:
-				iListLength = len(aList5)
-				if iListLength > 1:
-					screen.attachLabel(panelName, "", szBracketL)
-				for i in range(iListLength):
-					iType = aList5[i]
-					if i != 0:
-						screen.attachLabel(panelName, "", szOr)
-					screen.attachImageButton(panelName, szChild + str(iType), GC.getBuildingInfo(iType).getButton(), enumGBS, eWidGen, 1, 1, False)
-				if iListLength > 1:
-					screen.attachLabel(panelName, "", szBracketR)
+				for aGroup in aList5:
+					if not aGroup:
+						continue
+					iListLength = len(aGroup)
+					if iListLength > 1:
+						screen.attachLabel(panelName, "", szBracketL)
+					for i in range(iListLength):
+						iType = aGroup[i]
+						if i != 0:
+							screen.attachLabel(panelName, "", szOr)
+						screen.attachImageButton(panelName, szChild + str(iType), GC.getBuildingInfo(iType).getButton(), enumGBS, eWidGen, 1, 1, False)
+					if iListLength > 1:
+						screen.attachLabel(panelName, "", szBracketR)
 				aList5 = []
 
 		# Civic Req
@@ -569,24 +573,53 @@ class PediaBuilding:
 			aList2 = []
 		# Heritage Req
 		szChild = PF + "HERITAGE"
+		aHeritageList = []
 		for iPrereqOrHeritage in CvTheBuildingInfo.getPrereqOrHeritage():
-			aList2.append(iPrereqOrHeritage)
-		if aList2:
+			aHeritageList.append(iPrereqOrHeritage)
+
+		# GOM heritage requirements
+		aGOMHeritageReqList = []
+		for i in range(2):
+			aGOMHeritageReqList.append([])
+		self.HF.getGOMReqs(CvTheBuildingInfo.getConstructCondition(), GOMTypes.GOM_HERITAGE, aGOMHeritageReqList)
+		aGOMHeritageAndList = aGOMHeritageReqList[BoolExprTypes.BOOLEXPR_AND]
+		aGOMHeritageOrGroups = aGOMHeritageReqList[BoolExprTypes.BOOLEXPR_OR]
+
+		if aHeritageList or aGOMHeritageAndList or aGOMHeritageOrGroups:
 			if bPlus:
 				screen.attachLabel(panelName, "", szAnd)
 			else:
 				bPlus = True
-			iListLength = len(aList2)
-			if  iListLength > 1:
+
+			iListLength = len(aHeritageList)
+			if iListLength > 1:
 				screen.attachLabel(panelName, "", szBracketL)
 			for i in range(iListLength):
-				ID = aList2[i]
+				ID = aHeritageList[i]
 				if i != 0:
 					screen.attachLabel(panelName, "", szOr)
 				screen.attachImageButton(panelName, szChild + str(ID), GC.getHeritageInfo(ID).getButton(), enumGBS, eWidGen, 1, 1, False)
 			if iListLength > 1:
 				screen.attachLabel(panelName, "", szBracketR)
-			aList2 = []
+
+			# GOM AND requirements
+			for iType in aGOMHeritageAndList:
+				screen.attachImageButton(panelName, szChild + str(iType), GC.getHeritageInfo(iType).getButton(), enumGBS, eWidGen, 1, 1, False)
+
+			# GOM OR requirements - each sibling Or-group gets its own bracket pair, so distinct groups aren't merged into one
+			for aOrGroup in aGOMHeritageOrGroups:
+				if not aOrGroup:
+					continue
+				iListLength = len(aOrGroup)
+				if iListLength > 1:
+					screen.attachLabel(panelName, "", szBracketL)
+				for i in range(iListLength):
+					iType = aOrGroup[i]
+					if i != 0:
+						screen.attachLabel(panelName, "", szOr)
+					screen.attachImageButton(panelName, szChild + str(iType), GC.getHeritageInfo(iType).getButton(), enumGBS, eWidGen, 1, 1, False)
+				if iListLength > 1:
+					screen.attachLabel(panelName, "", szBracketR)
 		# Feature Req
 		szChild = PF + "FEATURE"
 		for i in range(GC.getNumFeatureInfos()):

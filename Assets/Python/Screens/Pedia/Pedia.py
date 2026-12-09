@@ -1384,12 +1384,14 @@ class Pedia:
 			if GC.getTechInfo(aTechGOMReqList[BoolExprTypes.BOOLEXPR_AND][iTech]).getEra() > iEra:
 				iEra = GC.getTechInfo(aTechGOMReqList[BoolExprTypes.BOOLEXPR_AND][iTech]).getEra()
 
-		#Extract GOM OR requirements - those are OR type requirements, so pick earliest one.
-		aEraList = []
-		for iTech in xrange(len(aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR])):
-			aEraList.append(GC.getTechInfo(aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR][iTech]).getEra())
-		if len(aEraList) > 0 and min(aEraList) > iEra:
-			iEra = min(aEraList)
+		#Extract GOM OR requirements - each sibling Or-group only needs its own earliest (min era) tech;
+		#separate Or-groups are And-ed together, so each group's own minimum era must still be met.
+		for aOrGroup in aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR]:
+			if not aOrGroup:
+				continue
+			iGroupMinEra = min(GC.getTechInfo(iTech).getEra() for iTech in aOrGroup)
+			if iGroupMinEra > iEra:
+				iEra = iGroupMinEra
 
 		if iEra == 0 and CvBuildingInfo.getProductionCost() > 0:
 			return 1 #Put it in Prehistoric era - buildable building wasn't tied in any way to tech

@@ -1574,7 +1574,11 @@ class CvDomesticAdvisor:
 			return
 
 		HandleInputUtil.debugInput(inputClass)
-		bAlt, bCtrl, bShift = self.InputData.getModifierKeys()
+		# self.InputData.getModifierKeys() relies on a wx event loop that never
+		# actually receives Civ4's real key events in this embedded context, so
+		# its cached key state is stale/unreliable - use the DLL-native reads
+		# instead, same as CvMainInterface.py.
+		bAlt, bCtrl, bShift = GC.getGame().isAltKeyDown(), GC.getGame().isCtrlKeyDown(), GC.getGame().isShiftKeyDown()
 		iCode	= inputClass.eNotifyCode
 		iData	= inputClass.iData
 		ID		= inputClass.iItemID
@@ -1773,6 +1777,16 @@ class CvDomesticAdvisor:
 								self.PAGES[iPage]["columns"].insert(i + 1, col)
 
 					elif NAME == "DomColShrink":
+						# Same increment sizes as CityNameWidth below: 1/5/10/20.
+						if bCtrl:
+							if bShift:
+								amt = 20
+							else:
+								amt = 5
+						elif bShift:
+							amt = 10
+						else:
+							amt = 1
 						columns = self.PAGES[iPage]["columns"]
 
 						list = self.getReverseSortedColumnSelection(screen)
@@ -1780,17 +1794,26 @@ class CvDomesticAdvisor:
 							col = columns[i]
 							if col[1] < 17:
 								continue
-							shrunken = (col[0], col[1] - 1, col[2])
+							shrunken = (col[0], max(16, col[1] - amt), col[2])
 							del columns[i]
 							columns.insert(i, shrunken)
 
 					elif NAME == "DomColWiden":
+						if bCtrl:
+							if bShift:
+								amt = 20
+							else:
+								amt = 5
+						elif bShift:
+							amt = 10
+						else:
+							amt = 1
 						columns = self.PAGES[iPage]["columns"]
 
 						list = self.getReverseSortedColumnSelection(screen)
 						for i in list:
 							col = columns[i]
-							wider  = (col[0], col[1] + 1, col[2])
+							wider  = (col[0], min(999, col[1] + amt), col[2])
 							del columns[i]
 							columns.insert(i, wider)
 
