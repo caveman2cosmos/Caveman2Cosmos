@@ -5814,8 +5814,8 @@ class Revolution:
 
 		# Cause disorder in rebelling cities, injure units now
 		for pCity in cityList :
-			pCity.setOccupationTimer( 2 )
-			pCity.setRevolutionCounter( 2 )
+			pCity.setOccupationTimer( max(pCity.getOccupationTimer(), 2) )
+			pCity.setRevolutionCounter( max(pCity.getRevolutionCounter(), 2) )
 
 			mess = TRNSLTR.getText("TXT_KEY_REV_MESS_BREWING",())%(pCity.getName())
 			CyInterface().addMessage(pPlayer.getID(), True, GC.getEVENT_MESSAGE_TIME(), mess, "AS2D_CITY_REVOLT", InterfaceMessageTypes.MESSAGE_TYPE_MINOR_EVENT, CyArtFileMgr().getInterfaceArtInfo("INTERFACE_RESISTANCE").getPath(), ColorTypes(7), pCity.getX(), pCity.getY(), True, True)
