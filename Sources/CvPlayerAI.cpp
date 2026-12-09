@@ -121,13 +121,11 @@ CvPlayerAI::CvPlayerAI()
 		m_aaiContactTimer[i] = new int[NUM_CONTACT_TYPES];
 	}
 
-	// @SAVEBREAK - change to MAX_PC_PLAYERS, no need to have memory of NPC actions.
-	m_aaiMemoryCount = new int* [MAX_PLAYERS];
-	for (int i = 0; i < MAX_PLAYERS; i++)
+	m_aaiMemoryCount = new int* [MAX_PC_PLAYERS];
+	for (int i = 0; i < MAX_PC_PLAYERS; i++)
 	{
 		m_aaiMemoryCount[i] = new int[NUM_MEMORY_TYPES];
 	}
-	// !SAVEBREAK
 
 	m_aiAverageYieldMultiplier = new int[NUM_YIELD_TYPES];
 	m_aiAverageCommerceMultiplier = new int[NUM_COMMERCE_TYPES];
@@ -171,7 +169,7 @@ CvPlayerAI::~CvPlayerAI()
 	SAFE_DELETE_ARRAY(m_aiAttitudeExtra);
 	SAFE_DELETE_ARRAY(m_abFirstContact);
 	SAFE_DELETE_ARRAY2(m_aaiContactTimer, MAX_PLAYERS);
-	SAFE_DELETE_ARRAY2(m_aaiMemoryCount, MAX_PLAYERS);
+	SAFE_DELETE_ARRAY2(m_aaiMemoryCount, MAX_PC_PLAYERS);
 	SAFE_DELETE_ARRAY(m_aiAverageYieldMultiplier);
 	SAFE_DELETE_ARRAY(m_aiAverageCommerceMultiplier);
 	SAFE_DELETE_ARRAY(m_aiAverageCommerceExchange);
@@ -265,9 +263,12 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 		{
 			m_aaiContactTimer[iI][iJ] = 0;
 		}
-		for (int iJ = 0; iJ < NUM_MEMORY_TYPES; iJ++)
+		if (iI < MAX_PC_PLAYERS)
 		{
-			m_aaiMemoryCount[iI][iJ] = 0;
+			for (int iJ = 0; iJ < NUM_MEMORY_TYPES; iJ++)
+			{
+				m_aaiMemoryCount[iI][iJ] = 0;
+			}
 		}
 
 		if (!bConstructor && getID() != NO_PLAYER)
@@ -288,9 +289,12 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 			{
 				kLoopPlayer.m_aaiContactTimer[getID()][iJ] = 0;
 			}
-			for (int iJ = 0; iJ < NUM_MEMORY_TYPES; iJ++)
+			if (getID() < MAX_PC_PLAYERS)
 			{
-				kLoopPlayer.m_aaiMemoryCount[getID()][iJ] = 0;
+				for (int iJ = 0; iJ < NUM_MEMORY_TYPES; iJ++)
+				{
+					kLoopPlayer.m_aaiMemoryCount[getID()][iJ] = 0;
+				}
 			}
 		}
 	}
@@ -17151,7 +17155,7 @@ void CvPlayerAI::AI_changeContactTimer(PlayerTypes eIndex1, ContactTypes eIndex2
 
 int CvPlayerAI::AI_getMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2) const
 {
-	FASSERT_BOUNDS(0, MAX_PLAYERS, eIndex1);
+	FASSERT_BOUNDS(0, MAX_PC_PLAYERS, eIndex1);
 	FASSERT_BOUNDS(0, NUM_MEMORY_TYPES, eIndex2);
 	return m_aaiMemoryCount[eIndex1][eIndex2];
 }
@@ -17159,7 +17163,7 @@ int CvPlayerAI::AI_getMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2) cons
 
 void CvPlayerAI::AI_changeMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2, int iChange)
 {
-	FASSERT_BOUNDS(0, MAX_PLAYERS, eIndex1);
+	FASSERT_BOUNDS(0, MAX_PC_PLAYERS, eIndex1);
 	FASSERT_BOUNDS(0, NUM_MEMORY_TYPES, eIndex2);
 
 	m_aaiMemoryCount[eIndex1][eIndex2] += iChange;
@@ -17273,7 +17277,7 @@ void CvPlayerAI::AI_doCounter()
 		}
 	}
 
-	for (int iI = 0; iI < MAX_PLAYERS; iI++)
+	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
 		if (GET_PLAYER((PlayerTypes)iI).isAlive())
 		{
@@ -20982,7 +20986,7 @@ void CvPlayerAI::read(FDataStreamBase* pStream)
 		{
 			WRAPPER_READ_ARRAY(wrapper, "CvPlayerAI", NUM_CONTACT_TYPES, m_aaiContactTimer[i]);
 		}
-		for (int i = 0; i < MAX_PLAYERS; i++)
+		for (int i = 0; i < MAX_PC_PLAYERS; i++)
 		{
 			WRAPPER_READ_ARRAY_ALLOW_TRUNCATE(wrapper, "CvPlayerAI", NUM_MEMORY_TYPES, m_aaiMemoryCount[i]);
 		}
@@ -21111,7 +21115,7 @@ void CvPlayerAI::write(FDataStreamBase* pStream)
 		{
 			WRAPPER_WRITE_ARRAY(wrapper, "CvPlayerAI", NUM_CONTACT_TYPES, m_aaiContactTimer[i]);
 		}
-		for (int i = 0; i < MAX_PLAYERS; i++)
+		for (int i = 0; i < MAX_PC_PLAYERS; i++)
 		{
 			WRAPPER_WRITE_ARRAY(wrapper, "CvPlayerAI", NUM_MEMORY_TYPES, m_aaiMemoryCount[i]);
 		}

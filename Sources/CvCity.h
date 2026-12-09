@@ -1695,7 +1695,6 @@ protected:
 	mutable bool* m_pabHasRawVicinityBonus;
 
 	bool* m_bHasBuildings;
-	bool* m_pabReligiouslyDisabledBuilding;
 	int* m_paiUnitCombatExtraStrength;
 	bool* m_pabAutomatedCanBuild;
 
@@ -1704,6 +1703,7 @@ protected:
 
 	std::vector<short> m_vFreeBuildings;
 	std::vector<short> m_vDisabledBuildings;
+	std::vector<short> m_vReligiouslyDisabledBuildings;
 	std::map<short, uint16_t> m_freeAreaBuildingCount;
 	std::map<short, int> m_bonusDefenseChanges;
 	std::map<short, int> m_buildingProductionMod;

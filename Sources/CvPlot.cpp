@@ -2327,6 +2327,11 @@ int CvPlot::setClimateAppropriateWaterTerrain(const int iDistance, ClimateZoneTy
 	}
 	// @SAVEBREAK - remove (when scenarios handle climate zones)
 	// Only world mapscript has been set up to define climate zone for map, and scenarios can also not define climate zones.
+	// STILL NEEDED as of the 2026-12 savebreak cleanup pass: setClimateZone() is only ever called from
+	// CvMapGeneratorUtil.py (confirmed the sole caller in Assets/Python), which every PrivateMaps/*.py mapscript
+	// routes through during procedural generation. Scenarios don't run that pipeline, so without this fallback
+	// their plots would be stuck at NO_CLIMATE_ZONE. No scenario-side climate-zone mechanism exists yet - revisit
+	// once one is added.
 	if (eClimate != NO_CLIMATE_ZONE && GC.getMap().getClimateZone(getY()) == NO_CLIMATE_ZONE)
 	{
 		GC.getMap().setClimateZone(getY(), eClimate);
@@ -6891,6 +6896,7 @@ void CvPlot::setPlotType(PlotTypes eNewValue, bool bRecalculate, bool bRebuildGr
 		{
 			// @SAVEBREAK - remove (when scenarios handle climate zones)
 			// Only world mapscript has been set up to define climate zone for map, and scenarios can also not define climate zones.
+			// STILL NEEDED as of the 2026-12 savebreak cleanup pass: see matching comment in setClimateAppropriateWaterTerrain().
 			if (getTerrainType() != NO_TERRAIN
 			&&  GC.getTerrainInfo(getTerrainType()).isWaterTerrain()
 			&&  GC.getTerrainInfo(getTerrainType()).getClimate() != NO_CLIMATE_ZONE
@@ -11444,68 +11450,25 @@ void CvPlot::read(FDataStreamBase* pStream)
 
 	WRAPPER_READ_STRING(wrapper, "CvPlot", &m_szScriptData);
 
-	// @SAVEBREAK EVALUATE
 	SAFE_DELETE_ARRAY(m_paiBuildProgress);
 
-	//	Old format just saved these as a short array
-	//	Unfortunately there was a screwed up intermediary format that saved as a class
-	//	array if the array was non-NULL on save but DIDN'T save the count!  Dealing
-	//	with all of these variants makes this next section a little complex
 	iCount = 0;
 	WRAPPER_READ_DECORATED(wrapper, "CvPlot", &iCount, "iConditional");
 
-	if ( wrapper.isUsingTaggedFormat() )
-	{
-		if (iCount > 0)
-		{
-			m_paiBuildProgress = new int[GC.getNumBuildInfos()];
-			// Older saves do not contain builds added by newer XML. Remapping
-			// only writes stored classes, so their new slots must start at zero.
-			memset(m_paiBuildProgress, 0, sizeof(int) * GC.getNumBuildInfos());
-			short* iTempArray = new short[iCount];
-
-			//	Might be old format where it's a raw array so try to load that first
-			//	but make sure all values are 0'd if it's not present
-			memset(iTempArray,0,sizeof(short)*iCount);
-
-			WRAPPER_READ_ARRAY_DECORATED(wrapper, "CvPlot", iCount, iTempArray, "m_paiBuildProgress");
-
-			for(int i = 0; i < iCount; i++)
-			{
-				int	iRemappedBuild = wrapper.getNewClassEnumValue(REMAPPED_CLASS_TYPE_BUILDS, i, true);
-
-				if ( iRemappedBuild != -1 )
-				{
-					// SVN 10973 08-13-2019 Fix for already corrupted plot build-progress counter
-					m_paiBuildProgress[iRemappedBuild] = std::max((short)0, iTempArray[i]);
-				}
-			}
-
-			SAFE_DELETE_ARRAY(iTempArray);
-		}
-	}
-
 	if (iCount > 0)
 	{
-		//	Correct format is a class array.  Depending on how old the save was
-		//	it may or may not actually be present
-		if ( m_paiBuildProgress == NULL )
-		{
-			m_paiBuildProgress = new int[GC.getNumBuildInfos()];
-			memset(m_paiBuildProgress,0,sizeof(int)*GC.getNumBuildInfos());
-		}
+		m_paiBuildProgress = new int[GC.getNumBuildInfos()];
+		memset(m_paiBuildProgress, 0, sizeof(int) * GC.getNumBuildInfos());
 
 		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlot", REMAPPED_CLASS_TYPE_BUILDS, GC.getNumBuildInfos(), m_paiBuildProgress);
-		// SVN 10973 08-13-2019 Fix for already corrupted plot build-progress counter
+		// Defensive clamp against a historical corrupted-counter bug (long since fixed on the write side).
 		for (int i = 0; i < GC.getNumBuildInfos(); i++)
 		{
 			m_paiBuildProgress[i] = std::max(0, m_paiBuildProgress[i]);
 		}
 	}
 
-	//	Both to cope with having allocated the array speculatively in the intermediary format
-	//	and to prune it from plots that no longer have in-progress build activity check any
-	//	elements are non-0
+	//	Prune it from plots that no longer have in-progress build activity; check any elements are non-0
 	if ( m_paiBuildProgress != NULL )
 	{
 		bool	inUse = false;
@@ -11524,7 +11487,6 @@ void CvPlot::read(FDataStreamBase* pStream)
 			SAFE_DELETE_ARRAY(m_paiBuildProgress);
 		}
 	}
-	// SAVEBREAK@
 
 	//	Read the plot danger counts for all players that have any here
 	int	iPlayersWithDanger = 0;
@@ -11677,12 +11639,6 @@ void CvPlot::read(FDataStreamBase* pStream)
 		}
 	}
 	WRAPPER_READ_ARRAY(wrapper, "CvPlot", NUM_YIELD_TYPES, m_aExtraYield.c_array());
-	// @SAVEBREAK delete
-	foreach_(const YieldTypes eYield, YieldTypesRange())
-	{
-		m_aExtraYield[eYield] += GC.getGame().getPlotExtraYield(m_iX, m_iY, eYield);
-	}
-	// ! SAVEBREAK
 
 	//Example of how to Skip Element
 	//WRAPPER_SKIP_ELEMENT(wrapper, "CvPlot", m_bPeaks, SAVE_VALUE_ANY);
