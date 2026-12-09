@@ -3921,6 +3921,17 @@ int CvPlayerAI::AI_getPlotDanger(const CvPlot* pPlot, int iRange, bool bTestMove
 
 	struct plotDangerCacheEntry* worstLRUEntry = NULL;
 	plotDangerCacheReads++;
+	plotDangerCacheEntry* hinted = plotDangerCache.hint(pPlot->getX(), pPlot->getY(), iRange, bTestMoves, getID());
+	if (hinted->iLastUseCount != 0 && hinted->plotX == pPlot->getX() && hinted->plotY == pPlot->getY()
+		&& hinted->iRange == iRange && hinted->bTestMoves == bTestMoves && hinted->ePlayer == getID())
+	{
+		hinted->iLastUseCount = ++plotDangerCache.currentUseCounter;
+		plotDangerCacheHits++;
+#ifdef VERIFY_PLOT_DANGER_CACHE_RESULTS
+		FAssertMsg(hinted->iResult == AI_getPlotDangerInternal(pPlot, iRange, bTestMoves), "Plot danger cache verification failure");
+#endif
+		return hinted->iResult;
+	}
 
 	//OutputDebugString(CvString::format("AI_yieldValue (%d,%d,%d) at seq %d\n", piYields[0], piYields[1], piYields[2], yieldValueCacheReads).c_str());
 	//PROFILE_STACK_DUMP
@@ -3942,6 +3953,7 @@ int CvPlayerAI::AI_getPlotDanger(const CvPlot* pPlot, int iRange, bool bTestMove
 		{
 			entry->iLastUseCount = ++plotDangerCache.currentUseCounter;
 			plotDangerCacheHits++;
+			plotDangerCache.remember(entry);
 #ifdef VERIFY_PLOT_DANGER_CACHE_RESULTS
 			int realValue = AI_getPlotDangerInternal(pPlot, iRange, bTestMoves);
 
@@ -3966,6 +3978,7 @@ int CvPlayerAI::AI_getPlotDanger(const CvPlot* pPlot, int iRange, bool bTestMove
 	worstLRUEntry->ePlayer = getID();
 	worstLRUEntry->iLastUseCount = ++plotDangerCache.currentUseCounter;
 	worstLRUEntry->iResult = AI_getPlotDangerInternal(pPlot, iRange, bTestMoves);
+	plotDangerCache.remember(worstLRUEntry);
 
 	return worstLRUEntry->iResult;
 #else
