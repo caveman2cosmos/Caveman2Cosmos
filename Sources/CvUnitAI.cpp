@@ -22031,7 +22031,8 @@ bool CvUnitAI::AI_nextCityToImprove(CvCity* pCity)
 							{
 								PROFILE("CvUnitAI::AI_nextCityToImprove.Pathing");
 								int iPathTurns;
-								if (generatePath(pPlot, iBasePathFlags, true, &iPathTurns))
+								const int iMaxTurns = iValue / (iBestPlotValue + 1) - 1;
+								if (generatePath(pPlot, iBasePathFlags, true, &iPathTurns, iMaxTurns))
 								{
 									PROFILE("CvUnitAI::AI_nextCityToImprove.Pathed");
 									iValue /= (iPathTurns + 1);
@@ -22064,7 +22065,8 @@ bool CvUnitAI::AI_nextCityToImprove(CvCity* pCity)
 							{
 								PROFILE("CvUnitAI::AI_nextCityToImprove.Pathing");
 								int iPathTurns;
-								if (generatePath(pLoopCity->plot(), iBasePathFlags, true, &iPathTurns))
+								const int iMaxTurns = iValue / (iBestCityValue + 1) - 1;
+								if (generatePath(pLoopCity->plot(), iBasePathFlags, true, &iPathTurns, iMaxTurns))
 								{
 									PROFILE("CvUnitAI::AI_nextCityToImprove.Pathed");
 									iValue /= (iPathTurns + 1);
@@ -23726,7 +23728,8 @@ bool CvUnitAI::AI_retreatToCity(bool bPrimary, bool bAirlift, int iMaxPath)
 
 	CvCity* pCity = plot()->getPlotCity();
 
-	if (0 == iCurrentDanger && pCity && pCity->getOwner() == getOwner()
+	if ((iCurrentDanger == 0 || (!isHuman() && iCurrentDanger < 0))
+	&& pCity && pCity->getOwner() == getOwner()
 	&& (!bPrimary || GET_PLAYER(getOwner()).AI_isPrimaryArea(pCity->area()))
 	&& (!bAirlift || pCity->getMaxAirlift() > 0)
 	&& !pCity->plot()->isVisibleEnemyUnit(this))
