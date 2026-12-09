@@ -15819,6 +15819,9 @@ bool CvUnitAI::AI_switchHurry()
 bool CvUnitAI::AI_hurry(bool bAny)
 {
 	PROFILE_FUNC();
+	// The existing production formula is identically zero for these unit
+	// definitions. No city or connectivity query can make them able to hurry.
+	if (m_pUnitInfo->getBaseHurry() == 0 && m_pUnitInfo->getHurryMultiplier() == 0) return false;
 
 	const CvPlayerAI& owner = GET_PLAYER(getOwner());
 	int iBestValue = 0;
