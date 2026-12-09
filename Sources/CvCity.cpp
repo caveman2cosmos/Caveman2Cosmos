@@ -10909,7 +10909,7 @@ int CvCity::getCultureThreshold() const
 	{
 		const CvCultureLevelInfo& info = GC.getCultureLevelInfo(static_cast<CultureLevelTypes>(i));
 
-		if (info.getLevel() > -1 && iCulture < info.getSpeedThreshold(eSpeed))
+		if (iCulture < info.getSpeedThreshold(eSpeed))
 		{
 			return info.getSpeedThreshold(eSpeed);
 		}
@@ -11000,7 +11000,10 @@ void CvCity::setCultureLevel(CultureLevelTypes eNewValue, bool bUpdatePlotGroups
 	AI_updateBestBuild();
 }
 
-// Stores level as indexed by values in xml.
+// Stores the level as a dense, consecutive index among the levels actually enabled for this game's
+// options (GC.getNumCultureLevelInfos()/getCultureLevelInfo() already filter out levels disabled by
+// PrereqGameOption, e.g. the extra "half-step" levels Realistic Culture Spread inserts) -- NOT the raw
+// XML declaration order. This keeps a level-up always a single step, even if some levels are skipped.
 void CvCity::updateCultureLevel(bool bUpdatePlotGroups)
 {
 	PROFILE_EXTRA_FUNC();
@@ -11015,12 +11018,11 @@ void CvCity::updateCultureLevel(bool bUpdatePlotGroups)
 		const GameSpeedTypes eSpeed = GAME.getGameSpeedType();
 		const int iCulture = getCultureTimes100(getOwner()) / 100;
 
-		// Will set culture level to that indexed by xml, but only if matches option of current game
 		for (int iI = GC.getNumCultureLevelInfos() - 1; iI > 0; iI--)
 		{
 			const CvCultureLevelInfo& info = GC.getCultureLevelInfo(static_cast<CultureLevelTypes>(iI));
 
-			if (info.getLevel() > -1 && iCulture >= info.getSpeedThreshold(eSpeed))
+			if (iCulture >= info.getSpeedThreshold(eSpeed))
 			{
 				setCultureLevel(static_cast<CultureLevelTypes>(iI), bUpdatePlotGroups);
 				return;

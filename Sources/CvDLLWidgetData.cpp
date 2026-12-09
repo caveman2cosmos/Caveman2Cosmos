@@ -1046,6 +1046,13 @@ bool CvDLLWidgetData::executeAltAction(CvWidgetDataStruct &widgetDataStruct)
 			doContactCiv(widgetDataStruct);
 			break;
 		}
+		// Scoreboard entries are WIDGET_CONTACT_CIV, not WIDGET_LEADERHEAD. Without
+		// this, the exe dispatches here instead of executeAction whenever Alt is
+		// held, falls to the default case below, and doContactCiv - which does its
+		// own alt/shift key checks for the war-plan-signal gesture - never runs.
+		case WIDGET_CONTACT_CIV:
+			doContactCiv(widgetDataStruct);
+			break;
 		default: bHandled = false;
 	}
 	return bHandled;

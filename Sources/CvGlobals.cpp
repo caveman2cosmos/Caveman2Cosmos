@@ -2215,13 +2215,19 @@ CvUpkeepInfo& cvInternalGlobals::getUpkeepInfo(UpkeepTypes eUpkeepNum) const
 
 int cvInternalGlobals::getNumCultureLevelInfos() const
 {
-	return (int)m_paCultureLevelInfo.size();
+	// Before cacheGameSpecificValues() has run for a specific game (e.g. pre-game XML/UI context),
+	// there is no option set yet to filter by, so fall back to the full raw XML list.
+	return (int)(m_paActiveCultureLevelInfo.empty() ? m_paCultureLevelInfo.size() : m_paActiveCultureLevelInfo.size());
 }
 
 CvCultureLevelInfo& cvInternalGlobals::getCultureLevelInfo(CultureLevelTypes eCultureLevelNum) const
 {
 	FASSERT_BOUNDS(0, GC.getNumCultureLevelInfos(), eCultureLevelNum);
-	return *(m_paCultureLevelInfo[eCultureLevelNum]);
+	if (m_paActiveCultureLevelInfo.empty())
+	{
+		return *(m_paCultureLevelInfo[eCultureLevelNum]);
+	}
+	return *(m_paActiveCultureLevelInfo[eCultureLevelNum]);
 }
 
 int cvInternalGlobals::getNumVictoryInfos() const
@@ -3324,12 +3330,14 @@ void cvInternalGlobals::cacheGameSpecificValues()
 {
 	PROFILE_EXTRA_FUNC();
 	int iLevel = 0;
+	m_paActiveCultureLevelInfo.clear();
 
 	foreach_(CvCultureLevelInfo* info, m_paCultureLevelInfo)
 	{
 		if (info->getPrereqGameOption() == NO_GAMEOPTION || getGame().isOption((GameOptionTypes)info->getPrereqGameOption()))
 		{
 			info->setLevel(iLevel++);
+			m_paActiveCultureLevelInfo.push_back(info);
 		}
 		else info->setLevel(-1);
 	}
