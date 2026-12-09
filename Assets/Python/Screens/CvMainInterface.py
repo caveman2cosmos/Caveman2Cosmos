@@ -1205,6 +1205,9 @@ class CvMainInterface:
 			self.xRes - 3 - self.xMinimap, self.yRes - 3 - self.yMinimap))
 		# Show the screen immidiately and pass input to the game.
 		screen.showScreen(PopupStates.POPUPSTATE_IMMEDIATE, True)
+		# The EXE can use tooltips before the first render-ready redraw.
+		screen.setHelpTextArea(self.xMidL, FontTypes.GAME_FONT, 4, self.yBotBar, 0, False, "", True, False, 1<<0, 0)
+		self.bHelpTextFullY = False
 
 
 	# Will update the screen (every 250 ms)
