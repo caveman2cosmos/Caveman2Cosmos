@@ -897,9 +897,10 @@ advertisingUnit* CvContractBroker::findBestUnit(const workRequest& request, bool
 					}
 
 					// For low priority work never try to satisfy it with a distant unit
-					if (unitX->atPlot(pTargetPlot)
-					|| !bThisPlotOnly
-					&& unitX->generatePath(pTargetPlot, MOVE_SAFE_TERRITORY | MOVE_AVOID_ENEMY_UNITS, true, &iPathTurns, iMaxPathTurns))
+					if (iValue > iBestValue &&
+						(unitX->atPlot(pTargetPlot)
+						|| !bThisPlotOnly
+						&& unitX->generatePath(pTargetPlot, MOVE_SAFE_TERRITORY | MOVE_AVOID_ENEMY_UNITS, true, &iPathTurns, iMaxPathTurns)))
 					{
 						//iValue /= (iPathTurns + 1);
 
