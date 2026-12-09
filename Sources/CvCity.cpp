@@ -84,7 +84,6 @@ CvCity::CvCity()
 
 	const int iNumBuildings = GC.getNumBuildingInfos();
 	m_bHasBuildings = new bool[iNumBuildings];
-	m_pabReligiouslyDisabledBuilding = new bool[iNumBuildings];
 
 	m_paiFreeBonus = NULL;
 	m_paiNumBonuses = NULL;
@@ -216,7 +215,6 @@ CvCity::~CvCity()
 	SAFE_DELETE_ARRAY(m_aiBuildingCommerceTechChange);
 
 	SAFE_DELETE_ARRAY(m_bHasBuildings);
-	SAFE_DELETE_ARRAY(m_pabReligiouslyDisabledBuilding);
 }
 
 
@@ -718,6 +716,7 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 
 	m_hasBuildings.clear();
 	m_vDisabledBuildings.clear();
+	m_vReligiouslyDisabledBuildings.clear();
 	m_vFreeBuildings.clear();
 	m_freeAreaBuildingCount.clear();
 	m_paTradeCities.clear();
@@ -803,7 +802,6 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 		for (int iI = GC.getNumBuildingInfos() - 1; iI > -1; iI--)
 		{
 			m_bHasBuildings[iI] = false;
-			m_pabReligiouslyDisabledBuilding[iI] = false;
 		}
 
 		m_paiUnitProduction = new int[GC.getNumUnitInfos()];
@@ -17659,7 +17657,22 @@ void CvCity::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "CvCity", &m_iExtraLocalCaptureProbabilityModifier);
 	WRAPPER_READ(wrapper, "CvCity", &m_iExtraLocalCaptureResistanceModifier);
 
-	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_BUILDINGS, GC.getNumBuildingInfos(), m_pabReligiouslyDisabledBuilding);
+	{
+		short iSize;
+		short iType;
+		m_vReligiouslyDisabledBuildings.clear();
+		WRAPPER_READ_DECORATED(wrapper, "CvCity", &iSize, "ReligiouslyDisabledBuildingsSize");
+		for (short i = 0; i < iSize; ++i)
+		{
+			WRAPPER_READ_DECORATED(wrapper, "CvCity", &iType, "ReligiouslyDisabledBuildingsIndex");
+			iType = static_cast<short>(wrapper.getNewClassEnumValue(REMAPPED_CLASS_TYPE_BUILDINGS, iType, true));
+
+			if (iType > -1)
+			{
+				m_vReligiouslyDisabledBuildings.push_back(iType);
+			}
+		}
+	}
 	WRAPPER_READ(wrapper, "CvCity", &m_iPrioritySpecialist);
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_SPECIALISTS, GC.getNumSpecialistInfos(), m_paiSpecialistBannedCount);
 	WRAPPER_READ(wrapper, "CvCity", &m_iExtraLocalDynamicDefense);
@@ -18302,7 +18315,11 @@ void CvCity::write(FDataStreamBase* pStream)
 	}
 	WRAPPER_WRITE(wrapper, "CvCity", m_iExtraLocalCaptureProbabilityModifier);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iExtraLocalCaptureResistanceModifier);
-	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_BUILDINGS, GC.getNumBuildingInfos(), m_pabReligiouslyDisabledBuilding);
+	WRAPPER_WRITE_DECORATED(wrapper, "CvCity", (short)m_vReligiouslyDisabledBuildings.size(), "ReligiouslyDisabledBuildingsSize");
+	foreach_(const short building, m_vReligiouslyDisabledBuildings)
+	{
+		WRAPPER_WRITE_DECORATED(wrapper, "CvCity", building, "ReligiouslyDisabledBuildingsIndex");
+	}
 	WRAPPER_WRITE(wrapper, "CvCity", m_iPrioritySpecialist);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_SPECIALISTS, GC.getNumSpecialistInfos(), m_paiSpecialistBannedCount);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iExtraLocalDynamicDefense);
@@ -21650,18 +21667,18 @@ bool CvCity::isDisabledBuilding(const short iIndex) const
 }
 
 
-// @SAVEBREAK - Toffer - Change m_pabReligiouslyDisabledBuilding to vector containing eIndex elements.
 bool CvCity::isReligiouslyLimitedBuilding(BuildingTypes eIndex) const
 {
 	FASSERT_BOUNDS(0, GC.getNumBuildingInfos(), eIndex);
-	return m_pabReligiouslyDisabledBuilding[eIndex];
+	return algo::any_of_equal(m_vReligiouslyDisabledBuildings, (short)eIndex);
 }
 
 void CvCity::setReligiouslyLimitedBuilding(BuildingTypes eIndex, bool bNewValue)
 {
 	FASSERT_BOUNDS(0, GC.getNumBuildingInfos(), eIndex);
 
-	const bool bOldValue = m_pabReligiouslyDisabledBuilding[eIndex];
+	std::vector<short>::iterator itr = find(m_vReligiouslyDisabledBuildings.begin(), m_vReligiouslyDisabledBuildings.end(), (short)eIndex);
+	const bool bOldValue = (itr != m_vReligiouslyDisabledBuildings.end());
 
 	ReligionTypes eReligion = (ReligionTypes)GC.getBuildingInfo(eIndex).getReligionType();
 	if (eReligion == NO_RELIGION)
@@ -21673,7 +21690,14 @@ void CvCity::setReligiouslyLimitedBuilding(BuildingTypes eIndex, bool bNewValue)
 	if (bOldValue != bNewValue)
 	{
 		processBuilding(eIndex, bNewValue ? -1 : 1, true);
-		m_pabReligiouslyDisabledBuilding[eIndex] = bNewValue;
+		if (bNewValue)
+		{
+			m_vReligiouslyDisabledBuildings.push_back(eIndex);
+		}
+		else
+		{
+			m_vReligiouslyDisabledBuildings.erase(itr);
+		}
 
 		if (!bNewValue)
 		{
@@ -22575,11 +22599,6 @@ void CvCity::clearModifierTotals()
 		m_paiNumBonuses[iI] = 0;
 	}
 
-	for (int iI = GC.getNumBuildingInfos() - 1; iI > -1; iI--)
-	{
-		m_pabReligiouslyDisabledBuilding[iI] = false;
-	}
-
 	for (int iI = GC.getNumUnitInfos() - 1; iI > -1; iI--)
 	{
 		m_paiGreatPeopleUnitRate[iI] = 0;
@@ -22669,6 +22688,7 @@ void CvCity::clearModifierTotals()
 	}
 
 	m_vDisabledBuildings.clear();
+	m_vReligiouslyDisabledBuildings.clear();
 	// Preserve which owned buildings were free; final reconciliation restores
 	// entitlements without turning existing free grants into manual buildings.
 	m_freeAreaBuildingCount.clear();

@@ -811,7 +811,6 @@ void CvGame::uninit()
 	clearReplayMessageMap();
 	SAFE_DELETE(m_pReplayInfo);
 
-	m_aPlotExtraYields.clear();
 	m_mapVoteSourceReligions.clear();
 	m_aeInactiveTriggers.clear();
 
@@ -8575,20 +8574,6 @@ void CvGame::read(FDataStreamBase* pStream)
 		++m_iNumSessions;
 	}
 
-	// @SAVEBREAK delete
-	{
-		unsigned int iSize;
-		m_aPlotExtraYields.clear();
-		WRAPPER_READ_DECORATED(wrapper,"CvGame",&iSize,"PlotYieldCount");
-		for (unsigned int i = 0; i < iSize; ++i)
-		{
-			PlotExtraYield kPlotYield;
-			kPlotYield.read(pStream);
-			m_aPlotExtraYields.push_back(kPlotYield);
-		}
-	}
-	// !SAVEBREAK
-
 	{
 		unsigned int iSize;
 		m_mapVoteSourceReligions.clear();
@@ -8824,13 +8809,6 @@ void CvGame::write(FDataStreamBase* pStream)
 	// m_pReplayInfo not saved
 
 	WRAPPER_WRITE(wrapper, "CvGame", m_iNumSessions);
-
-	// @SAVEBREAK delete
-	{
-		uint iSize = 0;
-		WRAPPER_WRITE_DECORATED(wrapper, "CvGame", iSize, "PlotYieldCount");
-	}
-	// !SAVEBREAK
 
 	WRAPPER_WRITE_DECORATED(wrapper, "CvGame", m_mapVoteSourceReligions.size(), "VoteSourceReligionsCount");
 	for (stdext::hash_map<VoteSourceTypes, ReligionTypes>::iterator it = m_mapVoteSourceReligions.begin(); it != m_mapVoteSourceReligions.end(); ++it)
@@ -9126,21 +9104,6 @@ bool CvGame::isCompetingCorporation(CorporationTypes eCorporation1, CorporationT
 
 	return false;
 }
-
-// @SAVEBREAK delete
-int CvGame::getPlotExtraYield(int iX, int iY, YieldTypes eYield) const
-{
-	PROFILE_EXTRA_FUNC();
-	foreach_(const PlotExtraYield& extraYield, m_aPlotExtraYields)
-	{
-		if (extraYield.m_iX == iX && extraYield.m_iY == iY)
-		{
-			return extraYield.m_aeExtraYield[eYield];
-		}
-	}
-	return 0;
-}
-// !SAVEBREAK
 
 ReligionTypes CvGame::getVoteSourceReligion(VoteSourceTypes eVoteSource) const
 {

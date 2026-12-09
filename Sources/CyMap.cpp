@@ -589,6 +589,15 @@ python::list CyMap::plots() const
 	return list;
 }
 
+python::list CyMap::getUnownedBorderPlotIndices(int player, bool water) const
+{
+	python::list result;
+	if (!m_pMap || player < 0 || player >= MAX_PLAYERS) return result;
+	const std::vector<int>& indices = m_pMap->getUnownedBorderPlotIndices((PlayerTypes)player, water);
+	for (size_t i = 0; i < indices.size(); ++i) result.append(indices[i]);
+	return result;
+}
+
 CyPlot* CyMap::plotByIndex(int iIndex)
 {
 	return m_pMap ? new CyPlot(m_pMap->plotByIndex(iIndex)) : NULL;

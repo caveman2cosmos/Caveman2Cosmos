@@ -221,49 +221,6 @@ void VoteTriggeredData::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_OBJECT_END(wrapper);
 }
 
-// @SAVEBREAK delete
-void PlotExtraYield::read(FDataStreamBase* pStream)
-{
-	PROFILE_EXTRA_FUNC();
-	CvTaggedSaveFormatWrapper&	wrapper = CvTaggedSaveFormatWrapper::getSaveFormatWrapper();
-
-	wrapper.AttachToStream(pStream);
-
-	WRAPPER_READ_OBJECT_START(wrapper);
-
-	WRAPPER_READ(wrapper, "PlotExtraYield",&m_iX);
-	WRAPPER_READ(wrapper, "PlotExtraYield",&m_iY);
-	m_aeExtraYield.clear();
-	for (int i = 0; i < NUM_YIELD_TYPES; ++i)
-	{
-		int iYield;
-		WRAPPER_READ_DECORATED(wrapper, "PlotExtraYield",&iYield, "iYield");
-		m_aeExtraYield.push_back(iYield);
-	}
-
-	WRAPPER_READ_OBJECT_END(wrapper);
-}
-
-void PlotExtraYield::write(FDataStreamBase* pStream)
-{
-	PROFILE_EXTRA_FUNC();
-	CvTaggedSaveFormatWrapper&	wrapper = CvTaggedSaveFormatWrapper::getSaveFormatWrapper();
-
-	wrapper.AttachToStream(pStream);
-
-	WRAPPER_WRITE_OBJECT_START(wrapper);
-
-	WRAPPER_WRITE(wrapper, "PlotExtraYield", m_iX);
-	WRAPPER_WRITE(wrapper, "PlotExtraYield", m_iY);
-	for (int i = 0; i < NUM_YIELD_TYPES; ++i)
-	{
-		WRAPPER_WRITE_DECORATED(wrapper, "PlotExtraYield", m_aeExtraYield[i], "iYield");
-	}
-
-	WRAPPER_WRITE_OBJECT_END(wrapper);
-}
-// !SAVEBREAK
-
 void BuildingYieldChange::read(FDataStreamBase* pStream)
 {
 	CvTaggedSaveFormatWrapper&	wrapper = CvTaggedSaveFormatWrapper::getSaveFormatWrapper();

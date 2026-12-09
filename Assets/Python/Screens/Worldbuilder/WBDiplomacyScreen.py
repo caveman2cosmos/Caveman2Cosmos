@@ -80,14 +80,14 @@ class WBDiplomacyScreen:
 		pSelectedPlayer = GC.getPlayer(iSelectedPlayer)
 		iSelectedTeam = pSelectedPlayer.getTeam()
 
-		if bHideDead and not pSelectedPlayer.isAlive():
+		if pSelectedPlayer.isNPC() or (bHideDead and not pSelectedPlayer.isAlive()):
 			iSelectedPlayer = -1
 			iSelectedTeam = -1
 
 		iWidth = screen.getXResolution()/5
 		screen.addDropDownBoxGFC("CurrentPlayer", 20, 20, iWidth, WidgetTypes.WIDGET_GENERAL, -1, -1, FontTypes.GAME_FONT)
 		lPlayers = []
-		for iPlayerX in xrange(GC.getMAX_PLAYERS()):
+		for iPlayerX in xrange(GC.getMAX_PC_PLAYERS()):
 			pPlayerX = GC.getPlayer(iPlayerX)
 			if pPlayerX.isEverAlive():
 				if bHideDead and not pPlayerX.isAlive(): continue
@@ -560,6 +560,7 @@ class WBDiplomacyScreen:
 		if bTowardsPlayer:
 			pPlayer1 = pPlayer
 			iPlayer2 = iSelectedPlayer
+		if GC.getPlayer(iPlayer2).isNPC(): return
 		iCount = iChange
 		if bRemove:
 			iCount = -iChange

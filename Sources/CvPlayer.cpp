@@ -162,7 +162,6 @@ m_cachedBonusCount(NULL)
 	m_aiCapitalYieldRateModifier = new int[NUM_YIELD_TYPES];
 	m_aiExtraYieldThreshold = new int[NUM_YIELD_TYPES];
 	m_aiTradeYieldModifier = new int[NUM_YIELD_TYPES];
-	m_aiFreeCityCommerce = new int[NUM_COMMERCE_TYPES];
 	m_extraCommerce = new int[NUM_COMMERCE_TYPES];
 	m_aiCommercePercent = new int[NUM_COMMERCE_TYPES];
 	m_aiCommerceRate = new int[NUM_COMMERCE_TYPES];
@@ -301,7 +300,6 @@ CvPlayer::~CvPlayer()
 	SAFE_DELETE_ARRAY(m_aiCapitalYieldRateModifier);
 	SAFE_DELETE_ARRAY(m_aiExtraYieldThreshold);
 	SAFE_DELETE_ARRAY(m_aiTradeYieldModifier);
-	SAFE_DELETE_ARRAY(m_aiFreeCityCommerce);
 	SAFE_DELETE_ARRAY(m_extraCommerce);
 	SAFE_DELETE_ARRAY(m_aiCommercePercent);
 	SAFE_DELETE_ARRAY(m_aiCommerceRate);
@@ -1042,9 +1040,6 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 	m_eDemandWarAgainstTeam = NO_TEAM;
 
 	m_iCorporationSpreadModifier = 0;
-	// @SAVEBREAK - delete
-	m_iCorporateTaxIncome = 0;
-	// !SAVEBREAK
 	m_iCorporateMaintenance = 0;
 
 	m_iCulture = 0;
@@ -1077,7 +1072,6 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 	for (iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
 	{
 		m_aiCommercePercent[iI] = 0;
-		m_aiFreeCityCommerce[iI] = 0;
 		m_extraCommerce[iI] = 0;
 		m_aiCommerceRate[iI] = 0;
 		m_abCommerceDirty[iI] = false;
@@ -1471,7 +1465,6 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 	m_iNumAnarchyTurns = 0;
 	m_iNumCivicSwitches = 0;
 	m_iNumCivicsSwitched = 0;
-	m_unitConstructionCounts.clear(); // Toffer - Remove @SAVEBREAK as it is only used for logging purposes, not particularly interesting logging.
 
 	m_iMinTaxIncome = 0;
 	m_iMaxTaxIncome = 0;
@@ -19173,16 +19166,12 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_contractBroker.init(m_eID);
 		m_contractBroker.cleanup();
 
-		// @SAVEBREAK EVALUATE
-		WRAPPER_READ(wrapper, "CvPlayer", (int*)&m_ePersonalityType);
-		//	The above should be a class enum but to avoid screwing up existing saves doing a manual translation
-		m_ePersonalityType = (LeaderHeadTypes)wrapper.getNewClassEnumValue(REMAPPED_CLASS_TYPE_LEADERHEADS, m_ePersonalityType, true);
+		WRAPPER_READ_CLASS_ENUM(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_LEADERHEADS, (int*)&m_ePersonalityType);
 		if ( m_ePersonalityType == -1 )
 		{
 			//	Just accept the default for the leaderhead if the one that was being used has been removed
 			m_ePersonalityType = getLeaderType();
 		}
-		// SAVEBREAK@
 
 		WRAPPER_READ(wrapper, "CvPlayer", (int*)&m_eCurrentEra);
 		WRAPPER_READ_CLASS_ENUM(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_RELIGIONS, (int*)&m_eLastStateReligion);
@@ -19195,7 +19184,6 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		WRAPPER_READ_ARRAY(wrapper, "CvPlayer", NUM_YIELD_TYPES, m_aiCapitalYieldRateModifier);
 		WRAPPER_READ_ARRAY(wrapper, "CvPlayer", NUM_YIELD_TYPES, m_aiExtraYieldThreshold);
 		WRAPPER_READ_ARRAY(wrapper, "CvPlayer", NUM_YIELD_TYPES, m_aiTradeYieldModifier);
-		WRAPPER_READ_ARRAY(wrapper, "CvPlayer", NUM_COMMERCE_TYPES, m_aiFreeCityCommerce);
 		WRAPPER_READ_ARRAY(wrapper, "CvPlayer", NUM_COMMERCE_TYPES, m_aiCommercePercent);
 		WRAPPER_READ_ARRAY(wrapper, "CvPlayer", NUM_COMMERCE_TYPES, m_aiCommerceRate);
 		WRAPPER_READ_ARRAY(wrapper, "CvPlayer", NUM_COMMERCE_TYPES, m_aiCommerceRateModifier);
@@ -19254,9 +19242,6 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iNoLandmarkAngerCount);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iLandmarkHappiness);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iCorporationSpreadModifier);
-		// @SAVEBREAK - delete
-		WRAPPER_READ(wrapper, "CvPlayer", &m_iCorporateTaxIncome);
-		// !SAVEBREAK
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iCityLimit);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iCityOverLimitUnhappy);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iForeignUnhappyPercent);
@@ -19266,24 +19251,6 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iNumAnarchyTurns);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iNumCivicSwitches);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iNumCivicsSwitched);
-		int iNumBuildingTypes = 0;
-		WRAPPER_READ(wrapper, "CvPlayer", &iNumBuildingTypes);
-		while(iNumBuildingTypes-- > 0)
-		{
-			int	eBuilding;
-			int iConstructionCount;
-
-			WRAPPER_READ(wrapper, "CvPlayer", &eBuilding);
-			WRAPPER_READ(wrapper, "CvPlayer", &iConstructionCount);
-			eBuilding = wrapper.getNewClassEnumValue(REMAPPED_CLASS_TYPE_BUILDINGS, eBuilding, true);
-
-			// Toffer - Remove @SAVEBREAK as it is only used for logging purposes, not particularly interesting logging.
-			if (eBuilding > -1)
-			{
-				m_unitConstructionCounts.insert(std::make_pair((BuildingTypes)eBuilding, iConstructionCount));
-			}
-		}
-
 		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_BUILDS, GC.getNumBuildInfos(), m_pabAutomatedCanBuild);
 
 		FAssertMsg(0 < GC.getNumBonusInfos(), "GC.getNumBonusInfos() is not greater than zero but it is expected to be in CvPlayer::read");
@@ -19986,9 +19953,6 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iTraitExtraCityDefense);
 		WRAPPER_READ_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_TRAITS, GC.getNumTraitInfos(), m_pabHasTrait);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iLeaderHeadLevel);
-		// @SAVEBREAK - Delete
-		WRAPPER_SKIP_ELEMENT(wrapper, "CvPlayer", m_iTraitDisplayCount, SAVE_VALUE_ANY);
-		// !SAVEBREAK
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iNationalEspionageDefense);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iInquisitionCount);
 		WRAPPER_READ_ARRAY(wrapper, "CvPlayer", NUM_YIELD_TYPES, m_aiLessYieldThreshold);
@@ -20047,9 +20011,6 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		WRAPPER_READ_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_paiBuildingGroupCount);
 		WRAPPER_READ_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_paiBuildingGroupMaking);
 
-		// @SAVEBREAK - remove
-		WRAPPER_SKIP_ELEMENT(wrapper, "CvPlayer", m_iArrestingUnit, SAVE_VALUE_ANY);
-		// !SAVEBREAK
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iUpgradeRoundCount);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iSelectionRegroup);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iFreedomFighterCount);
@@ -20388,9 +20349,6 @@ void CvPlayer::read(FDataStreamBase* pStream)
 			}
 		}
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iCorporateMaintenance);
-		// @SAVEBREAK - delete
-		m_iCorporateMaintenance += m_iCorporateTaxIncome;
-		// !SAVEBREAK
 
 		//Example of how to skip element
 		//WRAPPER_SKIP_ELEMENT(wrapper, "CvPlayer", m_iPopulationgrowthratepercentage, SAVE_VALUE_ANY);
@@ -20581,7 +20539,7 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE_STRING(wrapper, "CvPlayer", m_szCivAdj);
 
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_eID);
-		WRAPPER_WRITE(wrapper, "CvPlayer", m_ePersonalityType);
+		WRAPPER_WRITE_CLASS_ENUM(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_LEADERHEADS, m_ePersonalityType);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_eCurrentEra);
 		WRAPPER_WRITE_CLASS_ENUM(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_RELIGIONS, m_eLastStateReligion);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_eParent);
@@ -20592,7 +20550,6 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayer", NUM_YIELD_TYPES, m_aiCapitalYieldRateModifier);
 		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayer", NUM_YIELD_TYPES, m_aiExtraYieldThreshold);
 		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayer", NUM_YIELD_TYPES, m_aiTradeYieldModifier);
-		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayer", NUM_COMMERCE_TYPES, m_aiFreeCityCommerce);
 		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayer", NUM_COMMERCE_TYPES, m_aiCommercePercent);
 		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayer", NUM_COMMERCE_TYPES, m_aiCommerceRate);
 		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayer", NUM_COMMERCE_TYPES, m_aiCommerceRateModifier);
@@ -20648,9 +20605,6 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iNoLandmarkAngerCount);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iLandmarkHappiness);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iCorporationSpreadModifier);
-		// @SAVEBREAK - delete
-		WRAPPER_WRITE(wrapper, "CvPlayer", m_iCorporateTaxIncome);
-		// !SAVEBREAK
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iCityLimit);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iCityOverLimitUnhappy);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iForeignUnhappyPercent);
@@ -20660,15 +20614,6 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iNumAnarchyTurns);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iNumCivicSwitches);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iNumCivicsSwitched);
-
-		// Toffer - Remove @SAVEBREAK as it is only used for logging purposes, not particularly interesting logging.
-		const int iNumBuildingTypes = m_unitConstructionCounts.size();
-		WRAPPER_WRITE(wrapper, "CvPlayer", iNumBuildingTypes);
-		for(std::map<BuildingTypes,int>::const_iterator itr = m_unitConstructionCounts.begin(); itr != m_unitConstructionCounts.end(); ++itr)
-		{
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", itr->first, "eBuilding");
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", itr->second, "iConstructionCount");
-		}
 
 		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_BUILDS, GC.getNumBuildInfos(), m_pabAutomatedCanBuild);
 		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_BONUSES, GC.getNumBonusInfos(), m_paiResourceConsumption);
@@ -27809,6 +27754,7 @@ void CvPlayer::recalculateResourceConsumption(BonusTypes eBonus)
 		return;
 	}
 	int iConsumption = 0;
+	const std::vector<BuildingTypes>& associatedBuildings = GC.getBonusAssociatedBuildings(eBonus);
 
 	for (city_iterator cityIt = beginCities(); cityIt != endCities(); ++cityIt)
 	{
@@ -27880,11 +27826,10 @@ void CvPlayer::recalculateResourceConsumption(BonusTypes eBonus)
 		{
 			aiBaseYieldRate[iJ] = cityX->getBaseYieldRate((YieldTypes)iJ);
 		}
-		const std::vector<BuildingTypes>& hasBuildings = cityX->getHasBuildings();
-		for (std::vector<BuildingTypes>::const_iterator bldIt = hasBuildings.begin(); bldIt != hasBuildings.end(); ++bldIt)
+		for (std::vector<BuildingTypes>::const_iterator bldIt = associatedBuildings.begin(); bldIt != associatedBuildings.end(); ++bldIt)
 		{
 			BuildingTypes eTypeX = *bldIt;
-			if (cityX->isDisabledBuilding(eTypeX))
+			if (!cityX->hasBuilding(eTypeX) || cityX->isDisabledBuilding(eTypeX))
 				continue;
 
 			const CvBuildingInfo& buildingX = GC.getBuildingInfo(eTypeX);
@@ -28998,7 +28943,6 @@ void CvPlayer::clearModifierTotals()
 
 	for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
 	{
-		m_aiFreeCityCommerce[iI] = 0;
 		m_extraCommerce[iI] = 0;
 		m_aiCommerceRate[iI] = 0;
 		m_abCommerceDirty[iI] = false;

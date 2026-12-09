@@ -1594,9 +1594,6 @@ protected:
 	int m_iWorldHappiness;
 	float m_fPopulationgrowthratepercentageLog;
 	int m_iCorporationSpreadModifier;
-	// @SAVEBREAK - delete
-	int m_iCorporateTaxIncome;
-	// !SAVEBREAK
 	int64_t m_iCorporateMaintenance;
 	bool m_bShowLandmarks;
 	int m_iCityLimit;
@@ -1963,7 +1960,6 @@ protected:
 	int* m_aiCapitalYieldRateModifier;
 	int* m_aiExtraYieldThreshold;
 	int* m_aiTradeYieldModifier;
-	int* m_aiFreeCityCommerce; // @SAVEBREAK remove as it is unused.
 	int* m_extraCommerce;
 	int* m_aiCommercePercent;
 	int* m_aiCommerceRate;
@@ -2362,7 +2358,6 @@ public:
 
 private:
 	int m_iNumAnimalsSubdued;
-	std::map<BuildingTypes, int> m_unitConstructionCounts;
 	std::map<short, uint32_t> m_unitCount;
 	std::map<short, uint32_t> m_unitCountSM;
 	std::map<short, uint32_t> m_unitMaking;
