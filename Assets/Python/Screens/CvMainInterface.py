@@ -1,6 +1,7 @@
 from CvPythonExtensions import *
 from operator import itemgetter
 
+import BugUtil
 import CvScreenEnums
 import CvScreensInterface as UP
 import HandleInputUtil
@@ -2155,7 +2156,12 @@ class CvMainInterface:
 			MuLi = "UnitButtons"
 			screen.addMultiListControlGFC(MuLi, "", self.xMidL, y, w, h, 1, iSize, iSize, TableStyles.TABLE_STYLE_STANDARD)
 
-			actions = CyIF.getActionsToShow()
+			try:
+				actions = CyIF.getActionsToShow()
+			except:
+				BugUtil.trace("updateSelectionButtons: getActionsToShow() failed for unit %s (%s)" % (CyUnit.getName(), GC.getUnitInfo(CyUnit.getUnitType()).getType()))
+				actions = []
+
 			for i, iType in enumerate(actions):
 				BTN = GC.getActionInfo(iType).getButton()
 				screen.appendMultiListButton(MuLi, BTN, 0, WidgetTypes.WIDGET_ACTION, iType, 1, False)
