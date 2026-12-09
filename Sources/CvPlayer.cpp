@@ -27754,6 +27754,7 @@ void CvPlayer::recalculateResourceConsumption(BonusTypes eBonus)
 		return;
 	}
 	int iConsumption = 0;
+	const std::vector<BuildingTypes>& associatedBuildings = GC.getBonusAssociatedBuildings(eBonus);
 
 	for (city_iterator cityIt = beginCities(); cityIt != endCities(); ++cityIt)
 	{
@@ -27825,11 +27826,10 @@ void CvPlayer::recalculateResourceConsumption(BonusTypes eBonus)
 		{
 			aiBaseYieldRate[iJ] = cityX->getBaseYieldRate((YieldTypes)iJ);
 		}
-		const std::vector<BuildingTypes>& hasBuildings = cityX->getHasBuildings();
-		for (std::vector<BuildingTypes>::const_iterator bldIt = hasBuildings.begin(); bldIt != hasBuildings.end(); ++bldIt)
+		for (std::vector<BuildingTypes>::const_iterator bldIt = associatedBuildings.begin(); bldIt != associatedBuildings.end(); ++bldIt)
 		{
 			BuildingTypes eTypeX = *bldIt;
-			if (cityX->isDisabledBuilding(eTypeX))
+			if (!cityX->hasBuilding(eTypeX) || cityX->isDisabledBuilding(eTypeX))
 				continue;
 
 			const CvBuildingInfo& buildingX = GC.getBuildingInfo(eTypeX);

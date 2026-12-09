@@ -67,7 +67,16 @@ struct plotDangerCacheEntry
 class plotDangerCache
 {
 public:
-	plotDangerCache() : currentUseCounter(0) {}
+	plotDangerCache() : currentUseCounter(0) { std::fill(m_hints, m_hints + HINTS, 0); }
+
+	plotDangerCacheEntry* hint(int x, int y, int range, bool moves, PlayerTypes player)
+	{
+		return &entries[m_hints[hintSlot(x, y, range, moves, player)]];
+	}
+	void remember(plotDangerCacheEntry* entry)
+	{
+		m_hints[hintSlot(entry->plotX, entry->plotY, entry->iRange, entry->bTestMoves, entry->ePlayer)] = (int)(entry - entries);
+	}
 
 	void clear()
 	{
@@ -86,6 +95,15 @@ public:
 
 	int currentUseCounter;
 	struct plotDangerCacheEntry entries[PLOT_DANGER_CACHE_SIZE];
+private:
+	// Hints accelerate the existing LRU; collisions still use its full search.
+	// Never cache another result or change replacement/invalidation behavior.
+	enum { HINTS = 256 };
+	int m_hints[HINTS];
+	static unsigned hintSlot(int x, int y, int range, bool moves, PlayerTypes player)
+	{
+		return ((unsigned)x * 73856093u ^ (unsigned)y * 19349663u ^ (unsigned)range * 83492791u ^ (unsigned)player * 131u ^ (moves ? 17u : 0u)) & (HINTS - 1);
+	}
 };
 #endif
 
