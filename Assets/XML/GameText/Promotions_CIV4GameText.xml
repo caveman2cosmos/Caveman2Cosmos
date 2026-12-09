@@ -562,13 +562,13 @@
 		<Polish>[ICON_BULLET]+%d1_percent%% do szansy na unikni&#234;cie wykrycia</Polish>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_PROMOTIONHELP_EXCILE_ADD</Tag>
+		<Tag>TXT_KEY_PROMOTIONHELP_EXILE_ADD</Tag>
 		<English>[ICON_BULLET]Adds a reason for the unit to be considered an Exile.</English>
 		<French>[ICON_BULLET]Ajoute la possibilité pour l'unité d'être considérée en exil.</French>
 		<Italian>[ICON_BULLET]Aggiunge un [COLOR_HIGHLIGHT_TEXT]motivo[COLOR_REVERT] per cui l'unità è considerata un [COLOR_HIGHLIGHT_TEXT]esule[COLOR_REVERT]</Italian>  <!-- Subcombat type Exile) -->
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_PROMOTIONHELP_EXCILE_REMOVE</Tag>
+		<Tag>TXT_KEY_PROMOTIONHELP_EXILE_REMOVE</Tag>
 		<English>[ICON_BULLET]Removes a reason for the unit to be considered an Exile.</English>
 		<French>[ICON_BULLET]Enlève la possibilité pour l'unité d'être considérée en exil.</French>
 	</TEXT>

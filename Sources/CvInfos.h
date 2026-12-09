@@ -795,7 +795,7 @@ public:
 	int getCombatModifierPerVolumeLessChange() const;
 	int getSelfHealModifier() const;
 	int getNumHealSupport() const;
-	int getExcileChange() const;
+	int getExileChange() const;
 	int getPassageChange() const;
 	int getBarbCoExistChange() const;
 	int getBlendIntoCityChange() const;
@@ -1300,7 +1300,7 @@ protected:
 	int m_iCombatModifierPerVolumeLessChange;
 	int m_iSelfHealModifier;
 	int m_iNumHealSupport;
-	int m_iExcileChange;
+	int m_iExileChange;
 	int m_iPassageChange;
 	int m_iBarbCoExistChange;
 	int m_iBlendIntoCityChange;
@@ -1943,7 +1943,7 @@ public:
 	bool isFliesToMove() const;
 	bool isRBombardForceAbility() const;
 	bool isNoSelfHeal() const;
-	bool isExcile() const;
+	bool isExile() const;
 	bool isPassage() const;
 	bool isBarbCoExist() const;
 	bool isBlendIntoCity() const;
@@ -2606,7 +2606,7 @@ private:
 	bool m_bFliesToMove;
 	bool m_bRBombardForceAbility;
 	bool m_bNoSelfHeal;
-	bool m_bExcile;
+	bool m_bExile;
 	bool m_bPassage;
 	bool m_bBarbCoExist;
 	bool m_bBlendIntoCity;

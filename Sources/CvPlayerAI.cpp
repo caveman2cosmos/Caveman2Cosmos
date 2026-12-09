@@ -28018,12 +28018,12 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 	iValue += iTemp;
 
 	//#10 Effects for Promotions that have Retreat
-	iTemp = kPromotion.getExcileChange();
+	iTemp = kPromotion.getExileChange();
 	if (iTemp < 0)
 	{
 		if (pUnit)
 		{
-			if (pUnit->isExcile())
+			if (pUnit->isExile())
 			{
 				iValue += 25;
 			}
@@ -28033,7 +28033,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 	{
 		if (pUnit)
 		{
-			if (!pUnit->isExcile())
+			if (!pUnit->isExile())
 			{
 				iValue -= 25;
 			}

@@ -45539,7 +45539,7 @@
 			<Description>TXT_KEY_BUILDING_EXILE_PRACTICES</Description>
 			<Civilopedia>TXT_KEY_BUILDING_EXILE_PRACTICES_PEDIA</Civilopedia>
 			<Advisor>ADVISOR_MILITARY</Advisor>
-			<ArtDefineTag>ART_DEF_BUILDING_EXCILE_PRACTICES</ArtDefineTag>
+			<ArtDefineTag>ART_DEF_BUILDING_EXILE_PRACTICES</ArtDefineTag>
 			<fVisibilityPriority>1</fVisibilityPriority>
 			<MapCategoryTypes>
 				<MapCategoryType>MAPCATEGORY_EARTH</MapCategoryType>

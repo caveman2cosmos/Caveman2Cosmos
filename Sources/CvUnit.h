@@ -1894,7 +1894,7 @@ protected:
 	int m_iExtraNumHealSupport;
 	int m_iHealSupportUsed;
 	int m_iNoSelfHealCount;
-	int m_iExcileCount;
+		int m_iExileCount;
 	int m_iPassageCount;
 	int m_iBarbCoExistCount;
 	int m_iBlendIntoCityCount;
@@ -2733,8 +2733,8 @@ public:
 	bool hasBuild(BuildTypes eBuild) const;
 	void changeExtraBuildType(bool bChange, BuildTypes eBuild);
 
-	bool isExcile() const;
-	void changeExcileCount(int iChange);
+	bool isExile() const;
+	void changeExileCount(int iChange);
 
 	bool isPassage() const;
 	void changePassageCount(int iChange);
