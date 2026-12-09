@@ -36321,7 +36321,7 @@ void CvGameTextMgr::getDefenseHelp(CvWStringBuffer &szBuffer, CvCity& city)
 	for (int iJ = 0; iJ < GC.getNumBuildingInfos(); iJ++)
 	{
 		const BuildingTypes eBuilding = static_cast<BuildingTypes>(iJ);
-		if (city.isActiveBuilding(eBuilding))
+		if (!city.isActiveBuilding(eBuilding))
 		{
 			continue;
 		}

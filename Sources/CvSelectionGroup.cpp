@@ -2391,7 +2391,20 @@ bool CvSelectionGroup::continueMission(int iSteps)
 				GC.getGame().updateSelectionListInternal();
 			}
 
-			if (!isBusy())
+			// A single unit ordered to attack a hostile-occupied tile can kill a
+			// defender without ever being able to enter the tile (others remain).
+			// Once it's spent all its moves with no follow-up order queued, the
+			// original "move to that tile" intent can't be fulfilled this turn or
+			// productively retried next turn as-is - leaving it queued just offers
+			// to re-attack the same stack unprompted. Clear it explicitly here
+			// instead of relying on the branching below.
+			if (bCombat && isHuman() && missionNode->m_data.eMissionType == MISSION_MOVE_TO
+			&& !canAllMove() && !nextMissionQueueNode(missionNode))
+			{
+				deleteMissionQueueNode(missionNode);
+				missionNode = NULL;
+			}
+			else if (!isBusy())
 			{
 				OutputDebugString(CvString::format("%S Not Busy...\n", getHeadUnit()->getDescription().c_str()).c_str());
 
