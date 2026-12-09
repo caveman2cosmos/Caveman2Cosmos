@@ -486,7 +486,7 @@ void CvGame::updateColoredPlots()
         {
         	NiColorA cmField(GC.getColorInfo(GC.getCOLOR_YELLOW()).getColor());
         	cmField.a = 0.75f;
-            // ERROR IS HERE FOR NOW maybe
+            // Viewport coordinates equal map coordinates when viewports are disabled.
         	foreach_(const CvPlot* plotX, player.getCommodoreFieldPlots())
         	{
 				if (plotX->isInViewport())
