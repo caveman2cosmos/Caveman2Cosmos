@@ -17069,7 +17069,7 @@ void CvCity::doReligion()
 
 						foreach_(const CvCity* cityX, GET_PLAYER(getOwner()).cities())
 						{
-							if (cityX->isConnectedTo(this) && cityX->isHasReligion(eReligionX))
+							if (cityX->isHasReligion(eReligionX) && cityX->isConnectedTo(this))
 							{
 								iDecay *= 9;
 								iDecay /= 10 + cityX->getReligionInfluence(eReligionX);
@@ -17134,10 +17134,12 @@ void CvCity::doReligion()
 						{
 							foreach_(const CvCity* cityX, GET_PLAYER((PlayerTypes)iJ).cities())
 							{
-								if (cityX == this || cityX->isConnectedTo(this))
+								// Influence is a stored value; cities with none cannot spread
+								// this religion and need no trade-network connectivity query.
+								int iSpread = cityX->getReligionInfluence(eReligionX);
+								if (iSpread > 0)
 								{
-									int iSpread = cityX->getReligionInfluence(eReligionX);
-									if (iSpread > 0)
+									if (cityX == this || cityX->isConnectedTo(this))
 									{
 										iSpread *= iSpreadFactor;
 										if (cityX == this)
