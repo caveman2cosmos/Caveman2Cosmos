@@ -2302,7 +2302,11 @@ int CvPlayerAI::AI_commerceWeight(CommerceTypes eCommerce, const CvCity* pCity) 
 	{
 	case COMMERCE_RESEARCH:
 	{
-		if (AI_avoidScience())
+		// AI_avoidScience() is an empire-wide strategy signal; it shouldn't drown out a city's own
+		// explicit "Emphasize Research" governor setting when valuing that specific city's output.
+		const bool bCityEmphasizesResearch = pCity != NULL
+			&& static_cast<const CvCityAI*>(pCity)->AI_isEmphasizeCommerce(COMMERCE_RESEARCH);
+		if (AI_avoidScience() && !bCityEmphasizesResearch)
 		{
 			if (isNoResearchAvailable())
 			{

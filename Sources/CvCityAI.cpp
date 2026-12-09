@@ -10170,7 +10170,7 @@ int CvCityAI::AI_yieldValueInternal(short* piYields, short* piCommerceYields, bo
 	{
 		if (aiCommerceYieldsTimes100[iI] != 0)
 		{
-			int iCommerceWeight = GET_PLAYER(getOwner()).AI_commerceWeight((CommerceTypes)iI);
+			int iCommerceWeight = GET_PLAYER(getOwner()).AI_commerceWeight((CommerceTypes)iI, this);
 			if (AI_isEmphasizeCommerce((CommerceTypes)iI))
 			{
 				iCommerceWeight *= 200;
@@ -10255,6 +10255,22 @@ int CvCityAI::AI_yieldValueInternal(short* piYields, short* piCommerceYields, bo
 /************************************************************************************************/
 	// Rounding can be a problem, particularly for small commerce amounts.  Added safe guards to make
 	// sure commerce is counted, even if just a tiny amount.
+	// Research (and any other commerce-only emphasis like Gold/Culture/Espionage) has no YIELD_COMMERCE
+	// flag to set in XML -- EMPHASIZE_RESEARCH only sets a CommerceModifier, never a YieldModifier -- so
+	// without this it never reaches the self-boost/suppression below, leaving Production systematically
+	// favored over it even when the player explicitly emphasized research in this city.
+	bool bEmphasizeCommerce = AI_isEmphasizeYield(YIELD_COMMERCE);
+	if (!bEmphasizeCommerce)
+	{
+		for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
+		{
+			if (AI_isEmphasizeCommerce((CommerceTypes)iI))
+			{
+				bEmphasizeCommerce = true;
+				break;
+			}
+		}
+	}
 	if (AI_isEmphasizeYield(YIELD_PRODUCTION))
 	{
 		iProductionValue *= 130;
@@ -10266,7 +10282,7 @@ int CvCityAI::AI_yieldValueInternal(short* piYields, short* piCommerceYields, bo
 			iFoodValue /= 100;
 		}
 
-		if (!AI_isEmphasizeYield(YIELD_COMMERCE) && iCommerceValue > 0)
+		if (!bEmphasizeCommerce && iCommerceValue > 0)
 		{
 			iCommerceValue *= 60;
 			iCommerceValue /= 100;
@@ -10289,7 +10305,7 @@ int CvCityAI::AI_yieldValueInternal(short* piYields, short* piCommerceYields, bo
 			iSlaveryValue /= 100;
 		}
 	}
-	if (AI_isEmphasizeYield(YIELD_COMMERCE))
+	if (bEmphasizeCommerce)
 	{
 		iCommerceValue *= 130;
 		iCommerceValue /= 100;

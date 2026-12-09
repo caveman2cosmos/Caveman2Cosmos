@@ -267,6 +267,18 @@ bool CvUnitAI::AI_update()
 
 	getGroup()->setActivityType(ACTIVITY_AWAKE);
 
+	// A unit's buildup choice (e.g. Self-Heal) only gets rescored when its activity
+	// changes to Sleep/Heal, not every turn after that. A unit that picked Self-Heal
+	// while damaged and then fully healed while remaining in that same activity never
+	// gets reconsidered, so it keeps paying Self-Heal's strength malus for no benefit.
+	// Cheaply retrigger the already-correct AI scoring (which already values Self-Heal
+	// at exactly 0 when undamaged) only for the minority of units with an active
+	// buildup right now, rather than rescoring every unit every turn.
+	if (getBuildUpType() != NO_PROMOTIONLINE && getDamage() == 0)
+	{
+		setBuildUpType(NO_PROMOTIONLINE, MISSION_AUTO_BUILDUP);
+	}
+
 	FAssertMsg(isGroupHead(), "isGroupHead is expected to be true"); // XXX is this a good idea???
 
 	CvReachablePlotSet::ClearCache();
