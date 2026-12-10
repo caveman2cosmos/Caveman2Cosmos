@@ -1215,6 +1215,9 @@
 		<UnitInfo>
 			<Type>UNIT_CISLUNAR_INVADER</Type>
 			<Combat>UNITCOMBAT_EARLY_SPACESHIP</Combat>
+			<SubCombatTypes>
+				<SubCombatType>UNITCOMBAT_SIZE_LARGE</SubCombatType>
+			</SubCombatTypes>
 			<Domain>DOMAIN_LAND</Domain>
 			<MapCategoryTypes>
 				<MapCategoryType>MAPCATEGORY_CISLUNAR</MapCategoryType>
