@@ -5,7 +5,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
-#include "Peacekeeping.h"
+#include "PeacekeepingMissions.h"
 #include <sstream>
 #include "DoctrinePromotions.h"
 #include "StackPromotions.h"
@@ -861,7 +861,7 @@ CvString create_game_id()
 void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 {
 	StackPromotions::reset();
-	PeaceEnforcement::reset();
+	PeacekeepingMissions::reset();
 	CyMap::resetViewportMinimap();
 	PROFILE_EXTRA_FUNC();
 	CvPlotPaging::ResetPaging();
@@ -2242,7 +2242,7 @@ int CvGame::getTeamClosenessScore(int** aaiDistances, int* aiStartingLocs)
 
 void CvGame::update()
 {
-	PeaceEnforcement::update();
+	PeacekeepingMissions::update();
 	startProfilingDLL(false);
 
 	//OutputDebugString(CvString::format("Start profiling(false) for CvGame::update()\n").c_str());
@@ -4273,9 +4273,9 @@ bool CvGame::isValidVoteSelection(VoteSourceTypes eVoteSource, const VoteSelecti
 			return false;
 		}
 	}
-	else if (PeaceEnforcement::resolution(eVoteSource, kData))
+	else if (PeacekeepingMissions::resolution(eVoteSource, kData))
 	{
-		if (!PeaceEnforcement::valid(eVoteSource, kData)) return false;
+		if (!PeacekeepingMissions::valid(eVoteSource, kData)) return false;
 	}
 	else if (GC.getVoteInfo(kData.eVote).isForcePeace())
 	{
@@ -7796,11 +7796,11 @@ void CvGame::testVictory()
 
 void CvGame::processVote(const VoteTriggeredData& kData, int iChange)
 {
-    if (PeaceEnforcement::resolution(kData.eVoteSource, kData.kVoteOption))
+    if (PeacekeepingMissions::resolution(kData.eVoteSource, kData.kVoteOption))
     {
         if (iChange > 0)
         {
-            PeaceEnforcement::passed(kData);
+            PeacekeepingMissions::passed(kData);
             setVoteOutcome(kData, NO_PLAYER_VOTE);
         }
         return;
@@ -8212,7 +8212,7 @@ int CvGame::calculateSyncChecksum()
 		iValue *= iFinalMult;
 	}
 
-	iValue += PeaceEnforcement::syncChecksum();
+	iValue += PeacekeepingMissions::syncChecksum();
 	return static_cast<int>(iValue % MAX_INT);
 }
 
@@ -8411,7 +8411,7 @@ void CvGame::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper,"CvGame",&m_iLastNukeStrikeX);
 	WRAPPER_READ(wrapper,"CvGame",&m_iLastNukeStrikeY);
 	WRAPPER_READ(wrapper,"CvGame",&m_iCurrentVoteID);
-	PeaceEnforcement::read(wrapper);
+	PeacekeepingMissions::read(wrapper);
 	WRAPPER_READ(wrapper,"CvGame",&m_iCutLosersCounter);
 	WRAPPER_READ(wrapper,"CvGame",&m_iHighToLowCounter);
 	WRAPPER_READ(wrapper,"CvGame",&m_iMercyRuleCounter);
@@ -8722,7 +8722,7 @@ void CvGame::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvGame", m_iLastNukeStrikeY);
 
 	WRAPPER_WRITE(wrapper, "CvGame", m_iCurrentVoteID);
-	if (PeaceEnforcement::enabled()) PeaceEnforcement::write(wrapper);
+	if (PeacekeepingMissions::enabled()) PeacekeepingMissions::write(wrapper);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iCutLosersCounter);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iHighToLowCounter);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iMercyRuleCounter);
@@ -9265,14 +9265,14 @@ VoteSelectionData* CvGame::addVoteSelection(VoteSourceTypes eVoteSource)
 							if (kTeam1.isAlive())
 							{
 								kData.ePlayer = kTeam1.getLeaderID();
-                                if (PeaceEnforcement::resolution(eVoteSource, kData))
+                                if (PeacekeepingMissions::resolution(eVoteSource, kData))
                                 {
                                     for (int host = 0; host < MAX_PC_TEAMS; ++host)
                                     {
                                         if (!GET_TEAM((TeamTypes)host).isAlive()) continue;
                                         kData.eOtherPlayer = GET_TEAM((TeamTypes)host).getLeaderID();
                                         if (!isValidVoteSelection(eVoteSource, kData)) continue;
-                                        kData.szText = gDLL->getText("TXT_KEY_PEACE_ENFORCEMENT_RESOLUTION", kTeam1.getName().GetCString(),
+                                        kData.szText = gDLL->getText("TXT_KEY_PEACEKEEPING_MISSIONS_RESOLUTION", kTeam1.getName().GetCString(),
                                             GET_TEAM((TeamTypes)host).getName().GetCString(), GET_TEAM((TeamTypes)host).getName().GetCString(),
                                             getVoteRequired(kData.eVote, eVoteSource), countPossibleVote(kData.eVote, eVoteSource));
                                         pData->aVoteOptions.push_back(kData);
@@ -9434,9 +9434,9 @@ VoteTriggeredData* CvGame::addVoteTriggered(VoteSourceTypes eVoteSource, const V
 	return pData;
 }
 
-int CvGame::debugPeaceEnforcementVote(int source, int aggressor, int host, const std::string& ballot)
+int CvGame::debugPeacekeepingMissionVote(int source, int aggressor, int host, const std::string& ballot)
 {
-    if ((!isDebugMode() && gDLL->getChtLvl() <= 0) || !PeaceEnforcement::enabled() || source < 0 || source >= GC.getNumVoteSourceInfos()
+    if ((!isDebugMode() && gDLL->getChtLvl() <= 0) || !PeacekeepingMissions::enabled() || source < 0 || source >= GC.getNumVoteSourceInfos()
         || aggressor < 0 || aggressor >= MAX_PC_PLAYERS || host < 0 || host >= MAX_PC_PLAYERS) return -1;
     VoteSelectionSubData data;
     data.ePlayer = (PlayerTypes)aggressor; data.eOtherPlayer = (PlayerTypes)host;
@@ -9562,7 +9562,7 @@ void CvGame::doVoteResults()
 			{
 				bPassed = countVote(*pVoteTriggered, PLAYER_VOTE_YES) >= getVoteRequired(eVote, eVoteSource);
 
-                if (bPassed && PeaceEnforcement::resolution(eVoteSource, pVoteTriggered->kVoteOption))
+                if (bPassed && PeacekeepingMissions::resolution(eVoteSource, pVoteTriggered->kVoteOption))
                 {
                     bool hostConsent = false;
                     const TeamTypes hostTeam = GET_PLAYER(pVoteTriggered->kVoteOption.eOtherPlayer).getTeam();
@@ -9576,7 +9576,7 @@ void CvGame::doVoteResults()
 				{
 					for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++)
 					{
-						if (!PeaceEnforcement::resolution(eVoteSource, pVoteTriggered->kVoteOption)
+						if (!PeacekeepingMissions::resolution(eVoteSource, pVoteTriggered->kVoteOption)
                             && getPlayerVote((PlayerTypes)iJ, pVoteTriggered->getID()) == PLAYER_VOTE_NEVER)
 						{
 							bPassed = false;
@@ -11996,9 +11996,9 @@ int CvGame::SorenRand::operator()(const int maxVal) const
 void CvGame::enforceOptionCompatibility(GameOptionTypes eOption)
 {
 	PROFILE_EXTRA_FUNC();
-	if (eOption == GAMEOPTION_PEACE_ENFORCEMENT && !isOption(GAMEOPTION_ENABLE_UNITED_NATIONS))
+	if (eOption == GAMEOPTION_PEACEKEEPING_MISSIONS && !isOption(GAMEOPTION_ENABLE_UNITED_NATIONS))
 	{
-		setOption(GAMEOPTION_PEACE_ENFORCEMENT, false);
+		setOption(GAMEOPTION_PEACEKEEPING_MISSIONS, false);
 		return;
 	}
 	const CvGameOptionInfo& info = GC.getGameOptionInfo(eOption);

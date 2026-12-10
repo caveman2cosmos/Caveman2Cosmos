@@ -1169,12 +1169,12 @@ void CvInitCore::setOption(GameOptionTypes eIndex, bool bOption)
 	if (checkBounds(eIndex, 0, GC.getNumGameOptionInfos()))
 	{
         // Peacekeeping requires an explicit UN choice; it never enables UN itself.
-        if (eIndex == GAMEOPTION_PEACE_ENFORCEMENT && bOption && !m_abOptions[GAMEOPTION_ENABLE_UNITED_NATIONS])
+        if (eIndex == GAMEOPTION_PEACEKEEPING_MISSIONS && bOption && !m_abOptions[GAMEOPTION_ENABLE_UNITED_NATIONS])
             bOption = false;
         m_abOptions[eIndex] = bOption;
         if (eIndex == GAMEOPTION_ENABLE_UNITED_NATIONS && !bOption
-            && GC.getNumGameOptionInfos() > GAMEOPTION_PEACE_ENFORCEMENT)
-            m_abOptions[GAMEOPTION_PEACE_ENFORCEMENT] = false;
+            && GC.getNumGameOptionInfos() > GAMEOPTION_PEACEKEEPING_MISSIONS)
+            m_abOptions[GAMEOPTION_PEACEKEEPING_MISSIONS] = false;
 	}
 }
 
@@ -2305,15 +2305,15 @@ void CvInitCore::readPeacekeepingOption(CvTaggedSaveFormatWrapper& wrapper)
 {
     // A saved OFF is an explicit choice; offer only saves missing this option.
     m_bPeacekeepingMissingFromSave = wrapper.isUsingTaggedFormat()
-        && !wrapper.hasSavedClassEnumValue(REMAPPED_CLASS_TYPE_GAMEOPTIONS, GAMEOPTION_PEACE_ENFORCEMENT);
+        && !wrapper.hasSavedClassEnumValue(REMAPPED_CLASS_TYPE_GAMEOPTIONS, GAMEOPTION_PEACEKEEPING_MISSIONS);
     if (m_bPeacekeepingMissingFromSave)
-        setOption(GAMEOPTION_PEACE_ENFORCEMENT, false);
+        setOption(GAMEOPTION_PEACEKEEPING_MISSIONS, false);
 }
 
 void CvInitCore::checkPeacekeepingOption()
 {
     const PlayerTypes player = GC.getGame().getActivePlayer();
-    if (m_bPeacekeepingMissingFromSave && !getOption(GAMEOPTION_PEACE_ENFORCEMENT)
+    if (m_bPeacekeepingMissingFromSave && !getOption(GAMEOPTION_PEACEKEEPING_MISSIONS)
         && getOption(GAMEOPTION_ENABLE_UNITED_NATIONS) && !GC.getGame().isNetworkMultiPlayer() && player != NO_PLAYER
         && GET_PLAYER(player).isAlive() && GET_PLAYER(player).isHumanPlayer())
     {

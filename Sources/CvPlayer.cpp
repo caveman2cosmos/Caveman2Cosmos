@@ -4,7 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
-#include "Peacekeeping.h"
+#include "PeacekeepingMissions.h"
 #include "PortableGrowthMath.h"
 #include "CultureMath.h"
 #include "DoctrinePromotions.h"
@@ -24687,8 +24687,8 @@ bool CvPlayer::canDoResolution(VoteSourceTypes eVoteSource, const VoteSelectionS
 
     // The organization can demand peace even while bilateral talks are closed.
     // Acceptance remains a separate decision by the named target.
-    if (PeaceEnforcement::resolution(eVoteSource, kData))
-        return PeaceEnforcement::valid(eVoteSource, kData);
+    if (PeacekeepingMissions::resolution(eVoteSource, kData))
+        return PeacekeepingMissions::valid(eVoteSource, kData);
 	const CvTeam& kOurTeam = GET_TEAM(getTeam());
 
 	if (NO_PLAYER != kData.ePlayer)
@@ -24808,7 +24808,7 @@ bool CvPlayer::canDoResolution(VoteSourceTypes eVoteSource, const VoteSelectionS
 bool CvPlayer::canDefyResolution(VoteSourceTypes eVoteSource, const VoteSelectionSubData& kData) const
 {
     // Peace mandates have a separate post-ballot compliance decision, not a veto.
-    if (PeaceEnforcement::resolution(eVoteSource, kData)) return false;
+    if (PeacekeepingMissions::resolution(eVoteSource, kData)) return false;
 	PROFILE_EXTRA_FUNC();
 	if (GC.getGame().getSecretaryGeneral(eVoteSource) == getTeam())
 	{
@@ -24903,7 +24903,7 @@ bool CvPlayer::canDefyResolution(VoteSourceTypes eVoteSource, const VoteSelectio
 void CvPlayer::setDefiedResolution(VoteSourceTypes eVoteSource, const VoteSelectionSubData& kData)
 {
 	PROFILE_EXTRA_FUNC();
-	FAssert(canDefyResolution(eVoteSource, kData) || PeaceEnforcement::resolution(eVoteSource, kData));
+	FAssert(canDefyResolution(eVoteSource, kData) || PeacekeepingMissions::resolution(eVoteSource, kData));
 
 	// cities get unhappiness
 	foreach_(CvCity* pLoopCity, cities())
@@ -24929,7 +24929,7 @@ void CvPlayer::setDefiedResolution(VoteSourceTypes eVoteSource, const VoteSelect
 void CvPlayer::setEndorsedResolution(VoteSourceTypes eVoteSource, const VoteSelectionSubData& kData)
 {
 	setLoyalMember(eVoteSource, true);
-	PeaceEnforcement::endorse(getID());
+	PeacekeepingMissions::endorse(getID());
 }
 
 bool CvPlayer::isFullMember(VoteSourceTypes eVoteSource) const

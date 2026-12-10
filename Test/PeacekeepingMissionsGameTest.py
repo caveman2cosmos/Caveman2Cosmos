@@ -19,7 +19,7 @@ def setup():
  # The private profile enables chipotle. No renderer rebuild is needed to use
  # the developer-only vote API, including immediately after loading a save.
  CyGame().setOption(GameOptionTypes.GAMEOPTION_ENABLE_UNITED_NATIONS,True)
- CyGame().setOption(GameOptionTypes.GAMEOPTION_PEACE_ENFORCEMENT,True)
+ CyGame().setOption(GameOptionTypes.GAMEOPTION_PEACEKEEPING_MISSIONS,True)
  for i,leader,civ,x in ((1,'LEADER_CYRUS','CIVILIZATION_PERSIA',15),(2,'LEADER_JULIUS_CAESAR','CIVILIZATION_ROME',25),(3,'LEADER_BISMARCK','CIVILIZATION_GERMANY',35),(4,'LEADER_CYRUS','CIVILIZATION_PERSIA',40)):
   p=gc.getPlayer(i)
   if not p.isAlive():CyGame().addPlayer(i,gc.getInfoTypeForString(leader),gc.getInfoTypeForString(civ),True)
@@ -43,15 +43,15 @@ def setup():
 def ballot(source,hostyes=True):
  yes=int(PlayerVoteTypes.PLAYER_VOTE_YES);no=int(PlayerVoteTypes.PLAYER_VOTE_NO);abstain=int(PlayerVoteTypes.PLAYER_VOTE_ABSTAIN)
  votes='0 %d 1 %d 2 %d 3 %d 4 %d'%(no,hostyes and yes or no,yes,no,abstain)
- result=CyGame().debugPeaceEnforcementVote(gc.getInfoTypeForString(source),0,1,votes)
- log('BALLOT '+source+' result '+repr(result)+' count '+repr(CyGame().getPeaceEnforcementCount()))
+ result=CyGame().debugPeacekeepingMissionVote(gc.getInfoTypeForString(source),0,1,votes)
+ log('BALLOT '+source+' result '+repr(result)+' count '+repr(CyGame().getPeacekeepingMissionCount()))
  assert result>=0,'invalid ballot'
 def verify(source):
  a=gc.getPlayer(0).getTeam();c=gc.getPlayer(2).getTeam()
  units=[unit(i,13+i,12) for i in range(5)]
  expected=gc.getInfoTypeForString(source)
- assert units[2].getPeaceEnforcementSource()==expected,repr(units[2].getPeaceEnforcementSource())
- assert units[3].getPeaceEnforcementSource()==-1 and units[4].getPeaceEnforcementSource()==-1
+ assert units[2].getPeacekeepingMissionSource()==expected,repr(units[2].getPeacekeepingMissionSource())
+ assert units[3].getPeacekeepingMissionSource()==-1 and units[4].getPeacekeepingMissionSource()==-1
  assert units[2].isLocalPeaceEnemy(a) and units[0].isLocalPeaceEnemy(c)
  assert not units[3].isLocalPeaceEnemy(a) and not units[4].isLocalPeaceEnemy(a)
  assert not gc.getTeam(a).isAtWarWith(c)
@@ -62,10 +62,10 @@ def verify(source):
  units[2].setXY(18,12,False,True,False)
  plot=units[2].plot();plot.setOwner(0)
  units[2].setXY(18,12,False,True,False)
- assert units[2].getPeaceEnforcementSource()==-1 and not units[2].isLocalPeaceEnemy(a)
+ assert units[2].getPeacekeepingMissionSource()==-1 and not units[2].isLocalPeaceEnemy(a)
  plot.setOwner(1)
  units[2].setXY(18,12,False,True,False)
- assert units[2].getPeaceEnforcementSource()==expected
+ assert units[2].getPeacekeepingMissionSource()==expected
  log('PASS '+source+' snapshot, local hostility, NO/ABSTAIN neutrality, -1 memory, current borders, no global war')
 def onUpdate():
  global last
@@ -79,10 +79,10 @@ def onUpdate():
   if action=='setup':setup();status('SETUP')
   elif action.startswith('vote,'):
    source=action.split(',')[1];ballot(source);status('VOTED '+source)
-  elif action=='refuse':CyGame().debugResolvePeaceEnforcement(0,False);status('REFUSED')
+  elif action=='refuse':CyGame().debugResolvePeacekeepingMission(0,False);status('REFUSED')
   elif action.startswith('verify,'):verify(action.split(',')[1]);status('PASS '+action)
   elif action=='save':CyGame().saveGame(os.path.join(OUT,'active.CivBeyondSwordSave'));status('SAVED')
-  elif action=='snapshot':log('SNAPSHOT '+repr((CyGame().getPeaceEnforcementCount(),CyGame().getPeaceEnforcementState(0))));status('SNAPSHOT')
+  elif action=='snapshot':log('SNAPSHOT '+repr((CyGame().getPeacekeepingMissionCount(),CyGame().getPeacekeepingMissionState(0))));status('SNAPSHOT')
   elif action.startswith('exec,'):
    filename=os.path.join(OUT,os.path.basename(action.split(',')[1]));execfile(filename,globals());status('PASS '+action)
  except:

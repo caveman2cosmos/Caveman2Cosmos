@@ -1979,11 +1979,11 @@ class CvMainInterface:
 			aList.append([CyUnit, iUnitType, bEnable, bSelected, fHP, [iDot0, iDot1], szActivity, bPromo, bUpg])
 
 		# Cache derived mandate state as well as ordinary unit presentation.
-		bPeacekeeping = GAME.isOption(GameOptionTypes.GAMEOPTION_PEACE_ENFORCEMENT)
+		bPeacekeeping = GAME.isOption(GameOptionTypes.GAMEOPTION_PEACEKEEPING_MISSIONS)
 		peaceState = []
 		if bPeacekeeping:
 			iPeaceViewer = GC.getPlayer(iPlayerAct).getTeam()
-			peaceState = [(entry[0].getPeaceEnforcementSource(), entry[0].isLocalPeaceEnemy(iPeaceViewer)) for entry in aList]
+			peaceState = [(entry[0].getPeacekeepingMissionSource(), entry[0].isLocalPeaceEnemy(iPeaceViewer)) for entry in aList]
 		if aList == self.aPlotListList and (not bPeacekeeping or peaceState == getattr(self, "peacePlotListState", None)):
 			return
 
@@ -2052,7 +2052,7 @@ class CvMainInterface:
 			screen.setImageButtonAt(PF, Area, aMap[iUnitType][0], x+2, y+4, iSize0, iSize0, eWidGen, 1, 1)
 			if bPeacekeeping:
 				# Mandate badges are derived; nationality and global diplomacy stay unchanged.
-				iPeaceSource = CyUnit.getPeaceEnforcementSource()
+				iPeaceSource = CyUnit.getPeacekeepingMissionSource()
 				if iPeaceSource >= 0:
 					sSource = GC.getVoteSourceInfo(iPeaceSource).getType()
 					sPromo = {"DIPLOVOTE_UN": "PROMOTION_PEACEKEEPING_UN", "DIPLOVOTE_POPE": "PROMOTION_DEFENDER_OF_THE_FAITH",
@@ -2065,7 +2065,7 @@ class CvMainInterface:
 							screen.setHitTest(DDS, HitTestTypes.HITTEST_NOHIT)
 				if CyUnit.isLocalPeaceEnemy(GC.getPlayer(iPlayerAct).getTeam()):
 					DDS = PF + "PeaceEnemy"
-					screen.addDDSGFCAt(DDS, Area, "Art/Interface/Buttons/PeaceEnforcement/HostileFrame.dds", x+2, y+4, iSize0, iSize0, eWidGen, 1, 1, False)
+					screen.addDDSGFCAt(DDS, Area, "Art/Interface/Buttons/peacekeepingmissions/HostileFrame.dds", x+2, y+4, iSize0, iSize0, eWidGen, 1, 1, False)
 					screen.setHitTest(DDS, HitTestTypes.HITTEST_NOHIT)
 			if bEnable:
 				if bPromo:

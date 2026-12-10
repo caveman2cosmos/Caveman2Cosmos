@@ -10,7 +10,7 @@ struct VoteTriggeredData;
 
 // Mandates are persistent. Unit membership, hostility and promotion badges are
 // read-only queries of a mandate and the current plot; never unit save fields.
-namespace PeaceEnforcement
+namespace PeacekeepingMissions
 {
     enum { DecisionMessage = 0x50454143 };
     bool enabled();

@@ -4,7 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
-#include "Peacekeeping.h"
+#include "PeacekeepingMissions.h"
 #include "CombatDisplayQuery.h"
 #include "CultureMath.h"
 #include "TerritoryIncursions.h"
@@ -3989,7 +3989,7 @@ static bool isTargetCityDefender(const CvUnit& unit, const CvPlot& city, PlayerT
 	{
 		return true;
 	}
-	return PeaceEnforcement::target(unit, attacker, city)
+	return PeacekeepingMissions::target(unit, attacker, city)
         || !unit.isNPC() && atWar(unitTeam, attackerTeam) && !unit.isEnemy(cityTeam, &city);
 }
 
@@ -4017,7 +4017,7 @@ int CvPlot::AI_sumStrength(PlayerTypes eOwner, PlayerTypes eAttackingPlayer, Dom
 				&& (!bTargetCityDefenders || isTargetCityDefender(*pLoopUnit, *this, eAttackingPlayer))
 				&& (eAttackingPlayer == NO_PLAYER || !pLoopUnit->isInvisible(GET_PLAYER(eAttackingPlayer).getTeam(), false))
 				&& (!bTestAtWar || eAttackingPlayer == NO_PLAYER || atWar(GET_PLAYER(eAttackingPlayer).getTeam(), pLoopUnit->getTeam())
-					|| PeaceEnforcement::hostile(*pLoopUnit, GET_PLAYER(eAttackingPlayer).getTeam(), *this))
+					|| PeacekeepingMissions::hostile(*pLoopUnit, GET_PLAYER(eAttackingPlayer).getTeam(), *this))
 				&& (!bTestPotentialEnemy || eAttackingPlayer == NO_PLAYER || pLoopUnit->isPotentialEnemy(GET_PLAYER(eAttackingPlayer).getTeam(), this))
 				&& (eDomainType == NO_DOMAIN || pLoopUnit->getDomainType() == eDomainType)
 				)
@@ -6745,7 +6745,7 @@ void CvPlot::setOwner(PlayerTypes eNewValue, bool bCheckUnits, bool bUpdatePlotG
 
 		updateSymbols();
 
-		if (PeaceEnforcement::enabled() && GC.IsGraphicsInitialized() && isInViewport())
+		if (PeacekeepingMissions::enabled() && GC.IsGraphicsInitialized() && isInViewport())
 		{
 			foreach_(CvUnit* unit, units())
 				if (!unit->isUsingDummyEntities())

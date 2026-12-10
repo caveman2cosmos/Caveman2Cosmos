@@ -784,9 +784,9 @@
             <bVisible>1</bVisible>
         </GameOptionInfo>
         <GameOptionInfo>
-            <Type>GAMEOPTION_PEACE_ENFORCEMENT</Type>
-            <Description>TXT_KEY_GAMEOPTION_PEACE_ENFORCEMENT</Description>
-            <Help>TXT_KEY_GAMEOPTION_PEACE_ENFORCEMENT_HELP</Help>
+            <Type>GAMEOPTION_PEACEKEEPING_MISSIONS</Type>
+            <Description>TXT_KEY_GAMEOPTION_PEACEKEEPING_MISSIONS</Description>
+            <Help>TXT_KEY_GAMEOPTION_PEACEKEEPING_MISSIONS_HELP</Help>
             <bDefault>0</bDefault>
             <bVisible>1</bVisible>
         </GameOptionInfo>

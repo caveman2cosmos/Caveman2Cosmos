@@ -20,7 +20,7 @@ namespace TerritoryIncursions
         return us.isFriendlyTerritory(team) || us.isAtWar(team) || us.isOpenBorders(team)
             || (us.isLimitedBorders(team) && (unit.isOnlyDefensive() || !unit.canFight() || unit.isPassage()))
             || unit.isRivalTerritory() || unit.alwaysInvisible() || unit.isHiddenNationality()
-            || PeaceEnforcement::mayEnter(unit,team);
+            || PeacekeepingMissions::mayEnter(unit,team);
     }
 
     bool relaxedEntry(const CvUnit& unit, TeamTypes team)

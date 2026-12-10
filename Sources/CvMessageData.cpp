@@ -2,7 +2,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
-#include "Peacekeeping.h"
+#include "PeacekeepingMissions.h"
 #include "CvBuildLists.h"
 #include "CvCity.h"
 #include "CvEventReporter.h"
@@ -604,9 +604,9 @@ void CvNetModNetMessage::Debug(char* szAddendum)
 
 void CvNetModNetMessage::Execute()
 {
-    if (m_iData1 == PeaceEnforcement::DecisionMessage)
+    if (m_iData1 == PeacekeepingMissions::DecisionMessage)
     {
-        PeaceEnforcement::resolve((PlayerTypes)m_iData2, m_iData3, m_iData4 != 0);
+        PeacekeepingMissions::resolve((PlayerTypes)m_iData2, m_iData3, m_iData4 != 0);
         return;
     }
 	if (m_iData1 == TerritoryIncursions::BorderDecisionMessage)

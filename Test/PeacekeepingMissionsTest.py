@@ -3,7 +3,7 @@ from NativeRegressionTest import ROOT, function, compile_and_run
 import xml.etree.ElementTree as ET
 import re
 
-source=(ROOT/'Sources/Peacekeeping.cpp').read_text()
+source=(ROOT/'Sources/PeacekeepingMissions.cpp').read_text()
 code=r'''
 #include <string>
 #include <vector>
@@ -17,7 +17,7 @@ typedef int TeamTypes; typedef int PlayerTypes; typedef int VoteSourceTypes;
 typedef int VoteTypes; typedef int PlayerVoteTypes; typedef int PromotionTypes;
 typedef int ReligionTypes; typedef int AttitudeTypes;
 enum {MAX_PLAYERS=50,MAX_PC_PLAYERS=50,MAX_PC_TEAMS=50,NO_TEAM=-1,NO_PLAYER=-1,NO_VOTESOURCE=-1,
- NO_PROMOTION=-1,NO_RELIGION=-1,DOMAIN_LAND,DOMAIN_SEA,DOMAIN_AIR,GAMEOPTION_PEACE_ENFORCEMENT,GAMEOPTION_ENABLE_UNITED_NATIONS,MEMORY_PEACEKEEPING_INTERVENTION,
+ NO_PROMOTION=-1,NO_RELIGION=-1,DOMAIN_LAND,DOMAIN_SEA,DOMAIN_AIR,GAMEOPTION_PEACEKEEPING_MISSIONS,GAMEOPTION_ENABLE_UNITED_NATIONS,MEMORY_PEACEKEEPING_INTERVENTION,
  PLAYER_VOTE_NEVER=-5,PLAYER_VOTE_ABSTAIN=-4,PLAYER_VOTE_NO=-3,PLAYER_VOTE_YES=-2,NO_PLAYER_VOTE=-1};
 enum {ATTITUDE_FURIOUS,ATTITUDE_ANNOYED,ATTITUDE_CAUTIOUS,ATTITUDE_PLEASED,ATTITUDE_FRIENDLY};
 #define foreach_(declaration,sequence) for(declaration : (sequence))
@@ -46,7 +46,7 @@ struct CvPlayerAI {int team,religion,religiousPopulation,population;bool alive,n
  bool isMinorCiv()const{return minor;}bool isVotingMember(int)const{return member;}};
 CvPlayerAI players[50];
 #define GET_PLAYER(p) players[p]
-struct Game {bool on,un;int religions[3];Game():on(true),un(true){std::fill_n(religions,3,-1);}bool isOption(int option)const{return option==GAMEOPTION_PEACE_ENFORCEMENT?on:un;}
+struct Game {bool on,un;int religions[3];Game():on(true),un(true){std::fill_n(religions,3,-1);}bool isOption(int option)const{return option==GAMEOPTION_PEACEKEEPING_MISSIONS?on:un;}
  bool isFinalInitialized()const{return true;}int getVoteSourceReligion(int s)const{return religions[s];}} game;
 struct Global {Info sources[3],promotions[3],votes[1];Global(){sources[0].name="DIPLOVOTE_UN";sources[1].name="DIPLOVOTE_POPE";
  sources[2].name="DIPLOVOTE_CVIENNA";votes[0].peace=true;promotions[0].name="PROMOTION_PEACEKEEPING_UN";
@@ -69,7 +69,7 @@ struct VoteSelectionSubData {int eVote,ePlayer,eOtherPlayer;VoteSelectionSubData
 struct CvTaggedSaveFormatWrapper {CvString text;void save(const CvString&s){text=s;}void load(CvString&s){s=text;}};
 #define WRAPPER_WRITE_STRING(w,c,n) w.save(n)
 #define WRAPPER_READ_STRING(w,c,n) w.load(n)
-namespace PeaceEnforcement {
+namespace PeacekeepingMissions {
 enum {Pending=1,Active=2};
 bool hostile(const CvUnit&, TeamTypes, const CvPlot&, const CvUnit* = NULL);
 '''
@@ -83,7 +83,7 @@ for signature in ['int kind(', 'bool current(', 'bool supporter(', 'bool support
     code+=function(source,signature)+'\n'
 code+='}\n'+function((ROOT/'Sources/CvUnit.cpp').read_text(),'bool CvUnit::shouldShowEnemyGlow(')+'\n'
 code+=r'''
-int main(){using namespace PeaceEnforcement;
+int main(){using namespace PeacekeepingMissions;
  for(int i=0;i<50;++i)players[i].team=i;
  teams[0].war[1]=teams[1].war[0]=true;
  CvPlot host(1),outside(4),captured(0);CvUnit aggressor(0,&host),yes(2,&host),no(3,&host),abstain(4,&host),outsider(5,&host);
@@ -159,21 +159,21 @@ int main(){using namespace PeaceEnforcement;
  puts("PASS peace mandates: supporter votes, reciprocal local hostility, current borders, domains, derived badges, save roundtrip and old saves");
 }
 '''
-compile_and_run(code,'peace_enforcement')
+compile_and_run(code,'peacekeeping_missions')
 
 def entries(path,tag):
     root=ET.parse(ROOT/path).getroot()
     for e in root.iter():e.tag=e.tag.split('}')[-1]
     return list(root.iter(tag))
 options=entries('Assets/XML/GameInfo/CIV4GameOptionInfos.xml','GameOptionInfo')
-assert options[-1].findtext('Type')=='GAMEOPTION_PEACE_ENFORCEMENT'
+assert options[-1].findtext('Type')=='GAMEOPTION_PEACEKEEPING_MISSIONS'
 assert options[-1].findtext('bDefault')=='0'
 memories=entries('Assets/XML/BasicInfos/CIV4MemoryInfos.xml','MemoryInfo')
 assert memories[-2].findtext('Type')=='MEMORY_DEFIED_PEACE_RESOLUTION'
 assert memories[-1].findtext('Type')=='MEMORY_PEACEKEEPING_INTERVENTION'
-keys={e.findtext('Tag') for e in entries('Assets/XML/GameText/Peacekeeping_CIV4GameText.xml','TEXT')}
+keys={e.findtext('Tag') for e in entries('Assets/XML/GameText/PeacekeepingMissions_CIV4GameText.xml','TEXT')}
 assert len(keys)==23
-for text in entries('Assets/XML/GameText/Peacekeeping_CIV4GameText.xml','TEXT'):
+for text in entries('Assets/XML/GameText/PeacekeepingMissions_CIV4GameText.xml','TEXT'):
     for language in ('English','Polish'):
         tokens=re.findall(r'%[sd]\d+',text.findtext(language) or '')
         assert len(tokens)==len(set(tokens)),(text.findtext('Tag'),language,tokens)

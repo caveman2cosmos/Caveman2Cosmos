@@ -158,7 +158,7 @@ void CvPythonUnitLoader::CyUnitPythonInterface1(boost::python::class_<CyUnit>& i
 		.def("isPromotionValid", &CyUnit::isPromotionValid, "bool (int /*PromotionTypes*/ ePromotion)")
 		.def("isPromotionOverriden", &CyUnit::isPromotionOverriden, "bool (int /*PromotionTypes*/ ePromotion)")
 		.def("isHasPromotion", &CyUnit::isHasPromotion, "bool (int /*PromotionTypes*/ ePromotion)")
-		.def("getPeaceEnforcementSource", &CyUnit::getPeaceEnforcementSource, "int () - derived intervention mandate source, or -1")
+		.def("getPeacekeepingMissionSource", &CyUnit::getPeacekeepingMissionSource, "int () - derived intervention mandate source, or -1")
 		.def("isLocalPeaceEnemy", &CyUnit::isLocalPeaceEnemy, "bool (int team) - local mandate hostility")
 		.def("getStackSupportStat", &CyUnit::getStackSupportStat, "int (int stat) - read-only derived stack modifier")
 		.def("getStackSupportLimit", &CyUnit::getStackSupportLimit, "int () - current soft stack limit")

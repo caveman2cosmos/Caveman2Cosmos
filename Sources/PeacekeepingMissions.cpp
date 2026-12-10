@@ -1,5 +1,5 @@
 #include "CvGameCoreDLL.h"
-#include "Peacekeeping.h"
+#include "PeacekeepingMissions.h"
 #include "CvGame.h"
 #include "CvDeal.h"
 #include "CvMap.h"
@@ -17,7 +17,7 @@
 #include "CvReachablePlotSet.h"
 #include <sstream>
 
-namespace PeaceEnforcement
+namespace PeacekeepingMissions
 {
     namespace
     {
@@ -128,11 +128,11 @@ namespace PeaceEnforcement
                 + (a.getPower(true) > b.getDefensivePower() ? 15 : -20)
                 + (ours > theirs ? 15 : 0)
                 - GC.getLeaderHeadInfo(leader.getPersonalityType()).getBasePeaceWeight() * 3;
-            return GC.getGame().getSorenRandNum(100, "Peace enforcement compliance") >= range(resistance, 5, 95);
+            return GC.getGame().getSorenRandNum(100, "Peacekeeping mission compliance") >= range(resistance, 5, 95);
         }
     }
 
-    bool enabled() { return GC.getGame().isOption(GAMEOPTION_PEACE_ENFORCEMENT) && GC.getGame().isOption(GAMEOPTION_ENABLE_UNITED_NATIONS); }
+    bool enabled() { return GC.getGame().isOption(GAMEOPTION_PEACEKEEPING_MISSIONS) && GC.getGame().isOption(GAMEOPTION_ENABLE_UNITED_NATIONS); }
     int syncChecksum()
     {
         if (!enabled()) return 0;
@@ -258,7 +258,7 @@ namespace PeaceEnforcement
                 // A treaty with B only; never end A's unrelated wars.
                 GET_PLAYER(player).forcePeace(GET_TEAM(m.host).getLeaderID());
                 m.state = 0;
-                announce(m, "TXT_KEY_PEACE_ENFORCEMENT_ACCEPTED");
+                announce(m, "TXT_KEY_PEACEKEEPING_MISSIONS_ACCEPTED");
             }
             else
             {
@@ -302,7 +302,7 @@ namespace PeaceEnforcement
                                 }
                             }
                     }
-                announce(m, "TXT_KEY_PEACE_ENFORCEMENT_REFUSED");
+                announce(m, "TXT_KEY_PEACEKEEPING_MISSIONS_REFUSED");
             }
             dirty();
             return;
@@ -324,7 +324,7 @@ namespace PeaceEnforcement
     {
         for (size_t i = 0; i < mandates.size(); ++i)
             if (mandates[i].id == id)
-                return gDLL->getText("TXT_KEY_PEACE_ENFORCEMENT_DECISION", GC.getVoteSourceInfo(mandates[i].source).getDescription(),
+                return gDLL->getText("TXT_KEY_PEACEKEEPING_MISSIONS_DECISION", GC.getVoteSourceInfo(mandates[i].source).getDescription(),
                     GET_TEAM(mandates[i].host).getName().GetCString(), GET_TEAM(mandates[i].host).getName().GetCString(),
                     GET_TEAM(mandates[i].host).getName().GetCString());
         return CvWString();
@@ -337,7 +337,7 @@ namespace PeaceEnforcement
             Mandate& m = mandates[i];
             if (!m.state || !current(m))
             {
-                if (m.state == Active) announce(m, "TXT_KEY_PEACE_ENFORCEMENT_ENDED");
+                if (m.state == Active) announce(m, "TXT_KEY_PEACEKEEPING_MISSIONS_ENDED");
                 displayed.erase(m.id); mandates.erase(mandates.begin() + i); dirty(); continue;
             }
             if (m.state == Pending && !displayed.count(m.id))
@@ -350,11 +350,11 @@ namespace PeaceEnforcement
                     {
                         bool queued = false;
                         foreach_(const CvPopupInfo* info, GET_PLAYER(receiver).getPopups())
-                            if (info->getText() == L"PEACE_ENFORCEMENT_DECISION" && info->getData1() == m.id) queued = true;
+                            if (info->getText() == L"PEACEKEEPING_MISSIONS_DECISION" && info->getData1() == m.id) queued = true;
                         if (!queued)
                         {
                             CvPopupInfo* info = new CvPopupInfo(BUTTONPOPUP_DECLAREWARMOVE);
-                            info->setText(L"PEACE_ENFORCEMENT_DECISION"); info->setData1(m.id);
+                            info->setText(L"PEACEKEEPING_MISSIONS_DECISION"); info->setData1(m.id);
                             gDLL->getInterfaceIFace()->addPopup(info, receiver);
                         }
                         displayed.insert(m.id);
@@ -377,15 +377,15 @@ namespace PeaceEnforcement
                 << ' ' << (int)m.aggressor << ' ' << (int)m.host << ' ' << MAX_PC_PLAYERS;
             for (int p = 0; p < MAX_PC_PLAYERS; ++p) out << ' ' << m.votes[p] << ' ' << m.entered[p];
         }
-        const CvString peaceEnforcementMandates = out.str();
-        WRAPPER_WRITE_STRING(wrapper, "CvGame", peaceEnforcementMandates);
+        const CvString peacekeepingMissionsMandates = out.str();
+        WRAPPER_WRITE_STRING(wrapper, "CvGame", peacekeepingMissionsMandates);
     }
     void read(CvTaggedSaveFormatWrapper& wrapper)
     {
-        reset(); CvString peaceEnforcementMandates;
-        WRAPPER_READ_STRING(wrapper, "CvGame", peaceEnforcementMandates);
-        if (!enabled() || peaceEnforcementMandates.empty()) return; // Existing saves have no mandates.
-        std::istringstream in(peaceEnforcementMandates.c_str()); int version, count;
+        reset(); CvString peacekeepingMissionsMandates;
+        WRAPPER_READ_STRING(wrapper, "CvGame", peacekeepingMissionsMandates);
+        if (!enabled() || peacekeepingMissionsMandates.empty()) return; // Existing saves have no mandates.
+        std::istringstream in(peacekeepingMissionsMandates.c_str()); int version, count;
         if (!(in >> version >> nextId >> count) || (version != 1 && version != 2) || nextId < 1 || count < 0 || count > MAX_PC_TEAMS * MAX_PC_TEAMS * 3)
         { reset(); return; }
         for (int i = 0; i < count; ++i)
@@ -534,12 +534,12 @@ namespace PeaceEnforcement
             const Mandate& m = mandates[i];
             if (!ready(m) || unit.plot()->getTeam() != m.host) continue;
             if (supporter(m, unit.getOwner()))
-                text.append(gDLL->getText("TXT_KEY_PEACE_ENFORCEMENT_UNIT_HELP", gDLL->getText(missionName(m.source)).c_str(),
+                text.append(gDLL->getText("TXT_KEY_PEACEKEEPING_MISSIONS_UNIT_HELP", gDLL->getText(missionName(m.source)).c_str(),
                     GET_TEAM(m.host).getName().GetCString(), GET_TEAM(m.aggressor).getName().GetCString(),
                     GET_TEAM(m.aggressor).getName().GetCString(), GET_TEAM(m.host).getName().GetCString()));
             else if (unit.getTeam() == m.aggressor)
-                text.append(gDLL->getText(kind(m.source) == 1 ? "TXT_KEY_PEACE_ENFORCEMENT_CONDEMNED"
-                    : "TXT_KEY_PEACE_ENFORCEMENT_INTERVENTION_TARGET", GC.getVoteSourceInfo(m.source).getDescription()));
+                text.append(gDLL->getText(kind(m.source) == 1 ? "TXT_KEY_PEACEKEEPING_MISSIONS_CONDEMNED"
+                    : "TXT_KEY_PEACEKEEPING_MISSIONS_INTERVENTION_TARGET", GC.getVoteSourceInfo(m.source).getDescription()));
         }
     }
     void battle(const CvUnit& winner, const CvUnit& loser, const CvPlot& at, bool attackingWinner)
