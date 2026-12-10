@@ -269,6 +269,8 @@ public:
 	void Read(const char* name, int count, double values[]);
 
 	void SkipElement(const char* name, SaveValueType saveType);
+	// Inspect a named leaf without consuming its value (optional legacy fields).
+	bool hasElement(const char* name, SaveValueType saveType);
 
 	//	Methods to allow warnings and errors associated with the load/save to be reported
 	void warning(const char* msg);

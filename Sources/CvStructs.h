@@ -665,6 +665,21 @@ struct EventMessage
 	std::wstring getDescription() const { return szDescription;	}
 };
 
+// Load-only data from pre-cleanup saves; migrated into each plot's current yields.
+struct PlotExtraYield
+{
+	int m_iX;
+	int m_iY;
+	std::vector<int> m_aeExtraYield;
+
+	PlotExtraYield()
+		: m_iX(0)
+		, m_iY(0)
+	{}
+
+	void read(FDataStreamBase* pStream);
+};
+
 typedef std::vector< std::pair<BuildingTypes, int> > BuildingChangeArray;
 
 struct BuildingYieldChange

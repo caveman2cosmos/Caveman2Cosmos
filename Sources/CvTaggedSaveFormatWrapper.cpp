@@ -3362,7 +3362,14 @@ void CvTaggedSaveFormatWrapper::ReadClassEnum(const char* name, RemappedClassTyp
 	{
 		DEBUG_TRACE3("Read class enum, name %s, classType=%d\n", name, classType)
 
-		if (Expect(name, SAVE_VALUE_TYPE_CLASS_ENUM))
+		if (Expect(name, SAVE_VALUE_TYPE_INT))
+		{
+			// Older personality IDs were ordinary ints, but still need XML remapping.
+			int legacy;
+			m_stream->Read(&legacy);
+			*value = legacy == -1 ? -1 : getNewClassEnumValue(classType, legacy, allowMissing);
+		}
+		else if (Expect(name, SAVE_VALUE_TYPE_CLASS_ENUM))
 		{
 			value_class_enum	entry;
 
@@ -3509,7 +3516,14 @@ void CvTaggedSaveFormatWrapper::ReadClassArray(const char* name, RemappedClassTy
 	{
 		DEBUG_TRACE4("Read class array, name %s, classType=%d, count=%d\n", name, classType, count)
 
-		if (Expect(name, SAVE_VALUE_TYPE_UNSIGNED_LONG_LONG_ARRAY))
+		if (hasElement(name, SAVE_VALUE_TYPE_CLASS_INT_ARRAY))
+		{
+			// Widen only after the existing reader has remapped the old XML IDs.
+			std::vector<int> legacy(count, 0);
+			ReadClassArray(name, classType, count, count ? &legacy[0] : NULL);
+			for (int i = 0; i < count; ++i) values[i] = static_cast<int64_t>(legacy[i]);
+		}
+		else if (Expect(name, SAVE_VALUE_TYPE_CLASS_UNSIGNED_LONG_LONG_ARRAY))
 		{
 			value_entry_class_unsigned_long_long_array entry;
 
@@ -3964,6 +3978,15 @@ CvTaggedSaveFormatWrapper::SkipElement(const char* name, SaveValueType saveType)
 	}
 }
 
+bool CvTaggedSaveFormatWrapper::hasElement(const char* name, SaveValueType saveType)
+{
+	FAssert(name != NULL && saveType >= 0);
+	if (!m_useTaggedFormat || !Expect(name, saveType)) return false;
+	// Expect has read only the header. Leave it pending for the actual reader.
+	m_bReadNextElementHeader = true;
+	return true;
+}
+
 //	Consume an unwanted element from the stream
 void
 CvTaggedSaveFormatWrapper::SkipElement()
@@ -4152,6 +4175,14 @@ CvTaggedSaveFormatWrapper::SkipElement()
 			m_stream->Read(&entry.count);
 
 			ConsumeBytes(sizeof(int)*entry.count);
+		}
+		break;
+	case SAVE_VALUE_TYPE_CLASS_UNSIGNED_LONG_LONG_ARRAY:
+		{
+			value_entry_class_unsigned_long_long_array entry;
+			m_stream->Read(sizeof(RemappedClassType), (uint8_t*)&entry.classType);
+			m_stream->Read(&entry.numLongLongs);
+			ConsumeBytes(sizeof(uint64_t) * entry.numLongLongs);
 		}
 		break;
 	default:

@@ -813,6 +813,7 @@ void CvGame::uninit()
 
 	clearReplayMessageMap();
 	SAFE_DELETE(m_pReplayInfo);
+	m_aPlotExtraYields.clear();
 
 	m_mapVoteSourceReligions.clear();
 	m_aeInactiveTriggers.clear();
@@ -8595,6 +8596,19 @@ void CvGame::read(FDataStreamBase* pStream)
 		++m_iNumSessions;
 	}
 
+	m_aPlotExtraYields.clear();
+	if (wrapper.isUsingTaggedFormat())
+	{
+		unsigned int iSize = 0;
+		WRAPPER_READ_DECORATED(wrapper, "CvGame", &iSize, "PlotYieldCount");
+		for (unsigned int i = 0; i < iSize; ++i)
+		{
+			PlotExtraYield yield;
+			yield.read(pStream);
+			m_aPlotExtraYields.push_back(yield);
+		}
+	}
+
 	{
 		unsigned int iSize;
 		m_mapVoteSourceReligions.clear();
@@ -8616,7 +8630,8 @@ void CvGame::read(FDataStreamBase* pStream)
 		for (unsigned int i = 0; i < iSize; ++i)
 		{
 			int iTrigger = -1;
-			WRAPPER_READ_CLASS_ENUM_DECORATED(wrapper, "CvGame", REMAPPED_CLASS_TYPE_EVENT_TRIGGERS, &iTrigger, "InactiveTrigger");
+			// Removed empty XML triggers may still be listed as inactive in old saves.
+			WRAPPER_READ_CLASS_ENUM_DECORATED_ALLOW_MISSING(wrapper, "CvGame", REMAPPED_CLASS_TYPE_EVENT_TRIGGERS, &iTrigger, "InactiveTrigger");
 
 			if (iTrigger > -1)
 			{
@@ -9128,6 +9143,19 @@ bool CvGame::isCompetingCorporation(CorporationTypes eCorporation1, CorporationT
 	}
 
 	return false;
+}
+
+int CvGame::getPlotExtraYield(int iX, int iY, YieldTypes eYield) const
+{
+	PROFILE_EXTRA_FUNC();
+	foreach_(const PlotExtraYield& extraYield, m_aPlotExtraYields)
+	{
+		if (extraYield.m_iX == iX && extraYield.m_iY == iY)
+		{
+			return extraYield.m_aeExtraYield[eYield];
+		}
+	}
+	return 0;
 }
 
 ReligionTypes CvGame::getVoteSourceReligion(VoteSourceTypes eVoteSource) const
