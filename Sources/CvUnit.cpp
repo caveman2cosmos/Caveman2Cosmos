@@ -16110,6 +16110,7 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 		pNewPlot->changeAdjacentSight(getTeam(), visibilityRange(pNewPlot), true, this, true); // needs to be here so that the square is considered visible when we move into it...
 		changeDebugCount(1);
 		pNewPlot->addUnit(this, bUpdate && !hasCargo());
+		if (!bInit && PeaceEnforcement::enabled()) PeaceEnforcement::entered(*this);
 
 		if (!bInit && shouldLoadOnMove(pNewPlot))
 		{

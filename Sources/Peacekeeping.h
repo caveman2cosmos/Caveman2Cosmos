@@ -2,6 +2,7 @@
 
 class CvUnit;
 class CvUnitAI;
+class CvSelectionGroup;
 class CvPlot;
 class CvTaggedSaveFormatWrapper;
 struct VoteSelectionSubData;
@@ -29,6 +30,8 @@ namespace PeaceEnforcement
     void read(CvTaggedSaveFormatWrapper& wrapper);
     void write(CvTaggedSaveFormatWrapper& wrapper);
 
+    bool warnMove(const CvSelectionGroup& group, const CvPlot& destination, int flags, bool shift);
+    void entered(const CvUnit& unit);
     bool mayEnter(const CvUnit& unit, TeamTypes territory);
     bool hostile(const CvUnit& unit, TeamTypes other, const CvPlot& at, const CvUnit* otherUnit = NULL);
     bool hostile(const CvUnit& first, const CvUnit& second, const CvPlot& at);

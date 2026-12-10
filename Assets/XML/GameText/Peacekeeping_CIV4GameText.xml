@@ -85,4 +85,24 @@
         <English>Authorized intervention in the protected nation's current territory. Only land units belonging to nations that voted YES may participate. Both sides may fight there without declaring a full war.</English>
         <Polish>Interwencja na aktualnym terytorium chronionego państwa. Uczestniczą wyłącznie jednostki lądowe państw głosujących ZA. Obie strony mogą tam walczyć bez wypowiadania pełnej wojny.</Polish>
     </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_ENTER_TITLE</Tag>
+        <English>Peacekeeping Mission?</English>
+        <Polish>Misja pokojowa?</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_FAITH_ENTER_TITLE</Tag>
+        <English>Defense of the Faith?</English>
+        <Polish>Obrona wiary?</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_ENTER_BODY</Tag>
+        <English>Enter %s1 to defend it against %s2? Your troops will begin the mission without declaring war. Participation carries a -1 relations penalty with %s3.</English>
+        <Polish>Czy chcesz wkroczyć na terytorium %s1, aby bronić tego państwa przed %s2? Twoje wojska rozpoczną misję bez wypowiadania wojny. Udział oznacza karę -1 do twoich relacji z %s3.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_MEMORY_PEACEKEEPING_INTERVENTION</Tag>
+        <English>You intervened against us in a peacekeeping mission</English>
+        <Polish>Interweniowałeś przeciwko nam w misji pokojowej</Polish>
+    </TEXT>
 </Civ4GameText>

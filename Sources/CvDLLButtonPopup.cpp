@@ -216,6 +216,15 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 						info.getData1(),info.getData2(),button==1 ? 1 : 0,0);
 				break;
 			}
+            if (info.getText().find(L"PEACEKEEPING_ENTRY\n") == 0)
+            {
+                CvUnit* selected = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
+                if (pPopupReturn->getButtonClicked() == 0 && selected && selected->getID() == info.getData1()
+                    && selected->getOwner() == GC.getGame().getActivePlayer() && PeaceEnforcement::enabled())
+                    GC.getGame().selectionListGameNetMessageInternal(GAMEMESSAGE_PUSH_MISSION, MISSION_MOVE_TO,
+                        info.getData2(), info.getData3(), info.getFlags(), false, info.getOption1(), false);
+                break;
+            }
 			if (info.getText().find(L"TERRITORY_INCURSION\n")==0)
 			{
 				CvUnit* selected=gDLL->getInterfaceIFace()->getHeadSelectedUnit();
@@ -1748,6 +1757,17 @@ bool CvDLLButtonPopup::launchDeclareWarMovePopup(CvPopup* pPopup, CvPopupInfo &i
 		gDLL->getInterfaceIFace()->popupLaunch(pPopup,false,POPUPSTATE_IMMEDIATE);
 		return true;
 	}
+    if (info.getText().find(L"PEACEKEEPING_ENTRY\n") == 0)
+    {
+        if (!PeaceEnforcement::enabled()) return false;
+        gDLL->getInterfaceIFace()->popupSetHeaderString(pPopup, gDLL->getText(info.getOption2()
+            ? "TXT_KEY_PEACEKEEPING_FAITH_ENTER_TITLE" : "TXT_KEY_PEACEKEEPING_ENTER_TITLE").c_str());
+        gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, info.getText().substr(CvWString(L"PEACEKEEPING_ENTRY\n").length()).c_str());
+        gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_YES").c_str(), NULL, 0);
+        gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_NO").c_str());
+        gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
+        return true;
+    }
 	if (info.getText().find(L"TERRITORY_INCURSION\n")==0)
 	{
 		gDLL->getInterfaceIFace()->popupSetBodyString(pPopup,info.getText().substr(20).c_str());

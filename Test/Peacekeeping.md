@@ -13,6 +13,16 @@ A then receives a separate accept/refuse decision. Acceptance concludes peace
 with B only. Refusal preserves the existing source-specific unrest/loyalty
 consequences and authorizes intervention without a second vote.
 
+Before a human player's first entry under each mandate, the normal movement
+confirmation asks whether to join the mission. The Apostolic Palace uses
+"Defense of the Faith?"; the UN and Congress use "Peacekeeping Mission?".
+Declining leaves the movement order unsent. Actual eligible entry records
+participation and gives the aggressor a non-stacking -1 diplomatic memory
+against the participant; further units do not add penalties. Entry history
+survives saves and participates in the multiplayer checksum. Version 1 mandate
+saves remain readable with no recorded entries. AI entry applies the same
+penalty without a popup.
+
 Only players recorded as YES voters may intervene. Their combat-capable land
 units automatically participate within territory currently owned by B's team.
 They and A's land units may attack each other there without a formal war.

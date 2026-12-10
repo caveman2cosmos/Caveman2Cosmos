@@ -17,7 +17,7 @@ typedef int TeamTypes; typedef int PlayerTypes; typedef int VoteSourceTypes;
 typedef int VoteTypes; typedef int PlayerVoteTypes; typedef int PromotionTypes;
 typedef int ReligionTypes; typedef int AttitudeTypes;
 enum {MAX_PLAYERS=50,MAX_PC_PLAYERS=50,MAX_PC_TEAMS=50,NO_TEAM=-1,NO_PLAYER=-1,NO_VOTESOURCE=-1,
- NO_PROMOTION=-1,NO_RELIGION=-1,DOMAIN_LAND,DOMAIN_SEA,DOMAIN_AIR,GAMEOPTION_PEACE_ENFORCEMENT,
+ NO_PROMOTION=-1,NO_RELIGION=-1,DOMAIN_LAND,DOMAIN_SEA,DOMAIN_AIR,GAMEOPTION_PEACE_ENFORCEMENT,MEMORY_PEACEKEEPING_INTERVENTION,
  PLAYER_VOTE_NEVER=-5,PLAYER_VOTE_ABSTAIN=-4,PLAYER_VOTE_NO=-3,PLAYER_VOTE_YES=-2,NO_PLAYER_VOTE=-1};
 enum {ATTITUDE_FURIOUS,ATTITUDE_ANNOYED,ATTITUDE_CAUTIOUS,ATTITUDE_PLEASED,ATTITUDE_FRIENDLY};
 #define foreach_(declaration,sequence) for(declaration : (sequence))
@@ -34,17 +34,20 @@ struct Team {bool alive,vassal;int power,attitudes[50];bool war[50]; Team():aliv
 Team teams[50];
 typedef Team CvTeamAI;
 #define GET_TEAM(t) teams[t]
-struct CvPlayerAI {int team,religion,religiousPopulation,population;bool alive,npc,minor,member,financial;std::vector<const CvUnit*>army;
+struct CvPlayerAI {int team,religion,religiousPopulation,population;bool alive,npc,minor,member,financial;int interventions[50]={};std::vector<const CvUnit*>army;
  CvPlayerAI():team(0),religion(-1),religiousPopulation(1),population(1),alive(true),npc(false),minor(false),member(true),financial(false){}
  int getTeam()const{return team;}bool isAlive()const{return alive;}bool isNPC()const{return npc;}
  bool AI_isFinancialTrouble()const{return financial;}int getStateReligion()const{return religion;}
  int getReligionPopulation(int)const{return religiousPopulation;}int getTotalPopulation()const{return population;}
  const std::vector<const CvUnit*>&units()const{return army;}
+ int AI_getMemoryCount(int player,int)const{return interventions[player];}
+ void AI_changeMemoryCount(int player,int,int change){interventions[player]+=change;}
+ void AI_invalidateAttitudeCache(int){}
  bool isMinorCiv()const{return minor;}bool isVotingMember(int)const{return member;}};
 CvPlayerAI players[50];
 #define GET_PLAYER(p) players[p]
 struct Game {bool on;int religions[3];Game():on(true){std::fill_n(religions,3,-1);}bool isOption(int)const{return on;}
- int getVoteSourceReligion(int s)const{return religions[s];}} game;
+ bool isFinalInitialized()const{return true;}int getVoteSourceReligion(int s)const{return religions[s];}} game;
 struct Global {Info sources[3],promotions[3],votes[1];Global(){sources[0].name="DIPLOVOTE_UN";sources[1].name="DIPLOVOTE_POPE";
  sources[2].name="DIPLOVOTE_CVIENNA";votes[0].peace=true;promotions[0].name="PROMOTION_PEACEKEEPING_UN";
  promotions[1].name="PROMOTION_DEFENDER_OF_THE_FAITH";promotions[2].name="PROMOTION_CONGRESSIONAL_INTERVENTION";}
@@ -76,7 +79,7 @@ for signature in ['int kind(', 'bool current(', 'bool supporter(', 'bool support
                   'bool ready(', 'bool enabled()', 'bool resolution(', 'bool valid(', 'bool mayEnter(',
                   'bool hostile(const CvUnit& unit,', 'bool hostile(const CvUnit& a,', 'bool target(', 'VoteSourceTypes unitSource(',
                   'bool derivedPromotion(', 'bool hasPromotion(', 'bool theatre(', 'int syncChecksum(',
-                  'int motivation(', 'int defensivePower(', 'bool seekPeace(', 'void reset()', 'void write(', 'void read(']:
+                  'int motivation(', 'int defensivePower(', 'bool seekPeace(', 'void entered(', 'void reset()', 'void write(', 'void read(']:
     code+=function(source,signature)+'\n'
 code+='}\n'+function((ROOT/'Sources/CvUnit.cpp').read_text(),'bool CvUnit::shouldShowEnemyGlow(')+'\n'
 code+=r'''
@@ -134,6 +137,21 @@ int main(){using namespace PeaceEnforcement;
  CHECK(syncChecksum()==checksum);
  CHECK(mandates.size()==1&&nextId==8);CHECK(hostile(yes,aggressor,host));CHECK(!hostile(no,aggressor,host));
  CHECK(mandates[0].votes[3]==PLAYER_VOTE_NO&&mandates[0].votes[4]==PLAYER_VOTE_ABSTAIN);
+ // Only an actual eligible entry starts participation and creates the penalty.
+ yes.at=&outside;entered(yes);CHECK(!mandates[0].entered[2]);CHECK(players[0].interventions[2]==0);yes.at=&host;
+ game.on=false;entered(yes);CHECK(!mandates[0].entered[2]);game.on=true;
+ yes.cargo=true;entered(yes);CHECK(!mandates[0].entered[2]);yes.cargo=false;
+ entered(no);CHECK(!mandates[0].entered[3]);CHECK(players[0].interventions[3]==0);
+ entered(yes);CHECK(mandates[0].entered[2]);CHECK(players[0].interventions[2]==1);
+ entered(yes);entered(unseen);CHECK(players[0].interventions[2]==1);
+ CHECK(syncChecksum()!=checksum);const int enteredChecksum=syncChecksum();
+ write(save);reset();read(save);CHECK(mandates[0].entered[2]);CHECK(syncChecksum()==enteredChecksum);
+ mandates.push_back(overlap);entered(yes);CHECK(mandates[1].entered[2]);CHECK(players[0].interventions[2]==1);mandates.pop_back();
+ // Version 1 saves have no entry flags and remain readable.
+ std::ostringstream legacy;legacy<<"1 8 1 7 2 0 DIPLOVOTE_UN 0 1 50";
+ for(int p=0;p<50;++p)legacy<<' '<<m.votes[p];
+ save.text=legacy.str();read(save);CHECK(mandates.size()==1);CHECK(!mandates[0].entered[2]);
+ game.on=false;read(save);CHECK(mandates.empty());game.on=true;
  CvTaggedSaveFormatWrapper old;read(old);CHECK(mandates.empty());
  save.text="1 8 1 7 2 0 DIPLOVOTE_UN 0 1 51";read(save);CHECK(mandates.empty());
  save.text="99 1 0";read(save);CHECK(mandates.empty());
@@ -150,9 +168,10 @@ options=entries('Assets/XML/GameInfo/CIV4GameOptionInfos.xml','GameOptionInfo')
 assert options[-1].findtext('Type')=='GAMEOPTION_PEACE_ENFORCEMENT'
 assert options[-1].findtext('bDefault')=='0'
 memories=entries('Assets/XML/BasicInfos/CIV4MemoryInfos.xml','MemoryInfo')
-assert memories[-1].findtext('Type')=='MEMORY_DEFIED_PEACE_RESOLUTION'
+assert memories[-2].findtext('Type')=='MEMORY_DEFIED_PEACE_RESOLUTION'
+assert memories[-1].findtext('Type')=='MEMORY_PEACEKEEPING_INTERVENTION'
 keys={e.findtext('Tag') for e in entries('Assets/XML/GameText/Peacekeeping_CIV4GameText.xml','TEXT')}
-assert len(keys)==17
+assert len(keys)==21
 for text in entries('Assets/XML/GameText/Peacekeeping_CIV4GameText.xml','TEXT'):
     for language in ('English','Polish'):
         tokens=re.findall(r'%[sd]\d+',text.findtext(language) or '')

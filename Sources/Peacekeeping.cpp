@@ -28,8 +28,9 @@ namespace PeaceEnforcement
             VoteSourceTypes source;
             TeamTypes aggressor, host;
             int votes[MAX_PLAYERS];
+            int entered[MAX_PLAYERS];
             Mandate() : id(0), state(0), turn(0), source(NO_VOTESOURCE), aggressor(NO_TEAM), host(NO_TEAM)
-            { std::fill_n(votes, MAX_PLAYERS, (int)NO_PLAYER_VOTE); }
+            { std::fill_n(votes, MAX_PLAYERS, (int)NO_PLAYER_VOTE); std::fill_n(entered, MAX_PLAYERS, 0); }
         };
         std::vector<Mandate> mandates;
         std::set<int> displayed;
@@ -142,7 +143,11 @@ namespace PeaceEnforcement
             const Mandate& m = mandates[i];
             const int values[] = { m.id, m.state, m.turn, m.source, m.aggressor, m.host };
             for (int v = 0; v < 6; ++v) hash = (hash ^ (unsigned int)values[v]) * 16777619u;
-            for (int p = 0; p < MAX_PC_PLAYERS; ++p) hash = (hash ^ (unsigned int)m.votes[p]) * 16777619u;
+            for (int p = 0; p < MAX_PC_PLAYERS; ++p)
+            {
+                hash = (hash ^ (unsigned int)m.votes[p]) * 16777619u;
+                hash = (hash ^ (unsigned int)m.entered[p]) * 16777619u;
+            }
         }
         return (int)(hash & 0x7fffffffu);
     }
@@ -364,13 +369,13 @@ namespace PeaceEnforcement
 
     void write(CvTaggedSaveFormatWrapper& wrapper)
     {
-        std::ostringstream out; out << 1 << ' ' << nextId << ' ' << mandates.size();
+        std::ostringstream out; out << 2 << ' ' << nextId << ' ' << mandates.size();
         for (size_t i = 0; i < mandates.size(); ++i)
         {
             const Mandate& m = mandates[i];
             out << ' ' << m.id << ' ' << m.state << ' ' << m.turn << ' ' << GC.getVoteSourceInfo(m.source).getType()
                 << ' ' << (int)m.aggressor << ' ' << (int)m.host << ' ' << MAX_PC_PLAYERS;
-            for (int p = 0; p < MAX_PC_PLAYERS; ++p) out << ' ' << m.votes[p];
+            for (int p = 0; p < MAX_PC_PLAYERS; ++p) out << ' ' << m.votes[p] << ' ' << m.entered[p];
         }
         const CvString peaceEnforcementMandates = out.str();
         WRAPPER_WRITE_STRING(wrapper, "CvGame", peaceEnforcementMandates);
@@ -381,7 +386,7 @@ namespace PeaceEnforcement
         WRAPPER_READ_STRING(wrapper, "CvGame", peaceEnforcementMandates);
         if (!enabled() || peaceEnforcementMandates.empty()) return; // Existing saves have no mandates.
         std::istringstream in(peaceEnforcementMandates.c_str()); int version, count;
-        if (!(in >> version >> nextId >> count) || version != 1 || nextId < 1 || count < 0 || count > MAX_PC_TEAMS * MAX_PC_TEAMS * 3)
+        if (!(in >> version >> nextId >> count) || (version != 1 && version != 2) || nextId < 1 || count < 0 || count > MAX_PC_TEAMS * MAX_PC_TEAMS * 3)
         { reset(); return; }
         for (int i = 0; i < count; ++i)
         {
@@ -391,11 +396,77 @@ namespace PeaceEnforcement
             m.aggressor = (TeamTypes)a; m.host = (TeamTypes)b;
             for (int p = 0; p < voters; ++p)
             {
-                int value; if (!(in >> value)) { reset(); return; }
-                if (p < MAX_PC_PLAYERS && value >= PLAYER_VOTE_NEVER && value <= PLAYER_VOTE_YES) m.votes[p] = value;
+                int value, entered = 0;
+                if (!(in >> value) || (version >= 2 && (!(in >> entered) || entered < 0 || entered > 1))) { reset(); return; }
+                if (p < MAX_PC_PLAYERS)
+                {
+                    if (value >= PLAYER_VOTE_NEVER && value <= PLAYER_VOTE_YES) m.votes[p] = value;
+                    m.entered[p] = entered;
+                }
             }
             if (m.id > 0 && kind(m.source) >= 0 && a >= 0 && a < MAX_PC_TEAMS && b >= 0 && b < MAX_PC_TEAMS
                 && a != b && (m.state == Pending || m.state == Active)) mandates.push_back(m);
+        }
+    }
+
+    bool warnMove(const CvSelectionGroup& group, const CvPlot& destination, int flags, bool shift)
+    {
+        if (!enabled() || (flags & MOVE_PEACEKEEPING_CONFIRMED) || !group.isHuman() || !group.getHeadUnit()) return false;
+        const PlayerTypes player = group.getOwner();
+        bool eligible = false;
+        foreach_(const CvUnit* unit, group.units())
+            if (landUnit(*unit)) { eligible = true; break; }
+        if (!eligible || !group.generatePath(group.plot(), &destination, flags, false)) return false;
+
+        CvWString text;
+        bool faithOnly = true;
+        std::set<std::pair<TeamTypes, TeamTypes> > listed;
+        const CvPlot* previous = group.plot();
+        for (CvPath::const_iterator it = group.getPath().begin(); it != group.getPath().end(); ++it)
+        {
+            const CvPlot* next = it.plot();
+            if (next && next->isRevealed(group.getTeam(), false) && (!previous || previous->getTeam() != next->getTeam()))
+                for (size_t i = 0; i < mandates.size(); ++i)
+                {
+                    const Mandate& m = mandates[i];
+                    if (!ready(m) || m.host != next->getTeam() || !supporter(m, player) || m.entered[player]
+                        || GET_TEAM(group.getTeam()).isAtWar(m.aggressor)) continue;
+                    if (kind(m.source) != 1) faithOnly = false;
+                    if (!listed.insert(std::make_pair(m.host, m.aggressor)).second) continue;
+                    if (!text.empty()) text += L"[NEWLINE][NEWLINE]";
+                    text += gDLL->getText("TXT_KEY_PEACEKEEPING_ENTER_BODY", GET_TEAM(m.host).getName().GetCString(),
+                        GET_TEAM(m.aggressor).getName().GetCString(), GET_TEAM(m.aggressor).getName().GetCString());
+                }
+            previous = next;
+        }
+        if (text.empty()) return false;
+        CvPopupInfo* info = new CvPopupInfo(BUTTONPOPUP_DECLAREWARMOVE);
+        info->setText((CvWString(L"PEACEKEEPING_ENTRY\n") + text).c_str());
+        info->setData1(group.getHeadUnit()->getID());
+        info->setData2(destination.getX()); info->setData3(destination.getY());
+        info->setFlags(flags | MOVE_PEACEKEEPING_CONFIRMED); info->setOption1(shift); info->setOption2(faithOnly);
+        gDLL->getInterfaceIFace()->addPopup(info);
+        return true;
+    }
+
+    void entered(const CvUnit& unit)
+    {
+        if (!enabled() || !GC.getGame().isFinalInitialized() || !landUnit(unit) || !unit.plot()) return;
+        const PlayerTypes player = unit.getOwner();
+        for (size_t i = 0; i < mandates.size(); ++i)
+        {
+            Mandate& m = mandates[i];
+            if (!ready(m) || m.host != unit.plot()->getTeam() || !supporter(m, player) || m.entered[player]
+                || GET_TEAM(unit.getTeam()).isAtWar(m.aggressor)) continue;
+            m.entered[player] = 1;
+            for (int a = 0; a < MAX_PC_PLAYERS; ++a)
+                if (GET_PLAYER((PlayerTypes)a).isAlive() && GET_PLAYER((PlayerTypes)a).getTeam() == m.aggressor)
+                {
+                    CvPlayerAI& aggressor = GET_PLAYER((PlayerTypes)a);
+                    if (!aggressor.AI_getMemoryCount(player, MEMORY_PEACEKEEPING_INTERVENTION))
+                        aggressor.AI_changeMemoryCount(player, MEMORY_PEACEKEEPING_INTERVENTION, 1);
+                    aggressor.AI_invalidateAttitudeCache(player);
+                }
         }
     }
 

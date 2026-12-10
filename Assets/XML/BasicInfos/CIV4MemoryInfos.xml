@@ -182,5 +182,9 @@
             <Type>MEMORY_DEFIED_PEACE_RESOLUTION</Type>
             <Description>TXT_KEY_MEMORY_DEFIED_PEACE_RESOLUTION</Description>
         </MemoryInfo>
+        <MemoryInfo>
+            <Type>MEMORY_PEACEKEEPING_INTERVENTION</Type>
+            <Description>TXT_KEY_MEMORY_PEACEKEEPING_INTERVENTION</Description>
+        </MemoryInfo>
 	</MemoryInfos>
 </Civ4MemoryInfos>

@@ -7589,7 +7589,7 @@ int CvPlayerAI::AI_getRivalTradeAttitude(PlayerTypes ePlayer) const
 
 int CvPlayerAI::AI_getMemoryAttitude(PlayerTypes ePlayer, MemoryTypes eMemory) const
 {
-	if (eMemory == MEMORY_DEFIED_PEACE_RESOLUTION) return AI_getMemoryCount(ePlayer, eMemory) > 0 ? -1 : 0;
+	if (eMemory == MEMORY_DEFIED_PEACE_RESOLUTION || eMemory == MEMORY_PEACEKEEPING_INTERVENTION) return AI_getMemoryCount(ePlayer, eMemory) > 0 ? -1 : 0;
 	return ((AI_getMemoryCount(ePlayer, eMemory) * GC.getLeaderHeadInfo(getPersonalityType()).getMemoryAttitudePercent(eMemory)) / 100);
 }
 
@@ -17190,7 +17190,7 @@ int CvPlayerAI::AI_getMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2) cons
 {
 	FASSERT_BOUNDS(0, MAX_PC_PLAYERS, eIndex1);
 	FASSERT_BOUNDS(0, NUM_MEMORY_TYPES, eIndex2);
-	if (eIndex2 == MEMORY_DEFIED_PEACE_RESOLUTION && !PeaceEnforcement::enabled()) return 0;
+	if ((eIndex2 == MEMORY_DEFIED_PEACE_RESOLUTION || eIndex2 == MEMORY_PEACEKEEPING_INTERVENTION) && !PeaceEnforcement::enabled()) return 0;
 	return m_aaiMemoryCount[eIndex1][eIndex2];
 }
 
