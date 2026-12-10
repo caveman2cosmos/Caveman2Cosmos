@@ -2,8 +2,8 @@
 <Civ4GameText xmlns="http://www.firaxis.com">
     <TEXT>
         <Tag>TXT_KEY_GAMEOPTION_PEACE_ENFORCEMENT</Tag>
-        <English>Peacekeeping Missions</English>
-        <Polish>Misje pokojowe</Polish>
+        <English>Diplomacy - Peacekeeping Missions</English>
+        <Polish>Dyplomacja - Misje pokojowe</Polish>
     </TEXT>
     <TEXT>
         <Tag>TXT_KEY_GAMEOPTION_PEACE_ENFORCEMENT_HELP</Tag>
