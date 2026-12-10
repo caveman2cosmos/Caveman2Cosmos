@@ -73,7 +73,7 @@ CvImprovementInfo::CvImprovementInfo() :
 
 	, m_PropertyManipulators()
 	//TB Improvements
-	, m_bCanMoveSeaUnits(true)
+	, m_bCanMoveSeaUnits(false)
 	, m_bChangeRemove(false)
 	, m_bNotOnAnyBonus(false)
 	, m_bRequiresBonus(false)

@@ -6489,6 +6489,17 @@ void CvUnit::move(CvPlot* pPlot, bool bShow)
 		finishMoves();
 		return;
 	}
+
+	// An Exile landing in its own (or original) territory with no moves left would
+	// otherwise sit there exposed until next turn's doTurn() catches it (issue #496).
+	// Only check once moves are exhausted, so a path merely passing through owned
+	// territory with moves still left isn't interrupted mid-mission.
+	if (getMoves() <= 0 && isExile() && (pPlot->getOwner() == getOwner() || pPlot->getOwner() == getOriginalOwner()))
+	{
+		jumpToNearestValidPlot(false);
+		return;
+	}
+
 	const FeatureTypes featureType = pPlot->getFeatureType();
 	if (featureType != NO_FEATURE)
 	{
