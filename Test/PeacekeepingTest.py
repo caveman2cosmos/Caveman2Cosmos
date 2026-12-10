@@ -17,7 +17,7 @@ typedef int TeamTypes; typedef int PlayerTypes; typedef int VoteSourceTypes;
 typedef int VoteTypes; typedef int PlayerVoteTypes; typedef int PromotionTypes;
 typedef int ReligionTypes; typedef int AttitudeTypes;
 enum {MAX_PLAYERS=50,MAX_PC_PLAYERS=50,MAX_PC_TEAMS=50,NO_TEAM=-1,NO_PLAYER=-1,NO_VOTESOURCE=-1,
- NO_PROMOTION=-1,NO_RELIGION=-1,DOMAIN_LAND,DOMAIN_SEA,DOMAIN_AIR,GAMEOPTION_PEACE_ENFORCEMENT,MEMORY_PEACEKEEPING_INTERVENTION,
+ NO_PROMOTION=-1,NO_RELIGION=-1,DOMAIN_LAND,DOMAIN_SEA,DOMAIN_AIR,GAMEOPTION_PEACE_ENFORCEMENT,GAMEOPTION_ENABLE_UNITED_NATIONS,MEMORY_PEACEKEEPING_INTERVENTION,
  PLAYER_VOTE_NEVER=-5,PLAYER_VOTE_ABSTAIN=-4,PLAYER_VOTE_NO=-3,PLAYER_VOTE_YES=-2,NO_PLAYER_VOTE=-1};
 enum {ATTITUDE_FURIOUS,ATTITUDE_ANNOYED,ATTITUDE_CAUTIOUS,ATTITUDE_PLEASED,ATTITUDE_FRIENDLY};
 #define foreach_(declaration,sequence) for(declaration : (sequence))
@@ -46,7 +46,7 @@ struct CvPlayerAI {int team,religion,religiousPopulation,population;bool alive,n
  bool isMinorCiv()const{return minor;}bool isVotingMember(int)const{return member;}};
 CvPlayerAI players[50];
 #define GET_PLAYER(p) players[p]
-struct Game {bool on;int religions[3];Game():on(true){std::fill_n(religions,3,-1);}bool isOption(int)const{return on;}
+struct Game {bool on,un;int religions[3];Game():on(true),un(true){std::fill_n(religions,3,-1);}bool isOption(int option)const{return option==GAMEOPTION_PEACE_ENFORCEMENT?on:un;}
  bool isFinalInitialized()const{return true;}int getVoteSourceReligion(int s)const{return religions[s];}} game;
 struct Global {Info sources[3],promotions[3],votes[1];Global(){sources[0].name="DIPLOVOTE_UN";sources[1].name="DIPLOVOTE_POPE";
  sources[2].name="DIPLOVOTE_CVIENNA";votes[0].peace=true;promotions[0].name="PROMOTION_PEACEKEEPING_UN";
@@ -133,6 +133,7 @@ int main(){using namespace PeaceEnforcement;
  teams[0].war[1]=false;CHECK(!hostile(yes,aggressor,host));teams[0].war[1]=true;
  teams[2].war[1]=true;CHECK(!hostile(yes,aggressor,host));teams[2].war[1]=false;
  game.on=false;CHECK(!hostile(yes,aggressor,host));CHECK(!mayEnter(yes,1));game.on=true;
+ game.un=false;CHECK(!enabled());CHECK(!hostile(yes,aggressor,host));CHECK(!mayEnter(yes,1));CHECK(syncChecksum()==0);game.un=true;
  CvTaggedSaveFormatWrapper save;write(save);reset();CHECK(mandates.empty());read(save);
  CHECK(syncChecksum()==checksum);
  CHECK(mandates.size()==1&&nextId==8);CHECK(hostile(yes,aggressor,host));CHECK(!hostile(no,aggressor,host));
@@ -171,7 +172,7 @@ memories=entries('Assets/XML/BasicInfos/CIV4MemoryInfos.xml','MemoryInfo')
 assert memories[-2].findtext('Type')=='MEMORY_DEFIED_PEACE_RESOLUTION'
 assert memories[-1].findtext('Type')=='MEMORY_PEACEKEEPING_INTERVENTION'
 keys={e.findtext('Tag') for e in entries('Assets/XML/GameText/Peacekeeping_CIV4GameText.xml','TEXT')}
-assert len(keys)==21
+assert len(keys)==23
 for text in entries('Assets/XML/GameText/Peacekeeping_CIV4GameText.xml','TEXT'):
     for language in ('English','Polish'):
         tokens=re.findall(r'%[sd]\d+',text.findtext(language) or '')

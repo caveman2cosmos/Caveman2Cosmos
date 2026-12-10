@@ -565,6 +565,7 @@ void CvInitCore::resetGame()
 	m_bStackPromotionsMissingFromSave = false;
 	m_bNativePromotionsMissingFromSave = false;
 	m_bDoctrinePromotionsMissingFromSave = false;
+	m_bPeacekeepingMissingFromSave = false;
 	PROFILE_EXTRA_FUNC();
 	OutputDebugString("Reseting Game: Start\n");
 
@@ -678,6 +679,7 @@ void CvInitCore::resetGame(CvInitCore * pSource, bool bClear, bool bSaveGameType
 		m_bStackPromotionsMissingFromSave = pSource->m_bStackPromotionsMissingFromSave;
 		m_bNativePromotionsMissingFromSave = pSource->m_bNativePromotionsMissingFromSave;
 		m_bDoctrinePromotionsMissingFromSave = pSource->m_bDoctrinePromotionsMissingFromSave;
+		m_bPeacekeepingMissingFromSave = pSource->m_bPeacekeepingMissingFromSave;
 		int i;
 		for (i = 0; i < GC.getNumGameOptionInfos(); ++i)
 		{
@@ -1166,7 +1168,13 @@ void CvInitCore::setOption(GameOptionTypes eIndex, bool bOption)
 	FASSERT_BOUNDS(0, GC.getNumGameOptionInfos(), eIndex);
 	if (checkBounds(eIndex, 0, GC.getNumGameOptionInfos()))
 	{
-		m_abOptions[eIndex] = bOption;
+        // Peacekeeping requires an explicit UN choice; it never enables UN itself.
+        if (eIndex == GAMEOPTION_PEACE_ENFORCEMENT && bOption && !m_abOptions[GAMEOPTION_ENABLE_UNITED_NATIONS])
+            bOption = false;
+        m_abOptions[eIndex] = bOption;
+        if (eIndex == GAMEOPTION_ENABLE_UNITED_NATIONS && !bOption
+            && GC.getNumGameOptionInfos() > GAMEOPTION_PEACE_ENFORCEMENT)
+            m_abOptions[GAMEOPTION_PEACE_ENFORCEMENT] = false;
 	}
 }
 
@@ -1777,6 +1785,7 @@ void CvInitCore::read(FDataStreamBase* pStream)
 	WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvInitCore", REMAPPED_CLASS_TYPE_GAMEOPTIONS, GC.getNumGameOptionInfos(), m_abOptions);
 	readStackPromotionsOption(wrapper);
 	readDoctrinePromotionsOption(wrapper);
+	readPeacekeepingOption(wrapper);
 	// A saved false value is an explicit choice, not a missing option.
 	// Capture presence before onFinalInitialized closes the save wrapper.
 	m_bNativePromotionsMissingFromSave = wrapper.isUsingTaggedFormat()
@@ -2290,6 +2299,31 @@ void CvInitCore::checkNativePromotionsOption()
 			m_bNativePromotionsMissingFromSave = false;
 		}
 	}
+}
+
+void CvInitCore::readPeacekeepingOption(CvTaggedSaveFormatWrapper& wrapper)
+{
+    // A saved OFF is an explicit choice; offer only saves missing this option.
+    m_bPeacekeepingMissingFromSave = wrapper.isUsingTaggedFormat()
+        && !wrapper.hasSavedClassEnumValue(REMAPPED_CLASS_TYPE_GAMEOPTIONS, GAMEOPTION_PEACE_ENFORCEMENT);
+    if (m_bPeacekeepingMissingFromSave)
+        setOption(GAMEOPTION_PEACE_ENFORCEMENT, false);
+}
+
+void CvInitCore::checkPeacekeepingOption()
+{
+    const PlayerTypes player = GC.getGame().getActivePlayer();
+    if (m_bPeacekeepingMissingFromSave && !getOption(GAMEOPTION_PEACE_ENFORCEMENT)
+        && getOption(GAMEOPTION_ENABLE_UNITED_NATIONS) && !GC.getGame().isNetworkMultiPlayer() && player != NO_PLAYER
+        && GET_PLAYER(player).isAlive() && GET_PLAYER(player).isHumanPlayer())
+    {
+        CvPopupInfo* info = new CvPopupInfo(BUTTONPOPUP_PEACEKEEPING_MIGRATION);
+        if (info)
+        {
+            gDLL->getInterfaceIFace()->addPopup(info, player, false, true);
+            m_bPeacekeepingMissingFromSave = false;
+        }
+    }
 }
 
 void CvInitCore::readDoctrinePromotionsOption(CvTaggedSaveFormatWrapper& wrapper)

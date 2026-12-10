@@ -591,6 +591,7 @@ void CvGame::onFinalInitialized(const bool bNewGame)
 		GC.getInitCore().checkStackPromotionsOption();
 		GC.getInitCore().checkNativePromotionsOption();
 		GC.getInitCore().checkDoctrinePromotionsOption();
+		GC.getInitCore().checkPeacekeepingOption();
 		refreshNativePromotionBuildings();
 		TerritoryIncursions::restoreBorderDecisions();
 	}
@@ -11995,6 +11996,11 @@ int CvGame::SorenRand::operator()(const int maxVal) const
 void CvGame::enforceOptionCompatibility(GameOptionTypes eOption)
 {
 	PROFILE_EXTRA_FUNC();
+	if (eOption == GAMEOPTION_PEACE_ENFORCEMENT && !isOption(GAMEOPTION_ENABLE_UNITED_NATIONS))
+	{
+		setOption(GAMEOPTION_PEACE_ENFORCEMENT, false);
+		return;
+	}
 	const CvGameOptionInfo& info = GC.getGameOptionInfo(eOption);
 
 	foreach_(const GameOptionTypes& eOptionMustOn, info.getEnforcesGameOptionOnTypes())

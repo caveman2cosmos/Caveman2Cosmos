@@ -132,7 +132,7 @@ namespace PeaceEnforcement
         }
     }
 
-    bool enabled() { return GC.getGame().isOption(GAMEOPTION_PEACE_ENFORCEMENT); }
+    bool enabled() { return GC.getGame().isOption(GAMEOPTION_PEACE_ENFORCEMENT) && GC.getGame().isOption(GAMEOPTION_ENABLE_UNITED_NATIONS); }
     int syncChecksum()
     {
         if (!enabled()) return 0;

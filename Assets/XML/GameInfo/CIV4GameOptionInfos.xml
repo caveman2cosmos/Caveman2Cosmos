@@ -789,9 +789,6 @@
             <Help>TXT_KEY_GAMEOPTION_PEACE_ENFORCEMENT_HELP</Help>
             <bDefault>0</bDefault>
             <bVisible>1</bVisible>
-            <EnforcesGameOptionOnTypes>
-                <GameOptionType>GAMEOPTION_ENABLE_UNITED_NATIONS</GameOptionType>
-            </EnforcesGameOptionOnTypes>
         </GameOptionInfo>
     </GameOptionInfos>
 

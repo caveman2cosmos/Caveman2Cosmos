@@ -7,8 +7,8 @@
     </TEXT>
     <TEXT>
         <Tag>TXT_KEY_GAMEOPTION_PEACE_ENFORCEMENT_HELP</Tag>
-        <English>If an aggressor rejects a peace resolution passed by the United Nations, Apostolic Palace or Congress of Vienna, nations that voted YES may send combat-capable land units to attack the aggressor's land forces within the defended nation's current territory without declaring war. The aggressor may fight these peacekeeping units there in return. The defended nation must vote YES. Units participate automatically while in the defended territory; the mandate ends when the war ends. Refusal causes the usual unrest and a non-stacking -1 attitude penalty from supporters. [NEWLINE]This option requires, and thus will force, Enable - United Nations to be ON!</English>
-        <Polish>Jeśli agresor odrzuci rezolucję pokojową przyjętą przez ONZ, Pałac Apostolski lub Kongres Wiedeński, państwa głosujące ZA mogą wysłać zdolne do walki jednostki lądowe, aby atakowały wojska lądowe agresora na aktualnym terytorium bronionego państwa bez wypowiadania wojny. Agresor może tam również atakować jednostki misji pokojowej. Bronione państwo musi zagłosować ZA. Jednostki uczestniczą automatycznie, gdy znajdują się na bronionym terytorium; mandat wygasa wraz z końcem wojny. Odmowa powoduje dotychczasowe niepokoje i niekumulowaną karę -1 do relacji ze zwolennikami uchwały. [NEWLINE]Wymaga i automatycznie włącza opcję Enable - United Nations.</Polish>
+        <English>If an aggressor rejects a peace resolution passed by the United Nations, Apostolic Palace or Congress of Vienna, nations that voted YES may send combat-capable land units to attack the aggressor's land forces within the defended nation's current territory without declaring war. The aggressor may fight these peacekeeping units there in return. The defended nation must vote YES. Units participate automatically while in the defended territory; the mandate ends when the war ends. Refusal causes the usual unrest and a non-stacking -1 attitude penalty from supporters. [NEWLINE]Requires Enable - United Nations to be enabled. Peacekeeping Missions cannot be enabled without it and will not enable it automatically.</English>
+        <Polish>Jeśli agresor odrzuci rezolucję pokojową przyjętą przez ONZ, Pałac Apostolski lub Kongres Wiedeński, państwa głosujące ZA mogą wysłać zdolne do walki jednostki lądowe, aby atakowały wojska lądowe agresora na aktualnym terytorium bronionego państwa bez wypowiadania wojny. Agresor może tam również atakować jednostki misji pokojowej. Bronione państwo musi zagłosować ZA. Jednostki uczestniczą automatycznie, gdy znajdują się na bronionym terytorium; mandat wygasa wraz z końcem wojny. Odmowa powoduje dotychczasowe niepokoje i niekumulowaną karę -1 do relacji ze zwolennikami uchwały. [NEWLINE]Wymaga włączonej opcji Enable - United Nations. Bez niej nie można włączyć misji pokojowych. Misje nie włączają tej opcji automatycznie.</Polish>
     </TEXT>
     <TEXT>
         <Tag>TXT_KEY_PEACE_MISSION_UN</Tag>
@@ -104,5 +104,15 @@
         <Tag>TXT_KEY_MEMORY_PEACEKEEPING_INTERVENTION</Tag>
         <English>You intervened against us in a peacekeeping mission</English>
         <Polish>Interweniowałeś przeciwko nam w misji pokojowej</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_POPUP_PEACEKEEPING_MIGRATION</Tag>
+        <English>Enable Peacekeeping Missions?</English>
+        <Polish>Włączyć misje pokojowe?</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_POPUP_PEACEKEEPING_MIGRATION_BODY</Tag>
+        <English>This save predates the Peacekeeping Missions game option. Would you like to enable it?[NEWLINE][NEWLINE]If an aggressor rejects a peace resolution from the UN, Apostolic Palace or Congress of Vienna, nations that voted YES may send land units to defend the protected nation's territory and cities without declaring war.[NEWLINE][NEWLINE]Yes enables Peacekeeping Missions. No keeps it disabled. Your choice is remembered when you save.</English>
+        <Polish>Ten zapis powstał przed dodaniem opcji Misje pokojowe. Czy chcesz ją włączyć?[NEWLINE][NEWLINE]Jeśli agresor odrzuci rezolucję pokojową ONZ, Pałacu Apostolskiego lub Kongresu Wiedeńskiego, państwa głosujące ZA mogą wysłać jednostki lądowe do obrony terytorium i miast chronionego państwa bez wypowiadania wojny.[NEWLINE][NEWLINE]Wybierz Tak, aby włączyć misje pokojowe, lub Nie, aby pozostawić je wyłączone. Wybór zostanie zapamiętany po zapisaniu gry.</Polish>
     </TEXT>
 </Civ4GameText>
