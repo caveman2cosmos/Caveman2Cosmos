@@ -441,7 +441,12 @@ private:
 	// single threaded nature of the application and the fact that cache validity is only
 	// required across a single path generation call, which cannot interleave
 	static const CvSelectionGroup* m_pCachedMovementGroup;
-	static bst::scoped_ptr<CachedPathGenerator> m_cachedPathGenerator;
+	// One per map: a CvPathGenerator is permanently bound to the CvMap* it was
+	// constructed with (it builds map-sized internal state), so a single shared
+	// instance would silently path against the wrong map's geometry after a
+	// Parallel Maps switch. Indexed by the current map so each map keeps its
+	// own cache instead of invalidating on every switch.
+	static bst::scoped_ptr<CachedPathGenerator> m_cachedPathGenerators[NUM_MAPS];
 	static CachedPathGenerator& getCachedPathGenerator();
 	int m_iArmyID;
 

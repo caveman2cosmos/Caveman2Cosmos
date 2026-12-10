@@ -35,7 +35,7 @@
 #endif
 
 const CvSelectionGroup* CvSelectionGroup::m_pCachedMovementGroup = nullptr;
-bst::scoped_ptr<CvSelectionGroup::CachedPathGenerator> CvSelectionGroup::m_cachedPathGenerator;
+bst::scoped_ptr<CvSelectionGroup::CachedPathGenerator> CvSelectionGroup::m_cachedPathGenerators[NUM_MAPS];
 
 //std::map<int,CachedEdgeCosts>* CvSelectionGroup::m_pCachedNonEndTurnEdgeCosts = nullptr;
 //std::map<int,CachedEdgeCosts>* CvSelectionGroup::m_pCachedEndTurnEdgeCosts = nullptr;
@@ -4891,11 +4891,12 @@ void CvSelectionGroup::CachedPathGenerator::clear()
 
 CvSelectionGroup::CachedPathGenerator& CvSelectionGroup::getCachedPathGenerator()
 {
-	if (!m_cachedPathGenerator)
+	bst::scoped_ptr<CachedPathGenerator>& cached = m_cachedPathGenerators[GC.getGame().getCurrentMap()];
+	if (!cached)
 	{
-		m_cachedPathGenerator.reset(new CachedPathGenerator(&GC.getMap()));
+		cached.reset(new CachedPathGenerator(&GC.getMap()));
 	}
-	return *m_cachedPathGenerator;
+	return *cached;
 }
 
 namespace {
