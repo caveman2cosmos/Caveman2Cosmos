@@ -8721,7 +8721,7 @@ void CvGame::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvGame", m_iLastNukeStrikeY);
 
 	WRAPPER_WRITE(wrapper, "CvGame", m_iCurrentVoteID);
-	PeaceEnforcement::write(wrapper);
+	if (PeaceEnforcement::enabled()) PeaceEnforcement::write(wrapper);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iCutLosersCounter);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iHighToLowCounter);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iMercyRuleCounter);

@@ -1284,7 +1284,7 @@ bool PUF_isEnemy(const CvUnit* pUnit, int otherPlayer, int otherUnitAlwaysHostil
 
 	const TeamTypes eOurTeam = GET_PLAYER(pUnit->getCombatOwner(eOtherTeam, pUnit->plot())).getTeam();
 
-	return pUnit->isEnemy(eOtherTeam, pUnit->plot(), otherUnit)
+	return PeaceEnforcement::hostile(*pUnit, eOtherTeam, *pUnit->plot(), otherUnit)
         || TerritoryIncursions::targetFor(*pUnit,eOtherTeam)
 		|| (otherUnitAlwaysHostile ? eOtherTeam != eOurTeam : atWar(eOtherTeam, eOurTeam));
 }

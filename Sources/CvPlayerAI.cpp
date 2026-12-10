@@ -3610,7 +3610,7 @@ bool CvPlayerAI::AI_getVisiblePlotDanger(const CvPlot* pPlot, int iRange, bool b
 				}
 			}
 
-			if (pLoopUnit->isEnemy(getTeam(), pPlot)
+			if (pLoopUnit->isEnemy(getTeam(), PeaceEnforcement::enabled() ? pPlot : NULL)
 			&&
 			(
 				!bAnimalOnly
@@ -3665,7 +3665,7 @@ int CvPlayerAI::AI_plotDangerUnitCheck(
 			}
 		}
 		else if (
-			unitX->isEnemy(eTeam, plot0)
+			unitX->isEnemy(eTeam, PeaceEnforcement::enabled() ? plot0 : NULL)
 		&&  unitX->canAttack()
 		&& !unitX->isInvisible(eTeam)
 		&& (!plot0->isCity(true) || !unitX->isBlendIntoCity()))
@@ -3674,7 +3674,7 @@ int CvPlayerAI::AI_plotDangerUnitCheck(
 		}
 	}
 	else if (
-		unitX->isEnemy(eTeam, plot0)
+		unitX->isEnemy(eTeam, PeaceEnforcement::enabled() ? plot0 : NULL)
 	&&  unitX->canAttack()
 	&& !unitX->isInvisible(eTeam)
 	&&  unitX->canEnterOrAttackPlot(plot0))
@@ -17190,6 +17190,7 @@ int CvPlayerAI::AI_getMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2) cons
 {
 	FASSERT_BOUNDS(0, MAX_PC_PLAYERS, eIndex1);
 	FASSERT_BOUNDS(0, NUM_MEMORY_TYPES, eIndex2);
+	if (eIndex2 == MEMORY_DEFIED_PEACE_RESOLUTION && !PeaceEnforcement::enabled()) return 0;
 	return m_aaiMemoryCount[eIndex1][eIndex2];
 }
 
@@ -24058,7 +24059,8 @@ int CvPlayerAI::AI_getEnemyPlotStrength(const CvPlot* pPlot, int iRange, bool bD
 
 		foreach_(const CvUnit * unitX, plotX->units())
 		{
-			if (unitX->isEnemy(getTeam(), pPlot)
+			if ((atWar(unitX->getTeam(), getTeam())
+				|| PeaceEnforcement::hostile(*unitX, getTeam(), *pPlot))
 			&& (bDefensiveBonuses && unitX->canDefend() || unitX->canAttack())
 			&& !unitX->canCoexistWithTeamOnPlot(getTeam(), *pPlot)
 			&& pPlot->isValidDomainForAction(*unitX)

@@ -11,6 +11,7 @@ fixture = r'''
 #define CHECK(c) if(!(c)){printf("FAIL line %d: %s\n",__LINE__,#c);exit(1);}
 #define FAssert(c) CHECK(c)
 #define PROFILE_FUNC()
+namespace PeaceEnforcement { bool enabled(){return true;} }
 struct CvUnit {int id;CvUnit(int i):id(i){}int getID()const{return id;}};
 struct workRequest {int iWorkRequestId,iUnitId,iAtX,iAtY;};
 struct advertisingUnit {int iUnitId,iContractedWorkRequest;};

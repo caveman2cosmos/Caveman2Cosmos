@@ -379,7 +379,7 @@ namespace PeaceEnforcement
     {
         reset(); CvString peaceEnforcementMandates;
         WRAPPER_READ_STRING(wrapper, "CvGame", peaceEnforcementMandates);
-        if (peaceEnforcementMandates.empty()) return; // Existing saves have no mandates.
+        if (!enabled() || peaceEnforcementMandates.empty()) return; // Existing saves have no mandates.
         std::istringstream in(peaceEnforcementMandates.c_str()); int version, count;
         if (!(in >> version >> nextId >> count) || version != 1 || nextId < 1 || count < 0 || count > MAX_PC_TEAMS * MAX_PC_TEAMS * 3)
         { reset(); return; }

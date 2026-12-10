@@ -12766,7 +12766,7 @@ bool CvUnit::canCoexistWithAttacker(const CvUnit& attacker, bool bStealthDefend,
 		// Invisibility to the attacking team (nullified by stealthDefend)
 		|| !bStealthDefend && isInvisible(attackerTeam, false)
 		// War enemy, or just always hostile
-		|| !isEnemy(attackerTeam, plot(), &attacker) && !alwaysHostile(*this, attacker)
+		|| !isEnemy(attackerTeam, plot(), PeaceEnforcement::enabled() ? &attacker : NULL) && !alwaysHostile(*this, attacker)
 			&& !TerritoryIncursions::canDefendAgainst(attacker,*this)
 		// Checks for differing domains, transport status, amnesty game setting
 		|| canUnitCoexistWithArrivingUnit(attacker)
@@ -25997,7 +25997,7 @@ bool CvUnit::isEnemy(TeamTypes eTeam, const CvPlot* pPlot, const CvUnit* pUnit) 
 		return false;
 	}
 	return atWar(GET_PLAYER(getCombatOwner(eTeam, pPlot ? pPlot : plot())).getTeam(), eTeam)
-        || PeaceEnforcement::hostile(*this, eTeam, *(pPlot ? pPlot : plot()), pUnit);
+        || PeaceEnforcement::enabled() && PeaceEnforcement::hostile(*this, eTeam, *(pPlot ? pPlot : plot()), pUnit);
 }
 
 bool CvUnit::isPotentialEnemy(TeamTypes eTeam, const CvPlot* pPlot, const CvUnit* pUnit) const
@@ -26007,7 +26007,7 @@ bool CvUnit::isPotentialEnemy(TeamTypes eTeam, const CvPlot* pPlot, const CvUnit
 		return false;
 	}
 	return ::isPotentialEnemy(GET_PLAYER(getCombatOwner(eTeam, pPlot ? pPlot : plot())).getTeam(), eTeam)
-        || PeaceEnforcement::hostile(*this, eTeam, *(pPlot ? pPlot : plot()), pUnit);
+        || PeaceEnforcement::enabled() && PeaceEnforcement::hostile(*this, eTeam, *(pPlot ? pPlot : plot()), pUnit);
 }
 
 bool CvUnit::isSuicide() const
