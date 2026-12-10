@@ -5220,7 +5220,7 @@ class CvMainInterface:
 
 		# if shift pressed for plot help with unit on.
 		plot = CyIF.getMouseOverPlot()
-		if plot and GAME.isShiftKeyDown():
+		if plot and self.InputData.getModifierKeys()[2]:
 			unit = CyIF.getInterfacePlotUnit(plot, 0)
 			if unit:
 				self.bLockPlotHelp = True
@@ -5389,7 +5389,7 @@ class CvMainInterface:
 		if self.cityOptions:
 			return self.cityOptions.handleInput(screen, inputClass, self)
 
-		bAlt, bCtrl, bShift = GAME.isAltKeyDown(), GAME.isCtrlKeyDown(), GAME.isShiftKeyDown()
+		bAlt, bCtrl, bShift = self.InputData.getModifierKeys()
 		iCode	= inputClass.eNotifyCode
 		iData	= inputClass.iData
 		ID		= inputClass.iItemID
