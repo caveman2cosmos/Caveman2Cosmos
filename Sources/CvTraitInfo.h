@@ -132,6 +132,13 @@ public:
 	//Booleans
 	bool isMilitaryFoodProduction() const;
 	inline bool isNegativeTrait() const { return m_bNegativeTrait; }
+
+	// Whether the GAMEOPTION_LEADER_PURE_TRAITS filter is currently in effect; every getter below
+	// that is subject to that filter checks this instead of the game option directly, so Pedia/reference
+	// display code can use CvTraitPureFilterSuppressor to see a trait's full, unfiltered effects.
+	static bool isPureTraitsFilterActive();
+	static void setSuppressPureTraitsFilter(bool bSuppress) { s_bSuppressPureTraitsFilter = bSuppress; }
+
 	bool isImpurePropertyManipulators() const;
 	bool isImpurePromotions() const;
 	bool isCivilizationTrait() const;
@@ -250,6 +257,8 @@ public:
 	void getCheckSum(uint32_t& iSum) const;
 
 private:
+	static bool s_bSuppressPureTraitsFilter;
+
 	CvPropertyManipulators m_PropertyManipulators;
 
 	bool** m_ppbFreePromotionUnitCombats;
@@ -441,6 +450,24 @@ private:
 	std::vector<UnitCombatModifier> m_aUnitCombatFreeExperiences;
 	std::vector<UnitCombatModifier> m_aUnitCombatProductionModifiers;
 	IDValueMap<BonusTypes, int> m_aBonusHappinessChanges;
+};
+
+// RAII guard that makes trait getters ignore GAMEOPTION_LEADER_PURE_TRAITS for its lifetime, so
+// Pedia/reference display can show a trait's full, unfiltered effects regardless of game settings.
+// Pass bActive=false to make it a no-op (keeps call sites simple when suppression is conditional).
+class CvTraitPureFilterSuppressor
+{
+public:
+	explicit CvTraitPureFilterSuppressor(bool bActive = true) : m_bActive(bActive)
+	{
+		if (m_bActive) CvTraitInfo::setSuppressPureTraitsFilter(true);
+	}
+	~CvTraitPureFilterSuppressor()
+	{
+		if (m_bActive) CvTraitInfo::setSuppressPureTraitsFilter(false);
+	}
+private:
+	bool m_bActive;
 };
 
 #endif

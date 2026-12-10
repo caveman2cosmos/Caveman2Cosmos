@@ -4,6 +4,13 @@
 #include "CvInfoUtil.h"
 #include "CvGameAI.h"
 
+bool CvTraitInfo::s_bSuppressPureTraitsFilter = false;
+
+bool CvTraitInfo::isPureTraitsFilterActive()
+{
+	return !s_bSuppressPureTraitsFilter && GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS);
+}
+
 //------------------------------------------------------------------------------------------------------
 //
 //  FUNCTION:   CvTraitInfo()
@@ -252,7 +259,7 @@ CvTraitInfo::~CvTraitInfo()
 
 int CvTraitInfo::getHealth() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iHealth > 0)
 		{
@@ -268,7 +275,7 @@ int CvTraitInfo::getHealth() const
 
 int CvTraitInfo::getHappiness() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iHappiness > 0)
 		{
@@ -284,7 +291,7 @@ int CvTraitInfo::getHappiness() const
 
 int CvTraitInfo::getMaxAnarchy() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iMaxAnarchy > -1)
 		{
@@ -296,7 +303,7 @@ int CvTraitInfo::getMaxAnarchy() const
 
 int CvTraitInfo::getUpkeepModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iUpkeepModifier < 0)
 		{
@@ -312,7 +319,7 @@ int CvTraitInfo::getUpkeepModifier() const
 
 int CvTraitInfo::getLevelExperienceModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iLevelExperienceModifier < 0)
 		{
@@ -328,7 +335,7 @@ int CvTraitInfo::getLevelExperienceModifier() const
 
 int CvTraitInfo::getGreatPeopleRateModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iGreatPeopleRateModifier > 0)
 		{
@@ -344,7 +351,7 @@ int CvTraitInfo::getGreatPeopleRateModifier() const
 
 int CvTraitInfo::getGreatGeneralRateModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iGreatGeneralRateModifier > 0)
 		{
@@ -360,7 +367,7 @@ int CvTraitInfo::getGreatGeneralRateModifier() const
 
 int CvTraitInfo::getDomesticGreatGeneralRateModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iDomesticGreatGeneralRateModifier > 0)
 		{
@@ -376,7 +383,7 @@ int CvTraitInfo::getDomesticGreatGeneralRateModifier() const
 
 int CvTraitInfo::getMaxGlobalBuildingProductionModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iMaxGlobalBuildingProductionModifier > 0)
 		{
@@ -392,7 +399,7 @@ int CvTraitInfo::getMaxGlobalBuildingProductionModifier() const
 
 int CvTraitInfo::getMaxTeamBuildingProductionModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iMaxTeamBuildingProductionModifier > 0)
 		{
@@ -408,7 +415,7 @@ int CvTraitInfo::getMaxTeamBuildingProductionModifier() const
 
 int CvTraitInfo::getMaxPlayerBuildingProductionModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iMaxPlayerBuildingProductionModifier > 0)
 		{
@@ -431,7 +438,7 @@ int CvTraitInfo::getMaxPlayerBuildingProductionModifier() const
 int CvTraitInfo::getRevIdxLocal() const
 //Note: Positive is penalty
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iRevIdxLocal < 0)
 		{
@@ -448,7 +455,7 @@ int CvTraitInfo::getRevIdxLocal() const
 int CvTraitInfo::getRevIdxNational() const
 {
 //Note: Positive is Penalty
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iRevIdxNational < 0)
 		{
@@ -465,7 +472,7 @@ int CvTraitInfo::getRevIdxNational() const
 int CvTraitInfo::getRevIdxDistanceModifier() const
 {
 //Note: Positive is penalty
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iRevIdxDistanceModifier < 0)
 		{
@@ -482,7 +489,7 @@ int CvTraitInfo::getRevIdxDistanceModifier() const
 int CvTraitInfo::getRevIdxHolyCityGood() const
 {
 //Note: Positive is bonus
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iRevIdxHolyCityGood > 0)
 		{
@@ -499,7 +506,7 @@ int CvTraitInfo::getRevIdxHolyCityGood() const
 int CvTraitInfo::getRevIdxHolyCityBad() const
 {
 //Note: Positive is Penalty
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iRevIdxHolyCityBad < 0)
 		{
@@ -516,7 +523,7 @@ int CvTraitInfo::getRevIdxHolyCityBad() const
 float CvTraitInfo::getRevIdxNationalityMod() const
 {
 //Note: Positive is Penalty
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_fRevIdxNationalityMod < 0)
 		{
@@ -533,7 +540,7 @@ float CvTraitInfo::getRevIdxNationalityMod() const
 float CvTraitInfo::getRevIdxBadReligionMod() const
 {
 //Note: Positive is Penalty
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_fRevIdxBadReligionMod < 0)
 		{
@@ -550,7 +557,7 @@ float CvTraitInfo::getRevIdxBadReligionMod() const
 float CvTraitInfo::getRevIdxGoodReligionMod() const
 {
 //Note: Positive is Bonus
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_fRevIdxGoodReligionMod > 0)
 		{
@@ -566,7 +573,7 @@ float CvTraitInfo::getRevIdxGoodReligionMod() const
 
 bool CvTraitInfo::isNonStateReligionCommerce() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_bNonStateReligionCommerce)
 		{
@@ -578,7 +585,7 @@ bool CvTraitInfo::isNonStateReligionCommerce() const
 
 bool CvTraitInfo::isUpgradeAnywhere() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_bUpgradeAnywhere)
 		{
@@ -608,7 +615,7 @@ int CvTraitInfo::getExtraYieldThreshold(int i) const
 	if (!m_paiExtraYieldThreshold)
 		return -1;
 
-	if (m_paiExtraYieldThresholdFiltered && GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (m_paiExtraYieldThresholdFiltered && isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_paiExtraYieldThreshold[i] > -1)
 		{
@@ -630,7 +637,7 @@ int CvTraitInfo::getTradeYieldModifier(int i) const
 {
 	if (m_paiTradeYieldModifier)
 	{
-		if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS) && m_paiTradeYieldModifierFiltered)
+		if (isPureTraitsFilterActive() && m_paiTradeYieldModifierFiltered)
 		{
 			if (isNegativeTrait() && m_paiTradeYieldModifier[i] > 0)
 			{
@@ -654,7 +661,7 @@ int CvTraitInfo::getCommerceChange(int i) const
 {
 	if (m_paiCommerceChange)
 	{
-		if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS) && m_paiCommerceChangeFiltered)
+		if (isPureTraitsFilterActive() && m_paiCommerceChangeFiltered)
 		{
 			if (isNegativeTrait() && m_paiCommerceChange[i] > 0)
 			{
@@ -678,7 +685,7 @@ int CvTraitInfo::getCommerceModifier(int i) const
 {
 	if (m_paiCommerceModifier)
 	{
-		if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS) && m_paiCommerceModifierFiltered)
+		if (isPureTraitsFilterActive() && m_paiCommerceModifierFiltered)
 		{
 			if (isNegativeTrait() && m_paiCommerceModifier[i] > 0)
 			{
@@ -700,7 +707,7 @@ int CvTraitInfo::getCommerceModifier(int i) const
 
 bool CvTraitInfo::isFreePromotionUnitCombats(int i, int j) const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS) && isImpurePromotions())
+	if (isPureTraitsFilterActive() && isImpurePromotions())
 	{
 		return false;
 	}
@@ -721,7 +728,7 @@ int CvTraitInfo::getGreatPeopleUnitType() const
 
 SpecialistTypes CvTraitInfo::getEraAdvanceFreeSpecialistType() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_eEraAdvanceFreeSpecialistType != NO_SPECIALIST)
 		{
@@ -733,7 +740,7 @@ SpecialistTypes CvTraitInfo::getEraAdvanceFreeSpecialistType() const
 
 int CvTraitInfo::getGoldenAgeonBirthofGreatPeopleType() const
 {
-	if (isNegativeTrait() && GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isNegativeTrait() && isPureTraitsFilterActive())
 	{
 		return NO_UNIT;
 	}
@@ -742,7 +749,7 @@ int CvTraitInfo::getGoldenAgeonBirthofGreatPeopleType() const
 
 int CvTraitInfo::getWarWearinessAccumulationModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iWarWearinessAccumulationModifier < 0)
 		{
@@ -758,7 +765,7 @@ int CvTraitInfo::getWarWearinessAccumulationModifier() const
 
 int CvTraitInfo::getCivicAnarchyTimeModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iCivicAnarchyTimeModifier < 0)
 		{
@@ -774,7 +781,7 @@ int CvTraitInfo::getCivicAnarchyTimeModifier() const
 
 int CvTraitInfo::getReligiousAnarchyTimeModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iReligiousAnarchyTimeModifier < 0)
 		{
@@ -790,7 +797,7 @@ int CvTraitInfo::getReligiousAnarchyTimeModifier() const
 
 int CvTraitInfo::getImprovementUpgradeRateModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iImprovementUpgradeRateModifier > 0)
 		{
@@ -806,7 +813,7 @@ int CvTraitInfo::getImprovementUpgradeRateModifier() const
 
 int CvTraitInfo::getWorkerSpeedModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iWorkerSpeedModifier > 0)
 		{
@@ -822,7 +829,7 @@ int CvTraitInfo::getWorkerSpeedModifier() const
 
 int CvTraitInfo::getMaxConscript() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iMaxConscript > 0)
 		{
@@ -838,7 +845,7 @@ int CvTraitInfo::getMaxConscript() const
 
 int CvTraitInfo::getDistanceMaintenanceModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iDistanceMaintenanceModifier < 0)
 		{
@@ -854,7 +861,7 @@ int CvTraitInfo::getDistanceMaintenanceModifier() const
 
 int CvTraitInfo::getNumCitiesMaintenanceModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iNumCitiesMaintenanceModifier < 0)
 		{
@@ -870,7 +877,7 @@ int CvTraitInfo::getNumCitiesMaintenanceModifier() const
 
 int CvTraitInfo::getCorporationMaintenanceModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iCorporationMaintenanceModifier < 0)
 		{
@@ -886,7 +893,7 @@ int CvTraitInfo::getCorporationMaintenanceModifier() const
 
 int CvTraitInfo::getStateReligionGreatPeopleRateModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iStateReligionGreatPeopleRateModifier > 0)
 		{
@@ -902,7 +909,7 @@ int CvTraitInfo::getStateReligionGreatPeopleRateModifier() const
 
 int CvTraitInfo::getFreeExperience() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iFreeExperience > 0)
 		{
@@ -918,7 +925,7 @@ int CvTraitInfo::getFreeExperience() const
 
 int CvTraitInfo::getFreeUnitUpkeepCivilian() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait())
 		{
@@ -937,7 +944,7 @@ int CvTraitInfo::getFreeUnitUpkeepCivilian() const
 
 int CvTraitInfo::getFreeUnitUpkeepMilitary() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait())
 		{
@@ -956,7 +963,7 @@ int CvTraitInfo::getFreeUnitUpkeepMilitary() const
 
 int CvTraitInfo::getFreeUnitUpkeepCivilianPopPercent() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait())
 		{
@@ -975,7 +982,7 @@ int CvTraitInfo::getFreeUnitUpkeepCivilianPopPercent() const
 
 int CvTraitInfo::getFreeUnitUpkeepMilitaryPopPercent() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait())
 		{
@@ -994,7 +1001,7 @@ int CvTraitInfo::getFreeUnitUpkeepMilitaryPopPercent() const
 
 int CvTraitInfo::getCivilianUnitUpkeepMod() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait())
 		{
@@ -1013,7 +1020,7 @@ int CvTraitInfo::getCivilianUnitUpkeepMod() const
 
 int CvTraitInfo::getMilitaryUnitUpkeepMod() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait())
 		{
@@ -1032,7 +1039,7 @@ int CvTraitInfo::getMilitaryUnitUpkeepMod() const
 
 int CvTraitInfo::getHappyPerMilitaryUnit() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iHappyPerMilitaryUnit > 0)
 		{
@@ -1048,7 +1055,7 @@ int CvTraitInfo::getHappyPerMilitaryUnit() const
 
 int CvTraitInfo::getLargestCityHappiness() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iLargestCityHappiness > 0)
 		{
@@ -1064,7 +1071,7 @@ int CvTraitInfo::getLargestCityHappiness() const
 
 int CvTraitInfo::getFreeSpecialist() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait())
 		{
@@ -1083,7 +1090,7 @@ int CvTraitInfo::getFreeSpecialist() const
 
 int CvTraitInfo::getTradeRoutes() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait())
 		{
@@ -1102,7 +1109,7 @@ int CvTraitInfo::getTradeRoutes() const
 
 int CvTraitInfo::getStateReligionHappiness() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait())
 		{
@@ -1121,7 +1128,7 @@ int CvTraitInfo::getStateReligionHappiness() const
 
 int CvTraitInfo::getNonStateReligionHappiness() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iNonStateReligionHappiness > 0)
 		{
@@ -1137,7 +1144,7 @@ int CvTraitInfo::getNonStateReligionHappiness() const
 
 int CvTraitInfo::getStateReligionUnitProductionModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iStateReligionUnitProductionModifier > 0)
 		{
@@ -1153,7 +1160,7 @@ int CvTraitInfo::getStateReligionUnitProductionModifier() const
 
 int CvTraitInfo::getStateReligionBuildingProductionModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iStateReligionBuildingProductionModifier > 0)
 		{
@@ -1169,7 +1176,7 @@ int CvTraitInfo::getStateReligionBuildingProductionModifier() const
 
 int CvTraitInfo::getStateReligionFreeExperience() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iStateReligionFreeExperience > 0)
 		{
@@ -1185,7 +1192,7 @@ int CvTraitInfo::getStateReligionFreeExperience() const
 
 int CvTraitInfo::getExpInBorderModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iExpInBorderModifier > 0)
 		{
@@ -1201,7 +1208,7 @@ int CvTraitInfo::getExpInBorderModifier() const
 
 int CvTraitInfo::getCityDefenseBonus() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iCityDefenseBonus > 0)
 		{
@@ -1217,7 +1224,7 @@ int CvTraitInfo::getCityDefenseBonus() const
 
 int CvTraitInfo::getMilitaryProductionModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iMilitaryProductionModifier > 0)
 		{
@@ -1233,7 +1240,7 @@ int CvTraitInfo::getMilitaryProductionModifier() const
 
 int CvTraitInfo::getAttitudeModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iAttitudeModifier > 0)
 		{
@@ -1254,7 +1261,7 @@ int CvTraitInfo::getLinePriority() const
 
 int CvTraitInfo::getEspionageDefense() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iEspionageDefense > 0)
 		{
@@ -1270,7 +1277,7 @@ int CvTraitInfo::getEspionageDefense() const
 
 int CvTraitInfo::getMinAnarchy() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iMinAnarchy < 0)
 		{
@@ -1286,7 +1293,7 @@ int CvTraitInfo::getMinAnarchy() const
 
 int CvTraitInfo::getMaxTradeRoutesChange() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iMaxTradeRoutesChange > 0)
 		{
@@ -1302,7 +1309,7 @@ int CvTraitInfo::getMaxTradeRoutesChange() const
 
 int CvTraitInfo::getGoldenAgeDurationModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iGoldenAgeDurationModifier > 0)
 		{
@@ -1318,7 +1325,7 @@ int CvTraitInfo::getGoldenAgeDurationModifier() const
 
 int CvTraitInfo::getGreatPeopleRateChange() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iGreatPeopleRateChange > 0)
 		{
@@ -1334,7 +1341,7 @@ int CvTraitInfo::getGreatPeopleRateChange() const
 
 int CvTraitInfo::getHurryAngerModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iHurryAngerModifier < 0)
 		{
@@ -1350,7 +1357,7 @@ int CvTraitInfo::getHurryAngerModifier() const
 
 int CvTraitInfo::getHurryCostModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iHurryCostModifier < 0)
 		{
@@ -1366,7 +1373,7 @@ int CvTraitInfo::getHurryCostModifier() const
 
 int CvTraitInfo::getEnemyWarWearinessModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iEnemyWarWearinessModifier > 0)
 		{
@@ -1382,7 +1389,7 @@ int CvTraitInfo::getEnemyWarWearinessModifier() const
 
 int CvTraitInfo::getForeignTradeRouteModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iForeignTradeRouteModifier > 0)
 		{
@@ -1398,7 +1405,7 @@ int CvTraitInfo::getForeignTradeRouteModifier() const
 
 int CvTraitInfo::getBombardDefense() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iBombardDefense > 0)
 		{
@@ -1414,7 +1421,7 @@ int CvTraitInfo::getBombardDefense() const
 
 int CvTraitInfo::getUnitUpgradePriceModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iUnitUpgradePriceModifier < 0)
 		{
@@ -1430,7 +1437,7 @@ int CvTraitInfo::getUnitUpgradePriceModifier() const
 
 int CvTraitInfo::getCoastalTradeRoutes() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iCoastalTradeRoutes > 0)
 		{
@@ -1446,7 +1453,7 @@ int CvTraitInfo::getCoastalTradeRoutes() const
 
 int CvTraitInfo::getGlobalPopulationgrowthratepercentage() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iGlobalPopulationgrowthratepercentage < 0)
 		{
@@ -1466,7 +1473,7 @@ int CvTraitInfo::getCityStartCulture(bool bForLoad) const
 	{
 		return 0;
 	}
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iCityStartCulture > 0)
 		{
@@ -1482,7 +1489,7 @@ int CvTraitInfo::getCityStartCulture(bool bForLoad) const
 
 int CvTraitInfo::getGlobalAirUnitCapacity() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iGlobalAirUnitCapacity > 0)
 		{
@@ -1498,7 +1505,7 @@ int CvTraitInfo::getGlobalAirUnitCapacity() const
 
 int CvTraitInfo::getCapitalXPModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iCapitalXPModifier > 0)
 		{
@@ -1514,7 +1521,7 @@ int CvTraitInfo::getCapitalXPModifier() const
 
 int CvTraitInfo::getHolyCityofStateReligionXPModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iHolyCityofStateReligionXPModifier > 0)
 		{
@@ -1530,7 +1537,7 @@ int CvTraitInfo::getHolyCityofStateReligionXPModifier() const
 
 int CvTraitInfo::getHolyCityofNonStateReligionXPModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iHolyCityofNonStateReligionXPModifier > 0)
 		{
@@ -1546,7 +1553,7 @@ int CvTraitInfo::getHolyCityofNonStateReligionXPModifier() const
 
 int CvTraitInfo::getBonusPopulationinNewCities() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iBonusPopulationinNewCities > 0)
 		{
@@ -1562,7 +1569,7 @@ int CvTraitInfo::getBonusPopulationinNewCities() const
 
 int CvTraitInfo::getMissileRange() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iMissileRange > 0)
 		{
@@ -1578,7 +1585,7 @@ int CvTraitInfo::getMissileRange() const
 
 int CvTraitInfo::getFlightOperationRange() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iFlightOperationRange > 0)
 		{
@@ -1594,7 +1601,7 @@ int CvTraitInfo::getFlightOperationRange() const
 
 int CvTraitInfo::getNavalCargoSpace() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iNavalCargoSpace > 0)
 		{
@@ -1610,7 +1617,7 @@ int CvTraitInfo::getNavalCargoSpace() const
 
 int CvTraitInfo::getMissileCargoSpace() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iMissileCargoSpace > 0)
 		{
@@ -1626,7 +1633,7 @@ int CvTraitInfo::getMissileCargoSpace() const
 
 int CvTraitInfo::getNationalCaptureProbabilityModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iNationalCaptureProbabilityModifier > 0)
 		{
@@ -1642,7 +1649,7 @@ int CvTraitInfo::getNationalCaptureProbabilityModifier() const
 
 int CvTraitInfo::getNationalCaptureResistanceModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iNationalCaptureResistanceModifier > 0)
 		{
@@ -1658,7 +1665,7 @@ int CvTraitInfo::getNationalCaptureResistanceModifier() const
 
 int CvTraitInfo::getStateReligionSpreadProbabilityModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iStateReligionSpreadProbabilityModifier > 0)
 		{
@@ -1674,7 +1681,7 @@ int CvTraitInfo::getStateReligionSpreadProbabilityModifier() const
 
 int CvTraitInfo::getNonStateReligionSpreadProbabilityModifier() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iNonStateReligionSpreadProbabilityModifier > 0)
 		{
@@ -1690,7 +1697,7 @@ int CvTraitInfo::getNonStateReligionSpreadProbabilityModifier() const
 
 int CvTraitInfo::getFreedomFighterChange() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_iFreedomFighterChange > 0)
 		{
@@ -1706,7 +1713,7 @@ int CvTraitInfo::getFreedomFighterChange() const
 
 bool CvTraitInfo::isMilitaryFoodProduction() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (isNegativeTrait() && m_bMilitaryFoodProduction)
 		{
@@ -1733,7 +1740,7 @@ bool CvTraitInfo::isCivilizationTrait() const
 
 bool CvTraitInfo::isAllowsInquisitions() const
 {
-	return m_bAllowsInquisitions && (!GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS) || !isNegativeTrait());
+	return m_bAllowsInquisitions && (!isPureTraitsFilterActive() || !isNegativeTrait());
 }
 
 bool CvTraitInfo::isCoastalAIInfluence() const
@@ -1748,47 +1755,47 @@ bool CvTraitInfo::isBarbarianSelectionOnly() const
 
 bool CvTraitInfo::isCitiesStartwithStateReligion() const
 {
-	return m_bCitiesStartwithStateReligion && (!GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS) || !isNegativeTrait());
+	return m_bCitiesStartwithStateReligion && (!isPureTraitsFilterActive() || !isNegativeTrait());
 }
 
 bool CvTraitInfo::isDraftsOnCityCapture() const
 {
-	return m_bDraftsOnCityCapture && (!GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS) || !isNegativeTrait());
+	return m_bDraftsOnCityCapture && (!isPureTraitsFilterActive() || !isNegativeTrait());
 }
 
 bool CvTraitInfo::isFreeSpecialistperWorldWonder() const
 {
-	return m_bFreeSpecialistperWorldWonder && (!GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS) || !isNegativeTrait());
+	return m_bFreeSpecialistperWorldWonder && (!isPureTraitsFilterActive() || !isNegativeTrait());
 }
 
 bool CvTraitInfo::isFreeSpecialistperNationalWonder() const
 {
-	return m_bFreeSpecialistperNationalWonder && (!GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS) || !isNegativeTrait());
+	return m_bFreeSpecialistperNationalWonder && (!isPureTraitsFilterActive() || !isNegativeTrait());
 }
 
 bool CvTraitInfo::isFreeSpecialistperTeamProject() const
 {
-	return m_bFreeSpecialistperTeamProject && (!GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS) || !isNegativeTrait());
+	return m_bFreeSpecialistperTeamProject && (!isPureTraitsFilterActive() || !isNegativeTrait());
 }
 
 bool CvTraitInfo::isExtraGoody() const
 {
-	return m_bExtraGoody && (!GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS) || !isNegativeTrait());
+	return m_bExtraGoody && (!isPureTraitsFilterActive() || !isNegativeTrait());
 }
 
 bool CvTraitInfo::isAllReligionsActive() const
 {
-	return m_bAllReligionsActive && (!GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS) || !isNegativeTrait());
+	return m_bAllReligionsActive && (!isPureTraitsFilterActive() || !isNegativeTrait());
 }
 
 bool CvTraitInfo::isBansNonStateReligions() const
 {
-	return m_bBansNonStateReligions && (!GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS) || isNegativeTrait());
+	return m_bBansNonStateReligions && (!isPureTraitsFilterActive() || isNegativeTrait());
 }
 
 bool CvTraitInfo::isFreedomFighter() const
 {
-	return m_bFreedomFighter && (!GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS) || !isNegativeTrait());
+	return m_bFreedomFighter && (!isPureTraitsFilterActive() || !isNegativeTrait());
 }
 
 // bool vector without delayed resolution
@@ -1891,7 +1898,7 @@ int CvTraitInfo::getSpecialistYieldChange(int i, int j) const
 	FASSERT_BOUNDS(0, GC.getNumSpecialistInfos(), i);
 	FASSERT_BOUNDS(0, NUM_YIELD_TYPES, j);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (m_ppaiSpecialistYieldChange && m_ppaiSpecialistYieldChange[i] && m_ppaiSpecialistYieldChangeFiltered && m_ppaiSpecialistYieldChangeFiltered[i])
 		{
@@ -1918,7 +1925,7 @@ int* CvTraitInfo::getSpecialistYieldChangeArray(int i) const
 	PROFILE_EXTRA_FUNC();
 	FASSERT_BOUNDS(0, GC.getNumSpecialistInfos(), i);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		for (int j = 0; j < NUM_YIELD_TYPES; j++)
 		{
@@ -1947,7 +1954,7 @@ int CvTraitInfo::getYieldModifier(int i) const
 {
 	FASSERT_BOUNDS(0, NUM_YIELD_TYPES, i);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (m_piYieldModifier && m_piYieldModifierFiltered)
 		{
@@ -1972,7 +1979,7 @@ int CvTraitInfo::getYieldModifier(int i) const
 int* CvTraitInfo::getYieldModifierArray() const
 {
 	PROFILE_EXTRA_FUNC();
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		for (int i = 0; i < NUM_YIELD_TYPES; i++)
 		{
@@ -2001,7 +2008,7 @@ int CvTraitInfo::getCapitalYieldModifier(int i) const
 {
 	FASSERT_BOUNDS(0, NUM_YIELD_TYPES, i);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (m_piCapitalYieldModifier && m_piCapitalYieldModifierFiltered)
 		{
@@ -2026,7 +2033,7 @@ int CvTraitInfo::getCapitalYieldModifier(int i) const
 int* CvTraitInfo::getCapitalYieldModifierArray() const
 {
 	PROFILE_EXTRA_FUNC();
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		for (int i = 0; i < NUM_YIELD_TYPES; i++)
 		{
@@ -2055,7 +2062,7 @@ int CvTraitInfo::getCapitalCommerceModifier(int i) const
 {
 	FASSERT_BOUNDS(0, NUM_COMMERCE_TYPES, i);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (m_piCapitalCommerceModifier && m_piCapitalCommerceModifierFiltered)
 		{
@@ -2080,7 +2087,7 @@ int CvTraitInfo::getCapitalCommerceModifier(int i) const
 int* CvTraitInfo::getCapitalCommerceModifierArray() const
 {
 	PROFILE_EXTRA_FUNC();
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		for (int i = 0; i < NUM_COMMERCE_TYPES; i++)
 		{
@@ -2109,7 +2116,7 @@ int CvTraitInfo::getSpecialistExtraCommerce(int i) const
 {
 	FASSERT_BOUNDS(0, NUM_COMMERCE_TYPES, i);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (m_piSpecialistExtraCommerce && m_piSpecialistExtraCommerceFiltered)
 		{
@@ -2134,7 +2141,7 @@ int CvTraitInfo::getSpecialistExtraCommerce(int i) const
 int* CvTraitInfo::getSpecialistExtraCommerceArray() const
 {
 	PROFILE_EXTRA_FUNC();
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		for (int i = 0; i < NUM_COMMERCE_TYPES; i++)
 		{
@@ -2163,7 +2170,7 @@ int CvTraitInfo::getSpecialistExtraYield(int i) const
 {
 	FASSERT_BOUNDS(0, NUM_YIELD_TYPES, i);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (m_piSpecialistExtraYield && m_piSpecialistExtraYieldFiltered)
 		{
@@ -2188,7 +2195,7 @@ int CvTraitInfo::getSpecialistExtraYield(int i) const
 int* CvTraitInfo::getSpecialistExtraYieldArray() const
 {
 	PROFILE_EXTRA_FUNC();
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		for (int i = 0; i < NUM_YIELD_TYPES; i++)
 		{
@@ -2224,7 +2231,7 @@ int CvTraitInfo::getYieldChange(int i) const
 {
 	FASSERT_BOUNDS(0, NUM_YIELD_TYPES, i);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (m_piYieldChange && m_piYieldChangeFiltered)
 		{
@@ -2251,7 +2258,7 @@ int CvTraitInfo::getSpecialistCommerceChange(int i, int j) const
 	FASSERT_BOUNDS(0, GC.getNumSpecialistInfos(), i);
 	FASSERT_BOUNDS(0, NUM_COMMERCE_TYPES, j);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (m_ppaiSpecialistCommerceChange && m_ppaiSpecialistCommerceChange[i] && m_ppaiSpecialistCommerceChangeFiltered && m_ppaiSpecialistCommerceChangeFiltered[i])
 		{
@@ -2278,7 +2285,7 @@ int* CvTraitInfo::getSpecialistCommerceChangeArray(int i) const
 	PROFILE_EXTRA_FUNC();
 	FASSERT_BOUNDS(0, GC.getNumSpecialistInfos(), i);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		for (int j = 0; j < NUM_COMMERCE_TYPES; j++)
 		{
@@ -2305,7 +2312,7 @@ int* CvTraitInfo::getSpecialistCommerceChangeArray(int i) const
 
 int CvTraitInfo::getLessYieldThreshold(int i) const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (m_paiLessYieldThreshold && m_paiLessYieldThresholdFiltered)
 		{
@@ -2329,7 +2336,7 @@ int CvTraitInfo::getSeaPlotYieldChanges(int i) const
 {
 	FASSERT_BOUNDS(0, NUM_YIELD_TYPES, i);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (m_piSeaPlotYieldChanges && m_piSeaPlotYieldChangesFiltered)
 		{
@@ -2354,7 +2361,7 @@ int CvTraitInfo::getSeaPlotYieldChanges(int i) const
 int* CvTraitInfo::getSeaPlotYieldChangesArray() const
 {
 	PROFILE_EXTRA_FUNC();
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		for (int i = 0; i < NUM_YIELD_TYPES; i++)
 		{
@@ -2384,7 +2391,7 @@ int CvTraitInfo::getImprovementYieldChange(int i, int j) const
 	FASSERT_BOUNDS(0, GC.getNumImprovementInfos(), i);
 	FASSERT_BOUNDS(0, NUM_YIELD_TYPES, j);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (m_ppaiImprovementYieldChange && m_ppaiImprovementYieldChange[i] && m_ppaiImprovementYieldChangeFiltered && m_ppaiImprovementYieldChangeFiltered[i])
 		{
@@ -2411,7 +2418,7 @@ int* CvTraitInfo::getImprovementYieldChangeArray(int i) const
 	PROFILE_EXTRA_FUNC();
 	FASSERT_BOUNDS(0, GC.getNumImprovementInfos(), i);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		for (int j = 0; j < NUM_YIELD_TYPES; j++)
 		{
@@ -2440,7 +2447,7 @@ int CvTraitInfo::getGoldenAgeYieldChanges(int i) const
 {
 	FASSERT_BOUNDS(0, NUM_YIELD_TYPES, i);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (m_piGoldenAgeYieldChanges && m_piGoldenAgeYieldChangesFiltered)
 		{
@@ -2465,7 +2472,7 @@ int CvTraitInfo::getGoldenAgeYieldChanges(int i) const
 int* CvTraitInfo::getGoldenAgeYieldChangesArray() const
 {
 	PROFILE_EXTRA_FUNC();
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		for (int i = 0; i < NUM_YIELD_TYPES; i++)
 		{
@@ -2494,7 +2501,7 @@ int CvTraitInfo::getGoldenAgeCommerceChanges(int i) const
 {
 	FASSERT_BOUNDS(0, NUM_COMMERCE_TYPES, i);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		if (m_piGoldenAgeCommerceChanges && m_piGoldenAgeCommerceChangesFiltered)
 		{
@@ -2519,7 +2526,7 @@ int CvTraitInfo::getGoldenAgeCommerceChanges(int i) const
 int* CvTraitInfo::getGoldenAgeCommerceChangesArray() const
 {
 	PROFILE_EXTRA_FUNC();
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		for (int i = 0; i < NUM_COMMERCE_TYPES; i++)
 		{
@@ -2568,7 +2575,7 @@ namespace PureTraits
 	template <typename T1, typename T2>
 	bst::function<bool(const std::pair<T1, T2>&)> getPredicate(bool bNegativeTrait)
 	{
-		if (!GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+		if (!isPureTraitsFilterActive())
 			return bind(anyValue<T1, T2>, _1);
 
 		if (bNegativeTrait)
@@ -2619,7 +2626,7 @@ BuildingModifier CvTraitInfo::getBuildingProductionModifier(int iBuilding) const
 {
 	FASSERT_BOUNDS(0, getNumBuildingProductionModifiers(), iBuilding);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		BuildingModifier kMod = m_aBuildingProductionModifiers[iBuilding];
 		if (isNegativeTrait() && kMod.iModifier > 0)
@@ -2659,7 +2666,7 @@ UnitModifier CvTraitInfo::getUnitProductionModifier(int iUnit) const
 {
 	FASSERT_BOUNDS(0, getNumUnitProductionModifiers(), iUnit);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		UnitModifier kMod = m_aUnitProductionModifiers[iUnit];
 		if (isNegativeTrait() && kMod.iModifier > 0)
@@ -2684,7 +2691,7 @@ SpecialUnitModifier CvTraitInfo::getSpecialUnitProductionModifier(int iSpecialUn
 {
 	FASSERT_BOUNDS(0, getNumSpecialUnitProductionModifiers(), iSpecialUnit);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		SpecialUnitModifier kMod = m_aSpecialUnitProductionModifiers[iSpecialUnit];
 		if (isNegativeTrait() && kMod.iModifier > 0)
@@ -2709,7 +2716,7 @@ CivicOptionTypeBool CvTraitInfo::isCivicOptionNoUpkeepType(int iCivicOption) con
 {
 	FASSERT_BOUNDS(0, getNumCivicOptionNoUpkeepTypes(), iCivicOption);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		CivicOptionTypeBool kMod = m_aCivicOptionNoUpkeepTypes[iCivicOption];
 		if (isNegativeTrait() && kMod.bBool)
@@ -2735,7 +2742,7 @@ UnitCombatModifier CvTraitInfo::getUnitCombatFreeExperience(int iUnitCombat) con
 {
 	FASSERT_BOUNDS(0, getNumUnitCombatFreeExperiences(), iUnitCombat);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		UnitCombatModifier kMod = m_aUnitCombatFreeExperiences[iUnitCombat];
 		if (isNegativeTrait() && kMod.iModifier > 0)
@@ -2760,7 +2767,7 @@ UnitCombatModifier CvTraitInfo::getUnitCombatProductionModifier(int iUnitCombat)
 {
 	FASSERT_BOUNDS(0, getNumUnitCombatProductionModifiers(), iUnitCombat);
 
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS))
+	if (isPureTraitsFilterActive())
 	{
 		UnitCombatModifier kMod = m_aUnitCombatProductionModifiers[iUnitCombat];
 		if (isNegativeTrait() && kMod.iModifier > 0)
@@ -4533,7 +4540,7 @@ void CvTraitInfo::getCheckSum(uint32_t& iSum) const
 
 const CvPropertyManipulators* CvTraitInfo::getPropertyManipulators() const
 {
-	if (GC.getGame().isOption(GAMEOPTION_LEADER_PURE_TRAITS) && isImpurePropertyManipulators())
+	if (isPureTraitsFilterActive() && isImpurePropertyManipulators())
 	{
 		return &m_PropertyManipulatorsNull;
 	}

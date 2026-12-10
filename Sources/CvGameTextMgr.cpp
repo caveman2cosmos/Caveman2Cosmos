@@ -10786,6 +10786,12 @@ void CvGameTextMgr::parseTraits(CvWStringBuffer &szHelpString, TraitTypes eTrait
 	// TB Traits
 	PROFILE_FUNC();
 
+	// bEffectsOnly is only ever passed by the trait Civilopedia page (PediaTrait.py), which should show
+	// a trait's full effects for reference regardless of the current GAMEOPTION_LEADER_PURE_TRAITS setting.
+	// Other callers (e.g. the Heritage advisor's live player trait display) leave this inactive, so they
+	// keep reporting whichever effects are actually in force for the current game.
+	const CvTraitPureFilterSuppressor pureFilterSuppressor(bEffectsOnly);
+
 	const CvTraitInfo& kTrait = GC.getTraitInfo(eTrait);
 
 	if (!bEffectsOnly)

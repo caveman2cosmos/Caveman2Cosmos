@@ -288,7 +288,7 @@ class CvDiplomacy:
 
 			if szType in (
 			"AI_DIPLOCOMMENT_GREETINGS",	"AI_DIPLOCOMMENT_UNIT_BRAG",	"AI_DIPLOCOMMENT_WORST_ENEMY_TRADING",
-			"AI_DIPLOCOMMENT_WORST_ENEMY",	"AI_DIPLOCOMMENT_NUKES"
+			"AI_DIPLOCOMMENT_WORST_ENEMY",	"AI_DIPLOCOMMENT_NUKES",	"AI_DIPLOCOMMENT_WELL"
 			): # If we are at war, allow to suggest peace
 				if self.diploScreen.atWar():
 					self.addUserComment("USER_DIPLOCOMMENT_SUGGEST_PEACE")
