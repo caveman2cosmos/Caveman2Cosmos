@@ -4,7 +4,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT/'Build/PeaceEnforcement/scenario.CivBeyondSwordWBSave'
+out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT/'Build/Peacekeeping/scenario.CivBeyondSwordWBSave'
 tree = ET.parse(ROOT/'Assets/XML/Civilizations/CIV4CivilizationInfos.xml').getroot()
 for element in tree.iter():
     element.tag = element.tag.split('}')[-1]
@@ -14,7 +14,7 @@ roles = ('Aggressor', 'Protected', 'Supporter', 'Opponent', 'Abstainer')
 xs = (5, 15, 25, 35, 40)
 parts = ['''BeginMeta
  Version=C2C_2
- Description=Peace Enforcement five-voter regression
+ Description=Peacekeeping Missions five-voter regression
  ModPath=Mods\\Caveman2Cosmos
 EndMeta
 BeginGame

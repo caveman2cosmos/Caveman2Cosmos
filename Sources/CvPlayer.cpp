@@ -4,7 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
-#include "PeaceEnforcement.h"
+#include "Peacekeeping.h"
 #include "PortableGrowthMath.h"
 #include "CultureMath.h"
 #include "DoctrinePromotions.h"

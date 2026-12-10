@@ -4,7 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
-#include "PeaceEnforcement.h"
+#include "Peacekeeping.h"
 #include "CombatDisplayQuery.h"
 #include "CultureMath.h"
 #include "TerritoryIncursions.h"

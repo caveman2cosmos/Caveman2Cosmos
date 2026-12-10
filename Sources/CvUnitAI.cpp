@@ -1,7 +1,7 @@
 // unitAI.cpp
 
 #include "CvGameCoreDLL.h"
-#include "PeaceEnforcement.h"
+#include "Peacekeeping.h"
 #include "CombatDisplayQuery.h"
 #include "TerritoryIncursions.h"
 #include "DoctrinePromotions.h"

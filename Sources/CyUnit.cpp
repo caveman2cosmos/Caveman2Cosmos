@@ -1,5 +1,5 @@
 #include "CvGameCoreDLL.h"
-#include "PeaceEnforcement.h"
+#include "Peacekeeping.h"
 #include "StackPromotions.h"
 #include "CvUnit.h"
 #include "CyArea.h"

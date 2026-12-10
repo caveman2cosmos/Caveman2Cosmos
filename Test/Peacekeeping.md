@@ -1,4 +1,4 @@
-# Peace Enforcement
+# Peacekeeping Missions
 
 The startup option is off by default. It requires Enable – United Nations and
 uses the existing United Nations, Apostolic Palace and Congress of Vienna vote
@@ -63,7 +63,7 @@ from other development branches is not present on this branch.
 
 ## Regression checks
 
-Run `Test/PeaceEnforcementTest.py` with the native regression toolchain. It
+Run `Test/PeacekeepingTest.py` with the native regression toolchain. It
 executes production predicates, troop motivation, visible-contingent power,
 peace pressure and the save codec, including a 50-player fixture. It checks
 mixed ballots, mixed-vote teammates, reciprocal rights, current borders,
@@ -83,11 +83,11 @@ during AI play. A fixed plot/city assignment legitimately has no join unit;
 a missing named unit instead cancels the stale assignment safely.
 
 For an isolated in-game test, generate a fixture with
-`Test/PeaceEnforcementScenario.py <output.CivBeyondSwordWBSave>`. Select the
+`Test/PeacekeepingScenario.py <output.CivBeyondSwordWBSave>`. Select the
 first civilization. Use a private DLL/assets directory and profile, with
 `CheatCode = chipotle`; never stage over a running installation.
 
-The optional `PeaceEnforcementGameTest.py` harness belongs only in that private
+The optional `PeacekeepingGameTest.py` harness belongs only in that private
 installation's Python directory. Set `C2C_PEACE_TEST_OUT` to a private output
 directory, and call its `onUpdate()` from the private `CvEventInterface`'s
 `gameUpdate` event. Do not add this hook to production assets. Send distinct

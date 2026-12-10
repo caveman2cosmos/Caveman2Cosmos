@@ -3,7 +3,7 @@ from NativeRegressionTest import ROOT, function, compile_and_run
 import xml.etree.ElementTree as ET
 import re
 
-source=(ROOT/'Sources/PeaceEnforcement.cpp').read_text()
+source=(ROOT/'Sources/Peacekeeping.cpp').read_text()
 code=r'''
 #include <string>
 #include <vector>
@@ -151,9 +151,9 @@ assert options[-1].findtext('Type')=='GAMEOPTION_PEACE_ENFORCEMENT'
 assert options[-1].findtext('bDefault')=='0'
 memories=entries('Assets/XML/BasicInfos/CIV4MemoryInfos.xml','MemoryInfo')
 assert memories[-1].findtext('Type')=='MEMORY_DEFIED_PEACE_RESOLUTION'
-keys={e.findtext('Tag') for e in entries('Assets/XML/GameText/PeaceEnforcement_CIV4GameText.xml','TEXT')}
+keys={e.findtext('Tag') for e in entries('Assets/XML/GameText/Peacekeeping_CIV4GameText.xml','TEXT')}
 assert len(keys)==17
-for text in entries('Assets/XML/GameText/PeaceEnforcement_CIV4GameText.xml','TEXT'):
+for text in entries('Assets/XML/GameText/Peacekeeping_CIV4GameText.xml','TEXT'):
     for language in ('English','Polish'):
         tokens=re.findall(r'%[sd]\d+',text.findtext(language) or '')
         assert len(tokens)==len(set(tokens)),(text.findtext('Tag'),language,tokens)

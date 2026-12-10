@@ -2,7 +2,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
-#include "PeaceEnforcement.h"
+#include "Peacekeeping.h"
 #include "CvBuildLists.h"
 #include "CvCity.h"
 #include "CvEventReporter.h"
