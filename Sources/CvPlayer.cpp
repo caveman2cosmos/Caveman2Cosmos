@@ -1960,6 +1960,7 @@ bool CvPlayer::addStartUnitAI(const UnitAITypes eUnitAI, const int iCount)
 	PROFILE_EXTRA_FUNC();
 	UnitTypes eUnit = NO_UNIT;
 	int iBestValue = 0;
+	const CvPlot* pStartingPlot = getStartingPlot();
 
 	for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
 	{
@@ -1977,6 +1978,13 @@ bool CvPlayer::addStartUnitAI(const UnitAITypes eUnitAI, const int iCount)
 		{
 			continue; // is a Civ unit, but not for this player.
 		}
+		// canTrain() has no notion of the starting plot's map, so a unit
+		// restricted to other Parallel Maps (e.g. not valid on Earth) could
+		// otherwise be granted as a starting unit there (issue #683).
+		if (!isMapCategory(*pStartingPlot, kUnit))
+		{
+			continue;
+		}
 		if (canTrain((UnitTypes) iI, false, false, false, true))
 		{
 			int iValue = AI_unitValue((UnitTypes) iI, eUnitAI, NULL);
@@ -1993,10 +2001,9 @@ bool CvPlayer::addStartUnitAI(const UnitAITypes eUnitAI, const int iCount)
 	}
 	if (eUnit != NO_UNIT)
 	{
-		const CvPlot* pBestPlot = getStartingPlot();
 		for (int iI = 0; iI < iCount; iI++)
 		{
-			initUnit(eUnit, pBestPlot->getX(), pBestPlot->getY(), eUnitAI, NO_DIRECTION, GC.getGame().getSorenRandNum(10000, "AI Unit Birthmark"));
+			initUnit(eUnit, pStartingPlot->getX(), pStartingPlot->getY(), eUnitAI, NO_DIRECTION, GC.getGame().getSorenRandNum(10000, "AI Unit Birthmark"));
 		}
 		return true;
 	}

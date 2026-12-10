@@ -254,7 +254,7 @@ class Pedia:
 		}
 		import PediaTech
 		import PediaUnit
-		import SevoPediaRoute
+		import PediaRoute
 		import PediaBuilding
 		import PediaPromotion
 		import PediaUnitCombat
@@ -292,7 +292,7 @@ class Pedia:
 			szCatReligions			: PediaReligion.Page(self, H_BOT_ROW),
 			szCatHeritage			: PediaHeritage.Page(self, H_BOT_ROW),
 			szCatCorporations		: PediaCorporation.PediaCorporation(self, H_BOT_ROW),
-			szCatRoutes				: SevoPediaRoute.SevoPediaRoute(self),
+			szCatRoutes				: PediaRoute.PediaRoute(self, H_BOT_ROW),
 			PEDIA_BONUSES			: PediaBonus.PediaBonus(self, H_BOT_ROW),
 			szCatBuilds				: PediaBuild.PediaBuild(self, H_BOT_ROW),
 			szCatEras				: PediaEra.PediaEra(self, H_BOT_ROW)
@@ -679,6 +679,11 @@ class Pedia:
 			eWidMain = WidgetTypes.WIDGET_PEDIA_MAIN
 		szfont3b = self.aFontList[3] + self.categoryGraphics["BULLET"]
 		for i in xrange(len(aSubCatList)):
+			# Promotion sub-categories (BuildUp/Status/Equipment/Affliction) can legitimately have
+			# zero entries (e.g. Affliction while the OUTBREAKS_AND_AFFLICTIONS feature is disabled);
+			# hide them rather than show an empty, broken-looking tab.
+			if iCategory == self.PEDIA_PROMOTIONS and not self.getPromotionList(i):
+				continue
 			if bDrawSubCat:
 				screen.appendListBoxStringNoUpdate(SUBCAT_LIST_ID, szfont3b + aSubCatList[i], eWidMain, i + 1000, 0, 1<<0)
 			if aSubCatList[i] == szSubCat:
