@@ -2487,7 +2487,7 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_AT_WAR_WITH_YOU</Tag>
-		<English>[ICON_BULLET][COLOR_YELLOW]You are at war![COLOR_REVERT]</English>
+		<English>[ICON_BULLET][COLOR_YELLOW]You are at war! (%d1 turns)[COLOR_REVERT]</English>
 		<French>[ICON_BULLET][COLOR_YELLOW]Vous êtes en guerre![COLOR_REVERT]</French>
 		<German>[ICON_BULLET][COLOR_YELLOW]Im Krieg mit Euch![COLOR_REVERT]</German>
 		<Italian>[ICON_BULLET][COLOR_YELLOW]Si è in guerra![COLOR_REVERT]</Italian>

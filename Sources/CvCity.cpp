@@ -3352,13 +3352,21 @@ void CvCity::addProductionExperience(CvUnit* pUnit, bool bConscript)
 		pUnit->changeExperience(getProductionExperience(pUnit->getUnitType()) / ((bConscript) ? 2 : 1));
 	}
 
-	foreach_(const BuildingTypes eType, getHasBuildings())
+	// Loop until a full pass grants nothing new: a building's free promo can require a lower
+	// line-priority promotion that a different building only grants later in this same list.
+	const std::vector<BuildingTypes> aHasBuildings = getHasBuildings();
+	bool bGrantedAny;
+	do
 	{
-		if (!isDisabledBuilding(eType))
+		bGrantedAny = false;
+		foreach_(const BuildingTypes eType, aHasBuildings)
 		{
-			assignPromotionsFromBuildingChecked(GC.getBuildingInfo(eType), pUnit);
+			if (!isDisabledBuilding(eType))
+			{
+				bGrantedAny |= assignPromotionsFromBuildingChecked(GC.getBuildingInfo(eType), pUnit);
+			}
 		}
-	}
+	} while (bGrantedAny);
 }
 
 UnitTypes CvCity::getProductionUnit() const
@@ -23866,11 +23874,16 @@ void CvCity::changeTotalFlankSupportPercentModifier(int iChange)
 }
 #endif
 
-void CvCity::assignPromotionsFromBuildingChecked(const CvBuildingInfo& building, CvUnit* unit) const
+bool CvCity::assignPromotionsFromBuildingChecked(const CvBuildingInfo& building, CvUnit* unit) const
 {
 	PROFILE_EXTRA_FUNC();
+	bool bGrantedAny = false;
 	foreach_(const FreePromoTypes& freePromoType, building.getFreePromoTypes())
 	{
+		if (unit->isHasPromotion(freePromoType.ePromotion))
+		{
+			continue;
+		}
 		if (unit->canAcquirePromotion(freePromoType.ePromotion, PromotionRequirements::Promote | PromotionRequirements::ForFree)
 #ifdef COMBAT_MOD_EQUIPTMENT
 		|| GC.getPromotionInfo(freePromoType.ePromotion).isEquipment() && canEquip(unit, freePromoType.ePromotion)
@@ -23880,9 +23893,11 @@ void CvCity::assignPromotionsFromBuildingChecked(const CvBuildingInfo& building,
 				freePromoType.m_pExprFreePromotionCondition->evaluate(unit->getGameObject()))
 			{
 				unit->setHasPromotion(freePromoType.ePromotion, true);
+				bGrantedAny = true;
 			}
 		}
 	}
+	return bGrantedAny;
 }
 
 bool CvCity::canEquip(const CvUnit* pUnit, PromotionTypes eEquipment) const

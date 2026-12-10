@@ -31882,7 +31882,7 @@ void CvGameTextMgr::getActiveTeamRelationsString(CvWStringBuffer& szString, Team
 	if (kThisTeam.isAtWar(eActiveTeam))
 	{
 		szString.append(NEWLINE);
-		szString.append(gDLL->getText(L"TXT_KEY_AT_WAR_WITH_YOU"));
+		szString.append(gDLL->getText(L"TXT_KEY_AT_WAR_WITH_YOU", kThisTeam.AI_getAtWarCounter(eActiveTeam)));
 	}
 	else if (kThisTeam.isForcePeace(eActiveTeam))
 	{

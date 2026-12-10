@@ -2575,7 +2575,7 @@ namespace PureTraits
 	template <typename T1, typename T2>
 	bst::function<bool(const std::pair<T1, T2>&)> getPredicate(bool bNegativeTrait)
 	{
-		if (!isPureTraitsFilterActive())
+		if (!CvTraitInfo::isPureTraitsFilterActive())
 			return bind(anyValue<T1, T2>, _1);
 
 		if (bNegativeTrait)
