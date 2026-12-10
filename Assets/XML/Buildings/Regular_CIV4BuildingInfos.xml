@@ -4081,13 +4081,15 @@
 		</BuildingInfo>
 		<BuildingInfo>
 			<Type>BUILDING_ALPHA_FEMALE</Type>
+			<bAutoBuild>1</bAutoBuild>
+			<AutoBuildOnUnitPresence>UNIT_ALPHA_FEMALE</AutoBuildOnUnitPresence>
+			<bNeverCapture>1</bNeverCapture>
 			<EnabledCivilizationTypes>
 				<EnabledCivilizationType>
 					<CivilizationType>CIVILIZATION_NPC_NEANDERTHAL</CivilizationType>
 				</EnabledCivilizationType>
 			</EnabledCivilizationTypes>
-			<FreeBuilding>BUILDING_ALPHA_FEMALE</FreeBuilding>
-			<Description>TXT_KEY_BUILDING_ALPHA_FEMALE</Description>
+			<Description>TXT_KEY_BUILDING_ALPHA_FEMALE_PRESENCE</Description>
 			<Civilopedia>TXT_KEY_BUILDING_ALPHAGENDER_PEDIA</Civilopedia>
 			<Advisor>ADVISOR_ECONOMY</Advisor>
 			<ArtDefineTag>ART_DEF_BUILDING_ALPHA_FEMALE</ArtDefineTag>
@@ -4101,7 +4103,7 @@
 				</PrereqCivic>
 			</PrereqOrCivics>
 			<bRequiresActiveCivics>1</bRequiresActiveCivics>
-			<iCost>10</iCost>
+			<iCost>-1</iCost>
 			<CostSizeModifier>BUILDINGCOSTSIZE_SMALL</CostSizeModifier>
 			<CostCountModifier>BUILDINGCOSTCOUNT_ONE</CostCountModifier>
 			<CostMaterialsModifier>BUILDINGCOSTMATERIALS_CHEAP</CostMaterialsModifier>
@@ -4128,13 +4130,15 @@
 		</BuildingInfo>
 		<BuildingInfo>
 			<Type>BUILDING_ALPHA_MALE</Type>
+			<bAutoBuild>1</bAutoBuild>
+			<AutoBuildOnUnitPresence>UNIT_ALPHA_MALE</AutoBuildOnUnitPresence>
+			<bNeverCapture>1</bNeverCapture>
 			<EnabledCivilizationTypes>
 				<EnabledCivilizationType>
 					<CivilizationType>CIVILIZATION_NPC_NEANDERTHAL</CivilizationType>
 				</EnabledCivilizationType>
 			</EnabledCivilizationTypes>
-			<FreeBuilding>BUILDING_ALPHA_MALE</FreeBuilding>
-			<Description>TXT_KEY_BUILDING_ALPHA_MALE</Description>
+			<Description>TXT_KEY_BUILDING_ALPHA_MALE_PRESENCE</Description>
 			<Civilopedia>TXT_KEY_BUILDING_ALPHAGENDER_PEDIA</Civilopedia>
 			<Advisor>ADVISOR_ECONOMY</Advisor>
 			<ArtDefineTag>ART_DEF_BUILDING_ALPHA_MALE</ArtDefineTag>
@@ -4148,7 +4152,7 @@
 				</PrereqCivic>
 			</PrereqOrCivics>
 			<bRequiresActiveCivics>1</bRequiresActiveCivics>
-			<iCost>10</iCost>
+			<iCost>-1</iCost>
 			<CostSizeModifier>BUILDINGCOSTSIZE_SMALL</CostSizeModifier>
 			<CostCountModifier>BUILDINGCOSTCOUNT_ONE</CostCountModifier>
 			<CostMaterialsModifier>BUILDINGCOSTMATERIALS_CHEAP</CostMaterialsModifier>

@@ -293,6 +293,7 @@ public:
 	 * - Returns a weighted value for building selection.
 	 */
 	int AI_buildingValue(BuildingTypes eBuilding, int iFocusFlags = 0, bool bForTech = false, bool bDebug = false);
+	int AI_unitPresenceValue(UnitTypes unitType, int focusFlags = 0);
 
 	/**
 	 * Calculates the value of a building for the city, using focus flags and a threshold.
@@ -682,6 +683,7 @@ protected:
 	bool AI_chooseUnit(UnitTypes eUnit, UnitAITypes eUnitAI);
 	bool AI_chooseDefender(const char* reason);
 	bool AI_chooseLeastRepresentedUnit(const char* reason, UnitTypeWeightArray &allowedTypes, int iOdds = -1);
+	bool AI_chooseUnitPresence(int focusFlags, int maxTurns, int minThreshold, int odds, int64_t buildingScore, PropertyTypes property);
 	bool AI_chooseBuilding(int iFocusFlags = 0, int iMaxTurns = MAX_INT, int iMinThreshold = 0, int iOdds = -1, bool bMaximizePerTurnValue = false, PropertyTypes eProperty = NO_PROPERTY);
 	bool AI_chooseExperienceBuilding(const UnitAITypes eUnitAI, const int iUnitProductionLossesFactor);
 	bool AI_choosePropertyControlBuildingAndUnit(int iTriggerPercentOfPropertyOpRange, PropertyTypes pProperty = NO_PROPERTY, int eMaxPropertyUnitsPercent = 20);

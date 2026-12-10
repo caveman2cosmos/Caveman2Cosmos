@@ -10757,6 +10757,16 @@ CvUnit* CvPlot::getUnitByIndex(int iIndex) const
 }
 
 
+void CvPlot::invalidateStackSupport(const CvUnit* presenceUnit)
+{
+	if (++m_stackSupportRevision == 0) ++m_stackSupportRevision;
+	if (!presenceUnit || GC.getUnitPresenceBuildingIndices(presenceUnit->getUnitType()).empty()) return;
+	CvCity* city = getPlotCity();
+	if (city && city->getOwner() == presenceUnit->getOwner()
+		&& GET_PLAYER(city->getOwner()).isHumanPlayer() && GC.getGame().isFinalInitialized())
+		city->updateUnitPresenceBuildings();
+}
+
 void CvPlot::addUnit(CvUnit* pUnit, bool bUpdate)
 {
 	PROFILE_EXTRA_FUNC();
@@ -10792,7 +10802,7 @@ void CvPlot::addUnit(CvUnit* pUnit, bool bUpdate)
 		m_units.insertAtEnd(pUnit->getIDInfo());
 	}
 
-	invalidateStackSupport();
+	invalidateStackSupport(pUnit);
 	if (bUpdate)
 	{
 		updateCenterUnit();
@@ -10839,7 +10849,7 @@ void CvPlot::removeUnit(CvUnit* pUnit, bool bUpdate)
 		}
 	}
 
-	invalidateStackSupport();
+	invalidateStackSupport(pUnit);
 	if (bUpdate)
 	{
 		updateCenterUnit();

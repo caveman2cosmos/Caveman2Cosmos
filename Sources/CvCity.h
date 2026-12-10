@@ -106,6 +106,7 @@ public:
 	void doTurn();
 	void doAutobuild();
 	void updateNativePromotionBuildings();
+	void updateUnitPresenceBuildings();
 	void checkPropertyBuildings();
 	void doFireCheck();
 

@@ -1037,6 +1037,7 @@ protected:
      *   3. Retreats to city or skips turn if no action is possible.
      */
 	void AI_propertyControlMove();
+	void AI_unitPresenceMove();
 
     /**
      * Handles movement logic for property control sea units.

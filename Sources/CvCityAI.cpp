@@ -9113,6 +9113,54 @@ bool CvCityAI::AI_bestSpreadUnit(bool bMissionary, bool bExecutive, int iBaseCha
 	return (*eBestSpreadUnit != NO_UNIT);
 }
 
+int CvCityAI::AI_unitPresenceValue(UnitTypes unitType, int focusFlags)
+{
+	const std::vector<int>& indices = GC.getUnitPresenceBuildingIndices(unitType);
+	if (indices.empty()) return 0;
+	// Presence is Boolean: a second provider cannot add another copy of its effects.
+	foreach_(const CvUnit* unit, plot()->units())
+	{
+		if (unit->getUnitType() == unitType && unit->getOwner() == getOwner()
+			&& !unit->isCargo() && !unit->isDead() && !unit->isDelayedDeath() && !unit->isTempUnit()) return 0;
+	}
+	int64_t value = 0;
+	foreach_(const int index, indices)
+	{
+		const BuildingTypes type = GC.getUnitPresenceBuildings()[index];
+		const CvBuildingInfo& effect = GC.getBuildingInfo(type);
+		if (!isMapCategory(*plot(), effect) || GET_TEAM(getTeam()).isObsoleteBuilding(type)
+			|| (effect.isRequiresActiveCivics() && !GET_PLAYER(getOwner()).hasValidCivics(type))
+			|| (effect.getConstructCondition() && !effect.getConstructCondition()->evaluate(getGameObject()))) continue;
+		// Value autobuild effects through the native evaluator, bypassing construction filtering.
+		value += AI_buildingValueThresholdOriginal(type, focusFlags, 0, false, true, true);
+	}
+	return static_cast<int>(std::min<int64_t>(MAX_INT, value));
+}
+
+bool CvCityAI::AI_chooseUnitPresence(int focusFlags, int maxTurns, int minThreshold, int odds, int64_t buildingScore, PropertyTypes property)
+{
+	UnitTypes best = NO_UNIT;
+	int64_t bestScore = buildingScore;
+	std::set<UnitTypes> considered;
+	foreach_(const BuildingTypes building, GC.getUnitPresenceBuildings())
+	{
+		if (property != NO_PROPERTY && !AI_buildingInfluencesProperty(this, GC.getBuildingInfo(building), property)) continue;
+		const UnitTypes type = GC.getBuildingInfo(building).getUnitPresenceType();
+		if (!considered.insert(type).second || !canTrain(type)) continue;
+		const int turns = getProductionTurnsLeft(type, getOrderQueueLength());
+		if (turns > maxTurns) continue;
+		const int value = AI_unitPresenceValue(type, focusFlags);
+		if (value <= 0 || value < minThreshold) continue;
+		const int64_t score = (static_cast<int64_t>(value) + getProgressOnUnit(type)) * 100 / (static_cast<int64_t>(turns) + 3);
+		if (score > bestScore) { best = type; bestScore = score; }
+	}
+	if (best == NO_UNIT || (odds >= 0 && getProgressOnUnit(best) == 0
+		&& GC.getGame().getSorenRandNum(100, "City AI choose unit presence") >= odds)) return false;
+	const int queued = getOrderQueueLength();
+	pushOrder(ORDER_TRAIN, best, UNITAI_CITY_YIELD_SUPPORT, false, false, true);
+	return getOrderQueueLength() > queued;
+}
+
 bool CvCityAI::AI_chooseBuilding(int iFocusFlags, int iMaxTurns, int iMinThreshold, int iOdds, bool bMaximizeFlaggedValue, PropertyTypes eProperty)
 {
 	PROFILE_EXTRA_FUNC();
@@ -9130,6 +9178,9 @@ bool CvCityAI::AI_chooseBuilding(int iFocusFlags, int iMaxTurns, int iMinThresho
 		iMaxTurns = std::max(1, iMaxTurns * GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getHammerCostPercent() / 100);
 	}
 	const std::vector<ScoredBuilding> bestBuildings = AI_bestBuildingsThreshold(iFocusFlags, iMaxTurns, iMinThreshold, false, NO_ADVISOR, bMaximizeFlaggedValue, eProperty);
+	if (!isHuman()
+		&& AI_chooseUnitPresence(iFocusFlags, iMaxTurns, iMinThreshold, iOdds,
+			bestBuildings.empty() ? 0 : bestBuildings.front().score, eProperty)) return true;
 	const int stdDesiredQueueTurns = GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getHammerCostPercent() / 20;
 	const int desiredQueueTurns = std::max(1, std::min(stdDesiredQueueTurns, iMaxTurns));
 	bool enqueuedBuilding = false;

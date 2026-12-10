@@ -1519,6 +1519,7 @@ void cvInternalGlobals::registerUnitAIs()
 	REGISTER_UNITAI(UNITAI_SEE_INVISIBLE);
 	REGISTER_UNITAI(UNITAI_SEE_INVISIBLE_SEA);
 	REGISTER_UNITAI(UNITAI_ESCORT);
+	REGISTER_UNITAI(UNITAI_CITY_YIELD_SUPPORT);
 }
 
 //	AIAndy - added internal registration of supported AIScale types similar to UnitAIs but without info class
@@ -3160,6 +3161,17 @@ void cvInternalGlobals::doPostLoadCaching()
 		const UnitTypes eUnit = static_cast<UnitTypes>(iI);
 		getUnitInfo(eUnit).setQualifiedPromotionTypes();
 		getUnitInfo(eUnit).setCanAnimalIgnores();
+	}
+	m_unitPresenceBuildings.clear();
+	m_unitPresenceBuildingIndices.assign(getNumUnitInfos(), std::vector<int>());
+	for (int i = 0; i < getNumBuildingInfos(); ++i)
+	{
+		const BuildingTypes building = static_cast<BuildingTypes>(i);
+		if (getBuildingInfo(building).isAutoBuildOnUnitPresence())
+		{
+			m_unitPresenceBuildingIndices[getBuildingInfo(building).getUnitPresenceType()].push_back(static_cast<int>(m_unitPresenceBuildings.size()));
+			m_unitPresenceBuildings.push_back(building);
+		}
 	}
 	// Establish derived xml caching in info classes
 	{
