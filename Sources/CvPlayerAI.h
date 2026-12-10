@@ -754,8 +754,11 @@ protected:
 	int** m_aaiContactTimer;
 	int** m_aaiMemoryCount;
 
-	mutable std::vector<int> m_aiAICitySites;
-	mutable bool m_bCitySitesNotCalculated;
+	// One per map: plot indices here are only meaningful relative to the map
+	// they were computed against, so a single shared cache would silently
+	// read/write the wrong map's plots after a Parallel Maps switch.
+	mutable std::vector<int> m_aiAICitySites[NUM_MAPS];
+	mutable bool m_bCitySitesNotCalculated[NUM_MAPS];
 
 	bool m_bWasFinancialTrouble;
 	int m_iTurnLastProductionDirty;

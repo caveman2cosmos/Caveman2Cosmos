@@ -30914,6 +30914,9 @@ bool CvUnitAI::AI_selectStatus(bool bStack, CvUnit* pUnit)
 										eUnitAI == UNITAI_CITY_DEFENSE ||
 										eUnitAI == UNITAI_PROPERTY_CONTROL ||
 										eUnitAI == UNITAI_PROPERTY_CONTROL_SEA ||
+										eUnitAI == UNITAI_COUNTER ||
+										eUnitAI == UNITAI_CITY_COUNTER ||
+										eUnitAI == UNITAI_PILLAGE_COUNTER ||
 										eUnitAI == UNITAI_ESCORT) ||
 									m_iGarrisonCity != -1)
 								{
@@ -31055,6 +31058,7 @@ bool CvUnitAI::AI_selectStatus(bool bStack, CvUnit* pUnit)
 									eUnitAI == UNITAI_WORKER ||
 									eUnitAI == UNITAI_COUNTER ||
 									eUnitAI == UNITAI_CITY_COUNTER ||
+									eUnitAI == UNITAI_PILLAGE_COUNTER ||
 									eUnitAI == UNITAI_CITY_SPECIAL ||
 									eUnitAI == UNITAI_ESCORT_SEA ||
 									eUnitAI == UNITAI_HUNTER_ESCORT ||

@@ -229,7 +229,11 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 	m_iExtraGoldTarget = 0;
 
 	bUnitRecalcNeeded = false;
-	m_bCitySitesNotCalculated = true;
+	for (int iMap = 0; iMap < NUM_MAPS; iMap++)
+	{
+		m_bCitySitesNotCalculated[iMap] = true;
+		m_aiAICitySites[iMap].clear();
+	}
 	m_iCityGrowthValueBase = -1;
 	m_turnsSinceLastRevolution = 50;	//	Start off at the functional max (larger makes no diff)
 	m_iCivicSwitchMinDeltaThreshold = 0;
@@ -336,7 +340,10 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 	{
 		m_aiCivicValueCache[iI] = MAX_INT;
 	}
-	m_aiAICitySites.clear();
+	for (int iMap = 0; iMap < NUM_MAPS; iMap++)
+	{
+		m_aiAICitySites[iMap].clear();
+	}
 
 	FAssert(m_aiBonusValue == NULL);
 	FAssert(m_aiTradeBonusValue == NULL);
@@ -1225,7 +1232,7 @@ void CvPlayerAI::AI_updateFoundValues(bool bClear, const CvArea* area) const
 
 	if (bClear)
 	{
-		m_bCitySitesNotCalculated = true;
+		m_bCitySitesNotCalculated[CURRENT_MAP] = true;
 
 		for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
 		{
@@ -2527,7 +2534,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 	*/
 	std::vector<bool> abCitySiteRadius(NUM_CITY_PLOTS, false);
 
-	if (!bStartingLoc && !m_bCitySitesNotCalculated && !AI_isPlotCitySite(pPlot))
+	if (!bStartingLoc && !m_bCitySitesNotCalculated[CURRENT_MAP] && !AI_isPlotCitySite(pPlot))
 	{
 		for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
 		{
@@ -21006,14 +21013,17 @@ void CvPlayerAI::read(FDataStreamBase* pStream)
 		WRAPPER_READ(wrapper, "CvPlayerAI", &m_bWasFinancialTrouble);
 		WRAPPER_READ(wrapper, "CvPlayerAI", &m_iTurnLastProductionDirty);
 		{
-			m_aiAICitySites.clear();
-			uint iSize;
-			WRAPPER_READ(wrapper, "CvPlayerAI", &iSize);
-			for (uint i = 0; i < iSize; i++)
+			for (int iMap = 0; iMap < NUM_MAPS; iMap++)
 			{
-				int iCitySite;
-				WRAPPER_READ(wrapper, "CvPlayerAI", &iCitySite);
-				m_aiAICitySites.push_back(iCitySite);
+				m_aiAICitySites[iMap].clear();
+				uint iSize;
+				WRAPPER_READ(wrapper, "CvPlayerAI", &iSize);
+				for (uint i = 0; i < iSize; i++)
+				{
+					int iCitySite;
+					WRAPPER_READ(wrapper, "CvPlayerAI", &iCitySite);
+					m_aiAICitySites[iMap].push_back(iCitySite);
+				}
 			}
 		}
 		WRAPPER_READ_CLASS_ARRAY(wrapper, "CvPlayerAI", REMAPPED_CLASS_TYPE_UNITS, GC.getNumUnitInfos(), m_aiUnitWeights);
@@ -21137,11 +21147,14 @@ void CvPlayerAI::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE(wrapper, "CvPlayerAI", m_iTurnLastProductionDirty);
 
 		{
-			const uint32_t iSize = m_aiAICitySites.size();
-			WRAPPER_WRITE(wrapper, "CvPlayerAI", iSize);
-			foreach_(const int iCitySite, m_aiAICitySites)
+			for (int iMap = 0; iMap < NUM_MAPS; iMap++)
 			{
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayerAI", iCitySite, "iCitySite");
+				const uint32_t iSize = m_aiAICitySites[iMap].size();
+				WRAPPER_WRITE(wrapper, "CvPlayerAI", iSize);
+				foreach_(const int iCitySite, m_aiAICitySites[iMap])
+				{
+					WRAPPER_WRITE_DECORATED(wrapper, "CvPlayerAI", iCitySite, "iCitySite");
+				}
 			}
 		}
 
@@ -25533,7 +25546,7 @@ void CvPlayerAI::AI_updateCitySites(int iMinFoundValueThreshold, int iMaxSites) 
 			break;
 		}
 		logAiEvaluations(1, "	Found City Site at (%d, %d)", pBestFoundPlot->getX(), pBestFoundPlot->getY());
-		m_aiAICitySites.push_back(GC.getMap().plotNum(pBestFoundPlot->getX(), pBestFoundPlot->getY()));
+		m_aiAICitySites[CURRENT_MAP].push_back(GC.getMap().plotNum(pBestFoundPlot->getX(), pBestFoundPlot->getY()));
 		AI_recalculateFoundValues(pBestFoundPlot->getX(), pBestFoundPlot->getY(), CITY_PLOTS_RADIUS, 2 * CITY_PLOTS_RADIUS);
 	}
 	logAiEvaluations(1, "Player %d (%S) end Update City Sites", getID(), getCivilizationDescription(0));
@@ -25550,8 +25563,8 @@ void CvPlayerAI::calculateCitySites() const
 
 		AI_updateFoundValues(false, NULL);
 
-		m_bCitySitesNotCalculated = false;
-		m_aiAICitySites.clear();
+		m_bCitySitesNotCalculated[CURRENT_MAP] = false;
+		m_aiAICitySites[CURRENT_MAP].clear();
 		AI_updateCitySites(AI_getMinFoundValue(), 4);
 
 		isCalulatingCitySites = false;
@@ -25560,24 +25573,24 @@ void CvPlayerAI::calculateCitySites() const
 
 int CvPlayerAI::AI_getNumCitySites() const
 {
-	if (m_bCitySitesNotCalculated)
+	if (m_bCitySitesNotCalculated[CURRENT_MAP])
 	{
 		calculateCitySites();
 	}
 
-	return m_aiAICitySites.size();
+	return m_aiAICitySites[CURRENT_MAP].size();
 }
 
 bool CvPlayerAI::AI_isPlotCitySite(const CvPlot* pPlot) const
 {
 	const int iPlotIndex = GC.getMap().plotNum(pPlot->getX(), pPlot->getY());
 
-	if (m_bCitySitesNotCalculated)
+	if (m_bCitySitesNotCalculated[CURRENT_MAP])
 	{
 		calculateCitySites();
 	}
 
-	return algo::any_of_equal(m_aiAICitySites, iPlotIndex);
+	return algo::any_of_equal(m_aiAICitySites[CURRENT_MAP], iPlotIndex);
 }
 
 int CvPlayerAI::AI_getNumAreaCitySites(int iAreaID, int& iBestValue) const
@@ -25586,12 +25599,12 @@ int CvPlayerAI::AI_getNumAreaCitySites(int iAreaID, int& iBestValue) const
 	int iCount = 0;
 	iBestValue = 0;
 
-	if (m_bCitySitesNotCalculated)
+	if (m_bCitySitesNotCalculated[CURRENT_MAP])
 	{
 		calculateCitySites();
 	}
 
-	foreach_(const int& i, m_aiAICitySites)
+	foreach_(const int& i, m_aiAICitySites[CURRENT_MAP])
 	{
 		CvPlot* pCitySitePlot = GC.getMap().plotByIndex(i);
 		if (pCitySitePlot->getArea() == iAreaID)
@@ -25623,12 +25636,12 @@ int CvPlayerAI::AI_getNumAdjacentAreaCitySites(int iWaterAreaID, int iExcludeAre
 	int iCount = 0;
 	iBestValue = 0;
 
-	if (m_bCitySitesNotCalculated)
+	if (m_bCitySitesNotCalculated[CURRENT_MAP])
 	{
 		calculateCitySites();
 	}
 
-	foreach_(const int& i, m_aiAICitySites)
+	foreach_(const int& i, m_aiAICitySites[CURRENT_MAP])
 	{
 		CvPlot* pCitySitePlot = GC.getMap().plotByIndex(i);
 		if (pCitySitePlot->getArea() != iExcludeArea)
@@ -25647,8 +25660,8 @@ int CvPlayerAI::AI_getNumAdjacentAreaCitySites(int iWaterAreaID, int iExcludeAre
 
 CvPlot* CvPlayerAI::AI_getCitySite(int iIndex) const
 {
-	FASSERT_BOUNDS(0, (int)m_aiAICitySites.size(), iIndex);
-	return GC.getMap().plotByIndex(m_aiAICitySites[iIndex]);
+	FASSERT_BOUNDS(0, (int)m_aiAICitySites[CURRENT_MAP].size(), iIndex);
+	return GC.getMap().plotByIndex(m_aiAICitySites[CURRENT_MAP][iIndex]);
 }
 
 int CvPlayerAI::AI_bestAreaUnitAIValue(UnitAITypes eUnitAI, const CvArea* pArea, UnitTypes* peBestUnitType, const CvUnitSelectionCriteria* criteria) const
