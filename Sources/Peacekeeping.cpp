@@ -1,6 +1,7 @@
 #include "CvGameCoreDLL.h"
 #include "Peacekeeping.h"
 #include "CvGame.h"
+#include "CvDeal.h"
 #include "CvMap.h"
 #include "CvPlot.h"
 #include "CvUnit.h"
@@ -275,6 +276,25 @@ namespace PeaceEnforcement
                                 if (!observer.AI_getMemoryCount((PlayerTypes)a, MEMORY_DEFIED_PEACE_RESOLUTION))
                                     observer.AI_changeMemoryCount((PlayerTypes)a, MEMORY_DEFIED_PEACE_RESOLUTION, 1);
                                 observer.AI_invalidateAttitudeCache((PlayerTypes)a);
+                                // Players who voted for peace cancel Open Borders with the aggressor after refusal.
+                                foreach_(CvDeal& deal, GC.getGame().deals())
+                                {
+                                    const TeamTypes first = GET_PLAYER(deal.getFirstPlayer()).getTeam();
+                                    const TeamTypes second = GET_PLAYER(deal.getSecondPlayer()).getTeam();
+                                    if (!((first == observer.getTeam() && second == m.aggressor)
+                                        || (second == observer.getTeam() && first == m.aggressor)))
+                                        continue;
+
+                                    for (CLLNode<TradeData>* node = deal.headFirstTradesNode();
+                                        node; node = deal.nextFirstTradesNode(node))
+                                    {
+                                        if (node->m_data.m_eItemType == TRADE_OPEN_BORDERS)
+                                        {
+                                            deal.kill();
+                                            break;
+                                        }
+                                    }
+                                }
                             }
                     }
                 announce(m, "TXT_KEY_PEACE_ENFORCEMENT_REFUSED");
