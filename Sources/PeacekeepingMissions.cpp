@@ -15,7 +15,6 @@
 #include "CvTaggedSaveFormatWrapper.h"
 #include "CvGameCoreUtils.h"
 #include "CvReachablePlotSet.h"
-#include <sstream>
 
 namespace PeacekeepingMissions
 {
@@ -369,43 +368,67 @@ namespace PeacekeepingMissions
 
     void write(CvTaggedSaveFormatWrapper& wrapper)
     {
-        std::ostringstream out; out << 2 << ' ' << nextId << ' ' << mandates.size();
-        for (size_t i = 0; i < mandates.size(); ++i)
-        {
-            const Mandate& m = mandates[i];
-            out << ' ' << m.id << ' ' << m.state << ' ' << m.turn << ' ' << GC.getVoteSourceInfo(m.source).getType()
-                << ' ' << (int)m.aggressor << ' ' << (int)m.host << ' ' << MAX_PC_PLAYERS;
-            for (int p = 0; p < MAX_PC_PLAYERS; ++p) out << ' ' << m.votes[p] << ' ' << m.entered[p];
-        }
-        const CvString peacekeepingMissionsMandates = out.str();
-        WRAPPER_WRITE_STRING(wrapper, "CvGame", peacekeepingMissionsMandates);
-    }
-    void read(CvTaggedSaveFormatWrapper& wrapper)
-    {
-        reset(); CvString peacekeepingMissionsMandates;
-        WRAPPER_READ_STRING(wrapper, "CvGame", peacekeepingMissionsMandates);
-        if (!enabled() || peacekeepingMissionsMandates.empty()) return; // Existing saves have no mandates.
-        std::istringstream in(peacekeepingMissionsMandates.c_str()); int version, count;
-        if (!(in >> version >> nextId >> count) || (version != 1 && version != 2) || nextId < 1 || count < 0 || count > MAX_PC_TEAMS * MAX_PC_TEAMS * 3)
-        { reset(); return; }
+        WRAPPER_WRITE(wrapper, "PeacekeepingMissions", nextId);
+        const int count = (int)mandates.size();
+        WRAPPER_WRITE(wrapper, "PeacekeepingMissions", count);
         for (int i = 0; i < count; ++i)
         {
-            Mandate m; std::string source; int a, b, voters;
-            if (!(in >> m.id >> m.state >> m.turn >> source >> a >> b >> voters) || voters < 0 || voters > 1024) { reset(); return; }
-            m.source = (VoteSourceTypes)GC.getInfoTypeForString(source.c_str(), true);
-            m.aggressor = (TeamTypes)a; m.host = (TeamTypes)b;
-            for (int p = 0; p < voters; ++p)
+            const Mandate& mandate = mandates[i];
+            WRAPPER_WRITE_OBJECT_START(wrapper);
+            WRAPPER_WRITE(wrapper, "PeacekeepingMission", mandate.id);
+            WRAPPER_WRITE(wrapper, "PeacekeepingMission", mandate.state);
+            WRAPPER_WRITE(wrapper, "PeacekeepingMission", mandate.turn);
+            WRAPPER_WRITE_CLASS_ENUM(wrapper, "PeacekeepingMission", REMAPPED_CLASS_TYPE_VOTE_SOURCES, mandate.source);
+            WRAPPER_WRITE(wrapper, "PeacekeepingMission", mandate.aggressor);
+            WRAPPER_WRITE(wrapper, "PeacekeepingMission", mandate.host);
+            WRAPPER_WRITE_ARRAY(wrapper, "PeacekeepingMission", MAX_PC_PLAYERS, mandate.votes);
+            WRAPPER_WRITE_ARRAY(wrapper, "PeacekeepingMission", MAX_PC_PLAYERS, mandate.entered);
+            WRAPPER_WRITE_OBJECT_END(wrapper);
+        }
+    }
+
+    void read(CvTaggedSaveFormatWrapper& wrapper)
+    {
+        reset();
+        int count = 0;
+        WRAPPER_READ(wrapper,"PeacekeepingMissions",&nextId);
+        WRAPPER_READ(wrapper,"PeacekeepingMissions",&count);
+        if (nextId < 1 || count < 0 || count > MAX_PC_TEAMS * MAX_PC_TEAMS * 3)
+        {
+            reset();
+            return;
+        }
+        for (int i = 0; i < count; ++i)
+        {
+            Mandate mandate;
+            WRAPPER_READ_OBJECT_START(wrapper);
+            WRAPPER_READ(wrapper,"PeacekeepingMission",&mandate.id);
+            WRAPPER_READ(wrapper,"PeacekeepingMission",&mandate.state);
+            WRAPPER_READ(wrapper,"PeacekeepingMission",&mandate.turn);
+            WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper,"PeacekeepingMission",REMAPPED_CLASS_TYPE_VOTE_SOURCES,(int*)&mandate.source);
+            WRAPPER_READ(wrapper,"PeacekeepingMission",(int*)&mandate.aggressor);
+            WRAPPER_READ(wrapper,"PeacekeepingMission",(int*)&mandate.host);
+            WRAPPER_READ_ARRAY_ALLOW_TRUNCATE(wrapper,"PeacekeepingMission",MAX_PC_PLAYERS,mandate.votes);
+            WRAPPER_READ_ARRAY_ALLOW_TRUNCATE(wrapper,"PeacekeepingMission",MAX_PC_PLAYERS,mandate.entered);
+            WRAPPER_READ_OBJECT_END(wrapper);
+            for (int p = 0; p < MAX_PC_PLAYERS; ++p)
             {
-                int value, entered = 0;
-                if (!(in >> value) || (version >= 2 && (!(in >> entered) || entered < 0 || entered > 1))) { reset(); return; }
-                if (p < MAX_PC_PLAYERS)
+                if (mandate.votes[p] < PLAYER_VOTE_NEVER || mandate.votes[p] > NO_PLAYER_VOTE)
+                    mandate.votes[p] = NO_PLAYER_VOTE;
+                if (mandate.entered[p] < 0 || mandate.entered[p] > 1)
                 {
-                    if (value >= PLAYER_VOTE_NEVER && value <= PLAYER_VOTE_YES) m.votes[p] = value;
-                    m.entered[p] = entered;
+                    reset();
+                    return;
                 }
             }
-            if (m.id > 0 && kind(m.source) >= 0 && a >= 0 && a < MAX_PC_TEAMS && b >= 0 && b < MAX_PC_TEAMS
-                && a != b && (m.state == Pending || m.state == Active)) mandates.push_back(m);
+            if (mandate.id > 0 && (mandate.state == Pending || mandate.state == Active) && kind(mandate.source) >= 0
+                && mandate.aggressor >= 0 && mandate.aggressor < MAX_PC_TEAMS
+                && mandate.host >= 0 && mandate.host < MAX_PC_TEAMS)
+                mandates.push_back(mandate);
+        }
+        if (!enabled())
+        {
+            reset();
         }
     }
 

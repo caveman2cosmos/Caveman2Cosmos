@@ -1,4 +1,4 @@
-"""Execute the production mandate predicates and save codec in an x86 fixture."""
+"""Execute the production mandate predicates and tagged save fields in an x86 fixture."""
 from NativeRegressionTest import ROOT, function, compile_and_run
 import xml.etree.ElementTree as ET
 import re
@@ -8,7 +8,6 @@ code=r'''
 #include <string>
 #include <vector>
 #include <set>
-#include <sstream>
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -17,7 +16,7 @@ typedef int TeamTypes; typedef int PlayerTypes; typedef int VoteSourceTypes;
 typedef int VoteTypes; typedef int PlayerVoteTypes; typedef int PromotionTypes;
 typedef int ReligionTypes; typedef int AttitudeTypes;
 enum {MAX_PLAYERS=50,MAX_PC_PLAYERS=50,MAX_PC_TEAMS=50,NO_TEAM=-1,NO_PLAYER=-1,NO_VOTESOURCE=-1,
- NO_PROMOTION=-1,NO_RELIGION=-1,DOMAIN_LAND,DOMAIN_SEA,DOMAIN_AIR,GAMEOPTION_PEACEKEEPING_MISSIONS,GAMEOPTION_ENABLE_UNITED_NATIONS,MEMORY_PEACEKEEPING_INTERVENTION,
+ NO_PROMOTION=-1,NO_RELIGION=-1,DOMAIN_LAND,DOMAIN_SEA,DOMAIN_AIR,GAMEOPTION_PEACEKEEPING_MISSIONS,GAMEOPTION_ENABLE_UNITED_NATIONS,MEMORY_PEACEKEEPING_INTERVENTION,REMAPPED_CLASS_TYPE_VOTE_SOURCES,
  PLAYER_VOTE_NEVER=-5,PLAYER_VOTE_ABSTAIN=-4,PLAYER_VOTE_NO=-3,PLAYER_VOTE_YES=-2,NO_PLAYER_VOTE=-1};
 enum {ATTITUDE_FURIOUS,ATTITUDE_ANNOYED,ATTITUDE_CAUTIOUS,ATTITUDE_PLEASED,ATTITUDE_FRIENDLY};
 #define foreach_(declaration,sequence) for(declaration : (sequence))
@@ -66,9 +65,26 @@ struct CvUnit {int owner,domain,hp;bool dead,delayed,npc,cargo,fight,hidden;CvPl
  int getDomainType()const{return domain;}bool canFight()const{return fight;}const CvPlot*plot()const{return at;}
  bool isEnemy(int team)const{return teams[getTeam()].isAtWar(team);}bool shouldShowEnemyGlow(TeamTypes)const;};
 struct VoteSelectionSubData {int eVote,ePlayer,eOtherPlayer;VoteSelectionSubData():eVote(0),ePlayer(0),eOtherPlayer(1){}};
-struct CvTaggedSaveFormatWrapper {CvString text;void save(const CvString&s){text=s;}void load(CvString&s){s=text;}};
-#define WRAPPER_WRITE_STRING(w,c,n) w.save(n)
-#define WRAPPER_READ_STRING(w,c,n) w.load(n)
+struct CvTaggedSaveFormatWrapper {
+ std::vector<int> data;std::vector<std::string> sourceNames;size_t cursor=0;
+ void clear(){data.clear();sourceNames.clear();cursor=0;}void rewind(){cursor=0;}
+ void write(int value){data.push_back(value);}void read(int*value){if(cursor<data.size())*value=data[cursor++];}
+ void writeArray(int count,const int*values){write(count);for(int i=0;i<count;++i)write(values[i]);}
+ void readArray(int count,int*values){int saved=0;read(&saved);for(int i=0;i<saved;++i){int value=0;read(&value);if(i<count)values[i]=value;}}
+ void writeClass(int type,int value){CHECK(type==REMAPPED_CLASS_TYPE_VOTE_SOURCES);sourceNames.push_back(GC.getVoteSourceInfo(value).getType());write((int)sourceNames.size()-1);}
+ void readClass(int type,int*value){CHECK(type==REMAPPED_CLASS_TYPE_VOTE_SOURCES);int index=-1;read(&index);*value=index>=0&&index<(int)sourceNames.size()?GC.getInfoTypeForString(sourceNames[index].c_str(),true):NO_VOTESOURCE;}
+ void readMarker(int expected){int marker=0;read(&marker);CHECK(marker==expected);}
+};
+#define WRAPPER_WRITE(w,c,n) w.write(n)
+#define WRAPPER_READ(w,c,n) w.read(n)
+#define WRAPPER_WRITE_ARRAY(w,c,count,n) w.writeArray(count,n)
+#define WRAPPER_READ_ARRAY_ALLOW_TRUNCATE(w,c,count,n) w.readArray(count,n)
+#define WRAPPER_WRITE_CLASS_ENUM(w,c,type,n) w.writeClass(type,n)
+#define WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(w,c,type,n) w.readClass(type,n)
+#define WRAPPER_WRITE_OBJECT_START(w) w.write(-100)
+#define WRAPPER_WRITE_OBJECT_END(w) w.write(-101)
+#define WRAPPER_READ_OBJECT_START(w) w.readMarker(-100)
+#define WRAPPER_READ_OBJECT_END(w) w.readMarker(-101)
 namespace PeacekeepingMissions {
 enum {Pending=1,Active=2};
 bool hostile(const CvUnit&, TeamTypes, const CvPlot&, const CvUnit* = NULL);
@@ -146,16 +162,16 @@ int main(){using namespace PeacekeepingMissions;
  entered(yes);CHECK(mandates[0].entered[2]);CHECK(players[0].interventions[2]==1);
  entered(yes);entered(unseen);CHECK(players[0].interventions[2]==1);
  CHECK(syncChecksum()!=checksum);const int enteredChecksum=syncChecksum();
- write(save);reset();read(save);CHECK(mandates[0].entered[2]);CHECK(syncChecksum()==enteredChecksum);
+ save.clear();write(save);reset();read(save);CHECK(mandates[0].entered[2]);CHECK(syncChecksum()==enteredChecksum);
  mandates.push_back(overlap);entered(yes);CHECK(mandates[1].entered[2]);CHECK(players[0].interventions[2]==1);mandates.pop_back();
- // Version 1 saves have no entry flags and remain readable.
- std::ostringstream legacy;legacy<<"1 8 1 7 2 0 DIPLOVOTE_UN 0 1 50";
- for(int p=0;p<50;++p)legacy<<' '<<m.votes[p];
- save.text=legacy.str();read(save);CHECK(mandates.size()==1);CHECK(!mandates[0].entered[2]);
- game.on=false;read(save);CHECK(mandates.empty());game.on=true;
+ // Vote sources are remapped by their XML names, not stored numeric IDs.
+ std::swap(GC.sources[0].name,GC.sources[2].name);save.rewind();read(save);CHECK(mandates[0].source==2);
+ std::swap(GC.sources[0].name,GC.sources[2].name);save.rewind();read(save);CHECK(mandates[0].source==0);
+ game.on=false;save.rewind();read(save);CHECK(mandates.empty());game.on=true;
  CvTaggedSaveFormatWrapper old;read(old);CHECK(mandates.empty());
- save.text="1 8 1 7 2 0 DIPLOVOTE_UN 0 1 51";read(save);CHECK(mandates.empty());
- save.text="99 1 0";read(save);CHECK(mandates.empty());
+ CvTaggedSaveFormatWrapper invalid=save;invalid.data[0]=0;invalid.rewind();read(invalid);CHECK(mandates.empty());
+ invalid=save;invalid.data[1]=MAX_PC_TEAMS*MAX_PC_TEAMS*3+1;invalid.rewind();read(invalid);CHECK(mandates.empty());
+ invalid=save;invalid.data[invalid.data.size()-2]=2;invalid.rewind();read(invalid);CHECK(mandates.empty());
  puts("PASS peace mandates: supporter votes, reciprocal local hostility, current borders, domains, derived badges, save roundtrip and old saves");
 }
 '''

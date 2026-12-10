@@ -19,8 +19,7 @@ confirmation asks whether to join the mission. The Apostolic Palace uses
 Declining leaves the movement order unsent. Actual eligible entry records
 participation and gives the aggressor a non-stacking -1 diplomatic memory
 against the participant; further units do not add penalties. Entry history
-survives saves and participates in the multiplayer checksum. Version 1 mandate
-saves remain readable with no recorded entries. AI entry applies the same
+survives saves and participates in the multiplayer checksum. Mandates use tagged fields and vote-source remapping. AI entry applies the same
 penalty without a popup.
 
 Only players recorded as YES voters may intervene. Their combat-capable land
@@ -75,7 +74,7 @@ from other development branches is not present on this branch.
 
 Run `Test/PeacekeepingMissionsTest.py` with the native regression toolchain. It
 executes production predicates, troop motivation, visible-contingent power,
-peace pressure and the save codec, including a 50-player fixture. It checks
+peace pressure and the tagged save fields, including a 50-player fixture. It checks
 mixed ballots, mixed-vote teammates, reciprocal rights, current borders,
 excluded domains, religious willingness, overlapping mandates, sync hashes,
 old absent fields and malformed data. It also executes the production

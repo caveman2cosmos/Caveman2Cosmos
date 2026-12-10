@@ -8411,7 +8411,6 @@ void CvGame::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper,"CvGame",&m_iLastNukeStrikeX);
 	WRAPPER_READ(wrapper,"CvGame",&m_iLastNukeStrikeY);
 	WRAPPER_READ(wrapper,"CvGame",&m_iCurrentVoteID);
-	PeacekeepingMissions::read(wrapper);
 	WRAPPER_READ(wrapper,"CvGame",&m_iCutLosersCounter);
 	WRAPPER_READ(wrapper,"CvGame",&m_iHighToLowCounter);
 	WRAPPER_READ(wrapper,"CvGame",&m_iMercyRuleCounter);
@@ -8568,6 +8567,7 @@ void CvGame::read(FDataStreamBase* pStream)
 	ReadStreamableFFreeListTrashArray(m_deals, pStream);
 	ReadStreamableFFreeListTrashArray(m_voteSelections, pStream);
 	ReadStreamableFFreeListTrashArray(m_votesTriggered, pStream);
+	PeacekeepingMissions::read(wrapper);
 
 	m_mapRand.read(pStream);
 	m_sorenRand.read(pStream);
@@ -8722,7 +8722,6 @@ void CvGame::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvGame", m_iLastNukeStrikeY);
 
 	WRAPPER_WRITE(wrapper, "CvGame", m_iCurrentVoteID);
-	if (PeacekeepingMissions::enabled()) PeacekeepingMissions::write(wrapper);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iCutLosersCounter);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iHighToLowCounter);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iMercyRuleCounter);
@@ -8814,6 +8813,10 @@ void CvGame::write(FDataStreamBase* pStream)
 	WriteStreamableFFreeListTrashArray(m_deals, pStream);
 	WriteStreamableFFreeListTrashArray(m_voteSelections, pStream);
 	WriteStreamableFFreeListTrashArray(m_votesTriggered, pStream);
+	if (PeacekeepingMissions::enabled())
+	{
+		PeacekeepingMissions::write(wrapper);
+	}
 
 	m_mapRand.write(pStream);
 	m_sorenRand.write(pStream);
