@@ -5,6 +5,7 @@
 
 #include "CvGameCoreDLL.h"
 #include "PeaceEnforcement.h"
+#include "CombatDisplayQuery.h"
 #include "CultureMath.h"
 #include "TerritoryIncursions.h"
 #include "DoctrinePromotions.h"
@@ -64,6 +65,7 @@ typedef struct
 {
 	int iValue;
 	int iHealth;
+    bool exactAid;
 } unitDefenderInfo;
 
 static int	g_plotTypeZobristHashes[NUM_PLOT_TYPES];
@@ -567,7 +569,7 @@ void CvPlot::updateGraphicEra()
 
 void CvPlot::erase()
 {
-	algo::for_each(units_safe(), bind(CvUnit::kill, _1, false, NO_PLAYER, true));
+	algo::for_each(units_safe(), bind(&CvUnit::kill, _1, false, NO_PLAYER, true));
 
 	CvCity* pCity = getPlotCity();
 	if (pCity)
@@ -1165,7 +1167,7 @@ void CvPlot::checkFortRevolt()
 		if (eCulturalOwner != NO_PLAYER && eCulturalOwner != eOwner && GET_PLAYER(eCulturalOwner).getTeam() != getTeam())
 		{
 			// Defenders prevent flipping regardless of fixed borders.
-			const bool bDefenderFound = algo::any_of(units(), bind(CvUnit::getOwner, _1) == eOwner && bind(CvUnit::canDefend, _1, this));
+			const bool bDefenderFound = algo::any_of(units(), bind(&CvUnit::getOwner, _1) == eOwner && bind(&CvUnit::canDefend, _1, this));
 			if (!bDefenderFound)
 			{
 				const CvWString szBuffer = gDLL->getText("TXT_KEY_MISC_CITY_REVOLTED_JOINED", improvement.getText(), GET_PLAYER(eCulturalOwner).getCivilizationDescriptionKey());
@@ -1289,7 +1291,7 @@ void CvPlot::updateVisibility()
 }
 
 #ifdef ENABLE_FOGWAR_DECAY
-void CvPlot::InitFogDecay(const bool pWithRandom)
+void CvPlot::InitFogDecay(CvRandom* pFogRandom)
 {
 	const TeamTypes& team = GC.getGame().getActiveTeam();
 	if (team == NO_TEAM)
@@ -1303,9 +1305,9 @@ void CvPlot::InitFogDecay(const bool pWithRandom)
 		iDecay = 6;
 	}
 	iDecay += getVisibilityDecayBonus();
-	if (pWithRandom)
+	if (pFogRandom != NULL)
 	{
-		iDecay = GC.getGame().getSorenRandNum((std::max(iDecay * 2 / 3, 2)), "InitFog Decay") + iDecay / 3;
+		iDecay = pFogRandom->get(std::max(iDecay * 2 / 3, 2)) + iDecay / 3;
 	}
 	setVisibilityDecay(team, iDecay);
 }
@@ -1552,6 +1554,7 @@ CvUnit* CvPlot::getPreferredCenterUnit() const
 		FAssertMsg(pNewCenterUnit->atPlot(this), "Selected unit isn't in the plot that owns it");
 		return pNewCenterUnit;
 	}
+	const CombatDisplayQuery displayQuery;
 	pNewCenterUnit = getBestDefender(GC.getGame().getActivePlayer(), NO_PLAYER, NULL, false, false, true);
 
 	if (pNewCenterUnit)
@@ -2325,6 +2328,11 @@ int CvPlot::setClimateAppropriateWaterTerrain(const int iDistance, ClimateZoneTy
 	}
 	// @SAVEBREAK - remove (when scenarios handle climate zones)
 	// Only world mapscript has been set up to define climate zone for map, and scenarios can also not define climate zones.
+	// STILL NEEDED as of the 2026-12 savebreak cleanup pass: setClimateZone() is only ever called from
+	// CvMapGeneratorUtil.py (confirmed the sole caller in Assets/Python), which every PrivateMaps/*.py mapscript
+	// routes through during procedural generation. Scenarios don't run that pipeline, so without this fallback
+	// their plots would be stuck at NO_CLIMATE_ZONE. No scenario-side climate-zone mechanism exists yet - revisit
+	// once one is added.
 	if (eClimate != NO_CLIMATE_ZONE && GC.getMap().getClimateZone(getY()) == NO_CLIMATE_ZONE)
 	{
 		GC.getMap().setClimateZone(getY(), eClimate);
@@ -3027,7 +3035,7 @@ bool CvPlot::canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude) const
 		return false;
 	}
 
-	if (!bIgnoreLatitude)
+	if (!bIgnoreLatitude && !GC.getGame().isOption(GAMEOPTION_MAP_NO_LATITUDE_LIMITS))
 	{
 		if (getLatitude() > bonus.getMaxLatitude())
 		{
@@ -3774,6 +3782,7 @@ int CvPlot::getFeatureProduction(BuildTypes eBuild, TeamTypes eTeam, CvCity** pp
 
 CvUnit* CvPlot::getBestDefenderExternal(PlayerTypes eOwner, PlayerTypes eAttackingPlayer, const CvUnit* pAttacker, bool bTestAtWar, bool bTestPotentialEnemy, bool bTestCanMove) const
 {
+	const CombatDisplayQuery displayQuery;
 	CvUnit* bestDefender = getBestDefender(eOwner, eAttackingPlayer, pAttacker, bTestAtWar, bTestPotentialEnemy, bTestCanMove);
 	if (bestDefender == NULL || !bestDefender->isInViewport() || bestDefender->isUsingDummyEntities())
 	{
@@ -3806,6 +3815,7 @@ namespace {
 			return 0;
 		}
 		const CvPlot* plotX = unitX->plot();
+        const bool exactAid = StackPromotions::detailedForCombat(pAttacker != NULL);
 		const bool territorialDefense=eAttackingPlayer!=NO_PLAYER && TerritoryIncursions::targetFor(*unitX,GET_PLAYER(eAttackingPlayer).getTeam());
 
 		CvChecksum checksum;
@@ -3831,7 +3841,7 @@ namespace {
 				// look in the cache
 				DefenderScoreCache::const_iterator itr = g_bestDefenderCache->find(checksum.get());
 				if (itr != g_bestDefenderCache->end()
-					&& itr->second.iHealth == unitX->getHP())
+					&& itr->second.iHealth == unitX->getHP() && itr->second.exactAid == exactAid)
 				{
 					return itr->second.iValue;
 				}
@@ -3873,6 +3883,7 @@ namespace {
 			unitDefenderInfo info;
 			info.iHealth = unitX->getHP();
 			info.iValue = iValue;
+            info.exactAid = exactAid;
 			(*g_bestDefenderCache)[checksum.get()] = info;
 		}
 		return iValue;
@@ -3903,7 +3914,8 @@ CvUnit* CvPlot::getBestDefender(PlayerTypes eOwner, PlayerTypes eAttackingPlayer
 
 	// Heavily cache this routine as during large stack fights the question is asked over and over,
 	//	with the same attacker cropping up repeatedly
-	if (g_bestDefenderCachePlot != this)
+	const bool cacheScores = !CombatDisplayQuery::active();
+	if (cacheScores && g_bestDefenderCachePlot != this)
 	{
 		g_bestDefenderCachePlot = this;
 		g_bestDefenderCache->clear();
@@ -3912,6 +3924,9 @@ CvUnit* CvPlot::getBestDefender(PlayerTypes eOwner, PlayerTypes eAttackingPlayer
 	int iBestValue = 0;
 	if (bAssassinate) iBestValue = -1;
 	CvUnit* pBestUnit = nullptr;
+	const ECacheAccess::flags cacheAccess = cacheScores
+		? (bClearCache ? ECacheAccess::Write : ECacheAccess::ReadWrite)
+		: ECacheAccess::None;
 
 	// Can't use this as it requires more than 9 args, and bind only supports 9
 	//CvUnit* pBestUnit = scoring::max_score(units(),
@@ -3922,9 +3937,11 @@ CvUnit* CvPlot::getBestDefender(PlayerTypes eOwner, PlayerTypes eAttackingPlayer
 
 	foreach_ (CvUnit* unitX, units())
 	{
-		int iValue = getDefenderScore(unitX, eOwner, eAttackingPlayer, pAttacker, bTestAtWar, bTestPotentialEnemy, bTestCanMove, bAssassinate, bClearCache ? ECacheAccess::Write : ECacheAccess::ReadWrite);
+		int iValue = getDefenderScore(unitX, eOwner, eAttackingPlayer, pAttacker, bTestAtWar, bTestPotentialEnemy, bTestCanMove, bAssassinate, cacheAccess);
 
-		if (iValue > iBestValue && unitX->getOwner() != eAttackingPlayer)
+		if ((iValue > iBestValue
+			|| (iValue == iBestValue && pBestUnit && isBeforeUnitCycle(unitX, pBestUnit)))
+			&& unitX->getOwner() != eAttackingPlayer)
 		{
 			pBestUnit = unitX;
 			iBestValue = iValue;
@@ -3946,9 +3963,10 @@ CvUnit* CvPlot::getFirstDefender(EDefenderScore::flags flags, PlayerTypes eOwner
 CvUnit* CvPlot::getFirstDefender(PlayerTypes eOwner, PlayerTypes eAttackingPlayer, const CvUnit* pAttacker, bool bTestAtWar, bool bTestPotentialEnemy, bool bTestCanMove) const
 {
 	PROFILE_EXTRA_FUNC();
+	const ECacheAccess::flags cacheAccess = CombatDisplayQuery::active() ? ECacheAccess::None : ECacheAccess::Write;
 	foreach_(CvUnit* unitX, units())
 	{
-		if (getDefenderScore(unitX, eOwner, eAttackingPlayer, pAttacker, bTestAtWar, bTestPotentialEnemy, bTestCanMove, false, ECacheAccess::Write) > 0)
+		if (getDefenderScore(unitX, eOwner, eAttackingPlayer, pAttacker, bTestAtWar, bTestPotentialEnemy, bTestCanMove, false, cacheAccess) > 0)
 		{
 			return unitX;
 		}
@@ -4031,7 +4049,7 @@ int CvPlot::AI_sumStrength(PlayerTypes eOwner, PlayerTypes eAttackingPlayer, Dom
 CvUnit* CvPlot::getSelectedUnit() const
 {
 	PROFILE_EXTRA_FUNC();
-	foreach_(CvUnit* unit, units() | filtered(bind(CvUnit::IsSelected, _1)))
+	foreach_(CvUnit* unit, units() | filtered(bind(&CvUnit::IsSelected, _1)))
 	{
 		return unit;
 	}
@@ -4285,7 +4303,7 @@ int CvPlot::countAdjacentPassableSections(bool bWater) const
 int CvPlot::countImpassableCardinalDirections() const
 {
 	return algo::count_if(cardinalDirectionAdjacent(),
-		bind(CvPlot::isImpassable, _1, NO_TEAM) || bind(CvPlot::area, _1) != area()
+		bind(&CvPlot::isImpassable, _1, NO_TEAM) || bind(&CvPlot::area, _1) != area()
 	);
 }
 // Super Forts end
@@ -6626,6 +6644,8 @@ void CvPlot::setOwner(PlayerTypes eNewValue, bool bCheckUnits, bool bUpdatePlotG
 			}
 
 			m_eOwner = eNewValue;
+			// Publish the actual assignment before callbacks can query territory.
+			GC.getMap().updateOwnedPlotIndex(*this, eOldOwner);
 
 			setWorkingCityOverride(NULL);
 			updateWorkingCity();
@@ -6819,6 +6839,8 @@ void CvPlot::setPlotType(PlotTypes eNewValue, bool bRecalculate, bool bRebuildGr
 	}
 	const bool bWasWater = eOldPlotType == PLOT_OCEAN;
 	const bool bIsWater = eNewValue == PLOT_OCEAN;
+	const TeamTypes adjacencyOldTeam = getTeam();
+	if (bWasWater != bIsWater) GC.getMap().invalidatePlayerBorders(*this, getOwner());
 
 	if (bWasWater || bIsWater)
 	{
@@ -6837,6 +6859,12 @@ void CvPlot::setPlotType(PlotTypes eNewValue, bool bRecalculate, bool bRebuildGr
 	updateSeeFromSight(false, true);
 
 	m_ePlotType = eNewValue;
+	if (bWasWater != bIsWater)
+	{
+		GC.getMap().invalidateAdjacentLandPlots(adjacencyOldTeam);
+		GC.getMap().invalidateAdjacentLandPlots(getTeam());
+	}
+	if (bWasWater != bIsWater) GC.getMap().invalidatePlayerBorders(*this, getOwner());
 
 	// Elevation changes (flat/hills/peak) can invalidate an existing feature (e.g. Mangrove requires flatlands);
 	// water/land transitions are already handled by erase() above.
@@ -6877,6 +6905,7 @@ void CvPlot::setPlotType(PlotTypes eNewValue, bool bRecalculate, bool bRebuildGr
 		{
 			// @SAVEBREAK - remove (when scenarios handle climate zones)
 			// Only world mapscript has been set up to define climate zone for map, and scenarios can also not define climate zones.
+			// STILL NEEDED as of the 2026-12 savebreak cleanup pass: see matching comment in setClimateAppropriateWaterTerrain().
 			if (getTerrainType() != NO_TERRAIN
 			&&  GC.getTerrainInfo(getTerrainType()).isWaterTerrain()
 			&&  GC.getTerrainInfo(getTerrainType()).getClimate() != NO_CLIMATE_ZONE
@@ -9434,7 +9463,7 @@ void CvPlot::changeBlockadedCount(TeamTypes eTeam, int iChange)
 		/* BETTER_BTS_AI_MOD                      06/01/09                                jdog5000      */
 		/* Bugfix                                                                                       */
 		/************************************************************************************************/
-		FAssertMsg(m_aiBlockadedCount[eTeam] >= 0, CvString::format("Blockaded count on a plot should not go lower than 0, it is now %d", getBlockadedCount(eTeam)).c_str());
+		FAssertMsg2(m_aiBlockadedCount[eTeam] >= 0, CvString::format("Blockaded count on a plot should not go lower than 0, it is now %d", m_aiBlockadedCount[eTeam]).c_str());
 		FAssertMsg(m_aiBlockadedCount[eTeam] == 0 || isWater(), "Non water tiles cannot have a non-zero Blockaded count");
 
 		// Hack so that never get negative blockade counts as a result of fixing issue causing
@@ -11430,65 +11459,25 @@ void CvPlot::read(FDataStreamBase* pStream)
 
 	WRAPPER_READ_STRING(wrapper, "CvPlot", &m_szScriptData);
 
-	// @SAVEBREAK EVALUATE
 	SAFE_DELETE_ARRAY(m_paiBuildProgress);
 
-	//	Old format just saved these as a short array
-	//	Unfortunately there was a screwed up intermediary format that saved as a class
-	//	array if the array was non-NULL on save but DIDN'T save the count!  Dealing
-	//	with all of these variants makes this next section a little complex
-	iCount;
+	iCount = 0;
 	WRAPPER_READ_DECORATED(wrapper, "CvPlot", &iCount, "iConditional");
-
-	if ( wrapper.isUsingTaggedFormat() )
-	{
-		if (iCount > 0)
-		{
-			m_paiBuildProgress = new int[GC.getNumBuildInfos()];
-			short* iTempArray = new short[iCount];
-
-			//	Might be old format where it's a raw array so try to load that first
-			//	but make sure all values are 0'd if it's not present
-			memset(iTempArray,0,sizeof(short)*iCount);
-
-			WRAPPER_READ_ARRAY_DECORATED(wrapper, "CvPlot", iCount, iTempArray, "m_paiBuildProgress");
-
-			for(int i = 0; i < iCount; i++)
-			{
-				int	iRemappedBuild = wrapper.getNewClassEnumValue(REMAPPED_CLASS_TYPE_BUILDS, i, true);
-
-				if ( iRemappedBuild != -1 )
-				{
-					// SVN 10973 08-13-2019 Fix for already corrupted plot build-progress counter
-					m_paiBuildProgress[iRemappedBuild] = std::max((short)0, iTempArray[i]);
-				}
-			}
-
-			SAFE_DELETE_ARRAY(iTempArray);
-		}
-	}
 
 	if (iCount > 0)
 	{
-		//	Correct format is a class array.  Depending on how old the save was
-		//	it may or may not actually be present
-		if ( m_paiBuildProgress == NULL )
-		{
-			m_paiBuildProgress = new int[GC.getNumBuildInfos()];
-			memset(m_paiBuildProgress,0,sizeof(int)*GC.getNumBuildInfos());
-		}
+		m_paiBuildProgress = new int[GC.getNumBuildInfos()];
+		memset(m_paiBuildProgress, 0, sizeof(int) * GC.getNumBuildInfos());
 
 		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlot", REMAPPED_CLASS_TYPE_BUILDS, GC.getNumBuildInfos(), m_paiBuildProgress);
-		// SVN 10973 08-13-2019 Fix for already corrupted plot build-progress counter
+		// Defensive clamp against a historical corrupted-counter bug (long since fixed on the write side).
 		for (int i = 0; i < GC.getNumBuildInfos(); i++)
 		{
 			m_paiBuildProgress[i] = std::max(0, m_paiBuildProgress[i]);
 		}
 	}
 
-	//	Both to cope with having allocated the array speculatively in the intermediary format
-	//	and to prune it from plots that no longer have in-progress build activity check any
-	//	elements are non-0
+	//	Prune it from plots that no longer have in-progress build activity; check any elements are non-0
 	if ( m_paiBuildProgress != NULL )
 	{
 		bool	inUse = false;
@@ -11507,7 +11496,6 @@ void CvPlot::read(FDataStreamBase* pStream)
 			SAFE_DELETE_ARRAY(m_paiBuildProgress);
 		}
 	}
-	// SAVEBREAK@
 
 	//	Read the plot danger counts for all players that have any here
 	int	iPlayersWithDanger = 0;
@@ -11660,12 +11648,6 @@ void CvPlot::read(FDataStreamBase* pStream)
 		}
 	}
 	WRAPPER_READ_ARRAY(wrapper, "CvPlot", NUM_YIELD_TYPES, m_aExtraYield.c_array());
-	// @SAVEBREAK delete
-	foreach_(const YieldTypes eYield, YieldTypesRange())
-	{
-		m_aExtraYield[eYield] += GC.getGame().getPlotExtraYield(m_iX, m_iY, eYield);
-	}
-	// ! SAVEBREAK
 
 	//Example of how to Skip Element
 	//WRAPPER_SKIP_ELEMENT(wrapper, "CvPlot", m_bPeaks, SAVE_VALUE_ANY);
@@ -13437,7 +13419,7 @@ bool CvPlot::isInUnitZoneOfControl(PlayerTypes ePlayer) const
 	foreach_(const CvPlot* pAdjacentPlot, adjacent())
 	{
 		foreach_(const CvUnit* pLoopUnit, pAdjacentPlot->units()
-		| filtered(bind(CvUnit::isZoneOfControl, _1)))
+		| filtered(bind(&CvUnit::isZoneOfControl, _1)))
 		{
 			if (GET_TEAM(pLoopUnit->getTeam()).isAtWar(GET_PLAYER(ePlayer).getTeam()))
             {
@@ -13780,11 +13762,17 @@ void CvPlot::unitGameStateCorrections()
 		{
 			if (!pLoopUnit->atPlot(this))
 			{
-				// removeUnit() deletes this unit's node from m_units, so capture the next node first.
-                CLLNode<IDInfo>* pNextNode = nextUnitNode(pUnitNode);
+				// removeUnit() purges every node matching this unit, not just the one under
+				// iteration (duplicate nodes for the same unit have been observed - see the
+				// comment in removeUnit), so pre-capturing "next" across the call is unsafe:
+				// it can end up pointing at a node removeUnit() already freed, causing a
+				// use-after-free (and potential double-free) on the following iteration.
+				// Restart the scan from the head instead - pLoopUnit's node(s) are now gone
+				// from the list, so this can't loop forever, and plot unit counts are small
+				// enough that this costs nothing.
                 removeUnit(pLoopUnit);
                 bUpdate = true;
-                pUnitNode = pNextNode;
+                pUnitNode = headUnitNode();
 			}
 			else
             {
@@ -13974,6 +13962,8 @@ void CvPlot::countCommander(bool bNewVal, const CvUnit* com)
 		}
 	}
 	else changeCommanderCount(eComOwner, bNewVal);
+	// Field counts update gameplay data; the cached range overlay needs a redraw too.
+	gDLL->getInterfaceIFace()->setDirty(ColoredPlots_DIRTY_BIT, true);
 }
 
 void CvPlot::changeCommanderCount(const PlayerTypes ePlayer, const bool bAdd)
@@ -14030,6 +14020,8 @@ void CvPlot::countCommodore(bool bNewVal, const CvUnit* com)
 		}
 	}
 	else changeCommodoreCount(eComOwner, bNewVal);
+	// Field counts update gameplay data; the cached range overlay needs a redraw too.
+	gDLL->getInterfaceIFace()->setDirty(ColoredPlots_DIRTY_BIT, true);
 }
 
 

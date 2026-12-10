@@ -2239,6 +2239,7 @@
 			<ArtDefineTag>ART_DEF_IMPROVEMENT_CISLUNAR_BASE</ArtDefineTag>
 			<bExtraterresial>1</bExtraterresial>
 			<bActsAsCity>1</bActsAsCity>
+			<bCanMoveSeaUnits>1</bCanMoveSeaUnits>
 			<PrereqTech>TECH_ION_BEAMS</PrereqTech>
 			<iAdvancedStartCost>60</iAdvancedStartCost>
 			<iAirBombDefense>20</iAirBombDefense>
@@ -2268,6 +2269,7 @@
 			<ArtDefineTag>ART_DEF_IMPROVEMENT_SOLAR_SYSTEM_BASE</ArtDefineTag>
 			<bExtraterresial>1</bExtraterresial>
 			<bActsAsCity>1</bActsAsCity>
+			<bCanMoveSeaUnits>1</bCanMoveSeaUnits>
 			<PrereqTech>TECH_SOLAR_ORDNANCE</PrereqTech>
 			<iAdvancedStartCost>60</iAdvancedStartCost>
 			<iAirBombDefense>20</iAirBombDefense>
@@ -2305,6 +2307,7 @@
 			<ArtDefineTag>ART_DEF_IMPROVEMENT_INTERSTELLAR_BASE</ArtDefineTag>
 			<bExtraterresial>1</bExtraterresial>
 			<bActsAsCity>1</bActsAsCity>
+			<bCanMoveSeaUnits>1</bCanMoveSeaUnits>
 			<PrereqTech>TECH_WEAPONIZED_GRAVITY_FIELDS</PrereqTech>
 			<iAdvancedStartCost>60</iAdvancedStartCost>
 			<iAirBombDefense>20</iAirBombDefense>
@@ -2346,6 +2349,7 @@
 			<ArtDefineTag>ART_DEF_IMPROVEMENT_INTERGALACTIC_BASE</ArtDefineTag>
 			<bExtraterresial>1</bExtraterresial>
 			<bActsAsCity>1</bActsAsCity>
+			<bCanMoveSeaUnits>1</bCanMoveSeaUnits>
 			<PrereqTech>TECH_EXTREME_ENERGY_WEAPONS</PrereqTech>
 			<iAdvancedStartCost>60</iAdvancedStartCost>
 			<iAirBombDefense>20</iAirBombDefense>
@@ -2391,6 +2395,7 @@
 			<ArtDefineTag>ART_DEF_IMPROVEMENT_HYPERSPACE_BUNKER</ArtDefineTag>
 			<bExtraterresial>1</bExtraterresial>
 			<bActsAsCity>1</bActsAsCity>
+			<bCanMoveSeaUnits>1</bCanMoveSeaUnits>
 			<PrereqTech>TECH_COSMIC_WARFARE</PrereqTech>
 			<iAdvancedStartCost>60</iAdvancedStartCost>
 			<iAirBombDefense>20</iAirBombDefense>

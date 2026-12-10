@@ -1374,6 +1374,10 @@
 		<Russian>Золото</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_BUILDINGHELP_BUILD_ALL_FILTERED</Tag>
+		<English>Build All</English>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_BUILDINGHELP_SORT_HAPPINESS</Tag>
 		<English>Happiness</English>
 		<French>Bonheur</French>

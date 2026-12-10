@@ -243,6 +243,14 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 			}
 			break;
 		}
+		case BUTTONPOPUP_GOLDEN_AGE_CONFIRM:
+		{
+			if (pPopupReturn->getButtonClicked() == 0)
+			{
+				GC.getGame().selectionListGameNetMessage(GAMEMESSAGE_PUSH_MISSION, MISSION_GOLDEN_AGE, -1, -1, 0, info.getOption1());
+			}
+			break;
+		}
 		case BUTTONPOPUP_LOADUNIT:
 		{
 			if (pPopupReturn->getButtonClicked() != 0)
@@ -1216,6 +1224,10 @@ bool CvDLLButtonPopup::launchButtonPopup(CvPopup* pPopup, CvPopupInfo &info)
 		case BUTTONPOPUP_SELECT_DISCOVERY_TECH:
 		{
 			return launchSelectDiscoveryTechPopup(pPopup, info);
+		}
+		case BUTTONPOPUP_GOLDEN_AGE_CONFIRM:
+		{
+			return launchGoldenAgeConfirmPopup(pPopup, info);
 		}
 		case BUTTONPOPUP_CHOOSE_BUILDUP:
 		{
@@ -2891,6 +2903,41 @@ bool CvDLLButtonPopup::launchSelectDiscoveryTechPopup(CvPopup* pPopup, CvPopupIn
 		}
 	}
 	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_NEVER_MIND"), NULL, GC.getNumTechInfos(), WIDGET_GENERAL);
+	gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
+	return true;
+}
+
+// Issue #229: list exactly which Great Person unit(s) a golden age will consume before
+// committing, instead of silently chaining through every eligible unit in the group.
+bool CvDLLButtonPopup::launchGoldenAgeConfirmPopup(CvPopup* pPopup, CvPopupInfo &info)
+{
+	CvUnit* pUnit = NULL;
+	foreach_(CvUnit* pUnitX, gDLL->getInterfaceIFace()->getHeadSelectedUnit()->getGroup()->units())
+	{
+		if (pUnitX->canGoldenAge())
+		{
+			pUnit = pUnitX;
+			break;
+		}
+	}
+	if (pUnit == NULL)
+	{
+		return false;
+	}
+	info.setData1(pUnit->getID());
+
+	CvWString szUnitList = pUnit->getName();
+	foreach_(CvUnit* pUnitX, GET_PLAYER(pUnit->getOwner()).getGoldenAgeUnitsToConsume(pUnit))
+	{
+		szUnitList += L", " + pUnitX->getName();
+	}
+
+	gDLL->getInterfaceIFace()->popupSetBodyString(
+		pPopup,
+		gDLL->getText("TXT_KEY_POPUP_GOLDEN_AGE_CONFIRM", szUnitList.GetCString()).c_str()
+	);
+	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_YES").c_str(), NULL, 0);
+	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_NO").c_str());
 	gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
 	return true;
 }

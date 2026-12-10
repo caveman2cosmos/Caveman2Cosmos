@@ -8,6 +8,24 @@ import CvWBDesc
 WBDesc = CvWBDesc.CvWBDesc()
 GC = CyGlobalContext()
 
+# The EXE requests a full text WBQuickSave after loading a binary save.
+# Consume only that one implicit request. Later/manual WB exports still run.
+_skipLoadedGameQuickSave = False
+
+def setLoadedGame(loaded):
+	global _skipLoadedGameQuickSave
+	_skipLoadedGameQuickSave = loaded
+
+def _isImplicitQuickSave(fileName):
+	import os
+	path = os.path.normpath(fileName)
+	baseName, _ext = os.path.splitext(os.path.basename(path))
+	if baseName.lower() != "wbquicksave":
+		return False
+	directory = os.path.dirname(path)
+	return (os.path.basename(directory).lower() == "worldbuilder"
+		and os.path.basename(os.path.dirname(directory)).lower() == "saves")
+
 #---------------------#
 # Write Scenario file #
 #---------------------#
@@ -15,7 +33,12 @@ def writeDesc(argsList):
 	''' Called from exe
 	Save out a high-level desc of the world, for WorldBuilder
 	'''
+	global _skipLoadedGameQuickSave
 	fileName = argsList[0]
+	if _skipLoadedGameQuickSave and _isImplicitQuickSave(fileName):
+		_skipLoadedGameQuickSave = False
+		print "Skipped automatic WBQuickSave after loading; manual scenario export remains available"
+		return 0
 	return WBDesc.write(fileName)
 
 #--------------------#

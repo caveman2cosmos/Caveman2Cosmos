@@ -285,6 +285,18 @@ class BuildListScreen:
     screen.show( "ButtonContainer" )
 
 
+  def refreshQueue(self):
+    # Pushing/popping an order only changes the selected list's own contents - the picker of
+    # buildable units/buildings/projects (drawBuilds, the expensive one) and the list-of-lists
+    # panel are unaffected, so there's no need to rebuild the whole screen for this.
+    self.drawQueue()
+
+  def refreshLists(self):
+    # Adding/renaming/deleting a whole list can change which list is selected, so the queue
+    # view may need to follow - but the buildable-item picker still doesn't need rebuilding.
+    self.drawLists()
+    self.drawQueue()
+
   def drawQueue(self):
 
     screen = CyGInterfaceScreen( "BuildListScreen", CvScreenEnums.BUILD_LIST_SCREEN )

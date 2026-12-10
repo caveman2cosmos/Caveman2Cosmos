@@ -594,16 +594,12 @@
 			<UnitUpgrades>
 				<UnitType>UNIT_CUIRASSIER</UnitType>
 			</UnitUpgrades>
-			<FlankingStrikes>
-				<FlankingStrike>
-					<UnitType>UNIT_CATAPULT</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-				<FlankingStrike>
-					<UnitType>UNIT_TREBUCHET</UnitType>
-					<iFlankingStrength>50</iFlankingStrength>
-				</FlankingStrike>
-			</FlankingStrikes>
+			<FlankingStrikesbyUnitCombat>
+				<FlankingStrikebyUnitCombat>
+					<FlankingStrikeUnitCombat>UNITCOMBAT_SIEGE</FlankingStrikeUnitCombat>
+					<iFlankingStrengthbyUnitCombat>50</iFlankingStrengthbyUnitCombat>
+				</FlankingStrikebyUnitCombat>
+			</FlankingStrikesbyUnitCombat>
 			<UnitAIs>
 				<UnitAI>
 					<UnitAIType>UNITAI_ATTACK</UnitAIType>

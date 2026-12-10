@@ -88,7 +88,7 @@ class Page:
 
 			if iTheHeritage in GC.getBuildingInfo(iBuilding).getPrereqOrHeritage() \
 			or iTheHeritage in aGOMBonusReqList[BoolExprTypes.BOOLEXPR_AND] \
-			or iTheHeritage in aGOMBonusReqList[BoolExprTypes.BOOLEXPR_OR] \
+			or any(iTheHeritage in aOrGroup for aOrGroup in aGOMBonusReqList[BoolExprTypes.BOOLEXPR_OR]) \
 			:
 				buildings.append([szChild + str(iBuilding),  GC.getBuildingInfo(iBuilding).getButton()])
 

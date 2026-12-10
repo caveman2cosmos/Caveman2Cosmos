@@ -551,7 +551,7 @@ def checkRebelBonuses(argsList):
 
 			# Injure free units
 			for unit in newUnitList:
-				if unit.canFight():
+				if unit is not None and unit.canFight():
 					iDamage = 20 + GAME.getSorenRandNum(20,'Rev - Injure unit')
 					unit.setDamage(iDamage, iOwnerOld)
 

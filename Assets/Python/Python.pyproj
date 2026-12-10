@@ -223,12 +223,12 @@
     <Compile Include="Screens\Pedia\PediaProject.py" />
     <Compile Include="Screens\Pedia\PediaPromotion.py" />
     <Compile Include="Screens\Pedia\PediaReligion.py" />
+    <Compile Include="Screens\Pedia\PediaRoute.py" />
     <Compile Include="Screens\Pedia\PediaTech.py" />
     <Compile Include="Screens\Pedia\PediaTerrain.py" />
     <Compile Include="Screens\Pedia\PediaTrait.py" />
     <Compile Include="Screens\Pedia\PediaUnit.py" />
     <Compile Include="Screens\Pedia\PediaUnitCombat.py" />
-    <Compile Include="Screens\Sevopedia\SevoPediaRoute.py" />
     <Compile Include="Screens\Sevopedia\SevoPediaSpecialist.py" />
     <Compile Include="Screens\SimpleScreens\CvAdvancedStartScreen.py" />
     <Compile Include="Screens\SimpleScreens\GameFontScreen.py" />

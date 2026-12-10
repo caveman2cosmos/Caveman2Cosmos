@@ -2047,9 +2047,8 @@ m_iCombatModifierPerVolumeMoreChange(0),
 m_iCombatModifierPerVolumeLessChange(0),
 m_iSelfHealModifier(0),
 m_iNumHealSupport(0),
-m_iExcileChange(0),
+m_iExileChange(0),
 m_iPassageChange(0),
-m_iNoNonOwnedCityEntryChange(0),
 m_iBarbCoExistChange(0),
 m_iBlendIntoCityChange(0),
 m_iUpgradeAnywhereChange(0),
@@ -3164,19 +3163,14 @@ int CvPromotionInfo::getNumHealSupport() const
 	return m_iNumHealSupport;
 }
 
-int CvPromotionInfo::getExcileChange() const
+int CvPromotionInfo::getExileChange() const
 {
-	return m_iExcileChange;
+	return m_iExileChange;
 }
 
 int CvPromotionInfo::getPassageChange() const
 {
 	return m_iPassageChange;
-}
-
-int CvPromotionInfo::getNoNonOwnedCityEntryChange() const
-{
-	return m_iNoNonOwnedCityEntryChange;
 }
 
 int CvPromotionInfo::getBarbCoExistChange() const
@@ -4730,6 +4724,7 @@ void CvPromotionInfo::getDataMembers(CvInfoUtil& util)
 		.add(m_stackSupportProviderAll, L"StackSupportProviderAll")
 		.add(m_stackSupportProviderNot, L"StackSupportProviderNot")
 		.add(m_stackSupportRecipients, L"StackSupportRecipients")
+		.add(m_stackSupportRecipientAll, L"StackSupportRecipientAll")
 		.add(m_stackSupportRecipientNot, L"StackSupportRecipientNot")
 		.add(m_szStackSupportProviderUnits, L"StackSupportProviderUnits")
 		.addEnum(m_iPrereqPromotion, L"PromotionPrereq")
@@ -4967,9 +4962,8 @@ bool CvPromotionInfo::read(CvXMLLoadUtility* pXML)
 	pXML->GetOptionalChildXmlValByName(&m_iCombatModifierPerVolumeLessChange, L"iCombatModifierPerVolumeLessChange");
 	pXML->GetOptionalChildXmlValByName(&m_iSelfHealModifier, L"iSelfHealModifier");
 	pXML->GetOptionalChildXmlValByName(&m_iNumHealSupport, L"iNumHealSupport");
-	pXML->GetOptionalChildXmlValByName(&m_iExcileChange, L"iExcileChange");
+	pXML->GetOptionalChildXmlValByName(&m_iExileChange, L"iExileChange");
 	pXML->GetOptionalChildXmlValByName(&m_iPassageChange, L"iPassageChange");
-	pXML->GetOptionalChildXmlValByName(&m_iNoNonOwnedCityEntryChange, L"iNoNonOwnedCityEntryChange");
 	pXML->GetOptionalChildXmlValByName(&m_iBarbCoExistChange, L"iBarbCoExistChange");
 	pXML->GetOptionalChildXmlValByName(&m_iBlendIntoCityChange, L"iBlendIntoCityChange");
 	pXML->GetOptionalChildXmlValByName(&m_iUpgradeAnywhereChange, L"iUpgradeAnywhereChange");
@@ -5748,9 +5742,8 @@ void CvPromotionInfo::copyNonDefaults(const CvPromotionInfo* pClassInfo)
 	if (m_iCombatModifierPerVolumeLessChange == iDefault) m_iCombatModifierPerVolumeLessChange = pClassInfo->m_iCombatModifierPerVolumeLessChange;
 	if (getSelfHealModifier() == iDefault) m_iSelfHealModifier = pClassInfo->getSelfHealModifier();
 	if (getNumHealSupport() == iDefault) m_iNumHealSupport = pClassInfo->getNumHealSupport();
-	if (getExcileChange() == iDefault) m_iExcileChange = pClassInfo->getExcileChange();
+	if (getExileChange() == iDefault) m_iExileChange = pClassInfo->getExileChange();
 	if (getPassageChange() == iDefault) m_iPassageChange = pClassInfo->getPassageChange();
-	if (getNoNonOwnedCityEntryChange() == iDefault) m_iNoNonOwnedCityEntryChange = pClassInfo->getNoNonOwnedCityEntryChange();
 	if (getBarbCoExistChange() == iDefault) m_iBarbCoExistChange = pClassInfo->getBarbCoExistChange();
 	if (getBlendIntoCityChange() == iDefault) m_iBlendIntoCityChange = pClassInfo->getBlendIntoCityChange();
 	if (getUpgradeAnywhereChange() == iDefault) m_iUpgradeAnywhereChange = pClassInfo->getUpgradeAnywhereChange();
@@ -6435,9 +6428,8 @@ void CvPromotionInfo::getCheckSum(uint32_t& iSum) const
 	CheckSum(iSum, m_iCombatModifierPerVolumeLessChange);
 	CheckSum(iSum, m_iSelfHealModifier);
 	CheckSum(iSum, m_iNumHealSupport);
-	CheckSum(iSum, m_iExcileChange);
+	CheckSum(iSum, m_iExileChange);
 	CheckSum(iSum, m_iPassageChange);
-	CheckSum(iSum, m_iNoNonOwnedCityEntryChange);
 	CheckSum(iSum, m_iBarbCoExistChange);
 	CheckSum(iSum, m_iBlendIntoCityChange);
 	CheckSum(iSum, m_iUpgradeAnywhereChange);
@@ -13993,7 +13985,7 @@ int CvYieldInfo::getColorType() const
 const char* CvYieldInfo::getSymbolPath(int i) const
 {
 	FASSERT_BOUNDS(0, GC.getDefineINT("MAX_YIELD_STACK"), i);
-	return m_paszSymbolPath ? m_paszSymbolPath[i] : reinterpret_cast<const char*>(-1);
+	return m_paszSymbolPath ? m_paszSymbolPath[i].c_str() : reinterpret_cast<const char*>(-1);
 }
 
 bool CvYieldInfo::read(CvXMLLoadUtility* pXML)

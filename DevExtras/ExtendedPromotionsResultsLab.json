@@ -1,0 +1,112 @@
+{
+  "purpose": "Recorded master vs final extended stack promotions performance lab; no intermediate implementations.",
+  "baselineCommit": "de572ef65cc4f03c59e4eacf01cdc5503bb08a58",
+  "compiler": "VC++ 2003 13.10, x86, /O2 /MD /EHsc",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "productionSourceSha256": "174ed815af5c1adfc8ec03a4a95c54889e5f64af8179f12f26331f26c2c25f8d",
+  "promotionXmlSha256": "278619fd029df8b480091ff7399e07ff669e6e2a3de59724180666808d1bf19b",
+  "units": 15000,
+  "composition": {
+    "military": 6000,
+    "hunters": 3000,
+    "scouts": 1500,
+    "unrelated": 4500
+  },
+  "samples": 7,
+  "method": "Actual extracted production Runtime, XML cache builder, class predicates, pool, calculate, effects and limit; XML-backed engine stand-ins. Wall-clock QPC; single process at a time; warmup excluded. Not a game-turn benchmark.",
+  "scenarios": [
+    {
+      "scenario": "hot_military",
+      "calls": 1024000,
+      "masterMedianMs": 14.9112,
+      "extendedMedianMs": 8.3555,
+      "deltaPercent": -43.96493910617523
+    },
+    {
+      "scenario": "hot_mixed",
+      "calls": 1024000,
+      "masterMedianMs": 12.1064,
+      "extendedMedianMs": 8.052,
+      "deltaPercent": -33.48972444326969
+    },
+    {
+      "scenario": "turn_local",
+      "calls": 960000,
+      "masterMedianMs": 22.2522,
+      "extendedMedianMs": 17.1736,
+      "deltaPercent": -22.822911891857878
+    },
+    {
+      "scenario": "scan_once",
+      "calls": 120000,
+      "masterMedianMs": 27.5354,
+      "extendedMedianMs": 22.7097,
+      "deltaPercent": -17.52543997908147
+    },
+    {
+      "scenario": "cold_20",
+      "calls": 60000,
+      "masterMedianMs": 31.8257,
+      "extendedMedianMs": 33.2261,
+      "deltaPercent": 4.400217434337672
+    },
+    {
+      "scenario": "cold_100",
+      "calls": 60000,
+      "masterMedianMs": 30.2889,
+      "extendedMedianMs": 31.7434,
+      "deltaPercent": 4.802089214200578
+    },
+    {
+      "scenario": "cold_1000",
+      "calls": 60000,
+      "masterMedianMs": 31.1325,
+      "extendedMedianMs": 31.2635,
+      "deltaPercent": 0.420782140849596
+    }
+  ],
+  "coldConfirmation": [
+    {
+      "scenario": "cold_20",
+      "samples": 15,
+      "sweepsPerSample": 40,
+      "masterMedianMsPer15000Units": 7.94224,
+      "extendedMedianMsPer15000Units": 8.21636,
+      "deltaPercent": 3.4514192469630833,
+      "pairedDeltaPercent": 2.2534145281601026
+    },
+    {
+      "scenario": "cold_100",
+      "samples": 15,
+      "sweepsPerSample": 40,
+      "masterMedianMsPer15000Units": 7.8295725,
+      "extendedMedianMsPer15000Units": 8.1701325,
+      "deltaPercent": 4.349662768944262,
+      "pairedDeltaPercent": 4.054627503608921
+    },
+    {
+      "scenario": "cold_1000",
+      "samples": 15,
+      "sweepsPerSample": 40,
+      "masterMedianMsPer15000Units": 7.936427500000001,
+      "extendedMedianMsPer15000Units": 8.2180275,
+      "deltaPercent": 3.5481959609660496,
+      "pairedDeltaPercent": 2.6244513936595215
+    }
+  ],
+  "verification": {
+    "master": {
+      "scenario": "verify",
+      "legacyHash": "8723861110661940128",
+      "hunterEffects": 0,
+      "stateChecks": true
+    },
+    "extended": {
+      "scenario": "verify",
+      "legacyHash": "8723861110661940128",
+      "hunterEffects": 31500,
+      "stateChecks": true
+    }
+  },
+  "limitations": "Synthetic subsystem benchmark with engine stand-ins; not a whole-game turn measurement. Full-feature forced-rebuild overhead remains about 3-4%."
+}

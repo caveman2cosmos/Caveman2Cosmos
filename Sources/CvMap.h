@@ -15,6 +15,7 @@
 #include "CvArea.h"
 #include "CvMapInterfaceBase.h"
 #include "CvPlot.h"
+#include "OwnedPlotIndex.h"
 #include "index_iterator_base.h"
 
 class CvCity;
@@ -79,6 +80,23 @@ public:
 	const char* getMapScript() const;
 
 	bool plotsInitialized() const;
+
+	int AI_adjacentLandPlots(TeamTypes team, TeamTypes otherTeam) const;
+	void invalidateAdjacentLandPlots(TeamTypes team);
+	static void invalidateAdjacentLandPlotsForTeams(TeamTypes oldTeam, TeamTypes newTeam);
+	int adjacentPlayerLandPlots(PlayerTypes player, PlayerTypes otherPlayer) const;
+	const std::vector<int>& getUnownedBorderPlotIndices(PlayerTypes player, bool water) const;
+	void invalidatePlayerBorders(const CvPlot& plot, PlayerTypes oldOwner);
+
+	void rebuildOwnedPlotIndex();
+	// Ascending plot IDs, including water.
+	// RISK TO REMEMBER (see PR #1789 review): this returns a reference into state that
+	// a LATER call for the SAME player may reallocate/mutate, to merge ownership changes
+	// queued since the last read. Do not hold a reference/iterator from one call across
+	// a subsequent call to this function for the same player - re-fetch it instead.
+	// References for two different players are independent and don't alias each other.
+	const std::vector<int>& getOwnedPlotIndices(PlayerTypes player) const;
+	void updateOwnedPlotIndex(const CvPlot& plot, PlayerTypes oldOwner);
 
 	void erasePlots();
 	void setRevealedPlots(TeamTypes eTeam, bool bNewValue, bool bTerrainOnly = false);
@@ -245,6 +263,7 @@ public:
 	ClimateZoneTypes getClimateZone(const int y);
 
 private:
+	void rebuildPlayerBorders(PlayerTypes player) const;
 	void calculateAreas();
 
 	const MapTypes m_eType;
@@ -277,6 +296,9 @@ private:
 
 	std::vector<TravelingUnit*> m_IncomingUnits;
 	ClimateZoneTypes* m_climateZones;
+
+	// DLL-only state; append without shifting existing fields. Not serialized.
+	OwnedPlotIndex m_ownedPlotIndex;
 };
 
 #endif

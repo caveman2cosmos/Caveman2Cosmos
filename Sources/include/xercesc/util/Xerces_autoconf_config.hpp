@@ -96,7 +96,7 @@
 
 #define XERCES_MFC_SUPPORT
 
-#if (_MSC_VER >= 1400)
+#if (_MSC_VER >= 1400) && !defined(C2C_LEGACY_STL)
 #  define XERCES_HAVE_INTRIN_H 1
 #  define XERCES_HAVE_EMMINTRIN_H 1
 #  define XERCES_HAVE_CPUID_INTRINSIC

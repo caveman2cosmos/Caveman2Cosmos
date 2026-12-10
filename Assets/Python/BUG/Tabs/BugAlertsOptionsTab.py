@@ -47,6 +47,8 @@ class BugAlertsOptionsTab(BugOptionsTab.BugOptionsTab):
 		self.addCheckbox(screen, leftL, "Civ4lerts__CompleteProject")
 		self.addCheckbox(screen, leftR, "Civ4lerts__CompleteSpecial")
 		self.addCheckbox(screen, left, "Civ4lerts__CompleteBegunOn")
+		self.addCheckbox(screen, left, "Civ4lerts__MuteCompleteBuildingSound")
+		self.addCheckbox(screen, left, "Civ4lerts__MuteReligionSound")
 
 		# Diplomacy
 		self.addLabel(screen, center, "Alerts_Diplomacy", "Diplomacy:")

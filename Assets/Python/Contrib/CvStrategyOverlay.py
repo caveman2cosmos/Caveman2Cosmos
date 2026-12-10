@@ -49,6 +49,9 @@ def init(paletteWidth=3, paletteColors=None):
 	# create layers
 	global g_DotMap
 	g_DotMap = DotMapLayer()
+	# Sample in the world-update phase, outside the EXE's 2D UI callbacks.
+	import CvEventInterface
+	CvEventInterface.eventManager.addEventHandler("gameUpdate", onGameUpdate)
 
 
 def getLayer(id):
@@ -92,6 +95,36 @@ def onModNetMessage(args):
 	return 1
 
 ## Base Strategy Layer Class
+def onGameUpdate(args):
+	if g_DotMap is not None and g_DotMap.editing and GC.getGame().isFinalInitialized() and not CyMap().isMidSwitch():
+		g_DotMap.sampleMousePlot()
+
+def updateViewport():
+	# Saved planning points use world coordinates; drawing uses the active view.
+	if g_DotMap is not None and g_DotMap.visible and GC.getGame().isFinalInitialized() and not CyMap().isMidSwitch():
+		g_DotMap.updateViewport()
+
+def viewportPoint(point):
+	map = CyMap()
+	x, y = point
+	width, height = map.getGridWidth(), map.getGridHeight()
+	if width <= 0 or height <= 0:
+		return None
+	if map.isWrapX(): x %= width
+	if map.isWrapY(): y %= height
+	if x < 0 or x >= width or y < 0 or y >= height:
+		return None
+	if not map.viewportsEnabled():
+		return (x, y)
+	plot = map.plot(x, y)
+	if not plot or not plot.isInViewport():
+		return None
+	local = plot.cloneToViewport()
+	x, y = local.getX(), local.getY()
+	if x < 0 or x >= map.getViewportWidth() or y < 0 or y >= map.getViewportHeight():
+		return None
+	return (x, y)
+
 g_DotMap = None
 
 class StrategyLayer(object):
@@ -251,10 +284,21 @@ class DotMapLayer(StrategyLayer):
 	def reset(self):
 		super(DotMapLayer, self).reset()
 		self.cities = {}
+		self._viewportStamp = None
+		self._mousePoint = None
+		self._mouseStamp = None
+		self._pendingEdits = []
+		self.highlightedCity = None
 
 	def read(self):
 		data = SdToolKit.sdGetGlobal("StrategyOverlay", "CityDataDict")
 		self.clearCityLayers()
+		self._viewportStamp = None
+		self._mousePoint = None
+		self._mouseStamp = None
+		self._pendingEdits = []
+		self.highlightedCity = None
+		super(DotMapLayer, self).read()
 		if data:
 			self.cities = data
 			self.dirty = False
@@ -276,10 +320,14 @@ class DotMapLayer(StrategyLayer):
 
 	def edit(self):
 		if super(DotMapLayer, self).edit():
+			self._mousePoint = None
+			self._mouseStamp = None
+			self._pendingEdits = []
 			CvScreensInterface.showOverlayScreen()
 
 	def freeze(self):
 		if super(DotMapLayer, self).freeze():
+			self._pendingEdits = []
 			self.unhighlightCity()
 			CvScreensInterface.hideOverlayScreen()
 
@@ -402,10 +450,80 @@ class DotMapLayer(StrategyLayer):
 				self.drawCity(city, self.CROSS_ALPHA, self.DOT_ALPHA)
 			self.highlightedCity = None
 
+	def viewportStamp(self):
+		map = CyMap()
+		stamp = (map.getType(), GC.getGame().getActivePlayer(),
+			map.getViewportWidth(), map.getViewportHeight(),
+			map.getMapXFromViewportX(0), map.getMapYFromViewportY(0),
+			map.getMapXFromViewportX(1), map.getMapYFromViewportY(1))
+		if hasattr(map, "getViewportMinimapView"):
+			stamp += tuple(map.getViewportMinimapView()[:4])
+		return stamp
+
+	def queueEdit(self, action, color):
+		map = CyMap()
+		if not hasattr(map, "getViewportMousePosition") or not hasattr(map, "pickViewportPlot"):
+			point = self.mousePoint()
+			if point is not None:
+				self.applyEdit(action, point, color)
+			return
+		pixels = tuple(map.getViewportMousePosition())
+		if pixels[0] >= 0 and pixels[1] >= 0:
+			self._pendingEdits.append((action, pixels, color, self.viewportStamp()))
+
+	def applyEdit(self, action, point, color):
+		self.unhighlightCity()
+		# Match the immediate editor behavior: do not re-highlight the just-edited
+		# point and erase its center merely because resolution was deferred.
+		CvScreensInterface.overlayScreen.currentPoint = point
+		if action == "add":
+			layer = self.FIRST_CROSS_LAYER + (point[X] % 6) * 6 + point[Y] % 6
+			self.addCityAt(point, color, layer)
+		else:
+			self.removeCityAt(point)
+
+	def sampleMousePlot(self):
+		map = CyMap()
+		pending = self._pendingEdits
+		self._pendingEdits = []
+		for action, pixels, color, stamp in pending:
+			if not self.editing or stamp != self.viewportStamp():
+				continue
+			plot = map.pickViewportPlot(pixels[0], pixels[1])
+			if plot and plot.isInViewport():
+				self.applyEdit(action, (plot.getX(), plot.getY()), color)
+
+		if hasattr(map, "getPlotUnderMouse"):
+			plot = map.getPlotUnderMouse()
+		else:
+			plot = CyInterface().getMouseOverPlot()
+		self._mousePoint = None
+		if plot and plot.isInViewport():
+			x, y = plot.getX(), plot.getY()
+			if x >= 0 and y >= 0:
+				self._mousePoint = (x, y)
+		self._mouseStamp = self.viewportStamp()
+
+	def mousePoint(self):
+		# Never reuse a pre-jump pick while the next scene sample is pending.
+		if self._mouseStamp == self.viewportStamp():
+			return self._mousePoint
+		return None
+
+	def updateViewport(self):
+		if self.viewportStamp() != self._viewportStamp:
+			self.redrawCities()
+
 	def redrawCities(self):
-		# Erases all city layers and draws all of the cities.
+		# Rebuild only after a view change, retaining canonical saved coordinates.
 		self.clearCityLayers()
-		self.drawCities()
+		skip = None
+		if self.highlightedCity is not None:
+			skip = self.highlightedCity.point
+		self.drawCities(skip)
+		if self.highlightedCity is not None:
+			self.drawCross(self.highlightedCity, self.HIGHLIGHT_CROSS_ALPHA)
+		self._viewportStamp = self.viewportStamp()
 
 	def redrawCrosses(self, layer, skip=None):
 		# Erases the given layer and draws all city crosses in that layer.
@@ -455,19 +573,27 @@ class DotMapLayer(StrategyLayer):
 		else:
 			aList = self.BFC_OFFSETS_STD
 		for dx, dy in aList:
-			CyEngine().fillAreaBorderPlotAlt(x + dx, y + dy, layer, color, alpha)
+			point = viewportPoint((x + dx, y + dy))
+			if point is not None:
+				CyEngine().fillAreaBorderPlotAlt(point[X], point[Y], layer, color, alpha)
 
 	def drawDot(self, city, alpha):
 		# Draws the dot for a single city.
 		if self.DRAW_DOTS:
-			x, y = city.point
+			point = viewportPoint(city.point)
+			if point is None:
+				return
+			x, y = point
 			colorInfo = GC.getColorInfo(city.color)
 			CyEngine().addColoredPlotAlt(x, y, self.DOT_STYLE, self.DOT_LAYER, colorInfo.getType(), alpha)
 
 	def eraseDot(self, city, alpha):
 		# Erases the dot for a single city.
 		if self.DRAW_DOTS:
-			x, y = city.point
+			point = viewportPoint(city.point)
+			if point is None:
+				return
+			x, y = point
 			CyEngine().addColoredPlotAlt(x, y, self.NO_DOT_STYLE, self.DOT_LAYER, "COLOR_BLACK", alpha)
 
 	def clearCityLayers(self):

@@ -2627,6 +2627,29 @@ int CvTeam::countEnemyDangerByArea(const CvArea* pArea, TeamTypes eEnemyTeam) co
 }
 
 
+int CvTeam::countEnemyDanger(TeamTypes eEnemyTeam) const
+{
+	PROFILE_FUNC();
+	int iCount = 0;
+	const CvMap& map = GC.getMap();
+	for (int player = 0; player < MAX_PLAYERS; ++player)
+	{
+		const PlayerTypes ePlayer = static_cast<PlayerTypes>(player);
+		if (GET_PLAYER(ePlayer).getTeam() != getID()) continue;
+		const std::vector<int>& owned = map.getOwnedPlotIndices(ePlayer);
+		for (size_t at = 0; at < owned.size(); ++at)
+		{
+			const CvPlot* pLoopPlot = map.plotByIndex(owned[at]);
+			if (pLoopPlot != NULL && pLoopPlot->getTeam() == getID())
+			{
+				iCount += pLoopPlot->plotCount(PUF_canDefendEnemyNoAnimal, getLeaderID(), 0, NULL, NO_PLAYER, eEnemyTeam, PUF_isVisible, getLeaderID());
+			}
+		}
+	}
+	return iCount;
+}
+
+
 int64_t CvTeam::getResearchCost(TechTypes eTech) const
 {
 	PROFILE_EXTRA_FUNC();
@@ -5350,8 +5373,9 @@ void CvTeam::setHasTech(TechTypes eTech, bool bNewValue, PlayerTypes ePlayer, bo
 					player.setCurrentEra((EraTypes)(kTech.getEra()));
 				}
 
-				//	Reconsider civics on acquiring tech
-				player.AI_setCivicTimer(0);
+				// Reconsider immediately only when this technology unlocks a
+				// civic alternative; ordinary tech gains use the periodic review.
+				player.AI_noteCivicTech(eTech);
 
 				//	Recalculate bonus values on acquiring a new tech
 				player.AI_updateBonusValue();
@@ -6606,8 +6630,7 @@ void CvTeam::read(FDataStreamBase* pStream)
 
 	WRAPPER_READ_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_aiStolenVisibilityTimer);
 
-	//	Format change - we now store 100 times the actual value, but no need to change the save format - just
-	//	convert on load and save
+	// Older saves store whole values. Use them until an exact value is read.
 	WRAPPER_READ_ARRAY_DECORATED(wrapper, "CvTeam", MAX_TEAMS, m_aiWarWearinessTimes100, "m_aiWarWeariness");
 
 	for (int iI = 0; iI < MAX_TEAMS; iI++)
@@ -6661,19 +6684,7 @@ void CvTeam::read(FDataStreamBase* pStream)
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_PROJECTS, GC.getNumProjectInfos(), m_paiProjectMaking);
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_BUILDINGS, GC.getNumBuildingInfos(), m_paiBuildingCount);
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_BUILDINGS, GC.getNumBuildingInfos(), m_paiObsoleteBuildingCount);
-	// @SAVEBREAK: m_paiResearchProgress is int64_t in memory (see its declaration in CvTeam.h) but
-	// still saved as a 32-bit int for backwards save compatibility; a value is silently capped at
-	// MAX_INT if a reload happens while it's above that. A future save-breaking update could switch
-	// this straight to the existing ReadClassArray/WriteClassArray(uint64_t[]) overload and drop this shim.
-	{
-		int* paiResearchProgress32 = new int[GC.getNumTechInfos()];
-		WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), paiResearchProgress32);
-		for (int i = 0, num = GC.getNumTechInfos(); i < num; i++)
-		{
-			m_paiResearchProgress[i] = paiResearchProgress32[i];
-		}
-		delete[] paiResearchProgress32;
-	}
+	WRAPPER_READ_CLASS_ARRAY_DECORATED(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), reinterpret_cast<uint64_t*>(m_paiResearchProgress), "m_paiResearchProgress");
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), m_paiTechCount);
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TERRAINS, GC.getNumTerrainInfos(), m_paiTerrainTradeCount);
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_VICTORIES, GC.getNumVictoryInfos(), m_aiVictoryCountdown);
@@ -6781,6 +6792,11 @@ void CvTeam::read(FDataStreamBase* pStream)
 
 	WRAPPER_READ(wrapper, "CvTeam", &m_iLastRoundOfValidImprovementCacheUpdate);
 
+	if (wrapper.isUsingTaggedFormat())
+	{
+		WRAPPER_READ_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_aiWarWearinessTimes100);
+	}
+
 	WRAPPER_READ_OBJECT_END(wrapper);
 }
 
@@ -6823,18 +6839,14 @@ void CvTeam::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvTeam", m_eID);
 	WRAPPER_WRITE_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_aiStolenVisibilityTimer);
 
-	//	Format change - we now store 100 times the actual value, but no need to change the save format - just
-	//	convert on load and save
+	// Keep the whole-value record for readers that use the legacy field.
+	int aiWarWeariness[MAX_TEAMS];
 	for (int iI = 0; iI < MAX_TEAMS; iI++)
 	{
-		m_aiWarWearinessTimes100[iI] /= 100;
+		aiWarWeariness[iI] = m_aiWarWearinessTimes100[iI] / 100;
 	}
 
-	WRAPPER_WRITE_ARRAY_DECORATED(wrapper, "CvTeam", MAX_TEAMS, m_aiWarWearinessTimes100, "m_aiWarWeariness");
-	for (int iI = 0; iI < MAX_TEAMS; iI++)
-	{
-		m_aiWarWearinessTimes100[iI] *= 100;
-	}
+	WRAPPER_WRITE_ARRAY_DECORATED(wrapper, "CvTeam", MAX_TEAMS, aiWarWeariness, "m_aiWarWeariness");
 
 	WRAPPER_WRITE_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_aiTechShareCount);
 	WRAPPER_WRITE_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_aiEspionagePointsAgainstTeam);
@@ -6868,17 +6880,7 @@ void CvTeam::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_PROJECTS, GC.getNumProjectInfos(), m_paiProjectMaking);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_BUILDINGS, GC.getNumBuildingInfos(), m_paiBuildingCount);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_BUILDINGS, GC.getNumBuildingInfos(), m_paiObsoleteBuildingCount);
-	// @SAVEBREAK: see matching comment in CvTeam::read. Clamps rather than wraps if progress on a
-	// tech has grown past MAX_INT since the last save.
-	{
-		int* paiResearchProgress32 = new int[GC.getNumTechInfos()];
-		for (int i = 0, num = GC.getNumTechInfos(); i < num; i++)
-		{
-			paiResearchProgress32[i] = static_cast<int>(std::min<int64_t>(m_paiResearchProgress[i], MAX_INT));
-		}
-		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), paiResearchProgress32);
-		delete[] paiResearchProgress32;
-	}
+	WRAPPER_WRITE_CLASS_ARRAY_DECORATED(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), reinterpret_cast<uint64_t*>(m_paiResearchProgress), "m_paiResearchProgress");
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TECHS, GC.getNumTechInfos(), m_paiTechCount);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_TERRAINS, GC.getNumTerrainInfos(), m_paiTerrainTradeCount);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_VICTORIES, GC.getNumVictoryInfos(), m_aiVictoryCountdown);
@@ -6945,6 +6947,12 @@ void CvTeam::write(FDataStreamBase* pStream)
 	m_Properties.writeWrapper(pStream);
 
 	WRAPPER_WRITE(wrapper, "CvTeam", m_iLastRoundOfValidImprovementCacheUpdate);
+
+	// Keep new fields at the end so older tagged readers can skip them.
+	if (wrapper.isUsingTaggedFormat())
+	{
+		WRAPPER_WRITE_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_aiWarWearinessTimes100);
+	}
 
 	WRAPPER_WRITE_OBJECT_END(wrapper);
 }
@@ -7639,7 +7647,9 @@ void CvTeam::setLimitedBorders(TeamTypes eIndex, bool bNewValue)
 int CvTeam::getFreeSpecialistCount(SpecialistTypes eIndex) const
 {
 	FASSERT_BOUNDS(0, GC.getNumSpecialistInfos(), eIndex);
-	return m_paiFreeSpecialistCount[eIndex];
+	// Issue #253: traits/civics toggling on and off can leave the backing count negative;
+	// that's fine internally, but never expose a negative "free specialist slots" value.
+	return std::max(0, m_paiFreeSpecialistCount[eIndex]);
 }
 
 void CvTeam::setFreeSpecialistCount(SpecialistTypes eIndex, int iNewValue)
@@ -7647,12 +7657,13 @@ void CvTeam::setFreeSpecialistCount(SpecialistTypes eIndex, int iNewValue)
 	PROFILE_EXTRA_FUNC();
 	FASSERT_BOUNDS(0, GC.getNumSpecialistInfos(), eIndex);
 
-	const int iOldValue = getFreeSpecialistCount(eIndex);
+	// Use the raw backing value, not the clamped getter, so the delta pushed to each city
+	// below stays correct even while the backing count is currently negative.
+	const int iOldValue = m_paiFreeSpecialistCount[eIndex];
 
 	if (iOldValue != iNewValue)
 	{
 		m_paiFreeSpecialistCount[eIndex] = iNewValue;
-		FASSERT_NOT_NEGATIVE(getFreeSpecialistCount(eIndex));
 
 		for (int iI = 0; iI < MAX_PLAYERS; iI++)
 		{
@@ -7666,7 +7677,7 @@ void CvTeam::setFreeSpecialistCount(SpecialistTypes eIndex, int iNewValue)
 
 void CvTeam::changeFreeSpecialistCount(SpecialistTypes eIndex, int iChange)
 {
-	setFreeSpecialistCount(eIndex, (getFreeSpecialistCount(eIndex) + iChange));
+	setFreeSpecialistCount(eIndex, (m_paiFreeSpecialistCount[eIndex] + iChange));
 }
 
 

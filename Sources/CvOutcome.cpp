@@ -1010,7 +1010,7 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 		pUnitInfo = &kUnit.getUnitInfo()
 	);
 
-	CvWString& szMessage = GC.getOutcomeInfo(getType()).getMessageText();
+	const CvWString szMessage = GC.getOutcomeInfo(getType()).getMessageText();
 	bool bNothing = true;
 	if (!szMessage.empty())
 	{

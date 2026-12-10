@@ -6,7 +6,7 @@
 /* Namespace for Google classes */
 #define GOOGLE_NAMESPACE  ::google
 
-#if (_MSC_VER >= 1800 )
+#if (_MSC_VER >= 1800) && !defined(C2C_LEGACY_STL)
 
 /* the location of the header defining hash functions */
 #define HASH_FUN_H  <unordered_map>
@@ -19,7 +19,7 @@
 #endif
 
 /* the namespace of the hash<> function */
-#if _MSC_VER <= 1310
+#if _MSC_VER <= 1310 || defined(C2C_LEGACY_STL)
 #define HASH_NAMESPACE  stdext
 #else
 #define HASH_NAMESPACE  std

@@ -566,6 +566,7 @@ public:
 	const std::vector<UnitCombatTypes>& getStackSupportProviderAll() const { return m_stackSupportProviderAll; }
 	const std::vector<UnitCombatTypes>& getStackSupportProviderNot() const { return m_stackSupportProviderNot; }
 	const std::vector<UnitCombatTypes>& getStackSupportRecipients() const { return m_stackSupportRecipients; }
+	const std::vector<UnitCombatTypes>& getStackSupportRecipientAll() const { return m_stackSupportRecipientAll; }
 	const std::vector<UnitCombatTypes>& getStackSupportRecipientNot() const { return m_stackSupportRecipientNot; }
 	const CvString& getStackSupportProviderUnits() const { return m_szStackSupportProviderUnits; }
 
@@ -794,9 +795,8 @@ public:
 	int getCombatModifierPerVolumeLessChange() const;
 	int getSelfHealModifier() const;
 	int getNumHealSupport() const;
-	int getExcileChange() const;
+	int getExileChange() const;
 	int getPassageChange() const;
-	int getNoNonOwnedCityEntryChange() const;
 	int getBarbCoExistChange() const;
 	int getBlendIntoCityChange() const;
 	int getUpgradeAnywhereChange() const;
@@ -1300,9 +1300,8 @@ protected:
 	int m_iCombatModifierPerVolumeLessChange;
 	int m_iSelfHealModifier;
 	int m_iNumHealSupport;
-	int m_iExcileChange;
+	int m_iExileChange;
 	int m_iPassageChange;
-	int m_iNoNonOwnedCityEntryChange;
 	int m_iBarbCoExistChange;
 	int m_iBlendIntoCityChange;
 	int m_iUpgradeAnywhereChange;
@@ -1449,6 +1448,7 @@ private:
 	std::vector<UnitCombatTypes> m_stackSupportProviderAll;
 	std::vector<UnitCombatTypes> m_stackSupportProviderNot;
 	std::vector<UnitCombatTypes> m_stackSupportRecipients;
+	std::vector<UnitCombatTypes> m_stackSupportRecipientAll;
 	std::vector<UnitCombatTypes> m_stackSupportRecipientNot;
 	CvString m_szStackSupportProviderUnits;
 };
@@ -1943,9 +1943,8 @@ public:
 	bool isFliesToMove() const;
 	bool isRBombardForceAbility() const;
 	bool isNoSelfHeal() const;
-	bool isExcile() const;
+	bool isExile() const;
 	bool isPassage() const;
-	bool isNoNonOwnedCityEntry() const;
 	bool isBarbCoExist() const;
 	bool isBlendIntoCity() const;
 	bool isUpgradeAnywhere() const;
@@ -2607,9 +2606,8 @@ private:
 	bool m_bFliesToMove;
 	bool m_bRBombardForceAbility;
 	bool m_bNoSelfHeal;
-	bool m_bExcile;
+	bool m_bExile;
 	bool m_bPassage;
-	bool m_bNoNonOwnedCityEntry;
 	bool m_bBarbCoExist;
 	bool m_bBlendIntoCity;
 	bool m_bUpgradeAnywhere;

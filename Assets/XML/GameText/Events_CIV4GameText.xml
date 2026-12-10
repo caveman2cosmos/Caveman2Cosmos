@@ -2856,7 +2856,7 @@
 	</TEXT>
     <TEXT>
         <Tag>TXT_KEY_EVENTTRIGGER_STONE_TOOL_MAKER</Tag>
-        <English>The %s1_civ_adjective stone tool maker in the %s2_city has been rumored to be the best in the world.</English>
+        <English>The %s1_civ_adjective primitive toolmaker in the %s2_city has been rumored to be the best in the world.</English>
     </TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENTTRIGGER_SUMMER_OF_LOVE</Tag>
@@ -14540,7 +14540,7 @@
 	</TEXT>
     <TEXT>
         <Tag>TXT_KEY_EVENT_TRIGGER_STONE_TOOL_MAKER_1</Tag>
-        <English>The stone tool maker in %s2_city has become a master of his craft. We have the best stone tools in the world.</English>
+        <English>The primitive toolmaker in %s2_city has become a master of his craft. We have the best stone tools in the world.</English>
     </TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENT_TRIGGER_SUPER_VIRUS</Tag>

@@ -145,7 +145,7 @@ def getText(key, values=(), default=None, replaceFontTags=True):
 		values = (values,)
 	if isinstance(key, unicode):
 		warn("getText - received Unicode key %s", key)
-		key = str(key)
+		key = key.encode("ascii", "ignore")
 	text = CyTranslator().getText(key, values)
 	if text not in ("", key):
 		return text

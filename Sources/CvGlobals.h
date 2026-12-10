@@ -384,6 +384,7 @@ public:
 	const std::vector<CvBonusInfo*>& getBonusInfos() const;
 	CvBonusInfo& getBonusInfo(BonusTypes eBonusNum) const;
 	const std::vector<BuildingTypes>& getBonusAssociatedBuildings(BonusTypes eBonus) const;
+	const std::vector<UnitTypes>& getBonusAssociatedUnits(BonusTypes eBonus) const;
 
 	int getNumMapBonuses() const;
 	BonusTypes getMapBonus(const int i) const;
@@ -870,6 +871,7 @@ protected:
 	std::vector<CvInterfaceModeInfo*> m_paInterfaceModeInfo;
 
 	std::vector<BuildingTypes>* m_ppbBonusAssociatedBuildings;
+	mutable std::vector<std::vector<UnitTypes> > m_bonusAssociatedUnits;
 
 	/***********************************************************************************************************************
 	Globals loaded from XML
@@ -1034,6 +1036,12 @@ protected:
 	std::vector<CvUpkeepInfo*> m_paUpkeepInfo;
 	std::vector<CvCultureLevelInfo*> m_paCultureLevelInfo;
 	CvInfoReplacements<CvCultureLevelInfo> m_CultureLevelInfoReplacements;
+	// Levels actually enabled for the active game's options (e.g. Realistic Culture Spread inserts
+	// extra gated "half-step" levels into the raw XML list above); populated once in
+	// cacheGameSpecificValues(). getNumCultureLevelInfos()/getCultureLevelInfo() index into this
+	// compacted list instead of the raw one, so every caller sees dense, consecutive levels without
+	// needing to know which ones are game-option-gated.
+	mutable std::vector<CvCultureLevelInfo*> m_paActiveCultureLevelInfo;
 	std::vector<CvReligionInfo*> m_paReligionInfo;
 	CvInfoReplacements<CvReligionInfo> m_ReligionInfoReplacements;
 	std::vector<CvCorporationInfo*> m_paCorporationInfo;

@@ -23366,6 +23366,7 @@
 				<MapCategoryType>MAPCATEGORY_EARTH</MapCategoryType>
 			</MapCategoryTypes>
 			<PrereqTech>TECH_GUNPOWDER</PrereqTech>
+			<ObsoleteTech>TECH_TRENCH_WARFARE</ObsoleteTech>
 			<Bonus>BONUS_IRON_WARES</Bonus>
 			<PrereqBonuses>
 				<Bonus>BONUS_SULPHUR</Bonus>
@@ -45538,7 +45539,7 @@
 			<Description>TXT_KEY_BUILDING_EXILE_PRACTICES</Description>
 			<Civilopedia>TXT_KEY_BUILDING_EXILE_PRACTICES_PEDIA</Civilopedia>
 			<Advisor>ADVISOR_MILITARY</Advisor>
-			<ArtDefineTag>ART_DEF_BUILDING_EXCILE_PRACTICES</ArtDefineTag>
+			<ArtDefineTag>ART_DEF_BUILDING_EXILE_PRACTICES</ArtDefineTag>
 			<fVisibilityPriority>1</fVisibilityPriority>
 			<MapCategoryTypes>
 				<MapCategoryType>MAPCATEGORY_EARTH</MapCategoryType>
@@ -69552,9 +69553,10 @@
 				<MapCategoryType>MAPCATEGORY_EARTH</MapCategoryType>
 			</MapCategoryTypes>
 			<PrereqTech>TECH_MASONRY</PrereqTech>
-			<Bonus>BONUS_STONE</Bonus>
+			<Bonus>BONUS_BRICKS</Bonus>
 			<PrereqBonuses>
-				<Bonus>BONUS_BRICKS</Bonus>
+				<Bonus>BONUS_STONE</Bonus>
+				<Bonus>BONUS_FLINT</Bonus>
 			</PrereqBonuses>
 			<PrereqOrTerrain>
 				<PrereqTerrain>
@@ -76014,7 +76016,10 @@
 				<MapCategoryType>MAPCATEGORY_EARTH</MapCategoryType>
 			</MapCategoryTypes>
 			<PrereqTech>TECH_COMBAT_SPORTS</PrereqTech>
-			<Bonus>BONUS_STONE</Bonus>
+			<PrereqBonuses>
+				<Bonus>BONUS_STONE</Bonus>
+				<Bonus>BONUS_FLINT</Bonus>
+			</PrereqBonuses>
 			<PrereqReligion>RELIGION_NAGHUALISM</PrereqReligion>
 			<ObsoleteTech>TECH_MODERN_SPORTS</ObsoleteTech>
 			<ObsoletesToBuilding>BUILDING_MINOR_LEAGUE_STADIUM</ObsoletesToBuilding>
@@ -94182,6 +94187,7 @@
 				<MapCategoryType>MAPCATEGORY_EARTH</MapCategoryType>
 			</MapCategoryTypes>
 			<PrereqTech>TECH_CONSUMERISM</PrereqTech>
+			<ObsoleteTech>TECH_INFORMATION_LIFESTYLE</ObsoleteTech>
 			<iCost>1030</iCost>
 			<CostSizeModifier>BUILDINGCOSTSIZE_MEDIUM</CostSizeModifier>
 			<CostCountModifier>BUILDINGCOSTCOUNT_FEW</CostCountModifier>
@@ -101284,6 +101290,7 @@
 			<Bonus>BONUS_GRAINS</Bonus>
 			<PrereqBonuses>
 				<Bonus>BONUS_STONE</Bonus>
+				<Bonus>BONUS_FLINT</Bonus>
 			</PrereqBonuses>
 			<ObsoleteTech>TECH_REFRIGERATION</ObsoleteTech>
 			<ReplacementBuildings>
@@ -105258,7 +105265,10 @@
 				<BuildingType>BUILDING_CITY_PARK</BuildingType>
 			</ReplacementBuildings>
 			<ObsoletesToBuilding>BUILDING_CITY_PARK</ObsoletesToBuilding>
-			<Bonus>BONUS_STONE</Bonus>
+			<PrereqBonuses>
+				<Bonus>BONUS_STONE</Bonus>
+				<Bonus>BONUS_FLINT</Bonus>
+			</PrereqBonuses>
 			<iCost>216</iCost>
 			<CostSizeModifier>BUILDINGCOSTSIZE_MEDIUM</CostSizeModifier>
 			<CostCountModifier>BUILDINGCOSTCOUNT_FEW</CostCountModifier>
@@ -106575,6 +106585,7 @@
 				<MapCategoryType>MAPCATEGORY_EARTH</MapCategoryType>
 			</MapCategoryTypes>
 			<PrereqTech>TECH_DEPUTIZATION</PrereqTech>
+			<ObsoleteTech>TECH_ATOMIC_LIFESTYLE</ObsoleteTech>
 			<PrereqOrBuildings>
 				<BuildingType>BUILDING_TRADING_POST</BuildingType>
 				<BuildingType>BUILDING_SHOPPING_DISTRICT</BuildingType>
@@ -118199,7 +118210,10 @@
 			</MapCategoryTypes>
 			<PrereqTech>TECH_MASONRY</PrereqTech>
 			<bRiver>1</bRiver>
-			<Bonus>BONUS_STONE</Bonus>
+			<PrereqBonuses>
+				<Bonus>BONUS_STONE</Bonus>
+				<Bonus>BONUS_FLINT</Bonus>
+			</PrereqBonuses>
 			<PrereqOrBuildings>
 				<BuildingType>BUILDING_TRAILS</BuildingType>
 				<BuildingType>BUILDING_ROADS</BuildingType>
@@ -134404,6 +134418,85 @@
 			</PrereqAmountBuildings>
 			<bPrereqPower>1</bPrereqPower>
 		    <iHurryCostModifier>100</iHurryCostModifier>
+		</BuildingInfo>
+		<BuildingInfo>
+			<Type>BUILDING_WATER_PIT</Type>
+			<Description>TXT_KEY_BUILDING_WATER_PIT</Description>
+			<Civilopedia>TXT_KEY_BUILDING_WATER_PIT_PEDIA</Civilopedia>
+			<Advisor>ADVISOR_GROWTH</Advisor>
+			<ArtDefineTag>ART_DEF_BUILDING_WATER_PIT</ArtDefineTag>
+			<MapCategoryTypes>
+				<MapCategoryType>MAPCATEGORY_EARTH</MapCategoryType>
+			</MapCategoryTypes>
+			<PrereqTech>TECH_TOOL_MAKING</PrereqTech>
+			<ObsoleteTech>TECH_CARPENTRY</ObsoleteTech>
+			<ObsoletesToBuilding>BUILDING_WELL</ObsoletesToBuilding>
+			<ReplacementBuildings>
+				<BuildingType>BUILDING_WELL</BuildingType>
+				<BuildingType>BUILDING_TOWN_WELL</BuildingType>
+				<BuildingType>BUILDING_ARTESIAN_WELL</BuildingType>
+				<BuildingType>BUILDING_MODERN_WATERWORKS</BuildingType>
+			</ReplacementBuildings>
+			<iCost>20</iCost>
+			<CostSizeModifier>BUILDINGCOSTSIZE_SMALL</CostSizeModifier>
+			<CostCountModifier>BUILDINGCOSTCOUNT_FEW</CostCountModifier>
+			<CostMaterialsModifier>BUILDINGCOSTMATERIALS_NORMAL</CostMaterialsModifier>
+			<CostComplexityModifier>BUILDINGCOSTCOMPLEXITY_SIMPLE</CostComplexityModifier>
+			<iHealth>-1</iHealth>
+			<bProvidesFreshWater>1</bProvidesFreshWater>
+			<Flavors>
+				<Flavor>
+					<FlavorType>FLAVOR_GROWTH</FlavorType>
+					<iFlavor>8</iFlavor>
+				</Flavor>
+			</Flavors>
+			<iConquestProb>75</iConquestProb>
+			<iHurryCostModifier>100</iHurryCostModifier>
+		</BuildingInfo>
+		<BuildingInfo>
+			<Type>BUILDING_WELL</Type>
+			<Description>TXT_KEY_BUILDING_WELL</Description>
+			<Civilopedia>TXT_KEY_BUILDING_WELL_PEDIA</Civilopedia>
+			<Advisor>ADVISOR_GROWTH</Advisor>
+			<ArtDefineTag>ART_DEF_BUILDING_PRIMITIVE_WELL</ArtDefineTag>
+			<MapCategoryTypes>
+				<MapCategoryType>MAPCATEGORY_EARTH</MapCategoryType>
+			</MapCategoryTypes>
+			<PrereqTech>TECH_CARPENTRY</PrereqTech>
+			<PrereqBonuses>
+				<Bonus>BONUS_WOOD</Bonus>
+				<Bonus>BONUS_PRIME_TIMBER</Bonus>
+			</PrereqBonuses>
+			<ObsoleteTech>TECH_MASONRY</ObsoleteTech>
+			<ObsoletesToBuilding>BUILDING_TOWN_WELL</ObsoletesToBuilding>
+			<ReplacementBuildings>
+				<BuildingType>BUILDING_TOWN_WELL</BuildingType>
+				<BuildingType>BUILDING_ARTESIAN_WELL</BuildingType>
+				<BuildingType>BUILDING_MODERN_WATERWORKS</BuildingType>
+			</ReplacementBuildings>
+			<iCost>80</iCost>
+			<CostSizeModifier>BUILDINGCOSTSIZE_SMALL</CostSizeModifier>
+			<CostCountModifier>BUILDINGCOSTCOUNT_FEW</CostCountModifier>
+			<CostMaterialsModifier>BUILDINGCOSTMATERIALS_NORMAL</CostMaterialsModifier>
+			<CostComplexityModifier>BUILDINGCOSTCOMPLEXITY_SIMPLE</CostComplexityModifier>
+			<CommerceChanges>
+				<iCommerce>-1</iCommerce>
+			</CommerceChanges>
+			<bProvidesFreshWater>1</bProvidesFreshWater>
+			<Properties>
+				<Property>
+					<PropertyType>PROPERTY_FLAMMABILITY</PropertyType>
+					<iPropertyValue>-2</iPropertyValue>
+				</Property>
+			</Properties>
+			<Flavors>
+				<Flavor>
+					<FlavorType>FLAVOR_GROWTH</FlavorType>
+					<iFlavor>8</iFlavor>
+				</Flavor>
+			</Flavors>
+			<iConquestProb>75</iConquestProb>
+			<iHurryCostModifier>100</iHurryCostModifier>
 		</BuildingInfo>
 	</BuildingInfos>
 </Civ4BuildingInfos>

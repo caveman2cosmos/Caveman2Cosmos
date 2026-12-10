@@ -76,6 +76,7 @@ Settings
                     + ' /MD'
                     + ' /Gy'
                     + ' /W3'                        // Most warnings are enabled
+                    + ' /wd4288'                     // Nonstandard for-loop variable scope reuse (MSVC legacy extension, not a bug)
                     + ' /EHsc'
                     + ' /Gd'
                     + ' /Gm-'

@@ -1,0 +1,77 @@
+Extended stack promotions performance lab
+
+Purpose
+-------
+Compare the pre-extension master and the final XML-driven stack promotions
+implementation. Hunter Aid I-III is the first implementation exercised here.
+Only the before/final comparison is included; intermediate experiments are not.
+This is an opt-in developer lab, not gameplay code or a test run during a turn.
+
+Run from the repository root with Python 3 on Windows:
+
+  python Test/BuildExtendedPromotionsLab.py
+  python Test/RunExtendedPromotionsLab.py
+  python Test/ConfirmColdExtendedPromotionsLab.py
+
+The builder uses the existing VC++2003 toolkit and Windows SDK in Build/deps.
+It supports --toolchain and --windows-sdk for other local installations.
+All scripts support --output; it must name the same directory for each step.
+Generated C++, executables, raw timings and reports stay in the shared Git
+repository's ignored Build/ExtendedPromotionsLab directory. No game DLL, assets
+or player profile are deployed or changed.
+
+The default baseline is pinned to the measured pre-extension master:
+  de572ef65cc4f03c59e4eacf01cdc5503bb08a58
+Use BuildExtendedPromotionsLab.py --baseline <ref> to select another compatible
+pre-extension Git ref. The commit must already be available locally. Pinning
+keeps the comparison useful after the feature itself is merged into master.
+RunExtendedPromotionsLab.py --verify-only performs the native correctness and
+hot-cache checks without timing the full workload.
+
+Method
+------
+15,000 units: 6,000 military, 3,000 hunters, 1,500 scouts and 4,500 unrelated
+units. Types, classes, technologies and promotion rules come from real XML.
+Runtime cache construction, eligibility predicates, pool construction, family
+selection, technology fallback and effects are extracted from production C++.
+Engine objects and their accessors are stand-ins. Both variants use the same
+VC++2003 x86 /O2 /MD compiler settings and production 512-slot result cache.
+Immutable fixture setup is outside the timer and compiled without optimization
+to avoid old-compiler limits on the large XML initializer. Measured code is /O2.
+Timing uses QueryPerformanceCounter, sequential processes and randomized order.
+Setup/warmup are excluded. Diagnostic counters use separate executables.
+
+hot_military / hot_mixed: 256 collision-free active units; 1,024,000 reads.
+turn_local: four sweeps of all units; 16 reads/unit (960,000 calls).
+scan_once: eight sweeps; one read/unit (120,000 calls); cache working set overflow.
+cold_20 / cold_100 / cold_1000: four sweeps with plot invalidation each sweep;
+60,000 calls, stacks of 20/100/1000 units respectively.
+The separate cold confirmation uses 15 paired samples, each with 40 sweeps
+(600,000 calls). --samples and --multiplier can shorten diagnostic runs.
+
+Recorded final results
+----------------------
+Seven-sample median batch milliseconds:
+
+  Scenario          Master     Extended
+  hot_military      14.9112      8.3555
+  hot_mixed         12.1064      8.0520
+  turn_local        22.2522     17.1736
+  scan_once         27.5354     22.7097
+
+Longer cold confirmation, median milliseconds per 15,000-unit sweep:
+
+  Units/plot        Master     Extended     Difference
+  20                 7.94224     8.21636       +3.45%
+  100                7.82957     8.17013       +4.35%
+  1000               7.93643     8.21803       +3.55%
+
+Native correctness checks preserve legacy effects across four technology stages,
+verify the first implementation's 31,500 expected Hunter Aid awards and check
+class/status invalidation, lower-tier fallback and option OFF. Hot-cache reads
+perform zero recipient-class scans/lookups and zero result/pool rebuilds.
+
+ExtendedPromotionsResultsLab.json records the baseline, measured production-file
+hashes, platform, final results and correctness hashes. Results describe this
+synthetic subsystem fixture, not the cost of an actual game turn. The final
+extension still has a small forced-rebuild overhead; it is not a zero-cost claim.

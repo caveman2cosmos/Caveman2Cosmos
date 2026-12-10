@@ -48,6 +48,7 @@ public:
 
 		CvPlot*	plot() const;
 		int		turn() const;
+		int		movementRemaining() const;
 
 	private:
 		CvPathNode*	m_cursorNode;
@@ -123,7 +124,7 @@ public:
 		}
 		else
 		{
-			iCurrentBucketCapacity = m_pool[m_nextBucketIndex-1]->capacity();
+			iCurrentBucketCapacity = m_pool[m_nextBucketIndex-1]->size();
 		}
 
 		if ( m_nextIndex >= iCurrentBucketCapacity )
@@ -133,7 +134,8 @@ public:
 
 				std::vector<AllocationType>* newBucket = new std::vector<AllocationType>();
 
-				newBucket->reserve(range(iCurrentBucketCapacity*2, 16, 1024));
+				// Construct pool slots before indexing them; reserve alone creates no objects.
+				newBucket->resize(range(iCurrentBucketCapacity*2, 16, 1024));
 				m_pool.push_back(newBucket);
 
 				m_nextBucketToAllocate++;
@@ -186,6 +188,7 @@ typedef struct
 {
 	CvPathNode*	node;
 	int			iQueuedCost;
+	uint32_t	order;
 } priorityQueueEntry;
 
 //	Forward declarations of helper classes
@@ -307,11 +310,14 @@ private:
 		}
 		inline bool operator() (const priorityQueueEntry& lhs, const priorityQueueEntry& rhs) const
 		{
-			return lhs.node->m_iCostFrom + lhs.iQueuedCost > rhs.node->m_iCostFrom + rhs.iQueuedCost;
+			const int leftCost = lhs.node->m_iCostFrom + lhs.iQueuedCost;
+			const int rightCost = rhs.node->m_iCostFrom + rhs.iQueuedCost;
+			return leftCost != rightCost ? leftCost > rightCost : lhs.order > rhs.order;
 		}
 	};
 
 	CvPathNode*	allocatePathNode();
+	void enqueuePathNode(CvPathNode* node, int queuedCost);
 	bool groupMatches(const CvSelectionGroup* pGroup, int iFlags, uint32_t& iGroupMembershipChecksum);
 	void AdjustChildTreeCosts(CvPathNode* node, int iAmount, bool bHasQueued);
 	void OrphanChildTree(CvPathNode* node);
@@ -334,6 +340,7 @@ private:
 private:
 	CvMap*								m_map;
 	std::priority_queue<priorityQueueEntry,std::vector<priorityQueueEntry>,CvPathNodeComparer> m_priorityQueue;
+	uint32_t							m_nextQueueOrder;
 	CvPathPlotInfoStore*				m_plotInfo;
 	CvAllocationPool<CvPathNode>*		m_nodeAllocationPool;
 	bool								m_bFoundRoute;

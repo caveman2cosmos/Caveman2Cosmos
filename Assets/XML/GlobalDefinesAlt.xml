@@ -10,6 +10,11 @@
 		<iDefineIntVal>1</iDefineIntVal>
 	</Define>
 	<Define>
+		<!-- Runtime EXE-patching workarounds for native viewport unit-indicator bugs. Off by default: this hand-patches the retail Civ4BeyondSword.exe at runtime via byte-signature scanning, a technique indistinguishable from a game trainer/cheat engine. Set to 1 to opt in. -->
+		<DefineName>ENABLE_NATIVE_EXE_PATCHES</DefineName>
+		<iDefineIntVal>0</iDefineIntVal>
+	</Define>
+	<Define>
 		<DefineName>DCM_RANGE_BOMBARD</DefineName>
 		<iDefineIntVal>1</iDefineIntVal>
 	</Define>
@@ -43,7 +48,7 @@
 	<Define>
 		<DefineName>IDW_BASE_COMBAT_INFLUENCE</DefineName>
 		<!-- With no other modifiers: What % of loser's culture should be given to attacker? -->
-		<iDefineIntVal>5</iDefineIntVal>
+		<iDefineIntVal>10</iDefineIntVal>
 	</Define>
 	<Define>
 		<DefineName>IDW_NO_CITY_DEFENDER_MULTIPLIER</DefineName>
@@ -121,7 +126,7 @@
 	<Define>
 		<DefineName>IDW_BASE_PILLAGE_INFLUENCE</DefineName>
 		<!-- What % of culture from pillaged tile should be given to pillager's faction? -->
-		<iDefineIntVal>10</iDefineIntVal>
+		<iDefineIntVal>20</iDefineIntVal>
 	</Define>
 	<Define>
 		<DefineName>IDW_CITY_TILE_MULTIPLIER</DefineName>

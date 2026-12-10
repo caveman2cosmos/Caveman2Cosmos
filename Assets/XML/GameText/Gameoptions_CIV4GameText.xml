@@ -881,7 +881,7 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_NO_EVENTS_HELP</Tag>
-		<English>Random Events do not occur.[NEWLINE]ALERT: DO enable this option for multiplayer games to increase game stability.</English>
+		<English>NOT FOR MP IF UNCHECKED![NEWLINE]Random Events do not occur.[NEWLINE]ALERT: DO enable this option for multiplayer games to increase game stability.</English>
 		<French>Les événements aléatoires ne se produisent pas</French>
 		<German>Es finden keine Zufallsereignisse statt.</German>
 		<Italian>Non si verificano eventi casuali</Italian>
@@ -1134,6 +1134,14 @@
 		<Russian>Дать имена различным горным хребтам, пустыням, лесам, джунглям и так далее. Добавляет атмосферности, но перенасыщает карту обилием деталей.</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_MAP_NO_LATITUDE_LIMITS</Tag>
+		<English>Map - No Latitude/Longitude Limits</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_MAP_NO_LATITUDE_LIMITS_HELP</Tag>
+		<English>Buildings, resources and animal/unit spawns that are normally restricted to a latitude or longitude band (e.g. only appearing near the poles or equator) can appear anywhere on the map instead. Intended for space maps, multi-Earth maps and other nonstandard climate maps where real-world latitude bands don't apply.</English>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_RELIGION_PICK</Tag>
 		<English>Religion - Choose Upon Founding</English>
 		<French>Religion - Choix lors de la Fondation</French>
@@ -1307,7 +1315,7 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_UNSUPPORTED_REVOLUTION_HELP</Tag>
-		<English>Enables the Revolution mod component: New rebel Civs will attempt to breakaway from an empire if their needs are not being met. WARNING: This option makes AI less challenging. Revolution mod hasn't been properly maintained and updated in C2C.</English>
+		<English>NOT FOR MP![NEWLINE]Enables the Revolution mod component: New rebel Civs will attempt to breakaway from an empire if their needs are not being met. WARNING: This option makes AI less challenging. Revolution mod hasn't been properly maintained and updated in C2C.</English>
 		<French>Active le composant de mod de révolution : Des rebelles peuvent tenter de se révolter et devenir indépendants d'un empire si leurs besoins ne sont pas satisfaits. AVERTISSEMENT : cette option rend l'IA moins difficile. Le mod Revolution n'a pas été correctement entretenu et mis à jour dans C2C.</French>
 		<German>Deaktiviert die Revolution-Mod: Es wird keine Rebellionen und Abspaltungsbestrebungen geben, wenn die Bedürfnisse der Bevölkerung nicht beachtet werden.</German>
 		<Italian>Nuove civiltà ribelli possono tentare la secessione da un impero se i loro bisogni non vengono soddisfatti (ATTENZIONE: questa opzione rende l'IA meno competitiva, la mod rivoluzioni non è stata adeguatamente mantenuta e aggiornata in C2C)</Italian>
@@ -1375,8 +1383,8 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_UNSUPPORTED_START_AS_MINORS</Tag>
-		<English>Unsupported - Start as minor civs</English>
-		<French>Non supporté - Civs mineures au départ</French>
+		<English>Start as minor civs</English>
+		<French>Civs mineures au départ</French>
 		<German>Start als unbedeutende Zivilisation</German>
 		<Italian>Inizio come civiltà minore</Italian>
 		<Spanish>Empezar como civilizaciones menores</Spanish>

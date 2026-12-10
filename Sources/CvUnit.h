@@ -663,6 +663,8 @@ public:
 	void setAutoPromoting(bool bNewValue);
 	bool isAutoUpgrading() const;
 	void setAutoUpgrading(bool bNewValue);
+	bool isGuardianManuallyUnlocked() const;
+	void setGuardianManuallyUnlocked(bool bNewValue);
 
 	const CvWString getDescription(uint uiForm = 0) const;
 
@@ -927,6 +929,7 @@ public:
 	/*** Dexy - Surround and Destroy  END  ****/
 	int currFirepower(const CvPlot* pPlot, const CvUnit* pAttacker) const;
 	int currEffectiveStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDetails* pCombatDetails = NULL) const;
+	int currEffectiveStrFromMax(int iMaxStr) const;
 
 	bool canAttackNow() const;
 	bool canAttack() const;
@@ -1533,7 +1536,7 @@ public:
 
 	CvUnit* getTransportUnit() const;
 	bool isCargo() const;
-	void setTransportUnit(CvUnit* pTransportUnit);
+	void setTransportUnit(CvUnit* pTransportUnit, bool bSuppressMoveConsumption = false);
 
 	int getExtraDomainModifier(DomainTypes eIndex) const;
 	void changeExtraDomainModifier(DomainTypes eIndex, int iChange);
@@ -1752,6 +1755,7 @@ protected:
 
 	bool m_bAutoPromoting;
 	bool m_bAutoUpgrading;
+	bool m_bGuardianManuallyUnlocked;
 	IDInfo m_shadowUnit;
 	//Great Commanders... By KillmePlease
 	mutable int m_iCommanderID; //id of commander. used for game save/load
@@ -1890,9 +1894,8 @@ protected:
 	int m_iExtraNumHealSupport;
 	int m_iHealSupportUsed;
 	int m_iNoSelfHealCount;
-	int m_iExcileCount;
+		int m_iExileCount;
 	int m_iPassageCount;
-	int m_iNoNonOwnedCityEntryCount;
 	int m_iBarbCoExistCount;
 	int m_iBlendIntoCityCount;
 	int m_iUpgradeAnywhereCount;
@@ -2045,6 +2048,11 @@ protected:
 	bool m_bDeathDelay;
 	bool m_bInfoBarDirty;
 	bool m_bBlockading;
+	// Exact record of this unit's current blockade contribution (plot indices x enemy
+	// team ids), so updatePlunder can undo it precisely instead of re-deriving which
+	// plots are "in range" via the pathfinder a second time.
+	std::vector<int> m_aiBlockadedPlots;
+	std::vector<int> m_aiBlockadedTeams;
 	bool m_bAirCombat;
 	bool m_bHasBuildUp;
 	bool m_bInhibitMerge;
@@ -2158,6 +2166,7 @@ public:
 	std::map<PromotionLineTypes, PromotionLineKeyedInfo>&  getPromotionLineKeyedInfo() const;
 
 private:
+	int currCombatStrFromMax(int iMaxStr) const;
 	bool	bGraphicsSetup;
 	int m_iXOrigin;
 	int m_iYOrigin;
@@ -2607,6 +2616,7 @@ public:
 	void setCargoVolume(int iNewValue);
 	int SMCargoVolume() const;
 	void setSMCargoVolume();
+	int minPossibleSMCargoVolume() const;
 
 
 	void changeCargoVolume(int iChange);
@@ -2723,14 +2733,11 @@ public:
 	bool hasBuild(BuildTypes eBuild) const;
 	void changeExtraBuildType(bool bChange, BuildTypes eBuild);
 
-	bool isExcile() const;
-	void changeExcileCount(int iChange);
+	bool isExile() const;
+	void changeExileCount(int iChange);
 
 	bool isPassage() const;
 	void changePassageCount(int iChange);
-
-	bool isNoNonOwnedCityEntry() const;
-	void changeNoNonOwnedCityEntryCount(int iChange);
 
 	bool isBarbCoExist() const;
 	void changeBarbCoExistCount(int iChange);

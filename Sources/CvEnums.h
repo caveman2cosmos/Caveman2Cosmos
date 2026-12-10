@@ -644,6 +644,7 @@ enum ButtonPopupTypes
 	BUTTONPOPUP_STACK_PROMOTIONS_MIGRATION,
 	BUTTONPOPUP_NATIVE_PROMOTIONS_MIGRATION,
 	BUTTONPOPUP_MILITARY_DOCTRINES_MIGRATION,
+	BUTTONPOPUP_GOLDEN_AGE_CONFIRM, // Issue #229: confirm which Great Person unit(s) a golden age will consume
 
 	NUM_BUTTONPOPUP_TYPES
 };
@@ -842,6 +843,7 @@ enum GameOptionTypes
 	GAMEOPTION_MAP_MORE_RIVERS,
 	GAMEOPTION_MAP_MORE_RESOURCES,
 	GAMEOPTION_MAP_PERSONALIZED,
+	GAMEOPTION_MAP_NO_LATITUDE_LIMITS,
 	GAMEOPTION_ANIMAL_STAY_OUT,
 	GAMEOPTION_ANIMAL_RECKLESS,
 	GAMEOPTION_ANIMAL_DANGEROUS,
@@ -1181,7 +1183,11 @@ enum VoiceTargetTypes
 	NUM_VOICETARGETS
 };
 
+#if defined(__clang__)
+enum TeamTypes : int
+#else
 enum TeamTypes
+#endif
 {
 	NO_TEAM = -1,
 };
@@ -1189,7 +1195,11 @@ typedef fixed_enum_range<TeamTypes, int, 0, MAX_TEAMS> TeamTypesRange;
 typedef fixed_enum_range<TeamTypes, int, 0, MAX_PC_TEAMS> TeamTypesPCRange;
 typedef fixed_enum_range<TeamTypes, int, NPC1_TEAM, MAX_TEAMS> TeamTypesNPCRange;
 
+#if defined(__clang__)
+enum PlayerTypes : int
+#else
 enum PlayerTypes
+#endif
 {
 	NO_PLAYER = -1,
 };

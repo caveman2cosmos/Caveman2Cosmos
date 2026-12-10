@@ -3,6 +3,7 @@
 #ifndef nullptr_t_h__
 #define nullptr_t_h__
 
+#if _MSC_VER < 1600
 const // It is a const object...
 	class nullptr_t
 {
@@ -27,4 +28,5 @@ private:
 namespace std {
 	typedef ::nullptr_t nullptr_t;
 }
+#endif
 #endif // nullptr_t_h__

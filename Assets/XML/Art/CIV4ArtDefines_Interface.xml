@@ -2293,8 +2293,8 @@
 			<Path>Art/interface/great_people/charlotte_corday.dds</Path>
 		</InterfaceArtInfo>
 		<InterfaceArtInfo>
-			<Type>ART_DEF_GREAT_PERSON_CHICHATOYOTL</Type>
-			<Path>Art/interface/great_people/chichatoyotl.dds</Path>
+			<Type>ART_DEF_GREAT_PERSON_OXOMOCO</Type>
+			<Path>Art/interface/great_people/oxomoco.dds</Path>
 		</InterfaceArtInfo>
 		<InterfaceArtInfo>
 			<Type>ART_DEF_GREAT_PERSON_CHIMALPOPOCA</Type>
@@ -2879,10 +2879,6 @@
 		<InterfaceArtInfo>
 			<Type>ART_DEF_GREAT_PERSON_FREDERICK_BANTING</Type>
 			<Path>Art/interface/great_people/frederick_banting.dds</Path>
-		</InterfaceArtInfo>
-		<InterfaceArtInfo>
-			<Type>ART_DEF_GREAT_PERSON_FREDERICK_I</Type>
-			<Path>Art/interface/great_people/frederick_i.dds</Path>
 		</InterfaceArtInfo>
 		<InterfaceArtInfo>
 			<Type>ART_DEF_GREAT_PERSON_FREYGEIRR</Type>
@@ -5081,8 +5077,8 @@
 			<Path>Art/interface/great_people/qu_yuan.dds</Path>
 		</InterfaceArtInfo>
 		<InterfaceArtInfo>
-			<Type>ART_DEF_GREAT_PERSON_QUAKEOTZLITOPOTEC</Type>
-			<Path>Art/interface/great_people/quakeotzlitopotec.dds</Path>
+			<Type>ART_DEF_GREAT_PERSON_CIPACTONAL</Type>
+			<Path>Art/interface/great_people/cipactonal.dds</Path>
 		</InterfaceArtInfo>
 		<InterfaceArtInfo>
 			<Type>ART_DEF_GREAT_PERSON_RABBI_AKIVA</Type>

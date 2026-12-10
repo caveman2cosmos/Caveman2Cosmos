@@ -1455,7 +1455,9 @@ void CvNetBuildListPushOrder::Execute()
 	}
 	if (m_ePlayer == GC.getGame().getActivePlayer())
 	{
-		Cy::call(PYScreensModule, "showBuildListScreen");
+		// Only the selected list's own contents changed - no need to rebuild the whole screen
+		// (in particular the buildable-item picker, whose cost scales with unlocked content).
+		Cy::call(PYScreensModule, "refreshBuildListQueue");
 	}
 }
 
@@ -1502,7 +1504,8 @@ void CvNetBuildListPopOrder::Execute()
 	}
 	if (m_ePlayer == GC.getGame().getActivePlayer())
 	{
-		Cy::call(PYScreensModule, "showBuildListScreen");
+		// See CvNetBuildListPushOrder::Execute - same reasoning, same lighter-weight refresh.
+		Cy::call(PYScreensModule, "refreshBuildListQueue");
 	}
 }
 
@@ -1553,7 +1556,9 @@ void CvNetBuildListEdit::Execute()
 	}
 	if (m_ePlayer == GC.getGame().getActivePlayer())
 	{
-		Cy::call(PYScreensModule, "showBuildListScreen");
+		// Adding/renaming/deleting a whole list can change which list is selected, so the queue
+		// view needs to follow - but the buildable-item picker still doesn't need rebuilding.
+		Cy::call(PYScreensModule, "refreshBuildListLists");
 	}
 }
 

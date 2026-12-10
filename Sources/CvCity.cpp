@@ -2,6 +2,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "PortableGrowthMath.h"
 #include "CultureMath.h"
 #include "CvArea.h"
 #include "CvArtFileMgr.h"
@@ -34,6 +35,7 @@
 #include "CvDLLEngineIFaceBase.h"
 #endif
 #include "CityOutputHistory.h"
+#include "LegacySaveRecord.h"
 
 //Disable this passed in initialization list warning, as it is only stored in the constructor of CvBuildingList and not used
 #pragma warning( disable : 4355 )
@@ -82,7 +84,6 @@ CvCity::CvCity()
 
 	const int iNumBuildings = GC.getNumBuildingInfos();
 	m_bHasBuildings = new bool[iNumBuildings];
-	m_pabReligiouslyDisabledBuilding = new bool[iNumBuildings];
 
 	m_paiFreeBonus = NULL;
 	m_paiNumBonuses = NULL;
@@ -214,7 +215,6 @@ CvCity::~CvCity()
 	SAFE_DELETE_ARRAY(m_aiBuildingCommerceTechChange);
 
 	SAFE_DELETE_ARRAY(m_bHasBuildings);
-	SAFE_DELETE_ARRAY(m_pabReligiouslyDisabledBuilding);
 }
 
 
@@ -569,6 +569,7 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 	m_iSpecialistInvestigation = 0;
 	m_icachedPropertyNeedsTurn = 0;
 	m_fPopulationgrowthratepercentageLog = 0.0;
+	m_bPopulationGrowthRateDirty = true;
 	m_iImprovementGoodHealth = 0;
 	m_iImprovementBadHealth = 0;
 	m_iSpecialistGoodHealth = 0;
@@ -716,6 +717,7 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 
 	m_hasBuildings.clear();
 	m_vDisabledBuildings.clear();
+	m_vReligiouslyDisabledBuildings.clear();
 	m_vFreeBuildings.clear();
 	m_freeAreaBuildingCount.clear();
 	m_paTradeCities.clear();
@@ -801,7 +803,6 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 		for (int iI = GC.getNumBuildingInfos() - 1; iI > -1; iI--)
 		{
 			m_bHasBuildings[iI] = false;
-			m_pabReligiouslyDisabledBuilding[iI] = false;
 		}
 
 		m_paiUnitProduction = new int[GC.getNumUnitInfos()];
@@ -1194,7 +1195,7 @@ void CvCity::kill(bool bUpdatePlotGroups, bool bUpdateCulture)
 	{
 		pPlot->updateCulture(true, false);
 
-		algo::for_each(pPlot->adjacent(), bind(CvPlot::updateCulture, _1, true, false));
+		algo::for_each(pPlot->adjacent(), bind(&CvPlot::updateCulture, _1, true, false));
 	}
 
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
@@ -1658,13 +1659,13 @@ bool CvCity::canBeSelected() const
 /*DllExport*/ void CvCity::updateSelectedCity(bool bTestProduction)
 {
 	OutputDebugString(CvString::format("Exe updating selected city (bTestProduction=%d)\n", (int)bTestProduction).c_str());
-	algo::for_each(plots(), bind(CvPlot::updateShowCitySymbols, _1));
+	algo::for_each(plots(), bind(&CvPlot::updateShowCitySymbols, _1));
 }
 
 
 void CvCity::updateYield()
 {
-	algo::for_each(plots(), bind(CvPlot::updateYield, _1));
+	algo::for_each(plots(), bind(&CvPlot::updateYield, _1));
 }
 
 
@@ -1930,13 +1931,13 @@ int CvCity::countNumImprovedPlots(ImprovementTypes eImprovement, bool bPotential
 int CvCity::countNumWaterPlots() const
 {
 	return algo::count_if(plots(),
-		bind(CvPlot::getWorkingCity, _1) == this && bind(CvPlot::isWater, _1));
+		bind(&CvPlot::getWorkingCity, _1) == this && bind(&CvPlot::isWater, _1));
 }
 
 int CvCity::countNumRiverPlots() const
 {
 	return algo::count_if(plots(),
-		bind(CvPlot::getWorkingCity, _1) == this && bind(CvPlot::isRiver, _1));
+		bind(&CvPlot::getWorkingCity, _1) == this && bind(&CvPlot::isRiver, _1));
 }
 
 
@@ -2856,8 +2857,9 @@ bool CvCity::canConstructInternal(BuildingTypes eBuilding, bool bContinue, bool 
 			}
 		}
 
-		if (plot()->getLatitude() > kBuilding.getMaxLatitude()
-		||  plot()->getLatitude() < kBuilding.getMinLatitude())
+		if (!GC.getGame().isOption(GAMEOPTION_MAP_NO_LATITUDE_LIMITS)
+		&& (plot()->getLatitude() > kBuilding.getMaxLatitude()
+		||  plot()->getLatitude() < kBuilding.getMinLatitude()))
 		{
 			return false;
 		}
@@ -3350,13 +3352,21 @@ void CvCity::addProductionExperience(CvUnit* pUnit, bool bConscript)
 		pUnit->changeExperience(getProductionExperience(pUnit->getUnitType()) / ((bConscript) ? 2 : 1));
 	}
 
-	foreach_(const BuildingTypes eType, getHasBuildings())
+	// Loop until a full pass grants nothing new: a building's free promo can require a lower
+	// line-priority promotion that a different building only grants later in this same list.
+	const std::vector<BuildingTypes> aHasBuildings = getHasBuildings();
+	bool bGrantedAny;
+	do
 	{
-		if (!isDisabledBuilding(eType))
+		bGrantedAny = false;
+		foreach_(const BuildingTypes eType, aHasBuildings)
 		{
-			assignPromotionsFromBuildingChecked(GC.getBuildingInfo(eType), pUnit);
+			if (!isDisabledBuilding(eType))
+			{
+				bGrantedAny |= assignPromotionsFromBuildingChecked(GC.getBuildingInfo(eType), pUnit);
+			}
 		}
-	}
+	} while (bGrantedAny);
 }
 
 UnitTypes CvCity::getProductionUnit() const
@@ -6977,7 +6987,7 @@ void CvCity::setGameTurnFounded(const int iNewValue, const bool bHistoricalCalen
 {
 	if (bHistoricalCalendar)
 	{
-		CvDate& turnDate = GC.getGame().getCurrentDate();
+		const CvDate turnDate = GC.getGame().getCurrentDate();
 		int encodeddate = encodeACDateturn(turnDate.getYear(), iNewValue);
 		m_iGameTurnFounded = encodeddate;
 		//Calvitix (store the year directly, as the turn=>Date is dynamic with Accurate Calendar)
@@ -7010,7 +7020,7 @@ void CvCity::setGameDateFounded(const int iNewValue, const bool bHistoricalCalen
 {
 	if (bHistoricalCalendar)
 	{
-		CvDate& turnDate = GC.getGame().getCurrentDate();
+		const CvDate turnDate = GC.getGame().getCurrentDate();
 		//Calvitix (store the year directly, as the turn=>Date is dynamic with Accurate Calendar)
 		m_iGameTurnFounded = encodeACDateturn(turnDate.getYear(), iNewValue);
 
@@ -7051,7 +7061,7 @@ void CvCity::setGameTurnAcquired(const int iNewValue, const bool bHistoricalCale
 {
 	if (bHistoricalCalendar)
 	{
-		CvDate& turnDate = GC.getGame().getCurrentDate();
+		const CvDate turnDate = GC.getGame().getCurrentDate();
 		m_iGameTurnAcquired = iNewValue;
 		//Calvitix (store the year directly, and encode the Date wit hwiseBit)
 		m_iGameTurnAcquired = encodeACDateturn(turnDate.getYear(), iNewValue);
@@ -10906,7 +10916,7 @@ int CvCity::getCultureThreshold() const
 	{
 		const CvCultureLevelInfo& info = GC.getCultureLevelInfo(static_cast<CultureLevelTypes>(i));
 
-		if (info.getLevel() > -1 && iCulture < info.getSpeedThreshold(eSpeed))
+		if (iCulture < info.getSpeedThreshold(eSpeed))
 		{
 			return info.getSpeedThreshold(eSpeed);
 		}
@@ -10997,7 +11007,10 @@ void CvCity::setCultureLevel(CultureLevelTypes eNewValue, bool bUpdatePlotGroups
 	AI_updateBestBuild();
 }
 
-// Stores level as indexed by values in xml.
+// Stores the level as a dense, consecutive index among the levels actually enabled for this game's
+// options (GC.getNumCultureLevelInfos()/getCultureLevelInfo() already filter out levels disabled by
+// PrereqGameOption, e.g. the extra "half-step" levels Realistic Culture Spread inserts) -- NOT the raw
+// XML declaration order. This keeps a level-up always a single step, even if some levels are skipped.
 void CvCity::updateCultureLevel(bool bUpdatePlotGroups)
 {
 	PROFILE_EXTRA_FUNC();
@@ -11012,12 +11025,11 @@ void CvCity::updateCultureLevel(bool bUpdatePlotGroups)
 		const GameSpeedTypes eSpeed = GAME.getGameSpeedType();
 		const int iCulture = getCultureTimes100(getOwner()) / 100;
 
-		// Will set culture level to that indexed by xml, but only if matches option of current game
 		for (int iI = GC.getNumCultureLevelInfos() - 1; iI > 0; iI--)
 		{
 			const CvCultureLevelInfo& info = GC.getCultureLevelInfo(static_cast<CultureLevelTypes>(iI));
 
-			if (info.getLevel() > -1 && iCulture >= info.getSpeedThreshold(eSpeed))
+			if (iCulture >= info.getSpeedThreshold(eSpeed))
 			{
 				setCultureLevel(static_cast<CultureLevelTypes>(iI), bUpdatePlotGroups);
 				return;
@@ -12166,11 +12178,15 @@ int CvCity::getCommerceRateTimes100(CommerceTypes eIndex) const
 
 int CvCity::getCommerceFromPercent(CommerceTypes eIndex) const
 {
-	const int iYieldRate = getYieldRate100(YIELD_COMMERCE);
+	// int64_t: getYieldRate100 legitimately scales up to CITY_MAX_YIELD_RATE100
+	// (1.9 billion), and multiplying that by a commerce percent overflows a
+	// 32-bit int long before that cap is reached (around 214748 true commerce,
+	// i.e. getYieldRate100 * 100 crossing INT_MAX).
+	const int64_t iYieldRate = getYieldRate100(YIELD_COMMERCE);
 
 	if (eIndex == COMMERCE_GOLD)
 	{
-		return std::max(
+		return static_cast<int>(std::max<int64_t>(
 			0,
 			(
 				iYieldRate * 100
@@ -12179,9 +12195,9 @@ int CvCity::getCommerceFromPercent(CommerceTypes eIndex) const
 				- iYieldRate * GET_PLAYER(getOwner()).getCommercePercent(COMMERCE_ESPIONAGE)
 			)
 			/ 100
-		);
+		));
 	}
-	return iYieldRate * GET_PLAYER(getOwner()).getCommercePercent(eIndex) / 100;
+	return static_cast<int>(iYieldRate * GET_PLAYER(getOwner()).getCommercePercent(eIndex) / 100);
 }
 
 
@@ -12190,11 +12206,11 @@ int CvCity::getBaseCommerceRate(CommerceTypes eIndex) const
 	return getBaseCommerceRateTimes100(eIndex) / 100;
 }
 
-int CvCity::getBaseCommerceRateTimes100(CommerceTypes eIndex) const
+int CvCity::getBaseCommerceRateTimes100(CommerceTypes eIndex, bool bUpdateCache) const
 {
 	PROFILE_FUNC();
 
-	if (m_abCommerceRateDirty[eIndex])
+	if (bUpdateCache && m_abCommerceRateDirty[eIndex])
 	{
 		updateCommerce(eIndex);
 	}
@@ -12506,7 +12522,7 @@ int CvCity::getBuildingCommerceByBuilding(CommerceTypes eIndex, BuildingTypes eB
  *
  * Doesn't check if the building can be constructed in this city.
  */
-int CvCity::getAdditionalCommerceTimes100ByBuilding(CommerceTypes eIndex, BuildingTypes eBuilding) const
+int CvCity::getAdditionalCommerceTimes100ByBuilding(CommerceTypes eIndex, BuildingTypes eBuilding, bool bUpdateCache) const
 {
 	PROFILE_EXTRA_FUNC();
 	const int iExtraRateTimes100 = getBaseCommerceRateFromBuilding100(eIndex, eBuilding);
@@ -12516,7 +12532,7 @@ int CvCity::getAdditionalCommerceTimes100ByBuilding(CommerceTypes eIndex, Buildi
 	{
 		return 0;
 	}
-	const int iRateTimes100 = getBaseCommerceRateTimes100(eIndex);
+	const int iRateTimes100 = getBaseCommerceRateTimes100(eIndex, bUpdateCache);
 	const int iModifier = getTotalCommerceRateModifier(eIndex);
 
 	const int iCommerceWithoutBuilding =
@@ -12545,7 +12561,7 @@ int CvCity::getAdditionalCommerceTimes100ByBuilding(CommerceTypes eIndex, Buildi
 
 		if (hasFullyActiveBuilding(eBuildingX))
 		{
-			iExtraTimes100 -= getAdditionalCommerceTimes100ByBuilding(eIndex, eBuildingX);
+			iExtraTimes100 -= getAdditionalCommerceTimes100ByBuilding(eIndex, eBuildingX, bUpdateCache);
 		}
 	}
 	return iExtraTimes100;
@@ -12569,7 +12585,7 @@ int CvCity::getBaseCommerceRateFromBuilding100(CommerceTypes eIndex, BuildingTyp
 	{
 		iExtraRate100 = 0;
 	}
-	iExtraRate100 += 100 * getBuildingCommerceChange(eBuilding, eIndex);
+	iExtraRate100 += 100 * GET_PLAYER(getOwner()).getBuildingCommerceChange(eBuilding, eIndex);
 
 	if (kBuilding.getReligionType() != NO_RELIGION
 	&& kBuilding.getReligionType() == GET_PLAYER(getOwner()).getStateReligion())
@@ -13414,7 +13430,7 @@ void CvCity::setRevealed(TeamTypes eIndex, bool bNewValue)
 
 		if (eIndex == GC.getGame().getActiveTeam())
 		{
-			algo::for_each(plots(), bind(CvPlot::updateSymbols, _1));
+			algo::for_each(plots(), bind(&CvPlot::updateSymbols, _1));
 		}
 	}
 }
@@ -14376,7 +14392,10 @@ void CvCity::setForceSpecialistCount(SpecialistTypes eIndex, int iNewValue)
 int CvCity::getFreeSpecialistCount(SpecialistTypes eIndex) const
 {
 	FASSERT_BOUNDS(0, GC.getNumSpecialistInfos(), eIndex);
-	return m_paiFreeSpecialistCount[eIndex];
+	// Issue #253: recalculateModifiers() adds the unattributed count back in directly
+	// (bypassing setFreeSpecialistCount's bookkeeping), and that count can be negative;
+	// never expose a negative "free specialist slots" value to callers.
+	return std::max(0, m_paiFreeSpecialistCount[eIndex]);
 }
 
 int CvCity::getAddedFreeSpecialistCount(SpecialistTypes eIndex) const
@@ -15364,7 +15383,7 @@ void CvCity::setHasReligion(ReligionTypes eIndex, bool bNewValue, bool bAnnounce
 							AddDLLMessage(
 								(PlayerTypes) iI, false, GC.getEVENT_MESSAGE_TIME_LONG(),
 								gDLL->getText("TXT_KEY_MISC_RELIGION_SPREAD", GC.getReligionInfo(eIndex).getTextKeyWide(), getNameKey()),
-								GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT, GC.getReligionInfo(eIndex).getButton(),
+								getBugOptionBOOL("Civ4lerts__MuteReligionSound", false) ? "" : GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT, GC.getReligionInfo(eIndex).getButton(),
 								GC.getCOLOR_WHITE(), getX(), getY(), bArrows, bArrows
 							);
 						}
@@ -15397,7 +15416,7 @@ void CvCity::setHasReligion(ReligionTypes eIndex, bool bNewValue, bool bAnnounce
 					AddDLLMessage(
 						(PlayerTypes) iI, false, GC.getEVENT_MESSAGE_TIME_LONG(),
 						gDLL->getText("TXT_KEY_MISC_RELIGION_DECAY", getNameKey(), GC.getReligionInfo(eIndex).getTextKeyWide()),
-						GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT, GC.getReligionInfo(eIndex).getButton(),
+						getBugOptionBOOL("Civ4lerts__MuteReligionSound", false) ? "" : GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT, GC.getReligionInfo(eIndex).getButton(),
 						GC.getCOLOR_RED(), getX(), getY(), bArrows, bArrows
 					);
 				}
@@ -15791,21 +15810,31 @@ void CvCity::clearOrderQueue()
 }
 
 
-bool CvCity::pushFirstValidBuildListOrder(int iListID)
+// listOrder is this city's own ORDER_LIST placeholder entry (the one sitting in m_orderQueue).
+// canContinueProduction() is a stateless capability check, so for an infinitely-repeatable entry
+// (e.g. a basic unit) it never goes false - always restarting the scan at index 0 would get stuck
+// re-matching that one entry forever. Instead, resume from wherever this city last left off
+// (listOrder.orderlist.padding, an otherwise-unused field) and wrap around, so the list chains
+// through all its entries in order instead of stalling on the first eligible one.
+bool CvCity::pushFirstValidBuildListOrder(OrderData& listOrder)
 {
 	PROFILE_EXTRA_FUNC();
 	const CvPlayerAI& kPlayer = GET_PLAYER(getOwner());
-	int index = kPlayer.m_pBuildLists->getIndexByID(iListID);
+	int index = kPlayer.m_pBuildLists->getIndexByID(listOrder.orderlist.id);
 	if (index < 0)
 		return false;
 	const int iNum = kPlayer.m_pBuildLists->getListLength(index);
-	for (int i = 0; i < iNum; i++)
+	if (iNum <= 0)
+		return false;
+	for (int offset = 0; offset < iNum; offset++)
 	{
+		const int i = (listOrder.orderlist.padding + offset) % iNum;
 		const OrderData* pOrder = kPlayer.m_pBuildLists->getOrder(index, i);
 
 		if (canContinueProduction(*pOrder))
 		{
 			pushOrder(pOrder->eOrderType, pOrder->iData1, pOrder->iData2, pOrder->bSave, false, true); //Calvitix, append buildings, not insert
+			listOrder.orderlist.padding = (i + 1) % iNum;
 			return true;
 		}
 	}
@@ -16022,7 +16051,7 @@ void CvCity::pushOrder(OrderTypes eOrder, int iData1, int iData2, bool bSave, bo
 		{
 			startHeadOrder();
 		}
-		else if (!pushFirstValidBuildListOrder(iData1))
+		else if (!pushFirstValidBuildListOrder(m_orderQueue.front()))
 		{
 			// pop the list if there is nothing to construct on it any more
 			popOrder(0);
@@ -16456,7 +16485,7 @@ void CvCity::popOrder(int orderIndex, bool bFinish, bool bChoose, bool bResolveL
 		bst::optional<OrderData> nextOrder = getHeadOrder();
 		if (nextOrder && nextOrder->eOrderType == ORDER_LIST)
 		{
-			if (!pushFirstValidBuildListOrder(nextOrder->orderlist.id))
+			if (!pushFirstValidBuildListOrder(m_orderQueue.front()))
 			{
 				// pop the list if there is nothing to construct on it any more
 				popOrder(0);
@@ -16529,7 +16558,7 @@ void CvCity::popOrder(int orderIndex, bool bFinish, bool bChoose, bool bResolveL
 			if (getBugOptionBOOL("Civ4lerts__CompleteBuilding", false) || isLimitedWonder(eConstructBuilding) && getBugOptionBOOL("Civ4lerts__CompleteSpecial", true))
 			{
 				swprintf(szBuffer, gDLL->getText("TXT_KEY_MISC_CONSTRUCTED_BUILD_IN", GC.getBuildingInfo(eConstructBuilding).getTextKeyWide(), getNameKey()).GetCString());
-				strcpy(szSound, GC.getBuildingInfo(eConstructBuilding).getConstructSound());
+				strcpy(szSound, getBugOptionBOOL("Civ4lerts__MuteCompleteBuildingSound", false) ? "" : GC.getBuildingInfo(eConstructBuilding).getConstructSound());
 				szIcon = GC.getBuildingInfo(eConstructBuilding).getButton();
 				bCompletionMessage = true;
 			}
@@ -17048,7 +17077,7 @@ void CvCity::doReligion()
 
 						foreach_(const CvCity* cityX, GET_PLAYER(getOwner()).cities())
 						{
-							if (cityX->isConnectedTo(this) && cityX->isHasReligion(eReligionX))
+							if (cityX->isHasReligion(eReligionX) && cityX->isConnectedTo(this))
 							{
 								iDecay *= 9;
 								iDecay /= 10 + cityX->getReligionInfluence(eReligionX);
@@ -17113,10 +17142,12 @@ void CvCity::doReligion()
 						{
 							foreach_(const CvCity* cityX, GET_PLAYER((PlayerTypes)iJ).cities())
 							{
-								if (cityX == this || cityX->isConnectedTo(this))
+								// Influence is a stored value; cities with none cannot spread
+								// this religion and need no trade-network connectivity query.
+								int iSpread = cityX->getReligionInfluence(eReligionX);
+								if (iSpread > 0)
 								{
-									int iSpread = cityX->getReligionInfluence(eReligionX);
-									if (iSpread > 0)
+									if (cityX == this || cityX->isConnectedTo(this))
 									{
 										iSpread *= iSpreadFactor;
 										if (cityX == this)
@@ -17637,7 +17668,22 @@ void CvCity::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "CvCity", &m_iExtraLocalCaptureProbabilityModifier);
 	WRAPPER_READ(wrapper, "CvCity", &m_iExtraLocalCaptureResistanceModifier);
 
-	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_BUILDINGS, GC.getNumBuildingInfos(), m_pabReligiouslyDisabledBuilding);
+	{
+		short iSize;
+		short iType;
+		m_vReligiouslyDisabledBuildings.clear();
+		WRAPPER_READ_DECORATED(wrapper, "CvCity", &iSize, "ReligiouslyDisabledBuildingsSize");
+		for (short i = 0; i < iSize; ++i)
+		{
+			WRAPPER_READ_DECORATED(wrapper, "CvCity", &iType, "ReligiouslyDisabledBuildingsIndex");
+			iType = static_cast<short>(wrapper.getNewClassEnumValue(REMAPPED_CLASS_TYPE_BUILDINGS, iType, true));
+
+			if (iType > -1)
+			{
+				m_vReligiouslyDisabledBuildings.push_back(iType);
+			}
+		}
+	}
 	WRAPPER_READ(wrapper, "CvCity", &m_iPrioritySpecialist);
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_SPECIALISTS, GC.getNumSpecialistInfos(), m_paiSpecialistBannedCount);
 	WRAPPER_READ(wrapper, "CvCity", &m_iExtraLocalDynamicDefense);
@@ -18211,7 +18257,9 @@ void CvCity::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvCity", orderQueueSize);
 	foreach_(const OrderData& orderData, m_orderQueue)
 	{
-		WRAPPER_WRITE_ARRAY_DECORATED(wrapper, "CvCity", sizeof(OrderData), (const uint8_t*)&orderData, "OrderData");
+		uint8_t serializedOrder[sizeof(OrderData)];
+		const uint8_t* data = LegacySaveRecord::data(orderData, serializedOrder);
+		WRAPPER_WRITE_ARRAY_DECORATED(wrapper, "CvCity", sizeof(OrderData), data, "OrderData");
 	}
 
 	WRAPPER_WRITE(wrapper, "CvCity", m_iPopulationRank);
@@ -18278,7 +18326,11 @@ void CvCity::write(FDataStreamBase* pStream)
 	}
 	WRAPPER_WRITE(wrapper, "CvCity", m_iExtraLocalCaptureProbabilityModifier);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iExtraLocalCaptureResistanceModifier);
-	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_BUILDINGS, GC.getNumBuildingInfos(), m_pabReligiouslyDisabledBuilding);
+	WRAPPER_WRITE_DECORATED(wrapper, "CvCity", (short)m_vReligiouslyDisabledBuildings.size(), "ReligiouslyDisabledBuildingsSize");
+	foreach_(const short building, m_vReligiouslyDisabledBuildings)
+	{
+		WRAPPER_WRITE_DECORATED(wrapper, "CvCity", building, "ReligiouslyDisabledBuildingsIndex");
+	}
 	WRAPPER_WRITE(wrapper, "CvCity", m_iPrioritySpecialist);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_SPECIALISTS, GC.getNumSpecialistInfos(), m_paiSpecialistBannedCount);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iExtraLocalDynamicDefense);
@@ -20665,27 +20717,31 @@ bool CvCity::hadRawVicinityBonus(BonusTypes eIndex) const
 void CvCity::recalculatePopulationgrowthratepercentage()
 {
 	PROFILE_FUNC();
+	if (!m_bPopulationGrowthRateDirty) return;
 
 	m_fPopulationgrowthratepercentageLog = 0;
 
-	for (int iI = 0; iI < GC.getNumBuildingInfos(); iI++)
+	// The existing ledger has exactly the original ascending definition order.
+	for (std::map<BuildingTypes, BuiltBuildingData>::const_iterator building = m_buildingLedger.begin(); building != m_buildingLedger.end(); ++building)
 	{
-		const BuildingTypes eLoopBuilding = static_cast<BuildingTypes>(iI);
+		const BuildingTypes eLoopBuilding = building->first;
 		if (isActiveBuilding(eLoopBuilding) && GC.getBuildingInfo(eLoopBuilding).getPopulationgrowthratepercentage() != 0)
 		{
 			changePopulationgrowthratepercentage(GC.getBuildingInfo(eLoopBuilding).getPopulationgrowthratepercentage(), true);
 		}
 	}
+	m_bPopulationGrowthRateDirty = false;
 }
 
 int CvCity::getPopulationgrowthratepercentage() const
 {
-	return (int)(exp(m_fPopulationgrowthratepercentageLog) * 100 - 100);
+	return PortableGrowthMath::percentage(m_fPopulationgrowthratepercentageLog);
 }
 
 void CvCity::changePopulationgrowthratepercentage(int iChange, bool bAdd)
 {
-	m_fPopulationgrowthratepercentageLog += (bAdd ? 1 : -1) * log((100 + (float)iChange) / 100);
+	if (iChange != 0) m_bPopulationGrowthRateDirty = true;
+	PortableGrowthMath::change(m_fPopulationgrowthratepercentageLog, iChange, bAdd);
 }
 
 void CvCity::doPromotion()
@@ -20817,7 +20873,7 @@ bool CvCity::isValidTerrainForBuildings(BuildingTypes eBuilding) const
 		bool bHasValidImprovement = false;
 		foreach_(const ImprovementTypes prereqOrImprovement, kBuilding.getPrereqOrImprovements())
 		{
-			if (algo::any_of(plots(), bind(CvPlot::getImprovementType, _1) == prereqOrImprovement && bind(CvPlot::getTeam, _1) == getTeam()))
+			if (algo::any_of(plots(), bind(&CvPlot::getImprovementType, _1) == prereqOrImprovement && bind(&CvPlot::getTeam, _1) == getTeam()))
 			{
 				bHasValidImprovement = true;
 				break;
@@ -20873,7 +20929,7 @@ void CvCity::changeFreshWater(int iChange)
 
 		if (bDidHaveFreshWater != hasFreshWater())
 		{
-			algo::for_each(plots(), bind(CvPlot::updateIrrigated, _1));
+			algo::for_each(plots(), bind(&CvPlot::updateIrrigated, _1));
 
 			updateFreshWaterHealth();
 		}
@@ -21592,6 +21648,9 @@ void CvCity::setDisabledBuilding(const BuildingTypes eIndex, const bool bNewValu
 	FASSERT_BOUNDS(0, GC.getNumBuildingInfos(), eIndex);
 
 	std::vector<short>::iterator itr = find(m_vDisabledBuildings.begin(), m_vDisabledBuildings.end(), (short)eIndex);
+	if ((itr != m_vDisabledBuildings.end()) != bNewValue
+		&& GC.getBuildingInfo(eIndex).getPopulationgrowthratepercentage() != 0)
+		m_bPopulationGrowthRateDirty = true;
 
 	if (bNewValue)
 	{
@@ -21626,18 +21685,18 @@ bool CvCity::isDisabledBuilding(const short iIndex) const
 }
 
 
-// @SAVEBREAK - Toffer - Change m_pabReligiouslyDisabledBuilding to vector containing eIndex elements.
 bool CvCity::isReligiouslyLimitedBuilding(BuildingTypes eIndex) const
 {
 	FASSERT_BOUNDS(0, GC.getNumBuildingInfos(), eIndex);
-	return m_pabReligiouslyDisabledBuilding[eIndex];
+	return algo::any_of_equal(m_vReligiouslyDisabledBuildings, (short)eIndex);
 }
 
 void CvCity::setReligiouslyLimitedBuilding(BuildingTypes eIndex, bool bNewValue)
 {
 	FASSERT_BOUNDS(0, GC.getNumBuildingInfos(), eIndex);
 
-	const bool bOldValue = m_pabReligiouslyDisabledBuilding[eIndex];
+	std::vector<short>::iterator itr = find(m_vReligiouslyDisabledBuildings.begin(), m_vReligiouslyDisabledBuildings.end(), (short)eIndex);
+	const bool bOldValue = (itr != m_vReligiouslyDisabledBuildings.end());
 
 	ReligionTypes eReligion = (ReligionTypes)GC.getBuildingInfo(eIndex).getReligionType();
 	if (eReligion == NO_RELIGION)
@@ -21649,7 +21708,14 @@ void CvCity::setReligiouslyLimitedBuilding(BuildingTypes eIndex, bool bNewValue)
 	if (bOldValue != bNewValue)
 	{
 		processBuilding(eIndex, bNewValue ? -1 : 1, true);
-		m_pabReligiouslyDisabledBuilding[eIndex] = bNewValue;
+		if (bNewValue)
+		{
+			m_vReligiouslyDisabledBuildings.push_back(eIndex);
+		}
+		else
+		{
+			m_vReligiouslyDisabledBuildings.erase(itr);
+		}
 
 		if (!bNewValue)
 		{
@@ -21795,7 +21861,8 @@ void CvCity::doHeal()
 			plot()->units() | filtered(CvUnit::fn::getTeam() == getTeam() && CvUnit::fn::getDamage() > 0)
 		);
 		// Randomize them
-		algo::random_shuffle(damagedUnits, CvGame::SorenRand("Unit Full Heals"));
+		CvGame::SorenRand shuffleRandom("Unit Full Heals");
+		algo::random_shuffle(damagedUnits, shuffleRandom);
 		// Heal as many as we are able
 		const int maxHeals = std::min<int>(getNumUnitFullHeal(), damagedUnits.size());
 		foreach_(CvUnit * unit, damagedUnits | sliced(0, maxHeals))
@@ -22523,6 +22590,7 @@ void CvCity::clearModifierTotals()
 	m_iSpecialistFreeExperience = 0;
 	m_iEspionageDefenseModifier = 0;
 	m_fPopulationgrowthratepercentageLog = 0.0;
+	m_bPopulationGrowthRateDirty = true;
 	m_iImprovementGoodHealth = 0;
 	m_iImprovementBadHealth = 0;
 	m_iSpecialistGoodHealth = 0;
@@ -22548,11 +22616,6 @@ void CvCity::clearModifierTotals()
 		}
 		m_paiFreeBonus[iI] = 0;
 		m_paiNumBonuses[iI] = 0;
-	}
-
-	for (int iI = GC.getNumBuildingInfos() - 1; iI > -1; iI--)
-	{
-		m_pabReligiouslyDisabledBuilding[iI] = false;
 	}
 
 	for (int iI = GC.getNumUnitInfos() - 1; iI > -1; iI--)
@@ -22644,6 +22707,7 @@ void CvCity::clearModifierTotals()
 	}
 
 	m_vDisabledBuildings.clear();
+	m_vReligiouslyDisabledBuildings.clear();
 	// Preserve which owned buildings were free; final reconciliation restores
 	// entitlements without turning existing free grants into manual buildings.
 	m_freeAreaBuildingCount.clear();
@@ -23810,11 +23874,16 @@ void CvCity::changeTotalFlankSupportPercentModifier(int iChange)
 }
 #endif
 
-void CvCity::assignPromotionsFromBuildingChecked(const CvBuildingInfo& building, CvUnit* unit) const
+bool CvCity::assignPromotionsFromBuildingChecked(const CvBuildingInfo& building, CvUnit* unit) const
 {
 	PROFILE_EXTRA_FUNC();
+	bool bGrantedAny = false;
 	foreach_(const FreePromoTypes& freePromoType, building.getFreePromoTypes())
 	{
+		if (unit->isHasPromotion(freePromoType.ePromotion))
+		{
+			continue;
+		}
 		if (unit->canAcquirePromotion(freePromoType.ePromotion, PromotionRequirements::Promote | PromotionRequirements::ForFree)
 #ifdef COMBAT_MOD_EQUIPTMENT
 		|| GC.getPromotionInfo(freePromoType.ePromotion).isEquipment() && canEquip(unit, freePromoType.ePromotion)
@@ -23824,9 +23893,11 @@ void CvCity::assignPromotionsFromBuildingChecked(const CvBuildingInfo& building,
 				freePromoType.m_pExprFreePromotionCondition->evaluate(unit->getGameObject()))
 			{
 				unit->setHasPromotion(freePromoType.ePromotion, true);
+				bGrantedAny = true;
 			}
 		}
 	}
+	return bGrantedAny;
 }
 
 bool CvCity::canEquip(const CvUnit* pUnit, PromotionTypes eEquipment) const
@@ -24630,7 +24701,7 @@ void CvCity::doPropertyUnitSpawn()
 				if (pUnit != NULL)
 				{
 					FAssertMsg(pUnit != NULL, "pUnit is expected to be assigned a valid unit object");
-					if (pUnit->isExcile())
+					if (pUnit->isExile())
 					{
 						pUnit->jumpToNearestValidPlot(false);
 					}
@@ -24813,6 +24884,8 @@ void CvCity::alterBuildingLedger(const BuildingTypes eType, const bool bAdd, con
 {
 	PROFILE_EXTRA_FUNC();
 	FASSERT_BOUNDS(0, GC.getNumBuildingInfos(), eType);
+	if (GC.getBuildingInfo(eType).getPopulationgrowthratepercentage() != 0)
+		m_bPopulationGrowthRateDirty = true;
 
 	std::map<BuildingTypes, BuiltBuildingData>::const_iterator itr = m_buildingLedger.find(eType);
 

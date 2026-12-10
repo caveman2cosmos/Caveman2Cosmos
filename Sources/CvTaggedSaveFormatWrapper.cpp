@@ -4346,6 +4346,21 @@ CvTaggedSaveFormatWrapper::close()
 {
 	if ( m_inUse )
 	{
+		// Show once, combined, rather than one popup per removed asset (issue #1163).
+		if (!m_warnings.empty())
+		{
+			CvWString combined;
+			foreach_(const CvWString& warning, m_warnings)
+			{
+				if (!combined.empty())
+				{
+					combined += L"\n";
+				}
+				combined += warning;
+			}
+			::MessageBoxW(NULL, combined.c_str(), L"Save Compatibility Warning", MB_OK | MB_ICONWARNING);
+		}
+
 		reset(false);
 
 		m_inUse = false;

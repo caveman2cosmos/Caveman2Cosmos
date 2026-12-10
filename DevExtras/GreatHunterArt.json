@@ -1,0 +1,56 @@
+{
+  "tool": "built-in image_gen",
+  "approvedByUser": true,
+  "updated": "2026-12-04",
+  "promotion": "PROMOTION_GREAT_HUNTER",
+  "displayName": "Hunter Great",
+  "usedByPromotions": ["PROMOTION_GREAT_HUNTER"],
+  "distinctPromotion": "PROMOTION_HUNTER_GREAT is displayed as Hunter IV and retains hunter4.dds (animal with four stars).",
+  "output": "Assets/Art/Interface/Buttons/Promotions/Great_Hunter.dds",
+  "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/great_hunter.dds",
+  "outputSha256": "d17a74551814d8993faf5d6fcedce815d9a8fb7aac43c4dbc405d023c7184630",
+  "generatedSource": "DevExtras/GreatHunterArt/Great_Hunter-blue-double-impact-source.png",
+  "generatedSourceSha256": "1006cc5703610d554ede5bb88c97628391c8f451d97a2f306f6e5caeb64d76f5",
+  "size": [
+    64,
+    64
+  ],
+  "format": "A8R8G8B8",
+  "alphaPreserved": true,
+  "backgroundReference": "UnpackedArt/art/interface/buttons/promotions/hunter4.dds",
+  "prompt": "Edit Great Hunter: preserve the golden animal and silver frame; duplicate the lower-left golden impact emblem as a horizontal mirror in the lower-right corner. Match the brighter textured blue background of Hunter Great (hunter4.dds), rather than the previous dark navy. No stars, arrows or text.",
+  "integration": "Hunter Great (PROMOTION_GREAT_HUNTER), the Best Hunters event reward formerly shown as red arrows, uses this blue animal icon. Hunter IV (PROMOTION_HUNTER_GREAT) retains hunter4.dds. Loose Assets art overrides existing FPKs, and UnpackedArt contains the same DDS so future packing cannot restore the red arrows. Gameplay is unchanged.",
+  "rememberedNavy": {
+    "userInstruction": "Preserve this previous dark navy as an important color reference for future use. The current icon should instead match the brighter blue of Hunter Great.",
+    "referenceAsset": "DevExtras/GreatHunterArt/Great_Hunter-navy-reference.dds",
+    "referencePreview": "DevExtras/GreatHunterArt/Great_Hunter-navy-reference.png",
+    "sourceCommit": "3248ab493",
+    "sha256": "ac420a004366695671aaa74b93251c05284b37187885a20cc686e6e03e97c48f",
+    "dominantBackgroundHex": "#010D4A",
+    "additionalBackgroundSamples": [
+      "#001059",
+      "#010E4D",
+      "#001058",
+      "#000F52"
+    ],
+    "note": "This is a textured background, not one flat color. The archived DDS is the exact authoritative reference."
+  },
+  "originalGeneration": {
+    "tool": "built-in image_gen",
+    "approvedByUser": true,
+    "promotion": "PROMOTION_GREAT_HUNTER",
+    "output": "Assets/Art/Interface/Buttons/Promotions/Great_Hunter.dds",
+    "outputSha256": "e0db1b26c11a2746e85d8a392d70fe94db6ec32275fc73fa678bc328fc9b7718",
+    "generatedSourceSha256": "0d893872aa5bb778b025f09a980361509e97937cc36ae7f769dcca61601863c0",
+    "originalPackedAsset": "Art/Interface/Buttons/Promotions/Great_Hunter.dds",
+    "originalSha256": "59caf7fb70c20bc603f7517187ae07aa8c49439574f95f2ef70f2af11c2b698e",
+    "size": [
+      64,
+      64
+    ],
+    "format": "A8R8G8B8",
+    "alphaPreserved": true,
+    "prompt": "Replace the three arrows on the crimson Great Hunter icon with the golden animal bust from Hunter/Hunter Aid. Preserve the crimson background, metallic frame and lower-left impact burst. No stars or text.",
+    "integration": "Loose Assets art overrides the existing FPK path; promotion XML and gameplay remain unchanged."
+  }
+}

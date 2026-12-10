@@ -177,6 +177,7 @@ void CvCityAI::AI_reset()
 	m_iWorkersNeeded = 0;
 
 	m_iBuildPriority = CITY_BUILD_PRIORITY_CEILING;
+	m_iTempBuildPriority = CITY_BUILD_PRIORITY_CEILING;
 	m_iRequestedUnit = 0;
 	m_iRequestedBuilding = 0;
 
@@ -4998,6 +4999,19 @@ retry:
 		}
 		if (!bIgnoreCanConstruct)
 		{
+			// buildingMayHaveAnyValue() is a hand-maintained fast-reject filter that must mirror every
+			// way AI_buildingValueThresholdOriginal can produce a nonzero result for this assumption to
+			// hold. It drifts out of sync whenever a new building property is added without updating the
+			// filter too, so validate it here (dev builds only) instead of trusting it silently.
+#ifdef VALIDATE_BUILDING_CACHE_CONSISTENCY
+			const int iRealResult = AI_buildingValueThresholdOriginal(eBuilding, iFocusFlags, iThreshold, bMaximizeFlaggedValue);
+			FAssertMsg2(iRealResult == 0, CvString::format(
+				"City %S: buildingMayHaveAnyValue() wrongly excluded %s from the cache (real value %d, assumed 0)",
+				getName().GetCString(),
+				GC.getBuildingInfo(eBuilding).getType(),
+				iRealResult).c_str()
+			);
+#endif
 			return 0;
 		}
 		return AI_buildingValueThresholdOriginal(eBuilding, iFocusFlags, iThreshold, bMaximizeFlaggedValue);
@@ -5309,8 +5323,8 @@ int CvCityAI::AI_buildingValueThresholdOriginalUncached(BuildingTypes eBuilding,
 					{
 						const int iValidUnitCount = algo::count_if(
 							plot()->units(),
-							bind(CvUnit::getTeam, _1) == getTeam() &&
-							bind(CvUnit::getUnitCombatType, _1) == modifier.first
+							bind(&CvUnit::getTeam, _1) == getTeam() &&
+							bind(&CvUnit::getUnitCombatType, _1) == modifier.first
 						);
 						iValue += iValidUnitCount * modifier.second / 6;
 					}
@@ -6710,7 +6724,9 @@ ProjectTypes CvCityAI::AI_bestProject() const
 						{
 							FAssert((MAX_INT / 1000) > iValue);
 							iValue *= 1000;
-							iValue /= std::max<int64_t>(1, static_cast<int64_t>(iTurnsLeft) + 10);
+							// iValue is bounded by the assert above, so this always fits back in an int;
+							// make the narrowing explicit to silence C4244 without changing the arithmetic.
+							iValue = static_cast<int>(iValue / std::max<int64_t>(1, static_cast<int64_t>(iTurnsLeft) + 10));
 						}
 
 						iValue = std::max(1, iValue);
@@ -10154,7 +10170,7 @@ int CvCityAI::AI_yieldValueInternal(short* piYields, short* piCommerceYields, bo
 	{
 		if (aiCommerceYieldsTimes100[iI] != 0)
 		{
-			int iCommerceWeight = GET_PLAYER(getOwner()).AI_commerceWeight((CommerceTypes)iI);
+			int iCommerceWeight = GET_PLAYER(getOwner()).AI_commerceWeight((CommerceTypes)iI, this);
 			if (AI_isEmphasizeCommerce((CommerceTypes)iI))
 			{
 				iCommerceWeight *= 200;
@@ -10239,6 +10255,22 @@ int CvCityAI::AI_yieldValueInternal(short* piYields, short* piCommerceYields, bo
 /************************************************************************************************/
 	// Rounding can be a problem, particularly for small commerce amounts.  Added safe guards to make
 	// sure commerce is counted, even if just a tiny amount.
+	// Research (and any other commerce-only emphasis like Gold/Culture/Espionage) has no YIELD_COMMERCE
+	// flag to set in XML -- EMPHASIZE_RESEARCH only sets a CommerceModifier, never a YieldModifier -- so
+	// without this it never reaches the self-boost/suppression below, leaving Production systematically
+	// favored over it even when the player explicitly emphasized research in this city.
+	bool bEmphasizeCommerce = AI_isEmphasizeYield(YIELD_COMMERCE);
+	if (!bEmphasizeCommerce)
+	{
+		for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
+		{
+			if (AI_isEmphasizeCommerce((CommerceTypes)iI))
+			{
+				bEmphasizeCommerce = true;
+				break;
+			}
+		}
+	}
 	if (AI_isEmphasizeYield(YIELD_PRODUCTION))
 	{
 		iProductionValue *= 130;
@@ -10250,7 +10282,7 @@ int CvCityAI::AI_yieldValueInternal(short* piYields, short* piCommerceYields, bo
 			iFoodValue /= 100;
 		}
 
-		if (!AI_isEmphasizeYield(YIELD_COMMERCE) && iCommerceValue > 0)
+		if (!bEmphasizeCommerce && iCommerceValue > 0)
 		{
 			iCommerceValue *= 60;
 			iCommerceValue /= 100;
@@ -10273,7 +10305,7 @@ int CvCityAI::AI_yieldValueInternal(short* piYields, short* piCommerceYields, bo
 			iSlaveryValue /= 100;
 		}
 	}
-	if (AI_isEmphasizeYield(YIELD_COMMERCE))
+	if (bEmphasizeCommerce)
 	{
 		iCommerceValue *= 130;
 		iCommerceValue /= 100;

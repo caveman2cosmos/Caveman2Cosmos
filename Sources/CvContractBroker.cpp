@@ -29,7 +29,10 @@ CvContractBroker::~CvContractBroker()
 void CvContractBroker::log(int level, char* format, ...)
 {
 	static char logString[2048];
-	_vsnprintf(logString, 2048 - 4, format, (char*)(&format + 1));
+	va_list args;
+	va_start(args, format);
+	_vsnprintf(logString, 2048 - 4, format, args);
+	va_end(args);
 
 	logContractBroker(level, "<%S> - %S", m_ownerName, logString);
 }
@@ -901,9 +904,10 @@ advertisingUnit* CvContractBroker::findBestUnit(const workRequest& request, bool
 					}
 
 					// For low priority work never try to satisfy it with a distant unit
-					if (unitX->atPlot(pTargetPlot)
-					|| !bThisPlotOnly
-					&& unitX->generatePath(pTargetPlot, MOVE_SAFE_TERRITORY | MOVE_AVOID_ENEMY_UNITS, true, &iPathTurns, iMaxPathTurns))
+					if (iValue > iBestValue &&
+						(unitX->atPlot(pTargetPlot)
+						|| !bThisPlotOnly
+						&& unitX->generatePath(pTargetPlot, MOVE_SAFE_TERRITORY | MOVE_AVOID_ENEMY_UNITS, true, &iPathTurns, iMaxPathTurns)))
 					{
 						//iValue /= (iPathTurns + 1);
 

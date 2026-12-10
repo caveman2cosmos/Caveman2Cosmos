@@ -10,6 +10,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CvRandom.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
 #include "CvBuildingInfo.h"
@@ -20,6 +21,7 @@
 #include "CvInfos.h"
 #include "CvInitCore.h"
 #include "CvMap.h"
+#include "TeamAdjacencyCache.h"
 #include "CvMapGenerator.h"
 #include "CvPlayerAI.h"
 #include "CvPlot.h"
@@ -38,6 +40,9 @@
 #include <stdlib.h> // for MAX_PATH
 
 bool CvMap::m_bSwitchInProgress = false;
+
+#include "TeamAdjacencyCache.inl"
+#include "PlayerBorderCache.inl"
 
 
 CvMap::CvMap(MapTypes eType)
@@ -131,7 +136,10 @@ void CvMap::init(CvMapInitData* pInitInfo/*=NULL*/)
 
 void CvMap::uninit()
 {
+	forgetAdjacencyMap(this);
+	forgetPlayerBorderMap(this);
 	PROFILE_EXTRA_FUNC();
+	m_ownedPlotIndex.clear();
 	SAFE_DELETE_ARRAY(m_paiNumBonus);
 	SAFE_DELETE_ARRAY(m_paiNumBonusOnLand);
 
@@ -145,6 +153,62 @@ void CvMap::uninit()
 		delete viewport;
 	}
 	m_viewports.clear();
+}
+
+// The owned-plot index depends entirely on every ownership change going through
+// CvPlot::setOwner() (see CvMap::updateOwnedPlotIndex()). Nothing enforces that at
+// compile time, so a future direct write to CvPlot::m_eOwner elsewhere would silently
+// desync the index. Enable this in dev builds to catch that against a full scan.
+#ifdef _DEBUG
+//#define VALIDATE_OWNED_PLOT_INDEX_CONSISTENCY
+#endif
+
+void CvMap::rebuildOwnedPlotIndex()
+{
+	forgetAdjacencyMap(this);
+	forgetPlayerBorderMap(this);
+	m_ownedPlotIndex.clear();
+	if (!plotsInitialized()) return;
+	m_ownedPlotIndex.begin(getType(), MAX_PLAYERS);
+	for (int index = 0; index < numPlots(); ++index)
+	{
+		m_ownedPlotIndex.append(index, plotByIndex(index)->getOwner());
+	}
+	m_ownedPlotIndex.complete();
+}
+
+const std::vector<int>& CvMap::getOwnedPlotIndices(PlayerTypes player) const
+{
+	FASSERT_BOUNDS(0, MAX_PLAYERS, player);
+	if (!m_ownedPlotIndex.ready()) const_cast<CvMap*>(this)->rebuildOwnedPlotIndex();
+	static const std::vector<int> empty;
+	const std::vector<int>& result = m_ownedPlotIndex.ready() ? m_ownedPlotIndex.owned(player) : empty;
+#ifdef VALIDATE_OWNED_PLOT_INDEX_CONSISTENCY
+	std::vector<int> scan;
+	for (int index = 0; index < numPlots(); ++index)
+	{
+		if (plotByIndex(index)->getOwner() == player) scan.push_back(index);
+	}
+	FAssertMsg(result == scan, CvString::format(
+		"Owned-plot index for player %d has %d entries but a full scan found %d - "
+		"something changed CvPlot ownership without going through CvPlot::setOwner()",
+		player, (int)result.size(), (int)scan.size()).c_str()
+	);
+#endif
+	return result;
+}
+
+void CvMap::updateOwnedPlotIndex(const CvPlot& plot, PlayerTypes oldOwner)
+{
+	const TeamTypes oldTeam = oldOwner == NO_PLAYER ? NO_TEAM : GET_PLAYER(oldOwner).getTeam();
+	const TeamTypes newTeam = plot.getTeam();
+	if (!plot.isWater() && oldTeam != newTeam)
+	{
+		invalidateAdjacentLandPlots(oldTeam);
+		invalidateAdjacentLandPlots(newTeam);
+	}
+	if (oldOwner != plot.getOwner()) invalidatePlayerBorders(plot, oldOwner);
+	m_ownedPlotIndex.updateOwner(plotNum(plot.getX(), plot.getY()), oldOwner, plot.getOwner());
 }
 
 // FUNCTION: reset()
@@ -529,11 +593,17 @@ void CvMap::updateFog(const bool bApplyDecay)
 }
 
 #ifdef ENABLE_FOGWAR_DECAY
-void CvMap::InitFogDecay(const bool pWithRandom)
+void CvMap::InitFogDecay(const bool bWithRandom)
 {
+	// Rebuilding fog on load or a player switch must leave gameplay RNG untouched.
+	CvRandom fogRandom;
+	if (bWithRandom)
+	{
+		fogRandom.init(GC.getGame().getSorenRand().getSeed());
+	}
 	for (int iI = 0; iI < numPlots(); iI++)
 	{
-		plotByIndex(iI)->InitFogDecay(pWithRandom);
+		plotByIndex(iI)->InitFogDecay(bWithRandom ? &fogRandom : NULL);
 	}
 }
 #endif
@@ -718,7 +788,10 @@ CvPlot* CvMap::syncRandPlot(int iFlags, int iArea, int iMinUnitDistance, int iTi
 
 	while (iCount < iTimeout)
 	{
-		CvPlot* pTestPlot = plotSorenINLINE(GC.getGame().getMapRandNum(getGridWidth(), "Rand Plot Width"), GC.getGame().getMapRandNum(getGridHeight(), "Rand Plot Height"));
+		// Keep the height-first draw order of the original x86 build.
+		const int iY = GC.getGame().getMapRandNum(getGridHeight(), "Rand Plot Height");
+		const int iX = GC.getGame().getMapRandNum(getGridWidth(), "Rand Plot Width");
+		CvPlot* pTestPlot = plotSorenINLINE(iX, iY);
 
 		FAssertMsg(pTestPlot != NULL, "TestPlot is not assigned a valid value");
 
@@ -1147,7 +1220,7 @@ int CvMap::getNumAreas() const
 
 int CvMap::getNumLandAreas() const
 {
-	return algo::count_if(areas(), !bind(CvArea::isWater, _1));
+	return algo::count_if(areas(), !bind(&CvArea::isWater, _1));
 }
 
 
@@ -1408,7 +1481,8 @@ void CvMap::beforeSwitch()
 	}
 #endif // THE_GREAT_WALL
 
-	gDLL->getEngineIFace()->setResourceLayer(false);
+	// The native call also disables unit indicators; leave their layer intact.
+	if (GC.getResourceLayer()) gDLL->getEngineIFace()->setResourceLayer(false);
 
 	for (int i = 0; i < MAX_PLAYERS; i++)
 	{
@@ -1422,9 +1496,9 @@ void CvMap::beforeSwitch()
 				pLoopUnit->removeEntity();
 				pLoopUnit->destroyEntity();
 			}
-			foreach_(CvCity* pLoopCity, GET_PLAYER((PlayerTypes)i).cities()
-			| filtered(bind(CvCity::getEntity, _1) != nullptr))
+			foreach_(CvCity* pLoopCity, GET_PLAYER((PlayerTypes)i).cities())
 			{
+				if (pLoopCity->getEntity() == NULL) continue;
 				pLoopCity->removeEntity();
 				pLoopCity->destroyEntity();
 			}
@@ -1520,7 +1594,7 @@ void CvMap::afterSwitch()
 				pLoopCity->setupGraphical();
 			}
 			foreach_(CvUnit* pLoopUnit, GET_PLAYER((PlayerTypes)i).units()
-			| filtered(!bind(CvUnit::isUsingDummyEntities, _1)))
+			| filtered(!bind(&CvUnit::isUsingDummyEntities, _1)))
 			{
 				gDLL->getEntityIFace()->createUnitEntity(pLoopUnit);
 				pLoopUnit->setupGraphical();
@@ -1548,7 +1622,8 @@ void CvMap::afterSwitch()
 	}
 #endif // THE_GREAT_WALL
 
-	gDLL->getEngineIFace()->setResourceLayer(GC.getResourceLayer());
+	if (GC.getResourceLayer()) gDLL->getEngineIFace()->setResourceLayer(true);
+	gDLL->getInterfaceIFace()->setDirty(GlobeLayer_DIRTY_BIT, true);
 
 	getCurrentViewport()->setActionState(VIEWPORT_ACTION_STATE_AFTER_SWITCH);
 

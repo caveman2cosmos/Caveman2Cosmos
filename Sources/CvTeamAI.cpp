@@ -557,23 +557,19 @@ int CvTeamAI::AI_calculateAdjacentLandPlots(const TeamTypes eTeam) const
 {
 	PROFILE_FUNC();
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
-
 	const CvMap& map = GC.getMap();
-	int iCount = 0;
-
-	// Toffer - looping backwards like this is more performance friendly,
-	//	as map.numPlots() is then only called once in the loop setup stage,
-	//	instead of being called before each iteration in the iteration if statement stage.
-	for (int iI = map.numPlots()-1; iI > -1; iI--)
+	// Neutral land is outside the ownership index.
+	if (eTeam == NO_TEAM)
 	{
-		const CvPlot* plot = map.plotByIndex(iI);
-
-		if (!plot->isWater() && plot->getTeam() == eTeam && plot->isAdjacentTeam(getID(), true))
+		int count = 0;
+		for (int i = map.numPlots() - 1; i >= 0; --i)
 		{
-			iCount++;
+			const CvPlot* plot = map.plotByIndex(i);
+			if (!plot->isWater() && plot->getTeam() == NO_TEAM && plot->isAdjacentTeam(getID(), true)) ++count;
 		}
+		return count;
 	}
-	return iCount;
+	return map.AI_adjacentLandPlots(getID(), eTeam);
 }
 
 
@@ -1225,11 +1221,8 @@ int CvTeamAI::AI_endWarVal(TeamTypes eTeam) const
 			iOurAttackers += GET_PLAYER((PlayerTypes)iPlayer).AI_enemyTargetMissions(eTeam);
 		}
 	}
-	int iTheirAttackers = 0;
-	foreach_(const CvArea* pLoopArea, GC.getMap().areas())
-	{
-		iTheirAttackers += countEnemyDangerByArea(pLoopArea, eTeam);
-	}
+	// Sum all owned plots once, rather than scanning the map for every area.
+	const int iTheirAttackers = countEnemyDanger(eTeam);
 
 	const int iAttackerRatio = 100 * iOurAttackers / std::max(1 + GC.getGame().getCurrentEra(), iTheirAttackers);
 
@@ -5026,16 +5019,7 @@ bool CvTeamAI::AI_hasAdjacentLandPlots(TeamTypes eTeam) const
 	PROFILE_FUNC();
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
 
-	for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
-	{
-		const CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
-
-		if (!pLoopPlot->isWater() && pLoopPlot->getTeam() == eTeam && pLoopPlot->isAdjacentTeam(getID(), true))
-		{
-			return true;
-		}
-	}
-	return false;
+	return AI_calculateAdjacentLandPlots(eTeam) > 0;
 }
 
 #ifdef ENABLE_FOGWAR_DECAY

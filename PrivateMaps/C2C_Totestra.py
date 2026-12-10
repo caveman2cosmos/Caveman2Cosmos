@@ -5667,27 +5667,27 @@ def getCustomMapOptionName(argsList):
 		"""
 		optionID = argsList[0]
 		if optionID == OPTION_NewWorld:
-			return "Civ placement"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_NEW_WORLD", ()))
 		if optionID == OPTION_Pangaea:
-			return "Pangaea Rule"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_PANGAEA", ()))
 		if optionID == OPTION_Wrap:
-			return "Wrap Option"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_WRAP", ()))
 		if optionID == OPTION_MapSeed:
-			return "Map seed"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_MAP_SEED", ()))
 		if optionID == OPTION_IslandFactor:
-			return "Continent amount"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_ISLAND_FACTOR", ()))
 		if optionID == OPTION_Patience:
-			return "Patience amount"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_PATIENCE", ()))
 		if optionID == OPTION_MapRatio:
-			return "Map ratio"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_MAP_RATIO", ()))
 		if optionID == OPTION_Handicap:
-			return "Player bonus resources"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_HANDICAP", ()))
 		if optionID == OPTION_MapResources:
-			return "Map resources"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_MAP_RESOURCES", ()))
 		if optionID == OPTION_NoRotate:
-			return "Wrap land"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_NO_ROTATE", ()))
 		if optionID == OPTION_SmoothPeaks:
-			return "Reduce Mountains"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_OPT_SMOOTH_PEAKS", ()))
 
 		return u""
 
@@ -5736,100 +5736,100 @@ def getCustomMapOptionDescAt(argsList):
 	selectionID = argsList[1]
 	if optionID == OPTION_NewWorld:
 		if selectionID == 0:
-			return "Keep New World empty"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_NEW_WORLD_V0", ()))
 		if selectionID == 1:
-			return "Start anywhere reasonable"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_NEW_WORLD_V1", ()))
 		if selectionID == 2:
-			return "Everyone on same landmass"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_NEW_WORLD_V2", ()))
 	elif optionID == OPTION_Pangaea:
 		if selectionID == 0:
-			return "Break Pangaeas"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_PANGAEA_V0", ()))
 		if selectionID == 1:
-			return "Allow Pangaeas"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_PANGAEA_V1", ()))
 	elif optionID == OPTION_Wrap:
 		if selectionID == 0:
-			return "Cylindrical"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_WRAP_V0", ()))
 		if selectionID == 1:
-			return "Toroidal"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_WRAP_V1", ()))
 		if selectionID == 2:
-			return "Flat"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_WRAP_V2", ()))
 		if selectionID == 3:
-			return "Toric w/ ice band"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_WRAP_V3", ()))
 	elif optionID == OPTION_MapSeed:
 		if selectionID == 0:
-			return "Random"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V0", ()))
 		if selectionID == 1:
-			return "Preset #1 (Totestra)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V1", ()))
 		if selectionID == 2:
-			return "Preset #2 (Cephalo)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V2", ()))
 		if selectionID == 3:
-			return "Preset #3 (Caulixtla)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V3", ()))
 		if selectionID == 4:
-			return "Preset #4 (En Dotter 1)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V4", ()))
 		if selectionID == 5:
-			return "Preset #5 (En Dotter 2)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V5", ()))
 		if selectionID == 6:
-			return "Preset #6 (Atlixco)"
-		return "Unknown, using Caulixtla"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V6", ()))
+		return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_SEED_V7", ()))
 	elif optionID == OPTION_IslandFactor:
 		if selectionID == 0:
-			return "Few (faster)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_ISLAND_FACTOR_V0", ()))
 		if selectionID == 1:
-			return "Some"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_ISLAND_FACTOR_V1", ()))
 		if selectionID == 2:
-			return "Many"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_ISLAND_FACTOR_V2", ()))
 		if selectionID == 3:
-			return "Lots (slow)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_ISLAND_FACTOR_V3", ()))
 	elif optionID == OPTION_Patience:
 		if selectionID == -1:
-			return "Not very (Faster mapgen)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_PATIENCE_V0", ()))
 		if selectionID == 0:
-			return "A little (faster mapgen)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_PATIENCE_V1", ()))
 		if selectionID == 1:
-			return "Somewhat"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_PATIENCE_V2", ()))
 		if selectionID == 2:
-			return "Extremely (nicer map)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_PATIENCE_V3", ()))
 	elif optionID == OPTION_MapRatio: # Map ratio
 		if selectionID == 0:
-			return "2:3 (Tall map)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V0", ()))
 		if selectionID == 1:
-			return "1:1 (Square map)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V1", ()))
 		if selectionID == 2:
-			return "3:2 (Earth-like)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V2", ()))
 		if selectionID == 3:
-			return "2:1 (Wide map)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V3", ()))
 		if selectionID == 4:
-			return "7:1 (Ringworld)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V4", ()))
 		if selectionID == 5:
-			return "3:3 (Big square)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V5", ()))
 		if selectionID == 6:
-			return "6:4 (Huge earth-like; can be buggy)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V6", ()))
 		if selectionID == 7:
-			return "1:2 (BUGGY)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RATIO_V7", ()))
 	elif optionID == OPTION_Handicap:
 		if selectionID == 0:
-			return "None (Player equal to AI)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_HANDICAP_V0", ()))
 		if selectionID == 1:
-			return "A little"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_HANDICAP_V1", ()))
 		if selectionID == 2:
-			return "Some"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_HANDICAP_V2", ()))
 		if selectionID == 3:
-			return "Lots (Easier for player)"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_HANDICAP_V3", ()))
 	elif optionID == OPTION_MapResources:
 		if selectionID == 0:
-			return "Like Perfect World"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RESOURCES_V0", ()))
 		if selectionID == 1:
-			return "Resources evenly spread"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RESOURCES_V1", ()))
 		if selectionID == 2:
-			return "Full of resources"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_MAP_RESOURCES_V2", ()))
 	elif optionID == OPTION_NoRotate:
 		if selectionID == 0:
-			return "Fix continent split"
-		return "PerfectWorld style"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_NO_ROTATE_V0", ()))
+		return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_NO_ROTATE_V1", ()))
 	elif optionID == OPTION_SmoothPeaks:
 		if selectionID == 0:
-			return "No"
-		return "Yes"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_SMOOTH_PEAKS_V0", ()))
+		return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_TOTESTRA_SMOOTH_PEAKS_V1", ()))
 	return u""
 
 def getCustomMapOptionDefault(argsList):

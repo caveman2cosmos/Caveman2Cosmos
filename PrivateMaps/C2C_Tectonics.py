@@ -314,7 +314,7 @@ def getCustomMapOptionName(argsList):
 	elif (index == 1):
 		translated_text = unicode(CyTranslator().getText("TXT_KEY_MAP_SCRIPT_ARITITY", ()))
 	else:
-		translated_text = unicode(CyTranslator().getText("Team Start", ()))
+		translated_text = unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_INLANDSEA_OPT_TEAM_START", ()))
 	return translated_text
 
 def getNumCustomMapOptionValues(argsList):
@@ -360,9 +360,9 @@ def getCustomMapOptionDescAt(argsList):
 					 "TXT_KEY_MAP_SCRIPT_WET",
 					 "TXT_KEY_MAP_SCRIPT_NO_ICE"]
 
-	team_names = [ "Team Neighbors",
-						"Team Separated",
-						"Randomly Placed" ]
+	team_names = [ "TXT_KEY_MAPSCRIPT_INLANDSEA_TEAM_START_NEIGHBORS",
+						"TXT_KEY_MAPSCRIPT_INLANDSEA_TEAM_START_SEPARATED",
+						"TXT_KEY_MAPSCRIPT_INLANDSEA_TEAM_START_RANDOM" ]
 
 	if (iOption == 0):
 		return unicode(CyTranslator().getText(selection_names[iSelection], ()))

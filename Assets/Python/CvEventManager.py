@@ -681,6 +681,8 @@ class CvEventManager:
 
 
 	def onGameStart(self, argsList):
+		import CvWBInterface
+		CvWBInterface.setLoadedGame(False)
 		self.gameStart(True)
 		# Called when a game is created the moment you can see the map.
 		if GAME.getGameTurn() == GAME.getStartTurn():
@@ -718,6 +720,8 @@ class CvEventManager:
 
 
 	def onLoadGame(self, argsList):
+		import CvWBInterface
+		CvWBInterface.setLoadedGame(True)
 		if GAME.getGameTurn() == GAME.getStartTurn():
 			self.doDawnOfMan()
 
@@ -2828,6 +2832,9 @@ class CvEventManager:
 
 	def onGameUpdate(self, argsList):
 		# Called on each game turn slice.
+		import CvScreensInterface
+		CvScreensInterface.mainInterface.viewportMinimap.updateSelectionCursor()
+		CvScreensInterface.mainInterface.viewportMinimap.sampleCamera()
 		# OOS Logger
 		if self.bNetworkMP and CyInterface().isOOSVisible():
 			# Flip the flag before attempting the log write so a failure inside writeLog()

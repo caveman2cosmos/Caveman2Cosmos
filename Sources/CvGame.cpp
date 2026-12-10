@@ -14,6 +14,7 @@
 #include "CvCity.h"
 #include "CvEventReporter.h"
 #include "CvGameAI.h"
+#include "CyMap.h"
 #include "CvGlobals.h"
 #include "CvInitCore.h"
 #include "CvInfos.h"
@@ -501,6 +502,12 @@ void CvGame::onFinalInitialized(const bool bNewGame)
 
 	// Game has been initialized fully when reaching this point.
 	m_bFinalInitialized = true;
+	// Ownership is fully loaded. One pass per initialized map builds every
+	// player's index, including when early load callbacks queried partial data.
+	for (int map = 0; map < NUM_MAPS; ++map)
+	{
+		GC.getMapByIndex((MapTypes)map).rebuildOwnedPlotIndex();
+	}
 	// First code flow opportunity after fully loading a save is here
 	if (!bNewGame)
 	{
@@ -549,6 +556,7 @@ void CvGame::onFinalInitialized(const bool bNewGame)
 	//	because of a future intent to force periodic relcalulation
 	//	on significant events (discovery of mountaineering by someone,
 	//	terra-forming leading to water<->land transformations, etc.)
+	StackPromotions::initialize();
 	ensureChokePointsEvaluated();
 
 	if (bNewGame)
@@ -805,7 +813,6 @@ void CvGame::uninit()
 	clearReplayMessageMap();
 	SAFE_DELETE(m_pReplayInfo);
 
-	m_aPlotExtraYields.clear();
 	m_mapVoteSourceReligions.clear();
 	m_aeInactiveTriggers.clear();
 
@@ -854,6 +861,7 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 {
 	StackPromotions::reset();
 	PeaceEnforcement::reset();
+	CyMap::resetViewportMinimap();
 	PROFILE_EXTRA_FUNC();
 	CvPlotPaging::ResetPaging();
 
@@ -1344,7 +1352,8 @@ void CvGame::assignStartingPlots(const bool bScenario, const bool bMapScript)
 			playersWaiting.push_back(playerX);
 		}
 	}
-	algo::random_shuffle(playersWaiting, SorenRand("start plot assignment order shuffle"));
+	SorenRand shuffleRandom("start plot assignment order shuffle");
+	algo::random_shuffle(playersWaiting, shuffleRandom);
 	gDLL->callUpdater();
 
 	for (int iI = playersWaiting.size() - 1; iI > -1; iI--)
@@ -1531,8 +1540,8 @@ void CvGame::normalizeRemovePeaks()
 			if (pStartingPlot != NULL)
 			{
 				algo::for_each(pStartingPlot->rect(3, 3)
-					| filtered(bind(CvPlot::isPeak, _1))
-					, bind(CvPlot::setPlotType, _1, PLOT_HILLS, true, true)
+					| filtered(bind(&CvPlot::isPeak, _1))
+					, bind(&CvPlot::setPlotType, _1, PLOT_HILLS, true, true)
 				);
 			}
 		}
@@ -2263,7 +2272,31 @@ void CvGame::update()
 
 	const CvPlayerAI& playerAct = GET_PLAYER(getActivePlayer());
 
+	CvViewport* const viewport = GC.getCurrentViewport();
+	const CvUnit* const selectedUnit = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
+	// Minimap browsing lets the player glance elsewhere on a huge map without losing
+	// their current selection or being yanked back by auto-reselect below. It clears
+	// itself as soon as the previously-selected unit/city is visible again, and
+	// explicit navigation (next-unit, end-turn, etc. -- see CvGameInterface::doControl)
+	// also clears it. As a safety net against any path that doesn't hit either of those,
+	// force it closed if it's been active far longer than any real browsing session
+	// should take (this project has a history of turn/selection state getting stuck).
+	if ((viewport->isMinimapBrowsing() && !viewport->hasPendingMinimapNavigation()
+		&& (selectedUnit || gDLL->getInterfaceIFace()->getHeadSelectedCity())
+		&& (!selectedUnit || (selectedUnit->plot() && selectedUnit->plot()->isInViewport())))
+		|| viewport->isMinimapBrowsingStale())
+	{
+		viewport->stopMinimapBrowsing();
+	}
+
 	if (playerAct.isTurnActive()
+	// These two conjuncts suppress automatic idle-unit/idle-city cycling while the
+	// player is deliberately browsing the minimap, or while a minimap-triggered jump
+	// hasn't resolved yet, so the game doesn't fight the player by auto-selecting/
+	// re-centering during that detour.
+	&& !viewport->isMinimapBrowsing()
+	&& !viewport->hasPendingMinimapNavigation()
+	&& (!GC.viewportsEnabled() || !viewport->isSelectionInhibitted())
 	&& !gDLL->getInterfaceIFace()->isDiploOrPopupWaiting()
 	&& !gDLL->getInterfaceIFace()->isFocused()
 	&&  gDLL->getInterfaceIFace()->getLengthSelectionList() == 0
@@ -4609,6 +4642,7 @@ void CvGame::setActivePlayer(PlayerTypes eNewValue, bool bForceHotSeat)
 
 		if (GC.IsGraphicsInitialized())
 		{
+			GC.getCurrentViewport()->stopMinimapBrowsing();
 #ifdef ENABLE_FOGWAR_DECAY
 			GC.getMap().InitFogDecay(true);
 			if (GC.getGame().isModderGameOption(MODDERGAMEOPTION_FOGWAR_DECAY))
@@ -4649,7 +4683,7 @@ void CvGame::updateUnitEnemyGlow()
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
 		foreach_(CvUnit* pLoopUnit, GET_PLAYER((PlayerTypes)iI).units()
-		| filtered(!bind(CvUnit::isUsingDummyEntities, _1)))
+		| filtered(!bind(&CvUnit::isUsingDummyEntities, _1)))
 		{
 			gDLL->getEntityIFace()->updateEnemyGlow(pLoopUnit->getUnitEntity());
 		}
@@ -5511,7 +5545,7 @@ void CvGame::setHolyCity(ReligionTypes eIndex, const CvCity* pNewValue, bool bAn
 								"TXT_KEY_MISC_REL_FOUNDED",
 								GC.getReligionInfo(eIndex).getTextKeyWide(), pHolyCity->getNameKey()
 							),
-							GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT,
+							getBugOptionBOOL("Civ4lerts__MuteReligionSound", false) ? "" : GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT,
 							GC.getReligionInfo(eIndex).getButton(), GC.getCOLOR_HIGHLIGHT_TEXT(),
 							pHolyCity->getX(), pHolyCity->getY()
 						);
@@ -5524,7 +5558,7 @@ void CvGame::setHolyCity(ReligionTypes eIndex, const CvCity* pNewValue, bool bAn
 								"TXT_KEY_MISC_REL_FOUNDED_UNKNOWN",
 								GC.getReligionInfo(eIndex).getTextKeyWide()
 							),
-							GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT,
+							getBugOptionBOOL("Civ4lerts__MuteReligionSound", false) ? "" : GC.getReligionInfo(eIndex).getSound(), MESSAGE_TYPE_MAJOR_EVENT,
 							GC.getReligionInfo(eIndex).getButton(), GC.getCOLOR_HIGHLIGHT_TEXT()
 						);
 					}
@@ -6066,20 +6100,23 @@ void enumSpawnPlots(const CvSpawnInfo& spawnInfo, std::vector<CvPlot*>* plots)
 			bool bValid = pPlot->isHills() ? bHills : (pPlot->isFlatlands() ? bFlatLand : true);
 			if (!bValid) continue;
 
-			// Check latitude
-			const int lat = spawnInfo.getLatitudeAbs() ? pPlot->getLatitude() : pPlot->getLatitudeRaw();
-
-			bValid = lat >= spawnInfo.getMinLatitude() && lat <= spawnInfo.getMaxLatitude();
-			if (!bValid) continue;
-
-			const int iLongitude = pPlot->getLongitudeMinutes() / 60;
-			const int iMinLongitude = spawnInfo.getMinLongitude();
-			const int iMaxLongitude = spawnInfo.getMaxLongitude();
-			if (iMinLongitude <= iMaxLongitude)
+			if (!GC.getGame().isOption(GAMEOPTION_MAP_NO_LATITUDE_LIMITS))
 			{
-				bValid = iLongitude >= iMinLongitude && iLongitude <= iMaxLongitude;
+				// Check latitude
+				const int lat = spawnInfo.getLatitudeAbs() ? pPlot->getLatitude() : pPlot->getLatitudeRaw();
+
+				bValid = lat >= spawnInfo.getMinLatitude() && lat <= spawnInfo.getMaxLatitude();
+				if (!bValid) continue;
+
+				const int iLongitude = pPlot->getLongitudeMinutes() / 60;
+				const int iMinLongitude = spawnInfo.getMinLongitude();
+				const int iMaxLongitude = spawnInfo.getMaxLongitude();
+				if (iMinLongitude <= iMaxLongitude)
+				{
+					bValid = iLongitude >= iMinLongitude && iLongitude <= iMaxLongitude;
+				}
+				else bValid = iLongitude >= iMinLongitude || iLongitude <= iMaxLongitude;
 			}
-			else bValid = iLongitude >= iMinLongitude || iLongitude <= iMaxLongitude;
 
 			if (!bValid || bFreshWaterOnly && !pPlot->isFreshWater())
 			{
@@ -6192,7 +6229,8 @@ void CvGame::doSpawns(PlayerTypes ePlayer)
 		{
 			continue;
 		}
-		algo::random_shuffle(validPlots, SorenRand("Spawn Shuffle"));
+		SorenRand shuffleRandom("Spawn Shuffle");
+		algo::random_shuffle(validPlots, shuffleRandom);
 
 		double adjustedSpawnRate = (double)spawnInfo.getTurnRate();
 		double fGlobalSpawnRate = (double)spawnInfo.getGlobalTurnRate() * iPlotNum / 100.0;
@@ -8027,6 +8065,12 @@ int CvGame::calculateSyncChecksum()
 		{
 			int64_t iMultiplier = getPlayerScore((PlayerTypes)iI);
 
+			// Property System state (#124) was never included in this checksum, so a
+			// property-only desync between clients could go completely undetected.
+			uint32_t iPlayerPropSum = 0;
+			GET_PLAYER((PlayerTypes)iI).getProperties()->getCheckSum(iPlayerPropSum);
+			iMultiplier += static_cast<int>(iPlayerPropSum);
+
 			switch (getTurnSlice() % 4)
 			{
 			case 0:
@@ -8077,6 +8121,10 @@ int CvGame::calculateSyncChecksum()
 					iMultiplier += pLoopCity->happyLevel();
 					iMultiplier += pLoopCity->unhappyLevel();
 					iMultiplier += pLoopCity->getFood();
+
+					uint32_t iCityPropSum = 0;
+					const_cast<CvCity*>(pLoopCity)->getProperties()->getCheckSum(iCityPropSum);
+					iMultiplier += static_cast<int>(iCityPropSum);
 				}
 				break;
 
@@ -8145,6 +8193,10 @@ int CvGame::calculateSyncChecksum()
 							iMultiplier += ((int)it->first) * 13;
 						}
 					}
+
+					uint32_t iUnitPropSum = 0;
+					pLoopUnit->getProperties()->getCheckSum(iUnitPropSum);
+					iMultiplier += static_cast<int>(iUnitPropSum);
 				}
 				break;
 			}
@@ -8541,20 +8593,6 @@ void CvGame::read(FDataStreamBase* pStream)
 		++m_iNumSessions;
 	}
 
-	// @SAVEBREAK delete
-	{
-		unsigned int iSize;
-		m_aPlotExtraYields.clear();
-		WRAPPER_READ_DECORATED(wrapper,"CvGame",&iSize,"PlotYieldCount");
-		for (unsigned int i = 0; i < iSize; ++i)
-		{
-			PlotExtraYield kPlotYield;
-			kPlotYield.read(pStream);
-			m_aPlotExtraYields.push_back(kPlotYield);
-		}
-	}
-	// !SAVEBREAK
-
 	{
 		unsigned int iSize;
 		m_mapVoteSourceReligions.clear();
@@ -8792,13 +8830,6 @@ void CvGame::write(FDataStreamBase* pStream)
 
 	WRAPPER_WRITE(wrapper, "CvGame", m_iNumSessions);
 
-	// @SAVEBREAK delete
-	{
-		uint iSize = 0;
-		WRAPPER_WRITE_DECORATED(wrapper, "CvGame", iSize, "PlotYieldCount");
-	}
-	// !SAVEBREAK
-
 	WRAPPER_WRITE_DECORATED(wrapper, "CvGame", m_mapVoteSourceReligions.size(), "VoteSourceReligionsCount");
 	for (stdext::hash_map<VoteSourceTypes, ReligionTypes>::iterator it = m_mapVoteSourceReligions.begin(); it != m_mapVoteSourceReligions.end(); ++it)
 	{
@@ -8976,7 +9007,10 @@ void CvGame::logNetMsgData(char* format, ...)
 			sprintf(szOut, "Pitboss Multiplayer Game Log.log");
 
 		static char buf[2048];
-		_vsnprintf(buf, 2048 - 4, format, (char*)(&format + 1));
+		va_list args;
+		va_start(args, format);
+		_vsnprintf(buf, 2048 - 4, format, args);
+		va_end(args);
 		gDLL->logMsg(szOut, buf, false, false);
 	}
 }
@@ -9091,21 +9125,6 @@ bool CvGame::isCompetingCorporation(CorporationTypes eCorporation1, CorporationT
 	return false;
 }
 
-// @SAVEBREAK delete
-int CvGame::getPlotExtraYield(int iX, int iY, YieldTypes eYield) const
-{
-	PROFILE_EXTRA_FUNC();
-	foreach_(const PlotExtraYield& extraYield, m_aPlotExtraYields)
-	{
-		if (extraYield.m_iX == iX && extraYield.m_iY == iY)
-		{
-			return extraYield.m_aeExtraYield[eYield];
-		}
-	}
-	return 0;
-}
-// !SAVEBREAK
-
 ReligionTypes CvGame::getVoteSourceReligion(VoteSourceTypes eVoteSource) const
 {
 	stdext::hash_map<VoteSourceTypes, ReligionTypes>::const_iterator it;
@@ -9142,7 +9161,7 @@ void CvGame::setVoteSourceReligion(VoteSourceTypes eVoteSource, ReligionTypes eR
 			{
 				AddDLLMessage(
 					(PlayerTypes)iI, false, GC.getEVENT_MESSAGE_TIME(),
-					szBuffer, GC.getReligionInfo(eReligion).getSound(),
+					szBuffer, getBugOptionBOOL("Civ4lerts__MuteReligionSound", false) ? "" : GC.getReligionInfo(eReligion).getSound(),
 					MESSAGE_TYPE_MAJOR_EVENT, NULL, GC.getCOLOR_HIGHLIGHT_TEXT()
 				);
 			}

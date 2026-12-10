@@ -421,6 +421,13 @@
             <bDefault>0</bDefault>
             <bVisible>1</bVisible>
         </GameOptionInfo>
+        <GameOptionInfo>
+            <Type>GAMEOPTION_MAP_NO_LATITUDE_LIMITS</Type>
+            <Description>TXT_KEY_GAMEOPTION_MAP_NO_LATITUDE_LIMITS</Description>
+            <Help>TXT_KEY_GAMEOPTION_MAP_NO_LATITUDE_LIMITS_HELP</Help>
+            <bDefault>0</bDefault>
+            <bVisible>1</bVisible>
+        </GameOptionInfo>
         <!-- Animal -->
         <GameOptionInfo>
             <Type>GAMEOPTION_ANIMAL_STAY_OUT</Type>

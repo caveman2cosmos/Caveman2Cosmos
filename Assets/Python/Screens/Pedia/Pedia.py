@@ -183,7 +183,7 @@ class Pedia:
 		szCatHints				= TRNSLTR.getText("TXT_KEY_PEDIA_CATEGORY_HINTS", ())
 		szCatShortcuts			= TRNSLTR.getText("TXT_KEY_PEDIA_CATEGORY_SHORTCUTS", ())
 		szCatStrategy			= TRNSLTR.getText("TXT_KEY_PEDIA_CATEGORY_STRATEGY", ())
-		szCatEras				= TRNSLTR.getText("TXT_KEY_PEDIA_CATEGORY_ERAS", ())
+		self.szCatEras = szCatEras	= TRNSLTR.getText("TXT_KEY_PEDIA_CATEGORY_ERAS", ())
 		szCatBuilds				= TRNSLTR.getText("TXT_KEY_PEDIA_CATEGORY_WORKER_BUILDS", ())
 		szCatGroupWonders		= TRNSLTR.getText("TXT_KEY_PEDIA_CATEGORY_GROUP_WONDERS", ())
 
@@ -254,7 +254,7 @@ class Pedia:
 		}
 		import PediaTech
 		import PediaUnit
-		import SevoPediaRoute
+		import PediaRoute
 		import PediaBuilding
 		import PediaPromotion
 		import PediaUnitCombat
@@ -292,7 +292,7 @@ class Pedia:
 			szCatReligions			: PediaReligion.Page(self, H_BOT_ROW),
 			szCatHeritage			: PediaHeritage.Page(self, H_BOT_ROW),
 			szCatCorporations		: PediaCorporation.PediaCorporation(self, H_BOT_ROW),
-			szCatRoutes				: SevoPediaRoute.SevoPediaRoute(self),
+			szCatRoutes				: PediaRoute.PediaRoute(self, H_BOT_ROW),
 			PEDIA_BONUSES			: PediaBonus.PediaBonus(self, H_BOT_ROW),
 			szCatBuilds				: PediaBuild.PediaBuild(self, H_BOT_ROW),
 			szCatEras				: PediaEra.PediaEra(self, H_BOT_ROW)
@@ -593,7 +593,7 @@ class Pedia:
 				szSubCat = self.mapSubCat.get(iCategory)[4]
 
 		elif iCategory == self.PEDIA_CONCEPTS:
-			if szSubCat != "Eras":
+			if szSubCat != self.szCatEras:
 				bConcept = True
 				bNewConcept = False
 				if szSubCat == "NEW":
@@ -679,6 +679,11 @@ class Pedia:
 			eWidMain = WidgetTypes.WIDGET_PEDIA_MAIN
 		szfont3b = self.aFontList[3] + self.categoryGraphics["BULLET"]
 		for i in xrange(len(aSubCatList)):
+			# Promotion sub-categories (BuildUp/Status/Equipment/Affliction) can legitimately have
+			# zero entries (e.g. Affliction while the OUTBREAKS_AND_AFFLICTIONS feature is disabled);
+			# hide them rather than show an empty, broken-looking tab.
+			if iCategory == self.PEDIA_PROMOTIONS and not self.getPromotionList(i):
+				continue
 			if bDrawSubCat:
 				screen.appendListBoxStringNoUpdate(SUBCAT_LIST_ID, szfont3b + aSubCatList[i], eWidMain, i + 1000, 0, 1<<0)
 			if aSubCatList[i] == szSubCat:
@@ -1384,12 +1389,14 @@ class Pedia:
 			if GC.getTechInfo(aTechGOMReqList[BoolExprTypes.BOOLEXPR_AND][iTech]).getEra() > iEra:
 				iEra = GC.getTechInfo(aTechGOMReqList[BoolExprTypes.BOOLEXPR_AND][iTech]).getEra()
 
-		#Extract GOM OR requirements - those are OR type requirements, so pick earliest one.
-		aEraList = []
-		for iTech in xrange(len(aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR])):
-			aEraList.append(GC.getTechInfo(aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR][iTech]).getEra())
-		if len(aEraList) > 0 and min(aEraList) > iEra:
-			iEra = min(aEraList)
+		#Extract GOM OR requirements - each sibling Or-group only needs its own earliest (min era) tech;
+		#separate Or-groups are And-ed together, so each group's own minimum era must still be met.
+		for aOrGroup in aTechGOMReqList[BoolExprTypes.BOOLEXPR_OR]:
+			if not aOrGroup:
+				continue
+			iGroupMinEra = min(GC.getTechInfo(iTech).getEra() for iTech in aOrGroup)
+			if iGroupMinEra > iEra:
+				iEra = iGroupMinEra
 
 		if iEra == 0 and CvBuildingInfo.getProductionCost() > 0:
 			return 1 #Put it in Prehistoric era - buildable building wasn't tied in any way to tech
@@ -1518,7 +1525,7 @@ class Pedia:
 					if CvInfoBase is not None and CvInfoBase.getType() == szLink:
 						return self.pediaJump(self.PEDIA_CONCEPTS, "NEW", iType)
 				elif aSplit[1] == "ERA":
-					return self.pediaJump(self.PEDIA_CONCEPTS, "Eras", iType)
+					return self.pediaJump(self.PEDIA_CONCEPTS, self.szCatEras, iType)
 
 		print "[ERROR] - Invalid Link"
 

@@ -1,0 +1,1149 @@
+{
+  "tool": "built-in image_gen",
+  "approvedByUser": true,
+  "updated": "2026-12-04",
+  "count": 51,
+  "navyReference": "DevExtras/GreatHunterArt/Great_Hunter-navy-reference.dds",
+  "dominantNavyHex": "#010D4A",
+  "additionalNavySamples": [
+    "#001059",
+    "#010E4D",
+    "#001058",
+    "#000F52"
+  ],
+  "approvedContactSheet": "DevExtras/CommanderPromotionArt/approved-contact-sheet.png",
+  "approvedContactSheetSha256": "9f65dd510bdbba5c3bb8e917ed60e6c127370d3599f3af0d4dfef73824771ed3",
+  "prompt": "DevExtras/CommanderPromotionArt/edit-prompt.txt",
+  "size": [
+    64,
+    64
+  ],
+  "format": "A8R8G8B8",
+  "alpha": "Original per-icon alpha retained exactly.",
+  "export": "Crop each approved icon from the contact sheet using the recorded rectangle; fit with high-quality bicubic sampling inside its original alpha bounds on a 64x64 canvas; retain original alpha and write an uncompressed DDS.",
+  "integration": "The 51 existing UnpackedArt sources replace the red artwork in place. Identical loose Assets overrides replace older packed FPK versions at runtime. Existing promotion and promotion-line Button paths and gameplay data remain unchanged.",
+  "variants": [
+    {
+      "promotion": "PROMOTION_MORALE1",
+      "displayName": "Morale I",
+      "button": "Art/Interface/Buttons/promotions/morale1.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/morale1.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/morale1.dds",
+      "sha256": "79c371491b623108b27d3ba8532b13a02aa468c6c01df2dadabeb733291ab160",
+      "originalSha256": "9a15f7271dd436f965bfc79dfae1059088fb3f67207bb4c02645dd234c8aa322",
+      "approvedSheetCrop": {
+        "x": 15,
+        "y": 15,
+        "width": 125,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 22
+    },
+    {
+      "promotion": "PROMOTION_MORALE2",
+      "displayName": "Morale II",
+      "button": "Art/Interface/Buttons/promotions/morale2.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/morale2.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/morale2.dds",
+      "sha256": "b685004871929911be9f9543568bfdac167af0fddb8f7151d4dc060847c78685",
+      "originalSha256": "144c49dfc726060ba6903ad64c74b781237f11876edaef54c23ee7da9b5a33e3",
+      "approvedSheetCrop": {
+        "x": 172,
+        "y": 15,
+        "width": 125,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 21
+    },
+    {
+      "promotion": "PROMOTION_MORALE3",
+      "displayName": "Morale III",
+      "button": "Art/Interface/Buttons/promotions/morale3.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/morale3.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/morale3.dds",
+      "sha256": "11a28c6a5de691c763981c892fe10640f4b6f4a3c39e1a1bb67d5bdea3786a26",
+      "originalSha256": "3c7396f5183efaeded9a6d9b3cee96a32489d781a26ee7969c269387a8669b72",
+      "approvedSheetCrop": {
+        "x": 329,
+        "y": 15,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 35
+    },
+    {
+      "promotion": "PROMOTION_MORALE4",
+      "displayName": "Morale IV",
+      "button": "Art/Interface/Buttons/promotions/morale4.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/morale4.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/morale4.dds",
+      "sha256": "86f0826ee9afae31533650c929d3692927e97b539707d9651863c675852567ad",
+      "originalSha256": "dbda5741d992845e925a0653b0d1e3e7cb712f88e9f03aaf7b37745ba9eb17f8",
+      "approvedSheetCrop": {
+        "x": 486,
+        "y": 15,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 28
+    },
+    {
+      "promotion": "PROMOTION_MORALE5",
+      "displayName": "Morale V",
+      "button": "Art/Interface/Buttons/promotions/morale5.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/morale5.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/morale5.dds",
+      "sha256": "5b6994556957e0e7679ab592434b0651ebb2dfcf3d6edb69976a42574f924992",
+      "originalSha256": "4bedf68ccb8f581a233f08e80842e36db2c9c87349d6fcb688d10edeeca341bc",
+      "approvedSheetCrop": {
+        "x": 642,
+        "y": 15,
+        "width": 125,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 21
+    },
+    {
+      "promotion": "PROMOTION_TACTICS1",
+      "displayName": "Tactics I",
+      "button": "Art/Interface/Buttons/promotions/tactics1.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/tactics1.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/tactics1.dds",
+      "sha256": "262ade98794ec5bb9739b9f5548aaec1c006ba486d0766d6049c25b1c83e874a",
+      "originalSha256": "14ae7d3fcd1c07bec0679ef2e5543a89a3d2f009dd31f32355bc8d868e5c5c6a",
+      "approvedSheetCrop": {
+        "x": 799,
+        "y": 15,
+        "width": 125,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 30
+    },
+    {
+      "promotion": "PROMOTION_TACTICS2",
+      "displayName": "Tactics II",
+      "button": "Art/Interface/Buttons/promotions/tactics2.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/tactics2.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/tactics2.dds",
+      "sha256": "28501cee62ab95183ad9cba206c1def4123560a8f6ed400f1f0f71931c70e2e3",
+      "originalSha256": "c40b3b65ecc64a872dd22492d0fd3e6829cf5fb9f42578c04abbab0142ecb5e3",
+      "approvedSheetCrop": {
+        "x": 956,
+        "y": 15,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 35
+    },
+    {
+      "promotion": "PROMOTION_TACTICS3",
+      "displayName": "Tactics III",
+      "button": "Art/Interface/Buttons/promotions/tactics3.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/tactics3.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/tactics3.dds",
+      "sha256": "f702ce6b9992a9f9b0421ccc30d6027ae54f3c560c49e3adae51dc4d1775968e",
+      "originalSha256": "0bfb159bd92382f845c3b55d80b2c22502d5c18d953a10fb63b4ed7c54a5875b",
+      "approvedSheetCrop": {
+        "x": 1113,
+        "y": 15,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 38
+    },
+    {
+      "promotion": "PROMOTION_TACTICS4",
+      "displayName": "Tactics IV",
+      "button": "Art/Interface/Buttons/promotions/tactics4.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/tactics4.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/tactics4.dds",
+      "sha256": "8ec93d1ab06e610913f15950a50f46d7b02b1d569ab503a97f9b26afc6ef34b0",
+      "originalSha256": "10172eab7d2111ba0984df8c13ced00c69379dbda91f9c8238171d94b7bb8f64",
+      "approvedSheetCrop": {
+        "x": 15,
+        "y": 171,
+        "width": 125,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 18
+    },
+    {
+      "promotion": "PROMOTION_OPERATIONS1",
+      "displayName": "Operations I",
+      "button": "Art/Interface/Buttons/promotions/operations1.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/operations1.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/operations1.dds",
+      "sha256": "daca755a02a53b0b579801faebc00a3be21595c99b1a155d9efec4203394064c",
+      "originalSha256": "584b997eb86192b734de322bdf81cfecff227e1a678e5642edd5a8543c9f6b4c",
+      "approvedSheetCrop": {
+        "x": 173,
+        "y": 171,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 4
+    },
+    {
+      "promotion": "PROMOTION_OPERATIONS2",
+      "displayName": "Operations II",
+      "button": "Art/Interface/Buttons/promotions/operations2.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/operations2.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/operations2.dds",
+      "sha256": "3d9fc50c0622fcd8b85a1924a3013fce06a54324062d12b8a695796f854a06ab",
+      "originalSha256": "129b0b51b9132f1b2674755ac95b7559c6c00ea1afdae64c606480064df61f7f",
+      "approvedSheetCrop": {
+        "x": 329,
+        "y": 171,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 11
+    },
+    {
+      "promotion": "PROMOTION_OPERATIONS3",
+      "displayName": "Operations III",
+      "button": "Art/Interface/Buttons/promotions/operations3.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/operations3.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/operations3.dds",
+      "sha256": "83b5d59f9ca447ac2bf806d35329d98865484b194389429e4ae5b760aec20881",
+      "originalSha256": "f26f5ac04f79f848ee971ea7385e14f65915d064ba9732e8dd2bb7e5fed0da77",
+      "approvedSheetCrop": {
+        "x": 486,
+        "y": 171,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 22
+    },
+    {
+      "promotion": "PROMOTION_OPERATIONS4",
+      "displayName": "Operations IV",
+      "button": "Art/Interface/Buttons/promotions/operations4.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/operations4.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/operations4.dds",
+      "sha256": "770258de9a7646c5570260bf382f30564a0e391aa81b2bf74e60683b75c8524e",
+      "originalSha256": "44558c9ea5b2c011597b390c9de51bc738e15383fe8fcaabb41ba5408235f5aa",
+      "approvedSheetCrop": {
+        "x": 642,
+        "y": 171,
+        "width": 125,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 50
+    },
+    {
+      "promotion": "PROMOTION_INITIATIVE1",
+      "displayName": "Initiative I",
+      "button": "Art/Interface/Buttons/promotions/initiative1.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/initiative1.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/initiative1.dds",
+      "sha256": "7342de33a88f7e60892fa47a7c3a458ea04fe70988b8059deb7caa61c70c7938",
+      "originalSha256": "5453caf9134d3fd5ff50f2e93df82397bc67e8fcb2b6e3fd46e9520f2a492298",
+      "approvedSheetCrop": {
+        "x": 800,
+        "y": 171,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 19
+    },
+    {
+      "promotion": "PROMOTION_INITIATIVE2",
+      "displayName": "Initiative II",
+      "button": "Art/Interface/Buttons/promotions/initiative2.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/initiative2.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/initiative2.dds",
+      "sha256": "2a233592103ab3948a716aea7cfadb97897b6179d3f777613ff2319dfee23905",
+      "originalSha256": "d247b9dd5102de70e64cfeadc3ce53b88bb4ca98ba647fc3a9b0adb9c48b2b11",
+      "approvedSheetCrop": {
+        "x": 956,
+        "y": 171,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 50
+    },
+    {
+      "promotion": "PROMOTION_INITIATIVE3",
+      "displayName": "Initiative III",
+      "button": "Art/Interface/Buttons/promotions/initiative3.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/initiative3.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/initiative3.dds",
+      "sha256": "020cc1eb09c079f79de31b9d01081cec2c2263984a1505992ffd238568105755",
+      "originalSha256": "7e5238d69d9c122397259e24854708aec9c98a26b156c8cef4c54c908f83bfd2",
+      "approvedSheetCrop": {
+        "x": 1113,
+        "y": 171,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 69
+    },
+    {
+      "promotion": "PROMOTION_INITIATIVE4",
+      "displayName": "Initiative IV",
+      "button": "Art/Interface/Buttons/promotions/initiative4.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/initiative4.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/initiative4.dds",
+      "sha256": "ee852680d0c5c4784f64e902a0f7fa8215a995a9187f9dc353f5d4a1f1fdf2a4",
+      "originalSha256": "741d2bb00d34ee142dfc8323d1d1c63f82df2f0ba023668565a92093e3138d20",
+      "approvedSheetCrop": {
+        "x": 15,
+        "y": 329,
+        "width": 125,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 0
+    },
+    {
+      "promotion": "PROMOTION_SELFPRESERVATION1",
+      "displayName": "Strike Force I",
+      "button": "Art/Interface/Buttons/promotions/SelfPreservation1.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/SelfPreservation1.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/selfpreservation1.dds",
+      "sha256": "665ece0fd28f90f1a76314ee24055708f405aa1634e41299c3b4d42ae4d1d07b",
+      "originalSha256": "72246eb23e0ba4165879ddc7a67d5925f5674105d2adaf3fce64ebccefcb9a7c",
+      "approvedSheetCrop": {
+        "x": 172,
+        "y": 329,
+        "width": 125,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 25
+    },
+    {
+      "promotion": "PROMOTION_SELFPRESERVATION2",
+      "displayName": "Strike Force II",
+      "button": "Art/Interface/Buttons/promotions/SelfPreservation2.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/SelfPreservation2.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/selfpreservation2.dds",
+      "sha256": "89c72b286c6359eca67fa570403d72c007535cfeb7fc70e08f192ddd4917dda3",
+      "originalSha256": "2858256a5de8bc598b15801e3d535e03b7199d3ec89ddda9338075e033b0cc63",
+      "approvedSheetCrop": {
+        "x": 329,
+        "y": 329,
+        "width": 124,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 55
+    },
+    {
+      "promotion": "PROMOTION_SELFPRESERVATION3",
+      "displayName": "Strike Force III",
+      "button": "Art/Interface/Buttons/promotions/SelfPreservation3.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/SelfPreservation3.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/selfpreservation3.dds",
+      "sha256": "7e340067fa7f4a65a7950b70f9090c0e9dfc4739ad0bbc600641a9664cbaa289",
+      "originalSha256": "4570e4d09241892fa7d00b1b404d156be53b651672861488540d6d24961c7e22",
+      "approvedSheetCrop": {
+        "x": 486,
+        "y": 329,
+        "width": 124,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 6
+    },
+    {
+      "promotion": "PROMOTION_CONTROL",
+      "displayName": "Strategic Command",
+      "button": "Art/Interface/Buttons/promotions/Control.dds",
+      "looseOutput": "Assets/Art/Interface/Buttons/promotions/Control.dds",
+      "unpackedOutput": "UnpackedArt/art/interface/buttons/promotions/control.dds",
+      "sha256": "3fd5a51fca61253a24b0954bf748f9541cbb46b32b6a2ef54a9a6cf093d15d07",
+      "originalSha256": "7d02c5137284933e931d5c0479de6fad47b308b97f8ad74b16f193a1412cf7e6",
+      "approvedSheetCrop": {
+        "x": 642,
+        "y": 329,
+        "width": 125,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 2
+    },
+    {
+      "promotion": "PROMOTION_COMMAND1",
+      "displayName": "Command I",
+      "button": "art/Buttons/Promotions/CommanderCommand1.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderCommand1.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandercommand1.dds",
+      "sha256": "5af16eacb491a341b0a28bfb955ffdc226ca32566c85cf50b88945594b70d738",
+      "originalSha256": "5a03ca529250389538eb4c2017f6e973288d611832685eb98111b4daaabc45fb",
+      "approvedSheetCrop": {
+        "x": 800,
+        "y": 329,
+        "width": 124,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 38
+    },
+    {
+      "promotion": "PROMOTION_COMMAND2",
+      "displayName": "Command II",
+      "button": "art/Buttons/Promotions/CommanderCommand2.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderCommand2.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandercommand2.dds",
+      "sha256": "263f3e32138f3f98cebfe16f47199b76f15d798c30ac970b1f28783efd254f14",
+      "originalSha256": "5cae4e46efdd6ee374a6f05bb5b6400601c8f0a7680120713508e770c0119f2c",
+      "approvedSheetCrop": {
+        "x": 956,
+        "y": 329,
+        "width": 124,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 39
+    },
+    {
+      "promotion": "PROMOTION_COMMAND3",
+      "displayName": "Command III",
+      "button": "art/Buttons/Promotions/CommanderCommand3.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderCommand3.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandercommand3.dds",
+      "sha256": "01f86a2daed000eed5a7b975c25a07f7b4e91e2a5157ba04a5b136a39d16b1f6",
+      "originalSha256": "092f79aefb7a3adc6710edf3c48cf33fca2c667926240285d3bb23c724996404",
+      "approvedSheetCrop": {
+        "x": 1113,
+        "y": 329,
+        "width": 124,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 33
+    },
+    {
+      "promotion": "PROMOTION_COMMAND4",
+      "displayName": "Command IV",
+      "button": "art/Buttons/Promotions/CommanderCommand4.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderCommand4.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandercommand4.dds",
+      "sha256": "ad65acfd3bb2dc66a43353165021e06abb833a790f7edd650b2d6817d82a88ce",
+      "originalSha256": "7e6b90d362ff5d7ede126f04713a876f51050c2f15860094a64c9a3444f37888",
+      "approvedSheetCrop": {
+        "x": 15,
+        "y": 485,
+        "width": 125,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 31
+    },
+    {
+      "promotion": "PROMOTION_COMMAND5",
+      "displayName": "Command V",
+      "button": "art/Buttons/Promotions/CommanderCommand5.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderCommand5.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandercommand5.dds",
+      "sha256": "6f5b2e7060e52d65dc6223c8c0dc624be3626f77d76c7dfe68ee728f76f707b1",
+      "originalSha256": "b5428b71298c3d5d2eb4a43cb0ca66c28ee3ead9f2f78b84bdd564bad7c647c1",
+      "approvedSheetCrop": {
+        "x": 173,
+        "y": 485,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 34
+    },
+    {
+      "promotion": "PROMOTION_COMMAND6",
+      "displayName": "Command VI",
+      "button": "art/Buttons/Promotions/CommanderCommand6.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderCommand6.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandercommand6.dds",
+      "sha256": "d6228fdaed057438f4a73a814a0252755108ee9d1c16dd01fcea2e3d16ad4b24",
+      "originalSha256": "37aa2b8bb85caef9d723690a10a79fce30e1135b538c212f67d26c5f1efcbde3",
+      "approvedSheetCrop": {
+        "x": 329,
+        "y": 486,
+        "width": 124,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 30
+    },
+    {
+      "promotion": "PROMOTION_COMMAND7",
+      "displayName": "Command VII",
+      "button": "art/Buttons/Promotions/CommanderCommand7.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderCommand7.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandercommand7.dds",
+      "sha256": "45926a3e297420c065417d2d93d0f8584a8ea70a1118dd5c42f9bf89648d6391",
+      "originalSha256": "9e9950f23e5a63a4ce89f4f293625db375095688d73714a46ce7ed15defe1bed",
+      "approvedSheetCrop": {
+        "x": 486,
+        "y": 486,
+        "width": 124,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 40
+    },
+    {
+      "promotion": "PROMOTION_COMMAND8",
+      "displayName": "Command VIII",
+      "button": "art/Buttons/Promotions/CommanderCommand8.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderCommand8.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandercommand8.dds",
+      "sha256": "814acb309e934c7d49d7f82d4e1f53fea4fad534673bfa4cce80886b9bde7f91",
+      "originalSha256": "e3d26d1b42a96a7d6b91cbe5ddac94fc7c0765391ec9c868144ea1290d76e004",
+      "approvedSheetCrop": {
+        "x": 642,
+        "y": 486,
+        "width": 125,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 34
+    },
+    {
+      "promotion": "PROMOTION_COMMAND9",
+      "displayName": "Command IX",
+      "button": "art/Buttons/Promotions/CommanderCommand9.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderCommand9.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandercommand9.dds",
+      "sha256": "7ce91101bc33835ad6b43e50acfaeb5a36a9dda92a1eea3fecd6a591fc258303",
+      "originalSha256": "d697bf9f432fd66c54d6f7b66bcc92df938c284b5cd0570052f852815ea0a736",
+      "approvedSheetCrop": {
+        "x": 800,
+        "y": 486,
+        "width": 124,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 39
+    },
+    {
+      "promotion": "PROMOTION_COMMAND10",
+      "displayName": "Command X",
+      "button": "art/Buttons/Promotions/CommanderCommand10.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderCommand10.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandercommand10.dds",
+      "sha256": "ad66ca974e2dd7ba761abf93a5caf16c8e39edc57f9d8ce72ccb2fcad64fb25f",
+      "originalSha256": "94e6016bd8e7ed11fd917f49d39faf8e2277edf53b46ef6c52ce625c642e2498",
+      "approvedSheetCrop": {
+        "x": 956,
+        "y": 486,
+        "width": 124,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 0
+    },
+    {
+      "promotion": "PROMOTION_GENERAL_STAFF1",
+      "displayName": "General Staff I",
+      "button": "art/Buttons/Promotions/CommanderGeneralStaff1.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderGeneralStaff1.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandergeneralstaff1.dds",
+      "sha256": "683be1789f30e2d7610067e04a1eb08409b0a328d0e0de7fbdd1c35633662c48",
+      "originalSha256": "5f6f91c2356f648ba21af378725db5e01436e0df405ade8347596499d0186223",
+      "approvedSheetCrop": {
+        "x": 1113,
+        "y": 485,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 27
+    },
+    {
+      "promotion": "PROMOTION_GENERAL_STAFF2",
+      "displayName": "General Staff II",
+      "button": "art/Buttons/Promotions/CommanderGeneralStaff2.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderGeneralStaff2.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandergeneralstaff2.dds",
+      "sha256": "e9417a263ef60e3b3b5e26b79142260e16822a3b24cf5c7e2809e95a93e1be3e",
+      "originalSha256": "6e201b47820e3e68e39a2b21613ded3ae36470992db1317cb2008fe1b7167823",
+      "approvedSheetCrop": {
+        "x": 15,
+        "y": 642,
+        "width": 125,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 37
+    },
+    {
+      "promotion": "PROMOTION_GENERAL_STAFF3",
+      "displayName": "General Staff III",
+      "button": "art/Buttons/Promotions/CommanderGeneralStaff3.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderGeneralStaff3.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandergeneralstaff3.dds",
+      "sha256": "5b0fbd9b790f93e2db2af8954da27fc551b7ae3b7908aadfc24bab0b75f5b0a7",
+      "originalSha256": "28f53f23b1929e7c37951768228226846769973bfd4dd5a880d70e5f99c97444",
+      "approvedSheetCrop": {
+        "x": 173,
+        "y": 642,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 40
+    },
+    {
+      "promotion": "PROMOTION_GENERAL_STAFF4",
+      "displayName": "General Staff IV",
+      "button": "art/Buttons/Promotions/CommanderGeneralStaff4.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderGeneralStaff4.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandergeneralstaff4.dds",
+      "sha256": "9ebd1817049a42b6ccc8eaf6285b60ea7c1b892580b8d976ada1f9b130e908ee",
+      "originalSha256": "be3efe6c34e12f7787aecf617ef0ffb918d4b3224193ecefacf8afa83f98b8fb",
+      "approvedSheetCrop": {
+        "x": 329,
+        "y": 642,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 50
+    },
+    {
+      "promotion": "PROMOTION_GENERAL_STAFF5",
+      "displayName": "General Staff V",
+      "button": "art/Buttons/Promotions/CommanderGeneralStaff5.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderGeneralStaff5.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandergeneralstaff5.dds",
+      "sha256": "55088dbad002005e44b13d6b4100e7eaef557f5b1220902f6cf6ba36eac84a0b",
+      "originalSha256": "13375cdbb1c351c0c947466212401d1be91be360bf4a31c45c2fff1350db3014",
+      "approvedSheetCrop": {
+        "x": 486,
+        "y": 642,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 36
+    },
+    {
+      "promotion": "PROMOTION_GENERAL_STAFF6",
+      "displayName": "General Staff VI",
+      "button": "art/Buttons/Promotions/CommanderGeneralStaff6.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderGeneralStaff6.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandergeneralstaff6.dds",
+      "sha256": "58da6902afd896838febdb09f980bb441e6e8b126f3b63df50e5c5e53961b5f3",
+      "originalSha256": "17b0efc4af8bb5f90b66f9f803c4ee305483d6630403ab5a89a7ae6ae2ab253a",
+      "approvedSheetCrop": {
+        "x": 642,
+        "y": 642,
+        "width": 125,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 22
+    },
+    {
+      "promotion": "PROMOTION_GENERAL_STAFF7",
+      "displayName": "General Staff VII",
+      "button": "art/Buttons/Promotions/CommanderGeneralStaff7.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderGeneralStaff7.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandergeneralstaff7.dds",
+      "sha256": "a9ad8f75fc78a91f8508dbf15c428162b2f5917abe6779c5f78e66269c34164f",
+      "originalSha256": "9c018475d160ac624939415e0caf60919841fd10795711a1bd14340c2481b19b",
+      "approvedSheetCrop": {
+        "x": 800,
+        "y": 642,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 30
+    },
+    {
+      "promotion": "PROMOTION_GENERAL_STAFF8",
+      "displayName": "General Staff VIII",
+      "button": "art/Buttons/Promotions/CommanderGeneralStaff8.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderGeneralStaff8.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandergeneralstaff8.dds",
+      "sha256": "86dd240ab98cd1640468c812b456933628c7ea56eab876f56550c6167180b68a",
+      "originalSha256": "dbdd047f63c9bec26b00411737569e01e5ac229331518f78328cd56d16be2854",
+      "approvedSheetCrop": {
+        "x": 956,
+        "y": 642,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 27
+    },
+    {
+      "promotion": "PROMOTION_GENERAL_STAFF9",
+      "displayName": "General Staff IX",
+      "button": "art/Buttons/Promotions/CommanderGeneralStaff9.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderGeneralStaff9.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandergeneralstaff9.dds",
+      "sha256": "8914e5940ed2c2bc32fb14df620f5e6bf2c15df62a823ac731a7314184a02f87",
+      "originalSha256": "256e539e52f1c8b3f4c14f9f28adfaa916b345a35fdef6a6b3fbb1e46da533d2",
+      "approvedSheetCrop": {
+        "x": 1113,
+        "y": 642,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 21
+    },
+    {
+      "promotion": "PROMOTION_GENERAL_STAFF10",
+      "displayName": "General Staff X",
+      "button": "art/Buttons/Promotions/CommanderGeneralStaff10.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/CommanderGeneralStaff10.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/commandergeneralstaff10.dds",
+      "sha256": "99a64b37e377f22cd4ce6cba1f6adbd6b08791150298b5fa270f34adc80e1c08",
+      "originalSha256": "2caa7e2904cdebe538a4e66c6016b93becf81ebece8840c7d1863d4cc04859bb",
+      "approvedSheetCrop": {
+        "x": 15,
+        "y": 799,
+        "width": 125,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 0
+    },
+    {
+      "promotion": "PROMOTION_SLAVE_MASTER1",
+      "displayName": "Slave Master I",
+      "button": "art/Buttons/Promotions/SlaveMaster1Promotion.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/SlaveMaster1Promotion.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/slavemaster1promotion.dds",
+      "sha256": "89992b9fd4e3dabe72f48acb05e6bc44ba9a0249cf420f7db51c10de53bbad4b",
+      "originalSha256": "8f3239453743d20c06780ad6c76587c421885e355e29ce9e095580c7afd95ed2",
+      "approvedSheetCrop": {
+        "x": 173,
+        "y": 799,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 19
+    },
+    {
+      "promotion": "PROMOTION_SLAVE_MASTER2",
+      "displayName": "Slave Master II",
+      "button": "art/Buttons/Promotions/SlaveMaster2Promotion.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/SlaveMaster2Promotion.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/slavemaster2promotion.dds",
+      "sha256": "c2d7b95d97ca0271950bf11fb4b2725eee04098fd814d8ec1fe801fd07dd53f9",
+      "originalSha256": "ca11388c4cbbb9715c1140b516ad372e68d066b3cfa106d7a515ea001a02372a",
+      "approvedSheetCrop": {
+        "x": 329,
+        "y": 799,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 25
+    },
+    {
+      "promotion": "PROMOTION_SLAVE_MASTER3",
+      "displayName": "Slave Master III",
+      "button": "art/Buttons/Promotions/SlaveMaster3Promotion.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/SlaveMaster3Promotion.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/slavemaster3promotion.dds",
+      "sha256": "9459fb853330807a6c0de834e513189aedfd9a8772ad0941ecca0d5ce58388bd",
+      "originalSha256": "7cbd7806541f16cb2672639fa3709467a12baacf03be27f4b0e7c95893a7714c",
+      "approvedSheetCrop": {
+        "x": 486,
+        "y": 799,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 14
+    },
+    {
+      "promotion": "PROMOTION_SLAVE_MASTER4",
+      "displayName": "Slave Master IV",
+      "button": "art/Buttons/Promotions/SlaveMaster4Promotion.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/SlaveMaster4Promotion.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/slavemaster4promotion.dds",
+      "sha256": "c3c5fe31ade573ed885bf128c2df7509594f6c50a28c60dbf1c3e75a804f26d7",
+      "originalSha256": "e0d494805bbf916b3771fd0a445f62927c4e176f30140a6fd6585e8d5931c5e2",
+      "approvedSheetCrop": {
+        "x": 642,
+        "y": 799,
+        "width": 125,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 20
+    },
+    {
+      "promotion": "PROMOTION_SLAVE_MASTER5",
+      "displayName": "Slave Master V",
+      "button": "art/Buttons/Promotions/SlaveMaster5Promotion.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/SlaveMaster5Promotion.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/slavemaster5promotion.dds",
+      "sha256": "1e69fda509754b1ec1a2dee5e966c55a16bfb8abf69693a5ab77ce331d141db8",
+      "originalSha256": "6a0f10a15afba8cf73e8fcd0a4ce881cece254ce78b4cc8174e94f8a99159cc2",
+      "approvedSheetCrop": {
+        "x": 800,
+        "y": 799,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 4
+    },
+    {
+      "promotion": "PROMOTION_UNQUESTIONING_OBEDIENCE1",
+      "displayName": "Unquestioning Obedience I",
+      "button": "art/Buttons/Promotions/UnquestionedObedience1Promotion.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/UnquestionedObedience1Promotion.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/unquestionedobedience1promotion.dds",
+      "sha256": "e133d910049a07b4aeddea58ac9955e90e9787a5dddcc0f22baec7f9c565f66e",
+      "originalSha256": "1eee2e4e8250cd3563bd2d1285e7e51f3dd2ac307237c47a6c20ece07aea2877",
+      "approvedSheetCrop": {
+        "x": 956,
+        "y": 799,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 13
+    },
+    {
+      "promotion": "PROMOTION_UNQUESTIONING_OBEDIENCE2",
+      "displayName": "Unquestioning Obedience II",
+      "button": "art/Buttons/Promotions/UnquestionedObedience2Promotion.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/UnquestionedObedience2Promotion.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/unquestionedobedience2promotion.dds",
+      "sha256": "b45eb81a210879b3c6e6873e7b6538ef4d4a927d5928808faaffcd7c384923f2",
+      "originalSha256": "bbff22424ee841b5c15d9819fa82d400dacfbffaa3eb946c02525a3651cc53c8",
+      "approvedSheetCrop": {
+        "x": 1113,
+        "y": 799,
+        "width": 124,
+        "height": 125
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 18
+    },
+    {
+      "promotion": "PROMOTION_UNQUESTIONING_OBEDIENCE3",
+      "displayName": "Unquestioning Obedience III",
+      "button": "art/Buttons/Promotions/UnquestionedObedience3Promotion.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/UnquestionedObedience3Promotion.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/unquestionedobedience3promotion.dds",
+      "sha256": "2180e668f865a0e6c195500b13b4af2307d28745a4b6cbce585c6dfcf5e35753",
+      "originalSha256": "a3cfec2c7419cf16044ce3613e8df8e4941e680ebdbc5d38b48351ea6208c9f0",
+      "approvedSheetCrop": {
+        "x": 15,
+        "y": 956,
+        "width": 125,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 13
+    },
+    {
+      "promotion": "PROMOTION_UNQUESTIONING_OBEDIENCE4",
+      "displayName": "Unquestioning Obedience IV",
+      "button": "art/Buttons/Promotions/UnquestionedObedience4Promotion.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/UnquestionedObedience4Promotion.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/unquestionedobedience4promotion.dds",
+      "sha256": "dc7868c717edbbe1c1f0dd92c0729114d65d91701fc304bc3ad3c5d28e6ae92e",
+      "originalSha256": "932c5c4ba03f093fa91c7bf0af658f6cee1ba9724958e96172fb27d5d659cbcc",
+      "approvedSheetCrop": {
+        "x": 173,
+        "y": 956,
+        "width": 124,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 14
+    },
+    {
+      "promotion": "PROMOTION_UNQUESTIONING_OBEDIENCE5",
+      "displayName": "Unquestioning Obedience V",
+      "button": "art/Buttons/Promotions/UnquestionedObedience5Promotion.dds",
+      "looseOutput": "Assets/art/Buttons/Promotions/UnquestionedObedience5Promotion.dds",
+      "unpackedOutput": "UnpackedArt/art/buttons/promotions/unquestionedobedience5promotion.dds",
+      "sha256": "681856137d69ae2efab3ec0f3e186b3af3c37b9e930972321c565c31ee312a9d",
+      "originalSha256": "20024f5bea975f62e1190f69cafba4edf2636b955414678b8821a34081085ec5",
+      "approvedSheetCrop": {
+        "x": 329,
+        "y": 956,
+        "width": 124,
+        "height": 124
+      },
+      "destinationBounds": {
+        "x": 1,
+        "y": 1,
+        "width": 61,
+        "height": 61
+      },
+      "remainingRedPixels": 91
+    }
+  ]
+}

@@ -156,9 +156,8 @@ public:
 	int getCombatModifierPerVolumeLessChange() const;
 	int getSelfHealModifier() const;
 	int getNumHealSupport() const;
-	int getExcileChange() const;
+	int getExileChange() const;
 	int getPassageChange() const;
-	int getNoNonOwnedCityEntryChange() const;
 	int getBarbCoExistChange() const;
 	int getBlendIntoCityChange() const;
 	int getInsidiousnessChange() const;
@@ -520,9 +519,8 @@ protected:
 	int m_iCombatModifierPerVolumeLessChange;
 	int m_iSelfHealModifier;
 	int m_iNumHealSupport;
-	int m_iExcileChange;
+	int m_iExileChange;
 	int m_iPassageChange;
-	int m_iNoNonOwnedCityEntryChange;
 	int m_iBarbCoExistChange;
 	int m_iBlendIntoCityChange;
 	int m_iInsidiousnessChange;

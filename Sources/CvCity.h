@@ -468,7 +468,7 @@ public:
 
 	bool canEquip(const CvUnit* pUnit, PromotionTypes eEquipment) const;
 
-	void assignPromotionsFromBuildingChecked(const CvBuildingInfo& kBuilding, CvUnit* pLoopUnit) const;
+	bool assignPromotionsFromBuildingChecked(const CvBuildingInfo& kBuilding, CvUnit* pLoopUnit) const;
 
 	//TB Combat Mods (Buildings) end
 	//TB Traits begin
@@ -958,7 +958,7 @@ public:
 	int getCommerceRateTimes100(CommerceTypes eIndex) const;
 	int getCommerceFromPercent(CommerceTypes eIndex) const;
 	int getBaseCommerceRate(CommerceTypes eIndex) const;
-	int getBaseCommerceRateTimes100(CommerceTypes eIndex) const;
+	int getBaseCommerceRateTimes100(CommerceTypes eIndex, bool bUpdateCache = true) const;
 	int getBaseCommerceRateExtra(CommerceTypes eIndex) const;
 	int getCommerceRateAtSliderPercent(CommerceTypes eIndex, int iSliderPercent) const;
 	int getTotalCommerceRateModifier(CommerceTypes eIndex) const;
@@ -972,7 +972,7 @@ public:
 	int getBuildingCommerce(CommerceTypes eIndex) const;
 	int getBuildingCommerce100(CommerceTypes eIndex) const;
 	int getBuildingCommerceByBuilding(CommerceTypes eIndex, BuildingTypes eType, const bool bFull = false, const bool bTestVisible = false) const;
-	int getAdditionalCommerceTimes100ByBuilding(CommerceTypes eIndex, BuildingTypes eType) const;
+	int getAdditionalCommerceTimes100ByBuilding(CommerceTypes eIndex, BuildingTypes eType, bool bUpdateCache = true) const;
 	int getBaseCommerceRateFromBuilding100(CommerceTypes eIndex, BuildingTypes eType) const;
 	int getAdditionalCommerceRateModifierByBuilding(CommerceTypes eIndex, BuildingTypes eType) const;
 	void updateBuildingCommerce();
@@ -1204,7 +1204,7 @@ public:
 	//CLLNode<OrderData>* headOrderQueueNode() const;
 	DllExport int getNumOrdersQueued() const { return m_orderQueue.size(); };
 	DllExport OrderData getOrderData(int iIndex) const;
-	bool pushFirstValidBuildListOrder(int iListID);
+	bool pushFirstValidBuildListOrder(OrderData& listOrder);
 
 	// fill the kVisible array with buildings that you want shown in city, as well as the number of generics
 	// This function is called whenever CvCity::setLayoutDirty() is called
@@ -1450,7 +1450,11 @@ public:
 	struct ScoredBuilding
 	{
 		ScoredBuilding(BuildingTypes building = NO_BUILDING, int64_t score = -1) : building(building), score(score) {}
-		bool operator<(const ScoredBuilding& other) const { return score < other.score; }
+		bool operator<(const ScoredBuilding& other) const
+		{
+			// The callers sort in reverse, so prefer the lower building ID on a tie.
+			return score != other.score ? score < other.score : building > other.building;
+		}
 
 		BuildingTypes building;
 		int64_t score;
@@ -1660,6 +1664,7 @@ protected:
 
 	bool m_bBuiltFoodProducedUnit;
 	bool m_bResetTechs;
+	bool m_bPopulationGrowthRateDirty; // Reuses the existing growth sum; transient.
 	int m_iLineOfSight;
 	int m_iLandmarkAngerTimer;
 	int m_iAdjacentDamagePercent;
@@ -1691,7 +1696,6 @@ protected:
 	mutable bool* m_pabHasRawVicinityBonus;
 
 	bool* m_bHasBuildings;
-	bool* m_pabReligiouslyDisabledBuilding;
 	int* m_paiUnitCombatExtraStrength;
 	bool* m_pabAutomatedCanBuild;
 
@@ -1700,6 +1704,7 @@ protected:
 
 	std::vector<short> m_vFreeBuildings;
 	std::vector<short> m_vDisabledBuildings;
+	std::vector<short> m_vReligiouslyDisabledBuildings;
 	std::map<short, uint16_t> m_freeAreaBuildingCount;
 	std::map<short, int> m_bonusDefenseChanges;
 	std::map<short, int> m_buildingProductionMod;

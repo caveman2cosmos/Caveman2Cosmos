@@ -1,0 +1,58 @@
+Fast Aid: XML-defined AI planning
+
+Base: current master, 49e7ce68f0e20acb17f6e982f631402296f16935.
+
+Routine AI planning omits derived Aid. Cached UnitType/XML roles provide cheap
+formation and production scores. Mechanical execution and UI use explicit exact
+scopes. Strength, defender-score and odds caches separate planning/exact modes.
+Mode scopes are kept at planning/execution roots rather than redundant getters.
+
+Potential provider/recipient roles follow existing XML OR/ALL/NOT, domain, unit
+exceptions and carrier capability. Metadata reads primary/subcombat definitions
+without assuming every type has a primary combat class. It is prepared by
+onFinalInitialized for new games and loaded saves. Reader caches rebuild lazily
+following a reset. Nothing is serialized.
+
+Wild XML types, animal-NPC-owned units and subdued types bypass effects, donor
+pools, formation scoring and crowding. Tamed/trainable animals, including the
+military dogs, retain their existing XML eligibility. No blanket ANIMAL ban is
+applied to civilization-owned trainable units. Dynamic class changes are still
+read by exact effects; coarse planning deliberately uses static type roles.
+
+Formation summaries reuse the existing plot/team revision. Live cargo, death,
+defensive/interception and carrier checks remain. Technologies are checked when
+scoring. The merge preference is a small complementary-role bonus with a soft
+troop-crowding penalty. Neutral/unknown areas get no extra formation incentive.
+The exact pool no longer counts recipients solely for hypothetical AI scoring.
+
+C2C_STACK_SUPPORT_TRACE=1 enables FastAid.log (inclusive phase/UnitAI-role time)
+and StackPromotions.log (queries/builds, skipped reads, formation activity/time,
+exclusion counters and explicit payload). Rows are per reader/thread at the
+existing turn boundary. Timers are nested: unitMs includes poolMs; phase/role
+costs must not be added to their root. Payload excludes allocator/map overhead.
+
+Validation status: this final master-based source was not compiled, tested or
+benchmarked, per the requested scope. Prototype builds and runs are references,
+not validation of this exact code. Existing lab fixtures were adapted for the
+metadata APIs; no new execution was performed after the master port.
+
+Reference results (Lobosan, four measured turns after two warmup turns):
+extended detailed planning 56.469456 s/turn; Fast Aid 55.800476 s/turn; broad animal
+filtering 46.580315 s/turn; same broad-filter DLL with Stack Promotions OFF 58.632099
+s/turn. The earlier master/OFF reference was 47.000019 s/turn. The spread and
+changed AI trajectories preclude claiming a validated final-branch speedup.
+The broad filter also excluded trainable military dogs, unlike this branch.
+
+Prototype native contracts and in-game audits passed. Source save/copy hashes
+were unchanged. One OFF startup failed in native UI creation before measurement;
+its logs are retained and that failed run is excluded from timing results.
+
+References:
+Build/FastAid_2026-12-06/game-comparison.json
+Build/FastAid_2026-12-06/animal-game-comparison.json
+Build/FastAid_2026-12-06/animal-xml-audit.json
+Build/FastAid_2026-12-06/NativeLab and NativeNoAnimals
+Build/HunterStackPromotions_2026-12-06/InGame/lobosan-extended-fastAidControl01
+Build/HunterStackPromotions_2026-12-06/InGame/lobosan-fastAid-01
+Build/HunterStackPromotions_2026-12-06/InGame/lobosan-fastAidNoAnimals-on01
+Build/HunterStackPromotions_2026-12-06/InGame/lobosan-fastAidNoAnimals-off02

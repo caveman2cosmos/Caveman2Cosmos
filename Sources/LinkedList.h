@@ -10,6 +10,7 @@
 #include "FProfiler.h"
 
 #include "CvTaggedSaveFormatWrapper.h"
+#include "LegacySaveRecord.h"
 
 template <class tVARTYPE> class CLinkList;
 
@@ -398,7 +399,9 @@ inline void CLinkList< T >::Write( FDataStreamBase* pStream ) const
 	CLLNode< T >* pNode = head();
 	while ( pNode )
 	{
-		WRAPPER_WRITE_ARRAY_DECORATED( wrapper, "CLinkList",  sizeof ( T ), (uint8_t*)&pNode->m_data, "pData" );
+		uint8_t record[sizeof(T)];
+		const uint8_t* data = LegacySaveRecord::data(pNode->m_data, record);
+		WRAPPER_WRITE_ARRAY_DECORATED( wrapper, "CLinkList", sizeof(T), data, "pData" );
 		pNode = next( pNode );
 	}
 
@@ -437,7 +440,8 @@ inline void CLinkList< T >::WriteNonWrapper( FDataStreamBase* pStream ) const
 	CLLNode< T >* pNode = head();
 	while ( pNode )
 	{
-		pStream->Write( sizeof ( T ), (uint8_t*)&pNode->m_data );
+		uint8_t record[sizeof(T)];
+		pStream->Write(sizeof(T), LegacySaveRecord::data(pNode->m_data, record));
 		pNode = next( pNode );
 	}
 }
@@ -465,6 +469,7 @@ inline void CLinkList< T >::ReadNonWrapperSubset( FDataStreamBase* pStream)
 	for ( int i = index; i < index + iNum; i++ )
 	{
 		pStream->Read( sizeof ( T ), (uint8_t*)&(pNode->m_data) );
+		pNode = next( pNode );
 	}
 }
 
@@ -485,7 +490,8 @@ inline void CLinkList< T >::WriteNonWrapperSubset( FDataStreamBase* pStream, int
 	CLLNode< T >* pNode = nodeNum(index);
 	for (int i=0; i<iNum; i++)
 	{
-		pStream->Write( sizeof ( T ), (uint8_t*)&pNode->m_data );
+		uint8_t record[sizeof(T)];
+		pStream->Write(sizeof(T), LegacySaveRecord::data(pNode->m_data, record));
 		pNode = next( pNode );
 	}
 }

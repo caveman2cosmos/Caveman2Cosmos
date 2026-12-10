@@ -9985,6 +9985,7 @@
 			<Civilopedia>TXT_KEY_IMPROVEMENT_COMMAND_CENTER_PEDIA</Civilopedia>
 			<ArtDefineTag>ART_DEF_IMPROVEMENT_COMMAND_CENTER</ArtDefineTag>
 			<bActsAsCity>1</bActsAsCity>
+			<bCanMoveSeaUnits>1</bCanMoveSeaUnits>
 			<PrereqTech>TECH_METAMATERIALS</PrereqTech>
 			<ImprovementPillage>IMPROVEMENT_COMMAND_BUNKER</ImprovementPillage>
 			<iAdvancedStartCost>80</iAdvancedStartCost>
@@ -10079,6 +10080,7 @@
 			<Civilopedia>TXT_KEY_IMPROVEMENT_COMMAND_BUNKER_PEDIA</Civilopedia>
 			<ArtDefineTag>ART_DEF_IMPROVEMENT_COMMAND_BUNKER</ArtDefineTag>
 			<bActsAsCity>1</bActsAsCity>
+			<bCanMoveSeaUnits>1</bCanMoveSeaUnits>
 			<PrereqTech>TECH_ELECTRICITY</PrereqTech>
 			<iAdvancedStartCost>60</iAdvancedStartCost>
 			<iUpgradeTime>10</iUpgradeTime>
@@ -10175,6 +10177,7 @@
 			<Civilopedia>TXT_KEY_IMPROVEMENT_FORT_PEDIA</Civilopedia>
 			<ArtDefineTag>ART_DEF_IMPROVEMENT_FORT</ArtDefineTag>
 			<bActsAsCity>1</bActsAsCity>
+			<bCanMoveSeaUnits>1</bCanMoveSeaUnits>
 			<PrereqTech>TECH_MATHEMATICS</PrereqTech>
 			<iAdvancedStartCost>60</iAdvancedStartCost>
 			<iUpgradeTime>10</iUpgradeTime>
@@ -10271,6 +10274,7 @@
 			<Civilopedia>TXT_KEY_IMPROVEMENT_FORTIFIED_CAVE_PEDIA</Civilopedia>
 			<ArtDefineTag>ART_DEF_IMPROVEMENT_FORTIFIED_CAVE_WITH_CACHE</ArtDefineTag>
 			<bActsAsCity>1</bActsAsCity>
+			<bCanMoveSeaUnits>1</bCanMoveSeaUnits>
 			<PrereqTech>TECH_POTTERY</PrereqTech>
 			<iAdvancedStartCost>10</iAdvancedStartCost>
 			<iUpgradeTime>10</iUpgradeTime>
@@ -10301,6 +10305,7 @@
 			<Civilopedia>TXT_KEY_IMPROVEMENT_FORTIFIED_CAVE_PEDIA</Civilopedia>
 			<ArtDefineTag>ART_DEF_IMPROVEMENT_FORTIFIED_CAVE</ArtDefineTag>
 			<bActsAsCity>1</bActsAsCity>
+			<bCanMoveSeaUnits>1</bCanMoveSeaUnits>
 			<PrereqTech>TECH_SHELTER_BUILDING</PrereqTech>
 			<iAdvancedStartCost>10</iAdvancedStartCost>
 			<iUpgradeTime>10</iUpgradeTime>
@@ -10331,6 +10336,7 @@
 			<Civilopedia>TXT_KEY_IMPROVEMENT_FORT_PEDIA</Civilopedia>
 			<ArtDefineTag>ART_DEF_IMPROVEMENT_WOODEN_PALISADE</ArtDefineTag>
 			<bActsAsCity>1</bActsAsCity>
+			<bCanMoveSeaUnits>1</bCanMoveSeaUnits>
 			<PrereqTech>TECH_CARPENTRY</PrereqTech>
 			<iAdvancedStartCost>10</iAdvancedStartCost>
 			<iUpgradeTime>10</iUpgradeTime>
@@ -10423,6 +10429,7 @@
 			<Civilopedia>TXT_KEY_IMPROVEMENT_FORT_PEDIA</Civilopedia>
 			<ArtDefineTag>ART_DEF_IMPROVEMENT_ABATIS_THORN_HEDGE</ArtDefineTag>
 			<bActsAsCity>1</bActsAsCity>
+			<bCanMoveSeaUnits>1</bCanMoveSeaUnits>
 			<PrereqTech>TECH_SHELTER_BUILDING</PrereqTech>
 			<iAdvancedStartCost>10</iAdvancedStartCost>
 			<iUpgradeTime>5</iUpgradeTime>
@@ -10785,6 +10792,7 @@
             <iDefenseModifier>15</iDefenseModifier>
             <bOutsideBorders>1</bOutsideBorders>
             <bActsAsCity>1</bActsAsCity>
+            <bCanMoveSeaUnits>1</bCanMoveSeaUnits>
             <TerrainMakesValids>
                 <TerrainMakesValid>
                     <TerrainType>TERRAIN_BARREN</TerrainType>
@@ -10874,6 +10882,7 @@
             <iDefenseModifier>30</iDefenseModifier>
             <bOutsideBorders>1</bOutsideBorders>
             <bActsAsCity>1</bActsAsCity>
+            <bCanMoveSeaUnits>1</bCanMoveSeaUnits>
             <TerrainMakesValids>
                 <TerrainMakesValid>
                     <TerrainType>TERRAIN_BARREN</TerrainType>
@@ -12391,6 +12400,7 @@
 			<ArtDefineTag>ART_DEF_IMPROVEMENT_AQUATIC_FORCEFIELD</ArtDefineTag>
 			<PrereqTech>TECH_SHIELDING</PrereqTech>
 			<bActsAsCity>1</bActsAsCity>
+			<bCanMoveSeaUnits>1</bCanMoveSeaUnits>
 			<bWaterImprovement>1</bWaterImprovement>
 			<iAdvancedStartCost>60</iAdvancedStartCost>
 			<iDefenseModifier>50</iDefenseModifier>

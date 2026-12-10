@@ -291,7 +291,10 @@ class MapSigns:
 		if ePlayer == -1:
 			if pPlot.isInViewport():
 				print "MapSigns.displaySign() landmark (%s) shown for player %d on plot %s" %(szCaption, ePlayer, str(thisKey))
-				engine.addLandmark(pPlot.cloneToViewport(), szCaption.encode('latin_1'))
+				# 'mbcs' matches the OS's configured codepage (e.g. CP1251 on Russian
+				# Windows) instead of hardcoding Western-European 'latin_1', which
+				# can't represent Cyrillic (or most other non-Latin scripts) at all.
+				engine.addLandmark(pPlot.cloneToViewport(), szCaption.encode('mbcs'))
 		else:
 			pPlayer = GC.getPlayer(ePlayer)
 			if not pPlayer:
@@ -301,7 +304,8 @@ class MapSigns:
 			if pPlot.isRevealed(eTeam, False):
 				if pPlot.isInViewport():
 					print "MapSigns.displaySign() sign (%s) shown for player %d on plot %s" %(szCaption, ePlayer, str(thisKey))
-					engine.addSign(pPlot.cloneToViewport(), ePlayer, szCaption.encode('latin_1'))
+					# See the addLandmark call above for why 'mbcs' instead of 'latin_1'.
+					engine.addSign(pPlot.cloneToViewport(), ePlayer, szCaption.encode('mbcs'))
 				return True
 			else:
 				print "MapSigns.displaySign() could not show sign; player %d cannot see plot %s" %(ePlayer, str(thisKey))
@@ -454,6 +458,7 @@ class EventSignsEventHandler:
 		eventManager.addEventHandler("OnPreSave", self.onPreSave)
 		eventManager.addEventHandler("plotRevealed", self.onPlotRevealed)
 		eventManager.addEventHandler("BeginActivePlayerTurn", self.onBeginActivePlayerTurn)
+		eventManager.addEventHandler("gameUpdate", self.onGameUpdate)
 
 	def onGameStart(self, argsList):
 		""" Called when a new game is started """
@@ -476,9 +481,19 @@ class EventSignsEventHandler:
 		g_bForceUpdate = True
 
 	def onPreSave(self, argsList):
-		""" Called before a game is actually saved """
-#		if (gSavedSigns and (not gSavedSigns.isEmpty())):
-#			SdToolKit.sdSetGlobal(SD_MOD_ID, SD_VAR_ID, gSavedSigns)
+		""" Called before a game is actually saved.
+
+		Civ4's native signs/landmarks can silently vanish from the 3D map
+		around a save, even with no reload - a long-standing, unresolved
+		engine quirk (acknowledged as such by the wider Civ4 modding community,
+		not something specific to this mod). gSavedSigns' own data isn't lost
+		(SdToolKit/BugData already hold a live, continuously up-to-date
+		reference to it - the old commented-out re-persist here was redundant),
+		it's purely the visual billboard that disappears. Flag a re-display the
+		same way a post-load refresh already does.
+		"""
+		global g_bForceUpdate
+		g_bForceUpdate = True
 
 	def onPlotRevealed(self, argsList):
 		""" Called when plot is revealed to team. """
@@ -491,6 +506,18 @@ class EventSignsEventHandler:
 
 	def onBeginActivePlayerTurn(self, argsList):
 		""" Called at start of active player's turn """
+		global g_bForceUpdate
+		if g_bForceUpdate:
+			gSavedSigns.processSigns(g_bShowSigns)
+			g_bForceUpdate = False
+
+	def onGameUpdate(self, argsList):
+		""" Called on every engine update tick - much more frequent than
+		BeginActivePlayerTurn, which only fires again on the player's *next*
+		turn. Needed so a g_bForceUpdate set by onPreSave gets consumed
+		promptly instead of leaving signs invisible for the rest of whatever
+		turn the player saved on.
+		"""
 		global g_bForceUpdate
 		if g_bForceUpdate:
 			gSavedSigns.processSigns(g_bShowSigns)

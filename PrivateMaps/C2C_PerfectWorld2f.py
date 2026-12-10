@@ -5112,11 +5112,11 @@ def getCustomMapOptionName(argsList):
 				"""
 				optionID = argsList[0]
 				if optionID == 0:
-						return "New World Rules"
+						return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTWORLD_OPT_NEW_WORLD_RULES", ()))
 				elif optionID == 1:
-						return "Pangaea Rules"
+						return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTWORLD_OPT_PANGAEA_RULES", ()))
 				elif optionID == 2:
-						return "Wrap Option"
+						return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTWORLD_OPT_WRAP_OPTION", ()))
 
 				return u""
 
@@ -5147,32 +5147,32 @@ def getCustomMapOptionDescAt(argsList):
 		if optionID == 0:
 				if selectionID == 0:
 						if mc.AllowNewWorld:
-								return "Start in Old World"
+								return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTWORLD_NEW_WORLD_START_OLD", ()))
 						else:
-								return "Start Anywhere"
+								return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTWORLD_NEW_WORLD_START_ANYWHERE", ()))
 				elif selectionID == 1:
 						if mc.AllowNewWorld:
-								return "Start Anywhere"
+								return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTWORLD_NEW_WORLD_START_ANYWHERE", ()))
 						else:
-								return "Start in Old World"
+								return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTWORLD_NEW_WORLD_START_OLD", ()))
 		elif optionID == 1:
 				if selectionID == 0:
 						if mc.AllowPangeas:
-								return "Allow Pangaeas"
+								return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTWORLD_PANGAEA_ALLOW", ()))
 						else:
-								return "Break Pangaeas"
+								return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTWORLD_PANGAEA_BREAK", ()))
 				elif selectionID == 1:
 						if mc.AllowPangeas:
-								return "Break Pangaeas"
+								return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTWORLD_PANGAEA_BREAK", ()))
 						else:
-								return "Allow Pangaeas"
+								return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTWORLD_PANGAEA_ALLOW", ()))
 		elif optionID == 2:
 				if selectionID == 0:
-						return "Cylindrical"
+						return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTWORLD_WRAP_V0", ()))
 				elif selectionID == 1:
-						return "Toroidal"
+						return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTWORLD_WRAP_V1", ()))
 				elif selectionID == 2:
-						return "Flat"
+						return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_PERFECTWORLD_WRAP_V2", ()))
 		return u""
 
 def getCustomMapOptionDefault(argsList):

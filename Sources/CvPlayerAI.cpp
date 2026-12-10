@@ -43,7 +43,9 @@
 //#define DANGER_RANGE						(4)
 
 #define GREATER_FOUND_RANGE			(5)
-#define CIVIC_CHANGE_DELAY			(25)
+#define CIVIC_CHANGE_DELAY			(10)
+#define CIVIC_RETURN_DELAY			(10)
+#define CIVIC_SWITCH_MIN_GAIN		(10)
 #define RELIGION_CHANGE_DELAY		(15)
 
 //	Koshling - save flag indicating this player has no data in the save as they have never been alive
@@ -120,13 +122,11 @@ CvPlayerAI::CvPlayerAI()
 		m_aaiContactTimer[i] = new int[NUM_CONTACT_TYPES];
 	}
 
-	// @SAVEBREAK - change to MAX_PC_PLAYERS, no need to have memory of NPC actions.
-	m_aaiMemoryCount = new int* [MAX_PLAYERS];
-	for (int i = 0; i < MAX_PLAYERS; i++)
+	m_aaiMemoryCount = new int* [MAX_PC_PLAYERS];
+	for (int i = 0; i < MAX_PC_PLAYERS; i++)
 	{
 		m_aaiMemoryCount[i] = new int[NUM_MEMORY_TYPES];
 	}
-	// !SAVEBREAK
 
 	m_aiAverageYieldMultiplier = new int[NUM_YIELD_TYPES];
 	m_aiAverageCommerceMultiplier = new int[NUM_COMMERCE_TYPES];
@@ -170,7 +170,7 @@ CvPlayerAI::~CvPlayerAI()
 	SAFE_DELETE_ARRAY(m_aiAttitudeExtra);
 	SAFE_DELETE_ARRAY(m_abFirstContact);
 	SAFE_DELETE_ARRAY2(m_aaiContactTimer, MAX_PLAYERS);
-	SAFE_DELETE_ARRAY2(m_aaiMemoryCount, MAX_PLAYERS);
+	SAFE_DELETE_ARRAY2(m_aaiMemoryCount, MAX_PC_PLAYERS);
 	SAFE_DELETE_ARRAY(m_aiAverageYieldMultiplier);
 	SAFE_DELETE_ARRAY(m_aiAverageCommerceMultiplier);
 	SAFE_DELETE_ARRAY(m_aiAverageCommerceExchange);
@@ -230,7 +230,11 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 	m_iExtraGoldTarget = 0;
 
 	bUnitRecalcNeeded = false;
-	m_bCitySitesNotCalculated = true;
+	for (int iMap = 0; iMap < NUM_MAPS; iMap++)
+	{
+		m_bCitySitesNotCalculated[iMap] = true;
+		m_aiAICitySites[iMap].clear();
+	}
 	m_iCityGrowthValueBase = -1;
 	m_turnsSinceLastRevolution = 50;	//	Start off at the functional max (larger makes no diff)
 	m_iCivicSwitchMinDeltaThreshold = 0;
@@ -264,9 +268,12 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 		{
 			m_aaiContactTimer[iI][iJ] = 0;
 		}
-		for (int iJ = 0; iJ < NUM_MEMORY_TYPES; iJ++)
+		if (iI < MAX_PC_PLAYERS)
 		{
-			m_aaiMemoryCount[iI][iJ] = 0;
+			for (int iJ = 0; iJ < NUM_MEMORY_TYPES; iJ++)
+			{
+				m_aaiMemoryCount[iI][iJ] = 0;
+			}
 		}
 
 		if (!bConstructor && getID() != NO_PLAYER)
@@ -287,9 +294,12 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 			{
 				kLoopPlayer.m_aaiContactTimer[getID()][iJ] = 0;
 			}
-			for (int iJ = 0; iJ < NUM_MEMORY_TYPES; iJ++)
+			if (getID() < MAX_PC_PLAYERS)
 			{
-				kLoopPlayer.m_aaiMemoryCount[getID()][iJ] = 0;
+				for (int iJ = 0; iJ < NUM_MEMORY_TYPES; iJ++)
+				{
+					kLoopPlayer.m_aaiMemoryCount[getID()][iJ] = 0;
+				}
 			}
 		}
 	}
@@ -331,7 +341,10 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 	{
 		m_aiCivicValueCache[iI] = MAX_INT;
 	}
-	m_aiAICitySites.clear();
+	for (int iMap = 0; iMap < NUM_MAPS; iMap++)
+	{
+		m_aiAICitySites[iMap].clear();
+	}
 
 	FAssert(m_aiBonusValue == NULL);
 	FAssert(m_aiTradeBonusValue == NULL);
@@ -1222,7 +1235,7 @@ void CvPlayerAI::AI_updateFoundValues(bool bClear, const CvArea* area) const
 
 	if (bClear)
 	{
-		m_bCitySitesNotCalculated = true;
+		m_bCitySitesNotCalculated[CURRENT_MAP] = true;
 
 		for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
 		{
@@ -1405,6 +1418,7 @@ int CvPlayerAI::AI_movementPriority(const CvSelectionGroup* pGroup) const
 
 void CvPlayerAI::AI_unitUpdate()
 {
+    StackPromotions::EvaluationScope aidEvaluation(true, StackPromotions::PLAYER_UPDATE);
 	PROFILE_FUNC();
 
 	//	Do delayed death here so that empty groups are removed now
@@ -1428,26 +1442,34 @@ void CvPlayerAI::AI_unitUpdate()
 			OutputDebugString(CvString::format("temp group id is %d\n", m_pTempUnit->getGroup()->getID()).c_str());
 		}
 		*/
+#ifdef _DEBUG
 		OutputDebugString("Group cycle:\n");
+#endif
 		for (CLLNode<int>* pCurrUnitNode = headGroupCycleNode(); pCurrUnitNode != NULL; pCurrUnitNode = nextGroupCycleNode(pCurrUnitNode))
 		{
 			CvSelectionGroup* pLoopSelectionGroup = getSelectionGroup(pCurrUnitNode->m_data);
+#ifdef _DEBUG
 			OutputDebugString(CvString::format("	%d with %d units at (%d,%d)\n",
 				pLoopSelectionGroup->getID(),
 				pLoopSelectionGroup->getNumUnits(),
 				pLoopSelectionGroup->plot() == NULL ? -1 : pLoopSelectionGroup->getX(),
 				pLoopSelectionGroup->plot() == NULL ? -1 : pLoopSelectionGroup->getY()).c_str());
+#endif
 		}
 
 		FAssert(m_selectionGroups[CURRENT_MAP]->getCount() > m_groupCycles[CURRENT_MAP]->getLength());	//	Other way round not seen - not handled currently
+#ifdef _DEBUG
 		OutputDebugString("Selection groups:\n");
+#endif
 		foreach_(CvSelectionGroup * pLoopSelectionGroup, groups())
 		{
+#ifdef _DEBUG
 			OutputDebugString(CvString::format("	%d with %d units at (%d,%d)\n",
 				pLoopSelectionGroup->getID(),
 				pLoopSelectionGroup->getNumUnits(),
 				pLoopSelectionGroup->plot() == NULL ? -1 : pLoopSelectionGroup->getX(),
 				pLoopSelectionGroup->plot() == NULL ? -1 : pLoopSelectionGroup->getY()).c_str());
+#endif
 			if (pLoopSelectionGroup->getHeadUnit() != m_pTempUnit)
 			{
 				updateGroupCycle(pLoopSelectionGroup->getHeadUnit(), true);
@@ -1934,7 +1956,9 @@ void CvPlayerAI::AI_conquerCity(PlayerTypes eOldOwner, CvCity* pCity, bool bConq
 						if (iHighCultureCount >= GC.getGame().culturalVictoryNumCultureCities())
 						{
 							//Raze city enemy needs for cultural victory unless we greatly over power them
+#ifdef _DEBUG
 							OutputDebugString("  Razing enemy cultural victory city");
+#endif
 							bRaze = true;
 						}
 					}
@@ -2084,7 +2108,9 @@ void CvPlayerAI::AI_conquerCity(PlayerTypes eOldOwner, CvCity* pCity, bool bConq
 				{
 					if (pCity->isHolyCity((ReligionTypes)iI))
 					{
+#ifdef _DEBUG
 						OutputDebugString("	  Reduction for holy city");
+#endif
 
 						if (getStateReligion() == iI)
 						{
@@ -2290,7 +2316,11 @@ int CvPlayerAI::AI_commerceWeight(CommerceTypes eCommerce, const CvCity* pCity) 
 	{
 	case COMMERCE_RESEARCH:
 	{
-		if (AI_avoidScience())
+		// AI_avoidScience() is an empire-wide strategy signal; it shouldn't drown out a city's own
+		// explicit "Emphasize Research" governor setting when valuing that specific city's output.
+		const bool bCityEmphasizesResearch = pCity != NULL
+			&& static_cast<const CvCityAI*>(pCity)->AI_isEmphasizeCommerce(COMMERCE_RESEARCH);
+		if (AI_avoidScience() && !bCityEmphasizesResearch)
 		{
 			if (isNoResearchAvailable())
 			{
@@ -2507,7 +2537,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 	*/
 	std::vector<bool> abCitySiteRadius(NUM_CITY_PLOTS, false);
 
-	if (!bStartingLoc && !m_bCitySitesNotCalculated && !AI_isPlotCitySite(pPlot))
+	if (!bStartingLoc && !m_bCitySitesNotCalculated[CURRENT_MAP] && !AI_isPlotCitySite(pPlot))
 	{
 		for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
 		{
@@ -3809,10 +3839,12 @@ int CvPlayerAI::AI_getPlotDangerInternal(const CvPlot* pPlot, int iRange, bool b
 	int iCount = 0;
 	int iBorderDanger = 0;
 
+#ifdef _DEBUG
 	OutputDebugString(CvString::format("AI_getPlotDanger for (%d,%d) at range %d (bTestMoves=%d)\n",
 		pPlot->getX(), pPlot->getY(),
 		iRange,
 		bTestMoves).c_str());
+#endif
 
 	foreach_(const CvPlot * plotX, pPlot->rect(iRange, iRange))
 	{
@@ -3905,6 +3937,17 @@ int CvPlayerAI::AI_getPlotDanger(const CvPlot* pPlot, int iRange, bool bTestMove
 
 	struct plotDangerCacheEntry* worstLRUEntry = NULL;
 	plotDangerCacheReads++;
+	plotDangerCacheEntry* hinted = plotDangerCache.hint(pPlot->getX(), pPlot->getY(), iRange, bTestMoves, getID());
+	if (hinted->iLastUseCount != 0 && hinted->plotX == pPlot->getX() && hinted->plotY == pPlot->getY()
+		&& hinted->iRange == iRange && hinted->bTestMoves == bTestMoves && hinted->ePlayer == getID())
+	{
+		hinted->iLastUseCount = ++plotDangerCache.currentUseCounter;
+		plotDangerCacheHits++;
+#ifdef VERIFY_PLOT_DANGER_CACHE_RESULTS
+		FAssertMsg(hinted->iResult == AI_getPlotDangerInternal(pPlot, iRange, bTestMoves), "Plot danger cache verification failure");
+#endif
+		return hinted->iResult;
+	}
 
 	//OutputDebugString(CvString::format("AI_yieldValue (%d,%d,%d) at seq %d\n", piYields[0], piYields[1], piYields[2], yieldValueCacheReads).c_str());
 	//PROFILE_STACK_DUMP
@@ -3926,6 +3969,7 @@ int CvPlayerAI::AI_getPlotDanger(const CvPlot* pPlot, int iRange, bool bTestMove
 		{
 			entry->iLastUseCount = ++plotDangerCache.currentUseCounter;
 			plotDangerCacheHits++;
+			plotDangerCache.remember(entry);
 #ifdef VERIFY_PLOT_DANGER_CACHE_RESULTS
 			int realValue = AI_getPlotDangerInternal(pPlot, iRange, bTestMoves);
 
@@ -3950,6 +3994,7 @@ int CvPlayerAI::AI_getPlotDanger(const CvPlot* pPlot, int iRange, bool bTestMove
 	worstLRUEntry->ePlayer = getID();
 	worstLRUEntry->iLastUseCount = ++plotDangerCache.currentUseCounter;
 	worstLRUEntry->iResult = AI_getPlotDangerInternal(pPlot, iRange, bTestMoves);
+	plotDangerCache.remember(worstLRUEntry);
 
 	return worstLRUEntry->iResult;
 #else
@@ -4472,7 +4517,7 @@ struct TechResearchDist
 
 	bool operator<(const TechResearchDist& other) const
 	{
-		return dist < other.dist;
+		return dist != other.dist ? dist < other.dist : tech < other.tech;
 	}
 
 	TechTypes tech;
@@ -6678,7 +6723,7 @@ void CvPlayerAI::AI_chooseFreeTech()
 void CvPlayerAI::AI_startGoldenAge()
 {
 	// Golden age start - reconsider civics at the first opportunity
-	AI_setCivicTimer(0);
+	AI_requestCivicReview();
 }
 
 void CvPlayerAI::AI_chooseResearch()
@@ -6708,7 +6753,9 @@ void CvPlayerAI::AI_chooseResearch()
 		{
 			CvTechInfo& tech = GC.getTechInfo(eBestTech);
 
+#ifdef _DEBUG
 			OutputDebugString(CvString::format("Game turn %d, AI chooses tech %S\n", GC.getGame().getGameTurn(), tech.getDescription()).c_str());
+#endif
 			pushResearch(eBestTech);
 		}
 	}
@@ -7260,9 +7307,10 @@ int CvPlayerAI::AI_calculateStolenCityRadiusPlots(PlayerTypes ePlayer) const
 
 	int iCount = 0;
 
-	for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
+	const std::vector<int>& owned = GC.getMap().getOwnedPlotIndices(ePlayer);
+	for (size_t iI = 0; iI < owned.size(); ++iI)
 	{
-		const CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
+		const CvPlot* pLoopPlot = GC.getMap().plotByIndex(owned[iI]);
 
 		if (pLoopPlot->getOwner() == ePlayer && pLoopPlot->isPlayerCityRadius(getID()))
 		{
@@ -8799,13 +8847,17 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 				const int iTurns = getTreatyLength();
 				const int iGoldValuePercent = AI_goldTradeValuePercent();
 				int iGoldData = AI_getGoldFromValue(iValueDiff, iGoldValuePercent);
+#ifdef _DEBUG
 				OutputDebugString(CvString::format("%S (%d)\n\tValueDiff=%d, iGoldValuePercent=%d, iGoldData=%d\n\t\tAI_getGoldValue=%d\n", getCivilizationDescription(0), getID(), iValueDiff, iGoldValuePercent, iGoldData, AI_getGoldValue(iGoldData, iGoldValuePercent)).c_str());
+#endif
 
 				// Account for rounding errors
 				while (iGoldData < MAX_INT && AI_getGoldValue(iGoldData, iGoldValuePercent) < iValueDiff)
 				{
 					iGoldData++;
+#ifdef _DEBUG
 					OutputDebugString(CvString::format("\tValueDiff=%d, iGoldValuePercent=%d, iGoldData=%d\n\t\tAI_getGoldValue=%d\n", iValueDiff, iGoldValuePercent, iGoldData, AI_getGoldValue(iGoldData, iGoldValuePercent)).c_str());
+#endif
 				}
 				iGoldData = std::min(iGoldData / iTurns, GET_PLAYER(ePlayer).AI_maxGoldPerTurnTrade(getID()));
 
@@ -9306,8 +9358,9 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 
 				{
 					PROFILE("CvPlayerAI::AI_baseBonusVal::recalculate Unit Value");
-					for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
+					foreach_(const UnitTypes eUnit, GC.getBonusAssociatedUnits(eBonus))
 					{
+						const int iI = eUnit;
 						const CvUnitInfo& kLoopUnit = GC.getUnitInfo((UnitTypes)iI);
 
 						//	Don't consider units more than one era ahead of us
@@ -9907,8 +9960,12 @@ DenialTypes CvPlayerAI::AI_bonusTrade(BonusTypes eBonus, PlayerTypes ePlayer) co
     	{
     		return NO_DENIAL;
     	}
-	for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
+	foreach_(const UnitTypes eUnit, GC.getBonusAssociatedUnits(eBonus))
 	{
+		const int iI = eUnit;
+		const CvUnitInfo& unit = GC.getUnitInfo((UnitTypes)iI);
+		if (unit.getPrereqAndBonus() != eBonus
+		&& !algo::any_of_equal(unit.getPrereqOrBonuses(), eBonus)) continue;
 		if (!GC.getGame().canEverTrain((UnitTypes)iI)
 		|| pCapitalCity->allUpgradesAvailable((UnitTypes)iI) != NO_UNIT)
 		{
@@ -9927,6 +9984,9 @@ DenialTypes CvPlayerAI::AI_bonusTrade(BonusTypes eBonus, PlayerTypes ePlayer) co
 	{
 		for (int iI = 0; iI < GC.getNumBuildingInfos(); iI++)
 		{
+			const CvBuildingInfo& building = GC.getBuildingInfo((BuildingTypes)iI);
+			if (building.getPrereqAndBonus() != eBonus
+			&& !algo::any_of_equal(building.getPrereqOrBonuses(), eBonus)) continue;
 			if (GET_TEAM(getTeam()).isObsoleteBuilding((BuildingTypes)iI)
 			|| !GC.getGame().canEverConstruct((BuildingTypes)iI))
 			{
@@ -13468,7 +13528,8 @@ CivicTypes CvPlayerAI::AI_bestCivic(CivicOptionTypes eCivicOption, int* iBestVal
 	{
 		const CivicTypes eCivicX = static_cast<CivicTypes>(iI);
 
-		if (GC.getCivicInfo(eCivicX).getCivicOptionType() == eCivicOption && canDoCivics(eCivicX))
+		if (GC.getCivicInfo(eCivicX).getCivicOptionType() == eCivicOption && canDoCivics(eCivicX)
+		&& !(bCivicOptionVacuum && paeSelectedCivics != NULL && isRecentCivicReturn(eCivicX, CIVIC_RETURN_DELAY)))
 		{
 			const int iValue = AI_civicValue(eCivicX, bCivicOptionVacuum, paeSelectedCivics);
 
@@ -16804,6 +16865,35 @@ void CvPlayerAI::AI_changeCivicTimer(int iChange)
 	AI_setCivicTimer(AI_getCivicTimer() + iChange);
 }
 
+void CvPlayerAI::AI_requestCivicReview()
+{
+	// Request an evaluation, never bypass revolution legality or switch value.
+	if (!isNPC() && !isHumanPlayer()) AI_setCivicTimer(0);
+}
+
+void CvPlayerAI::AI_noteCivicTech(TechTypes eTech)
+{
+	// Ordinary technology gains are handled by the ten-turn review. Only a
+	// newly unlocked alternative warrants an immediate civic evaluation.
+	for (int i = 0; i < GC.getNumCivicInfos(); ++i)
+	{
+		const CivicTypes eCivic = static_cast<CivicTypes>(i);
+		const CvCivicInfo& civic = GC.getCivicInfo(eCivic);
+		const CivicOptionTypes option = static_cast<CivicOptionTypes>(civic.getCivicOptionType());
+		if (civic.getTechPrereq() == eTech && !isHasCivicOption(option)
+		&& getCivics(option) != eCivic && canDoCivics(eCivic))
+		{
+			AI_requestCivicReview();
+			return;
+		}
+	}
+}
+
+void CvPlayerAI::AI_noteCivicRevolution()
+{
+	m_turnsSinceLastRevolution = 0;
+}
+
 
 int CvPlayerAI::AI_getReligionTimer() const
 {
@@ -17098,7 +17188,7 @@ void CvPlayerAI::AI_changeContactTimer(PlayerTypes eIndex1, ContactTypes eIndex2
 
 int CvPlayerAI::AI_getMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2) const
 {
-	FASSERT_BOUNDS(0, MAX_PLAYERS, eIndex1);
+	FASSERT_BOUNDS(0, MAX_PC_PLAYERS, eIndex1);
 	FASSERT_BOUNDS(0, NUM_MEMORY_TYPES, eIndex2);
 	return m_aaiMemoryCount[eIndex1][eIndex2];
 }
@@ -17106,7 +17196,7 @@ int CvPlayerAI::AI_getMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2) cons
 
 void CvPlayerAI::AI_changeMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2, int iChange)
 {
-	FASSERT_BOUNDS(0, MAX_PLAYERS, eIndex1);
+	FASSERT_BOUNDS(0, MAX_PC_PLAYERS, eIndex1);
 	FASSERT_BOUNDS(0, NUM_MEMORY_TYPES, eIndex2);
 
 	m_aaiMemoryCount[eIndex1][eIndex2] += iChange;
@@ -17220,7 +17310,7 @@ void CvPlayerAI::AI_doCounter()
 		}
 	}
 
-	for (int iI = 0; iI < MAX_PLAYERS; iI++)
+	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
 		if (GET_PLAYER((PlayerTypes)iI).isAlive())
 		{
@@ -17657,17 +17747,21 @@ void CvPlayerAI::AI_doCivics()
 
 
 	m_turnsSinceLastRevolution++;
-	m_iCivicSwitchMinDeltaThreshold = (m_iCivicSwitchMinDeltaThreshold * 95) / 100;
+	m_iCivicSwitchMinDeltaThreshold = static_cast<int>((static_cast<__int64>(m_iCivicSwitchMinDeltaThreshold) * 95) / 100);
 
 	if (isNPC())
 	{
 		return;
 	}
 
+	// Keep the last cost-free opportunity even when the regular review is later.
+	if (isGoldenAge() && getGoldenAgeTurns() <= std::max(1, GC.getDefineINT("MIN_REVOLUTION_TURNS")))
+		AI_requestCivicReview();
+
 	if (AI_getCivicTimer() > 0)
 	{
 		AI_changeCivicTimer(-1);
-		return;
+		if (AI_getCivicTimer() > 0) return;
 	}
 
 	if (!canRevolution(NULL))
@@ -17968,16 +18062,32 @@ void CvPlayerAI::AI_doCivics()
 		}
 	}
 
+	__int64 iCivicRequiredGain = 0;
 	if (bDoRevolution)
 	{
 		FAssert(iBestCivicsValue >= iCurCivicsValue);
 
+		// Stability is valuable even when anarchy is free. Require both a
+		// meaningful absolute improvement and at least 5% of the current score,
+		// in addition to the decaying protection earned by the previous switch.
+		const __int64 iGain = static_cast<__int64>(iBestCivicsValue) - iCurCivicsValue;
+		const __int64 iCurrentMagnitude = iCurCivicsValue < 0
+			? -static_cast<__int64>(iCurCivicsValue) : static_cast<__int64>(iCurCivicsValue);
+		const __int64 iRequiredGain = std::max<__int64>(CIVIC_SWITCH_MIN_GAIN,
+			std::max<__int64>((iCurrentMagnitude + 19) / 20, m_iCivicSwitchMinDeltaThreshold));
+		iCivicRequiredGain = iRequiredGain;
+		if (iGain < iRequiredGain)
+		{
+			bDoRevolution = false;
+			LOG_BBAI_PLAYER(2, ("Civic switch deferred: gain %I64d below stability threshold %I64d", iGain, iRequiredGain));
+		}
+
 		// If we have no anarchy or if we're in a golden age that will still be going
 		//	next time we get an opportunity to change civs just do it (it's costless)
-		if (getMaxAnarchyTurns() != 0
+		if (bDoRevolution && getMaxAnarchyTurns() != 0
 		&& (!isGoldenAge() || GC.getDefineINT("MIN_REVOLUTION_TURNS") >= getGoldenAgeTurns()))
 		{
-			if (iBestCivicsValue - iCurCivicsValue < m_iCivicSwitchMinDeltaThreshold)
+			if (iGain < m_iCivicSwitchMinDeltaThreshold)
 			{
 				if (gPlayerLogLevel > 1)
 				{
@@ -18169,22 +18279,25 @@ void CvPlayerAI::AI_doCivics()
 				}
 			}
 		}
-		else if (gPlayerLogLevel > 0)
+		else if (bDoRevolution && gPlayerLogLevel > 0)
 		{
 			LOG_BBAI_PLAYER(2, ("No anarchy so switching"));
 		}
 	}
 
-	if (bDoRevolution && canRevolution(paeBestCivic))
+	if (bDoRevolution
+	&& static_cast<__int64>(iBestCivicsValue) - iCurCivicsValue >= iCivicRequiredGain
+	&& canRevolution(paeBestCivic))
 	{
-		m_iCivicSwitchMinDeltaThreshold = (iBestCivicsValue - iCurCivicsValue) * 2;
+		const __int64 iProtection = (static_cast<__int64>(iBestCivicsValue) - iCurCivicsValue) * 2;
+		m_iCivicSwitchMinDeltaThreshold = static_cast<int>(std::min<__int64>(MAX_INT, iProtection));
 		revolution(paeBestCivic);
-		AI_setCivicTimer((getMaxAnarchyTurns() == 0 || isGoldenAge()) ? GC.getDefineINT("MIN_REVOLUTION_TURNS") : CIVIC_CHANGE_DELAY);
+		AI_setCivicTimer(CIVIC_CHANGE_DELAY);
 	}
 	else
 	{
-		// AI will re-evaluate whenever it gets a tech anyway, but if it's in a long stagant
-		// period have it do so periodically anyway (but not so often as to create a peformance overhead)
+		// Periodic review also catches gradual economic changes. Urgent events
+		// can request an earlier review without bypassing stability checks.
 		AI_setCivicTimer(CIVIC_CHANGE_DELAY);
 	}
 
@@ -18380,8 +18493,12 @@ void CvPlayerAI::AI_doDiplo()
 
 				foreach_(CvDeal & kLoopDeal, GC.getGame().deals())
 				{
-					if (kLoopDeal.isCancelable(getID())
-					&& GC.getGame().getGameTurn() - kLoopDeal.getInitialGameTurn() >= getTreatyLength() * 2)
+					if (((kLoopDeal.getFirstPlayer() == getID()
+					      && kLoopDeal.getSecondPlayer() == (PlayerTypes)iI)
+					     || (kLoopDeal.getFirstPlayer() == (PlayerTypes)iI
+					         && kLoopDeal.getSecondPlayer() == getID()))
+					&& GC.getGame().getGameTurn() - kLoopDeal.getInitialGameTurn() >= getTreatyLength() * 2
+					&& kLoopDeal.isCancelable(getID()))
 					{
 						bool bCancelDeal = false;
 
@@ -20223,6 +20340,7 @@ void CvPlayerAI::AI_doDiplo()
 									}
 									int iNumTradableUnits = 0;
 									CvUnit* pLoopUnit;
+									int iJ;
 									for (iJ = 0, pLoopUnit = GET_PLAYER((PlayerTypes)iI).firstUnit(&iLoop); pLoopUnit != NULL; iJ++, pLoopUnit = GET_PLAYER((PlayerTypes)iI).nextUnit(&iLoop))
 									{
 										if (pLoopUnit->canTradeUnit(getID()))
@@ -20901,21 +21019,24 @@ void CvPlayerAI::read(FDataStreamBase* pStream)
 		{
 			WRAPPER_READ_ARRAY(wrapper, "CvPlayerAI", NUM_CONTACT_TYPES, m_aaiContactTimer[i]);
 		}
-		for (int i = 0; i < MAX_PLAYERS; i++)
+		for (int i = 0; i < MAX_PC_PLAYERS; i++)
 		{
 			WRAPPER_READ_ARRAY_ALLOW_TRUNCATE(wrapper, "CvPlayerAI", NUM_MEMORY_TYPES, m_aaiMemoryCount[i]);
 		}
 		WRAPPER_READ(wrapper, "CvPlayerAI", &m_bWasFinancialTrouble);
 		WRAPPER_READ(wrapper, "CvPlayerAI", &m_iTurnLastProductionDirty);
 		{
-			m_aiAICitySites.clear();
-			uint iSize;
-			WRAPPER_READ(wrapper, "CvPlayerAI", &iSize);
-			for (uint i = 0; i < iSize; i++)
+			for (int iMap = 0; iMap < NUM_MAPS; iMap++)
 			{
-				int iCitySite;
-				WRAPPER_READ(wrapper, "CvPlayerAI", &iCitySite);
-				m_aiAICitySites.push_back(iCitySite);
+				m_aiAICitySites[iMap].clear();
+				uint iSize;
+				WRAPPER_READ(wrapper, "CvPlayerAI", &iSize);
+				for (uint i = 0; i < iSize; i++)
+				{
+					int iCitySite;
+					WRAPPER_READ(wrapper, "CvPlayerAI", &iCitySite);
+					m_aiAICitySites[iMap].push_back(iCitySite);
+				}
 			}
 		}
 		WRAPPER_READ_CLASS_ARRAY(wrapper, "CvPlayerAI", REMAPPED_CLASS_TYPE_UNITS, GC.getNumUnitInfos(), m_aiUnitWeights);
@@ -21030,7 +21151,7 @@ void CvPlayerAI::write(FDataStreamBase* pStream)
 		{
 			WRAPPER_WRITE_ARRAY(wrapper, "CvPlayerAI", NUM_CONTACT_TYPES, m_aaiContactTimer[i]);
 		}
-		for (int i = 0; i < MAX_PLAYERS; i++)
+		for (int i = 0; i < MAX_PC_PLAYERS; i++)
 		{
 			WRAPPER_WRITE_ARRAY(wrapper, "CvPlayerAI", NUM_MEMORY_TYPES, m_aaiMemoryCount[i]);
 		}
@@ -21039,11 +21160,14 @@ void CvPlayerAI::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE(wrapper, "CvPlayerAI", m_iTurnLastProductionDirty);
 
 		{
-			const uint32_t iSize = m_aiAICitySites.size();
-			WRAPPER_WRITE(wrapper, "CvPlayerAI", iSize);
-			foreach_(const int iCitySite, m_aiAICitySites)
+			for (int iMap = 0; iMap < NUM_MAPS; iMap++)
 			{
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayerAI", iCitySite, "iCitySite");
+				const uint32_t iSize = m_aiAICitySites[iMap].size();
+				WRAPPER_WRITE(wrapper, "CvPlayerAI", iSize);
+				foreach_(const int iCitySite, m_aiAICitySites[iMap])
+				{
+					WRAPPER_WRITE_DECORATED(wrapper, "CvPlayerAI", iCitySite, "iCitySite");
+				}
 			}
 		}
 
@@ -24803,8 +24927,8 @@ bool CvPlayerAI::AI_advancedStartPlaceCity(const CvPlot* pPlot)
 	}
 
 	int iPlotsImproved = algo::count_if(pCity->plots(true),
-		bind(CvPlot::getWorkingCity, _1) == pCity &&
-		bind(CvPlot::getImprovementType, _1) != NO_IMPROVEMENT
+		bind(&CvPlot::getWorkingCity, _1) == pCity &&
+		bind(&CvPlot::getImprovementType, _1) != NO_IMPROVEMENT
 	);
 
 	int iDivisor = std::max(1, 2000 / std::max(1, getAdvancedStartPoints()));
@@ -25435,7 +25559,7 @@ void CvPlayerAI::AI_updateCitySites(int iMinFoundValueThreshold, int iMaxSites) 
 			break;
 		}
 		logAiEvaluations(1, "	Found City Site at (%d, %d)", pBestFoundPlot->getX(), pBestFoundPlot->getY());
-		m_aiAICitySites.push_back(GC.getMap().plotNum(pBestFoundPlot->getX(), pBestFoundPlot->getY()));
+		m_aiAICitySites[CURRENT_MAP].push_back(GC.getMap().plotNum(pBestFoundPlot->getX(), pBestFoundPlot->getY()));
 		AI_recalculateFoundValues(pBestFoundPlot->getX(), pBestFoundPlot->getY(), CITY_PLOTS_RADIUS, 2 * CITY_PLOTS_RADIUS);
 	}
 	logAiEvaluations(1, "Player %d (%S) end Update City Sites", getID(), getCivilizationDescription(0));
@@ -25452,8 +25576,8 @@ void CvPlayerAI::calculateCitySites() const
 
 		AI_updateFoundValues(false, NULL);
 
-		m_bCitySitesNotCalculated = false;
-		m_aiAICitySites.clear();
+		m_bCitySitesNotCalculated[CURRENT_MAP] = false;
+		m_aiAICitySites[CURRENT_MAP].clear();
 		AI_updateCitySites(AI_getMinFoundValue(), 4);
 
 		isCalulatingCitySites = false;
@@ -25462,24 +25586,24 @@ void CvPlayerAI::calculateCitySites() const
 
 int CvPlayerAI::AI_getNumCitySites() const
 {
-	if (m_bCitySitesNotCalculated)
+	if (m_bCitySitesNotCalculated[CURRENT_MAP])
 	{
 		calculateCitySites();
 	}
 
-	return m_aiAICitySites.size();
+	return m_aiAICitySites[CURRENT_MAP].size();
 }
 
 bool CvPlayerAI::AI_isPlotCitySite(const CvPlot* pPlot) const
 {
 	const int iPlotIndex = GC.getMap().plotNum(pPlot->getX(), pPlot->getY());
 
-	if (m_bCitySitesNotCalculated)
+	if (m_bCitySitesNotCalculated[CURRENT_MAP])
 	{
 		calculateCitySites();
 	}
 
-	return algo::any_of_equal(m_aiAICitySites, iPlotIndex);
+	return algo::any_of_equal(m_aiAICitySites[CURRENT_MAP], iPlotIndex);
 }
 
 int CvPlayerAI::AI_getNumAreaCitySites(int iAreaID, int& iBestValue) const
@@ -25488,12 +25612,12 @@ int CvPlayerAI::AI_getNumAreaCitySites(int iAreaID, int& iBestValue) const
 	int iCount = 0;
 	iBestValue = 0;
 
-	if (m_bCitySitesNotCalculated)
+	if (m_bCitySitesNotCalculated[CURRENT_MAP])
 	{
 		calculateCitySites();
 	}
 
-	foreach_(const int& i, m_aiAICitySites)
+	foreach_(const int& i, m_aiAICitySites[CURRENT_MAP])
 	{
 		CvPlot* pCitySitePlot = GC.getMap().plotByIndex(i);
 		if (pCitySitePlot->getArea() == iAreaID)
@@ -25525,12 +25649,12 @@ int CvPlayerAI::AI_getNumAdjacentAreaCitySites(int iWaterAreaID, int iExcludeAre
 	int iCount = 0;
 	iBestValue = 0;
 
-	if (m_bCitySitesNotCalculated)
+	if (m_bCitySitesNotCalculated[CURRENT_MAP])
 	{
 		calculateCitySites();
 	}
 
-	foreach_(const int& i, m_aiAICitySites)
+	foreach_(const int& i, m_aiAICitySites[CURRENT_MAP])
 	{
 		CvPlot* pCitySitePlot = GC.getMap().plotByIndex(i);
 		if (pCitySitePlot->getArea() != iExcludeArea)
@@ -25549,8 +25673,8 @@ int CvPlayerAI::AI_getNumAdjacentAreaCitySites(int iWaterAreaID, int iExcludeAre
 
 CvPlot* CvPlayerAI::AI_getCitySite(int iIndex) const
 {
-	FASSERT_BOUNDS(0, (int)m_aiAICitySites.size(), iIndex);
-	return GC.getMap().plotByIndex(m_aiAICitySites[iIndex]);
+	FASSERT_BOUNDS(0, (int)m_aiAICitySites[CURRENT_MAP].size(), iIndex);
+	return GC.getMap().plotByIndex(m_aiAICitySites[CURRENT_MAP][iIndex]);
 }
 
 int CvPlayerAI::AI_bestAreaUnitAIValue(UnitAITypes eUnitAI, const CvArea* pArea, UnitTypes* peBestUnitType, const CvUnitSelectionCriteria* criteria) const
@@ -27937,12 +28061,12 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 	iValue += iTemp;
 
 	//#10 Effects for Promotions that have Retreat
-	iTemp = kPromotion.getExcileChange();
+	iTemp = kPromotion.getExileChange();
 	if (iTemp < 0)
 	{
 		if (pUnit)
 		{
-			if (pUnit->isExcile())
+			if (pUnit->isExile())
 			{
 				iValue += 25;
 			}
@@ -27952,7 +28076,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 	{
 		if (pUnit)
 		{
-			if (!pUnit->isExcile())
+			if (!pUnit->isExile())
 			{
 				iValue -= 25;
 			}
@@ -27996,7 +28120,6 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 		}
 	}
 
-	//#12 iTemp = kPromotion.getNoNonOwnedCityEntryChange();
 	//#13 iTemp = kPromotion.getBlendIntoCityChange();
 	//Perhaps these will be interesting for differing AI types so it's here as a reminder
 	//No automatic value to be assigned at the moment.
@@ -35963,6 +36086,7 @@ void CvPlayerAI::AI_noteWarStatusChange(TeamTypes eTeam, bool bAtWar)
 {
 	//	Cancel any existing cached beeline tech target if war status changes
 	m_eBestResearchTarget = NO_TECH;
+	AI_requestCivicReview();
 }
 
 

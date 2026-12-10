@@ -93,7 +93,7 @@ python::list CyGlobalContext::getMaps() const
 
 int CyGlobalContext::getNumMapsInitialized() const
 {
-	return algo::count_if(GC.getMaps(), bind(CvMap::plotsInitialized, _1));
+	return algo::count_if(GC.getMaps(), bind(&CvMap::plotsInitialized, _1));
 }
 
 CyPlayer* CyGlobalContext::getCyPlayer(PlayerTypes ePlayer) const
@@ -137,7 +137,7 @@ const python::list CyGlobalContext::getFlavorTypes() const
 {
 	PROFILE_EXTRA_FUNC();
 	python::list l = python::list();
-	const CvString*& flavorTypes = GC.getFlavorTypes();
+	const CvString* flavorTypes = GC.getFlavorTypes();
 
 	for (int i = 0, num = GC.getNumFlavorTypes(); i < num; i++)
 	{

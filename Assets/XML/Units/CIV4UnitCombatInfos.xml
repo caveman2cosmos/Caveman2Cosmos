@@ -9896,7 +9896,7 @@
 			<Categories>
 				<Category>CATEGORY_UNITCOMBAT_GROUP_COMBAT</Category>
 			</Categories>
-			<iExcileChange>1</iExcileChange>
+			<iExileChange>1</iExileChange>
 			<iBarbCoExistChange>1</iBarbCoExistChange>
 			<bIgnoreZoneofControlAdd>1</bIgnoreZoneofControlAdd>
 			<iChanceFirstStrikesChange>1</iChanceFirstStrikesChange>

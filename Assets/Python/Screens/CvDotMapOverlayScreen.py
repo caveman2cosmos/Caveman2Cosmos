@@ -21,14 +21,20 @@ class CvDotMapOverlayScreen:
 		self.bRightMouseDown = False
 		self.currentLayer = 9
 		self.currentPoint = None
+		self.bPaletteHovered = False
 
 	def interfaceScreen(self):
 		import CvEventInterface
 		self.eventManager = CvEventInterface.eventManager
-		self.eventManager.addEventHandler("ResolutionChanged", self.drawWidget)
 		screen = CyGInterfaceScreen("DotMapOverlayScreen", self.screenID)
 		if screen.isActive():
 			return
+		self.eventManager.addEventHandler("ResolutionChanged", self.drawWidget)
+		self.bLeftMouseDown = False
+		self.bRightMouseDown = False
+		self.currentPoint = None
+		self.bPaletteHovered = False
+		self.resetInterfaceMode()
 		screen.setCloseOnEscape(False)
 		screen.setAlwaysShown(True)
 		screen.setForcedRedraw(True)
@@ -78,16 +84,17 @@ class CvDotMapOverlayScreen:
 		Called from CvOverlayScreenUtils when mousing over a plot when the screen is active.
 		Updates the current plot and its x/y location.
 		"""
-		plot = CyInterface().getMouseOverPlot()
-		if plot is None:
-			return
-		x = plot.getX()
-		y = plot.getY()
-		if x < 0 or y < 0:
-			return
-		self.currentPoint = (x, y)
-		g_DotMap.highlightCity(self.currentPoint, self.currentColor)
 		self.resetInterfaceMode()
+		point = None
+		if not self.bPaletteHovered:
+			point = g_DotMap.mousePoint()
+		if point == self.currentPoint:
+			return
+		self.currentPoint = point
+		if point is None:
+			g_DotMap.unhighlightCity()
+		else:
+			g_DotMap.highlightCity(point, self.currentColor)
 
 	def resetInterfaceMode(self):
 		if CyInterface().getInterfaceMode() != InterfaceModeTypes.INTERFACEMODE_DOTMAP:
@@ -101,22 +108,20 @@ class CvDotMapOverlayScreen:
 		self.eventManager.removeEventHandler("ResolutionChanged", self.drawWidget)
 
 	def update(self, fDelta):
+		# A stationary cursor can cover a different world plot after scrolling.
+		self.onMouseOverPlot()
 
 		if CyInterface().isLeftMouseDown():
 			if not self.bLeftMouseDown:
-				if self.currentPoint is not None:
-					g_DotMap.unhighlightCity()
-					grid = 6
-					layer = 9 + (self.currentPoint[0] % grid) * grid + (self.currentPoint[1] % grid)
-					g_DotMap.addCityAt(self.currentPoint, self.currentColor, layer)
+				if not self.bPaletteHovered:
+					g_DotMap.queueEdit("add", self.currentColor)
 					self.resetInterfaceMode()
 				self.bLeftMouseDown = True
 
 		elif CyInterface().isRightMouseDown():
 			if not self.bRightMouseDown:
-				if self.currentPoint is not None:
-					g_DotMap.unhighlightCity()
-					g_DotMap.removeCityAt(self.currentPoint)
+				if not self.bPaletteHovered:
+					g_DotMap.queueEdit("remove", self.currentColor)
 					self.resetInterfaceMode()
 				self.bRightMouseDown = True
 		else:
@@ -124,11 +129,20 @@ class CvDotMapOverlayScreen:
 			self.bRightMouseDown = False
 
 	def handleInput(self, inputClass):
+		if inputClass.szFunctionName.startswith("DotMapColor"):
+			if inputClass.eNotifyCode == NotifyCode.NOTIFY_CURSOR_MOVE_ON:
+				self.bPaletteHovered = True
+				self.currentPoint = None
+				g_DotMap.unhighlightCity()
+			elif inputClass.eNotifyCode == NotifyCode.NOTIFY_CURSOR_MOVE_OFF:
+				self.bPaletteHovered = False
 		if inputClass.eNotifyCode == NotifyCode.NOTIFY_CLICKED and inputClass.szFunctionName == "DotMapColorWidget":
+			self.bLeftMouseDown = True
 			g_DotMap.unhighlightCity()
 			index = inputClass.iItemID
 			self.currentColor = CyGlobalContext().getInfoTypeForString(CvStrategyOverlay.COLOR_KEYS[index])
 			self.currentLayer = index + 9
-			g_DotMap.highlightCity(self.currentPoint, self.currentColor)
+			if self.currentPoint is not None:
+				g_DotMap.highlightCity(self.currentPoint, self.currentColor)
 			return 1
 		return 0

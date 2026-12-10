@@ -693,4 +693,7 @@
         <Polish>Ten zapis powstał przed dodaniem Stack Promotions. Czy włączyć premie wsparcia od jednostek tej samej drużyny na tym samym polu oraz kary Overcrowded za zbyt liczne stosy?[NEWLINE][NEWLINE]Efekty od razu obejmą istniejące jednostki. Konwersja mapy nie jest potrzebna. Wybierz Nie, aby pozostawić tę rozgrywkę bez zmian.</Polish>
         <Russian>This saved game predates Stack Promotions. Enable support bonuses from units of the same team on the same tile and Overcrowded penalties for large stacks?[NEWLINE][NEWLINE]The effects apply immediately to existing units. No map conversion is needed. Choose No to keep this game unchanged.</Russian>
     </TEXT>
+    <TEXT><Tag>TXT_KEY_PROMOTION_STACK_HUNTER1</Tag><English>Hunter Aid I</English></TEXT>
+    <TEXT><Tag>TXT_KEY_PROMOTION_STACK_HUNTER2</Tag><English>Hunter Aid II</English></TEXT>
+    <TEXT><Tag>TXT_KEY_PROMOTION_STACK_HUNTER3</Tag><English>Hunter Aid III</English></TEXT>
 </Civ4GameText>

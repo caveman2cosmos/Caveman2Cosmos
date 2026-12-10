@@ -4,6 +4,8 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "AttackSelectionStrengthCache.h"
+#include "StackPromotions.h"
 #include "CvCity.h"
 #include "CvGlobals.h"
 #include "CvMap.h"
@@ -101,6 +103,7 @@ void CvSelectionGroupAI::AI_separateEmptyTransports()
 // Returns true if the group has become busy...
 bool CvSelectionGroupAI::AI_update()
 {
+    StackPromotions::EvaluationScope aidEvaluation(isHuman() || !StackPromotions::enabled(), StackPromotions::GROUP_UPDATE);
 	PROFILE("CvSelectionGroupAI::AI_update");
 
 	FAssert(getOwner() != NO_PLAYER);
@@ -315,15 +318,17 @@ int CvSelectionGroupAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy,
 #define	ODDS_CACHE_VALUE_MASK	1023
 #define	ODDS_CACHE_WIN_BIT		1024
 	static std::map<const CvPlot*, int>*	g_attackOddsCache = NULL;
+    static bool g_attackOddsCacheExactAid = true;
 	static const CvSelectionGroupAI*		g_attackOddsCacheGroup = NULL;
 	int iResult;
 	bool bIsWin = false;
 
 	PROFILE_FUNC();
 
-	if ( g_attackOddsCacheGroup != this )
+	if ( g_attackOddsCacheGroup != this || g_attackOddsCacheExactAid != StackPromotions::detailed() )
 	{
 		g_attackOddsCacheGroup = this;
+        g_attackOddsCacheExactAid = StackPromotions::detailed();
 
 		if ( g_attackOddsCache == NULL )
 		{
@@ -440,11 +445,14 @@ int CvSelectionGroupAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy,
 		CvUnit* pLastAttacker = NULL;
 		int	iLastOdds = 0;
 		CvUnit* pDefender = NULL;
+		AttackSelectionStrengthCache<CvUnit, CvPlot> strengths(pPlot, getNumUnits() >= 16);
+		const std::set<int> ignoreUnitID;
 
 		do
 		{
 			int iOdds = 0;
-			pAttacker = AI_getBestGroupAttacker(pPlot, bPotentialEnemy, iOdds, bForce, &pDefender);
+			pAttacker = AI_getBestGroupAttackerWithCache(strengths, pPlot, bPotentialEnemy,
+				iOdds, bForce, &pDefender, false, false, false, ignoreUnitID);
 
 			if ( pDefender != NULL && pAttacker != NULL )
 			{
@@ -581,27 +589,16 @@ int CvSelectionGroupAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy,
 	return iResult;
 }
 
-static bool isClearlySuperior(CvUnit* pUnit, CvUnit* pOtherUnit, const CvPlot* pPlot)
+static int attackComparisonModifiers(const CvUnit* pUnit)
 {
-	PROFILE_FUNC();
-
-	if (pUnit->currEffectiveStr(pPlot, pUnit) < pOtherUnit->currEffectiveStr(pPlot, pOtherUnit)
-	// First strikes
-	|| pUnit->getCombatFirstStrikes() < pOtherUnit->getCombatFirstStrikes())
-	{
-		return false;
-	}
 	int	iTotalCombatMods = 0;
-	int	iOtherTotalCombatMods = 0;
 
 	//	Unit combat modifiers
 	const CvUnitInfo& kUnit = pUnit->getUnitInfo();
-	const CvUnitInfo& kOtherUnit = pOtherUnit->getUnitInfo();
 
 	for (int i = GC.getNumUnitCombatInfos() - 1; i > -1; i--)
 	{
 		iTotalCombatMods += kUnit.getUnitCombatModifier(i);
-		iOtherTotalCombatMods += kOtherUnit.getUnitCombatModifier(i);
 	}
 
 	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pUnit->getUnitCombatKeyedInfo().begin(), end = pUnit->getUnitCombatKeyedInfo().end(); it != end; ++it)
@@ -633,36 +630,20 @@ static bool isClearlySuperior(CvUnit* pUnit, CvUnit* pOtherUnit, const CvPlot* p
 		}
 	}
 
-	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOtherUnit->getUnitCombatKeyedInfo().begin(), end = pOtherUnit->getUnitCombatKeyedInfo().end(); it != end; ++it)
+	return iTotalCombatMods;
+}
+
+static bool isClearlySuperior(CvUnit* pUnit, CvUnit* pOtherUnit, AttackSelectionStrengthCache<CvUnit,CvPlot>& strengths)
+{
+	PROFILE_FUNC();
+
+	if (strengths.get(pUnit) < strengths.get(pOtherUnit)
+	// First strikes
+	|| pUnit->getCombatFirstStrikes() < pOtherUnit->getCombatFirstStrikes())
 	{
-		iOtherTotalCombatMods += it->second.m_iExtraUnitCombatModifier;
+		return false;
 	}
-
-	if (!pOtherUnit->isCommander())
-	{
-		const CvUnit* pOtherCommander = pOtherUnit->getCommander();
-		if (pOtherCommander)
-		{
-			for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOtherCommander->getUnitCombatKeyedInfo().begin(), end = pOtherCommander->getUnitCombatKeyedInfo().end(); it != end; ++it)
-			{
-				iOtherTotalCombatMods += it->second.m_iExtraUnitCombatModifier;
-			}
-		}
-	}
-
-    if (!pOtherUnit->isCommodore())
-    	{
-    		const CvUnit* pOtherCommodore = pOtherUnit->getCommodore();
-    		if (pOtherCommodore)
-    		{
-    			for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOtherCommodore->getUnitCombatKeyedInfo().begin(), end = pOtherCommodore->getUnitCombatKeyedInfo().end(); it != end; ++it)
-    			{
-    				iOtherTotalCombatMods += it->second.m_iExtraUnitCombatModifier;
-    			}
-    		}
-    	}
-
-	return iTotalCombatMods >= iOtherTotalCombatMods;
+	return strengths.modifiers(pUnit,attackComparisonModifiers) >= strengths.modifiers(pOtherUnit,attackComparisonModifiers);
 }
 
 CvUnit* CvSelectionGroupAI::AI_getBestGroupAttacker(
@@ -676,6 +657,18 @@ CvUnit* CvSelectionGroupAI::AI_getBestGroupAttacker(
 	bool bIgnoreMadeAttack,
 	const std::set<int>& ignoreUnitID) const
 {
+	// Small groups rarely repay a map; this threshold only bypasses caching.
+	AttackSelectionStrengthCache<CvUnit, CvPlot> strengths(pPlot, getNumUnits() >= 16);
+	return AI_getBestGroupAttackerWithCache(strengths, pPlot, bPotentialEnemy, iUnitOdds,
+		bForce, ppDefender, bAssassinate, bSuprise, bIgnoreMadeAttack, ignoreUnitID);
+}
+
+CvUnit* CvSelectionGroupAI::AI_getBestGroupAttackerWithCache(
+	AttackSelectionStrengthCache<CvUnit, CvPlot>& strengths,
+	const CvPlot* pPlot, bool bPotentialEnemy, int& iUnitOdds, bool bForce,
+	CvUnit** ppDefender, bool bAssassinate, bool bSuprise, bool bIgnoreMadeAttack,
+	const std::set<int>& ignoreUnitID) const
+{
 	PROFILE_FUNC();
 
 	const bool bIsHuman = isHuman();
@@ -686,6 +679,7 @@ CvUnit* CvSelectionGroupAI::AI_getBestGroupAttacker(
 		(bAssassinate ? MoveCheck::Assassinate : MoveCheck::None) |
 		(bSuprise ? MoveCheck::Suprise : MoveCheck::None);
 
+	strengths.resetCounters();
 	int iBestOdds = 0;
 	int iBestValue = 0;
 	CvUnit* pBestUnit = NULL;
@@ -693,8 +687,7 @@ CvUnit* CvSelectionGroupAI::AI_getBestGroupAttacker(
 	foreach_(CvUnit* unitX, units())
 	{
 		if (unitX->isDead()
-		|| ignoreUnitID.find(unitX->getID()) != ignoreUnitID.end()
-		|| pBestUnit && isClearlySuperior(pBestUnit, unitX, pPlot))
+		|| ignoreUnitID.find(unitX->getID()) != ignoreUnitID.end())
 		{
 			continue;
 		}
@@ -715,7 +708,8 @@ CvUnit* CvSelectionGroupAI::AI_getBestGroupAttacker(
 				)
 			)
 		&& (bSuprise || !unitX->AI_getHasAttacked())
-		&& (bForce || unitX->canMove()))
+		&& (bForce || unitX->canMove())
+		&& (!pBestUnit || !isClearlySuperior(pBestUnit, unitX, strengths)))
 		{
 			CvUnit* pBestDefender = NULL;
 			if (bForce || unitX->canEnterPlot(pPlot, moveCheckFlags, &pBestDefender))
@@ -754,7 +748,6 @@ CvUnit* CvSelectionGroupAI::AI_getBestGroupAttacker(
 			}
 		}
 	}
-
 	if (ppDefender && pBestUnit)
 	{
 		PROFILE("AI_getBestGroupAttacker.FinalOdds");

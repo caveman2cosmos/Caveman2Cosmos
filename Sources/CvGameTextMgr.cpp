@@ -15,6 +15,7 @@
 #include "CvGameCoreUtils.h"
 #include "CvGameCoreDLL.h"
 #include "PeaceEnforcement.h"
+#include "CombatDisplayQuery.h"
 #include "CultureMath.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
@@ -469,6 +470,7 @@ void CvGameTextMgr::setEspionageMissionHelp(CvWStringBuffer &szBuffer, const CvU
 void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, bool bOneLine, bool bShort, bool bdarkColor)
 {
 	PROFILE_FUNC();
+	const CombatDisplayQuery displayQuery;
 	const bool bDebugMode = GC.getGame().isDebugMode();
 
 	CvWString szTempBuffer;
@@ -2553,10 +2555,10 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, 
 				szString.append(gDLL->getText("TXT_KEY_UPGRADE_ANYWHERE"));
 			}
 
-			if (pUnit->isExcile())
+			if (pUnit->isExile())
 			{
 				szString.append(NEWLINE);
-				szString.append(gDLL->getText("TXT_KEY_EXCILE"));
+				szString.append(gDLL->getText("TXT_KEY_EXILE"));
 			}
 
 			if (pUnit->isPassage())
@@ -2565,7 +2567,10 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, 
 				szString.append(gDLL->getText("TXT_KEY_PASSAGE"));
 			}
 
-			if (pUnit->isNoNonOwnedCityEntry())
+			// NoNonOwnedCityEntry as a standalone flag was always set
+			// on exactly the units that are hidden-nationality and don't blend
+			// into cities - derive it from those instead of a redundant flag.
+			if (pUnit->isHiddenNationality() && !pUnit->isBlendIntoCity())
 			{
 				szString.append(NEWLINE);
 				szString.append(gDLL->getText("TXT_KEY_NO_NON_OWNED_CITY"));
@@ -4000,6 +4005,7 @@ namespace {
 bool CvGameTextMgr::setCombatPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot, bool bAssassinate)
 {
 	PROFILE_FUNC();
+	const CombatDisplayQuery displayQuery;
 
 	if (gDLL->getInterfaceIFace()->getLengthSelectionList() == 0)
 	{
@@ -10782,6 +10788,12 @@ void CvGameTextMgr::parseTraits(CvWStringBuffer &szHelpString, TraitTypes eTrait
 	// TB Traits
 	PROFILE_FUNC();
 
+	// bEffectsOnly is only ever passed by the trait Civilopedia page (PediaTrait.py), which should show
+	// a trait's full effects for reference regardless of the current GAMEOPTION_LEADER_PURE_TRAITS setting.
+	// Other callers (e.g. the Heritage advisor's live player trait display) leave this inactive, so they
+	// keep reporting whichever effects are actually in force for the current game.
+	const CvTraitPureFilterSuppressor pureFilterSuppressor(bEffectsOnly);
+
 	const CvTraitInfo& kTrait = GC.getTraitInfo(eTrait);
 
 	if (!bEffectsOnly)
@@ -13468,9 +13480,8 @@ void CvGameTextMgr::parsePromotionHelpInternal(CvWStringBuffer &szBuffer, Promot
 
 	int	iGetControlPoints = 0;
 	int	iGetCommandRange = 0;
-	int	iExcileChange = 0;
+	int	iExileChange = 0;
 	int	iPassageChange = 0;
-	int	iNoNonOwnedCityEntryChange = 0;
 	int	iBarbCoExistChange = 0;
 	int	iBlendIntoCityChange = 0;
 	int	iUpgradeAnywhereChange = 0;
@@ -13611,9 +13622,8 @@ void CvGameTextMgr::parsePromotionHelpInternal(CvWStringBuffer &szBuffer, Promot
 
 		iGetControlPoints += promoX.getControlPoints();
 		iGetCommandRange += promoX.getCommandRange();
-		iExcileChange += promoX.getExcileChange();
+		iExileChange += promoX.getExileChange();
 		iPassageChange += promoX.getPassageChange();
-		iNoNonOwnedCityEntryChange += promoX.getNoNonOwnedCityEntryChange();
 		iBarbCoExistChange += promoX.getBarbCoExistChange();
 		iBlendIntoCityChange += promoX.getBlendIntoCityChange();
 		iUpgradeAnywhereChange += promoX.getUpgradeAnywhereChange();
@@ -13792,15 +13802,15 @@ void CvGameTextMgr::parsePromotionHelpInternal(CvWStringBuffer &szBuffer, Promot
 		szBuffer.append(pcNewline);
 		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_COMMAND_RANGE", iGetCommandRange));
 	}
-	if (iExcileChange > 0)
+	if (iExileChange > 0)
 	{
 		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_EXCILE_ADD"));
+		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_EXILE_ADD"));
 	}
-	if (iExcileChange < 0)
+	if (iExileChange < 0)
 	{
 		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_EXCILE_REMOVE"));
+		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_EXILE_REMOVE"));
 	}
 	if (iPassageChange > 0)
 	{
@@ -13811,16 +13821,6 @@ void CvGameTextMgr::parsePromotionHelpInternal(CvWStringBuffer &szBuffer, Promot
 	{
 		szBuffer.append(NEWLINE);
 		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_PASSAGE_REMOVE"));
-	}
-	if (iNoNonOwnedCityEntryChange > 0)
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_NONONOWNED_ADD"));
-	}
-	if (iNoNonOwnedCityEntryChange < 0)
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_NONONOWNED_REMOVE"));
 	}
 	if (iBarbCoExistChange > 0)
 	{
@@ -15034,7 +15034,7 @@ void CvGameTextMgr::parsePromotionHelpInternal(CvWStringBuffer &szBuffer, Promot
 		}
 	}
 
-	for( iI = 0; iI < (int)aPrereqFeatureType.size(); iI++ )
+	for(int iI = 0; iI < (int)aPrereqFeatureType.size(); iI++ )
 	{
 		szBuffer.append(NEWLINE);
 		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_FEATURE_PREREQ", GC.getFeatureInfo(aPrereqFeatureType[iI]).getTextKeyWide()));
@@ -19697,10 +19697,10 @@ void CvGameTextMgr::setBasicUnitHelpWithCity(CvWStringBuffer &szBuffer, UnitType
 			szBuffer.append(gDLL->getText("TXT_KEY_UNITHELP_HIDDEN_NATIONALITY"));
 		}
 
-		if (kUnit.isExcile())
+		if (kUnit.isExile())
 		{
 			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EXCILE"));
+			szBuffer.append(gDLL->getText("TXT_KEY_EXILE"));
 		}
 
 		if (kUnit.isPassage())
@@ -19709,7 +19709,8 @@ void CvGameTextMgr::setBasicUnitHelpWithCity(CvWStringBuffer &szBuffer, UnitType
 			szBuffer.append(gDLL->getText("TXT_KEY_PASSAGE"));
 		}
 
-		if (kUnit.isNoNonOwnedCityEntry())
+		// See CvGameTextMgr's other TXT_KEY_NO_NON_OWNED_CITY site
+		if (kUnit.isHiddenNationality() && !kUnit.isBlendIntoCity())
 		{
 			szBuffer.append(NEWLINE);
 			szBuffer.append(gDLL->getText("TXT_KEY_NO_NON_OWNED_CITY"));
@@ -21257,7 +21258,7 @@ void CvGameTextMgr::setBuildingActualEffects(CvWStringBuffer &szBuffer, const Cv
 		int aiCommerces[NUM_COMMERCE_TYPES];
 		for (int iI = 0; iI < NUM_COMMERCE_TYPES; ++iI)
 		{
-			aiCommerces[iI] = pCity->getAdditionalCommerceTimes100ByBuilding((CommerceTypes)iI, eBuilding);
+			aiCommerces[iI] = pCity->getAdditionalCommerceTimes100ByBuilding((CommerceTypes)iI, eBuilding, false);
 
 			aiCommerces[iI] += iCommerce * GET_PLAYER(pCity->getOwner()).getCommercePercent((CommerceTypes)iI);
 		}
@@ -21464,7 +21465,7 @@ void CvGameTextMgr::setBuildingHelp(CvWStringBuffer &szBuffer, const BuildingTyp
 				{
 					aiCommerces[iI] = pCity->getBuildingCommerceByBuilding((CommerceTypes)iI, eBuilding, true);
 				}
-				else aiCommerces[iI] = iBaseCommerceChange + kBuilding.getCommercePerPopChange(iI) * pCity->getPopulation() / 100 + pCity->getBuildingCommerceChange(eBuilding, (CommerceTypes)iI);
+				else aiCommerces[iI] = iBaseCommerceChange + kBuilding.getCommercePerPopChange(iI) * pCity->getPopulation() / 100 + GET_PLAYER(pCity->getOwner()).getBuildingCommerceChange(eBuilding, (CommerceTypes)iI);
 
 				if (ePlayer != NO_PLAYER)
 				{
@@ -26602,9 +26603,9 @@ PROFILE_EXTRA_FUNC();
 				{
 					if (algo::any_of_equal(GC.getCorporationInfo((CorporationTypes)iCorp).getPrereqBonuses(), eBonus))
 					{
-						if (algo::any_of(kActivePlayer.cities(), bind(CvCity::isHasCorporation, _1, (CorporationTypes)iCorp))
+						if (algo::any_of(kActivePlayer.cities(), bind(&CvCity::isHasCorporation, _1, (CorporationTypes)iCorp))
 
-						|| (bTradingPlayer && algo::any_of(GET_PLAYER(eTradingPlayer).cities(), bind(CvCity::isHasCorporation, _1, (CorporationTypes)iCorp))))
+						|| (bTradingPlayer && algo::any_of(GET_PLAYER(eTradingPlayer).cities(), bind(&CvCity::isHasCorporation, _1, (CorporationTypes)iCorp))))
 						{
 							szBuffer.append(GC.getCorporationInfo((CorporationTypes)iCorp).getChar());
 							break;
@@ -28289,15 +28290,15 @@ void CvGameTextMgr::setUnitCombatHelp(CvWStringBuffer& szBuffer, UnitCombatTypes
 		szBuffer.append(info.getDescription());
 	}
 
-	if (info.getExcileChange() > 0)
+	if (info.getExileChange() > 0)
 	{
 		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_EXCILE_ADD"));
+		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_EXILE_ADD"));
 	}
-	if (info.getExcileChange() < 0)
+	if (info.getExileChange() < 0)
 	{
 		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_EXCILE_REMOVE"));
+		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_EXILE_REMOVE"));
 	}
 
 	if (info.getPassageChange() > 0)
@@ -28309,17 +28310,6 @@ void CvGameTextMgr::setUnitCombatHelp(CvWStringBuffer& szBuffer, UnitCombatTypes
 	{
 		szBuffer.append(NEWLINE);
 		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_PASSAGE_REMOVE"));
-	}
-
-	if (info.getNoNonOwnedCityEntryChange() > 0)
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_NONONOWNED_ADD"));
-	}
-	if (info.getNoNonOwnedCityEntryChange() < 0)
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_NONONOWNED_REMOVE"));
 	}
 
 	if (info.getBarbCoExistChange() > 0)
@@ -29521,7 +29511,7 @@ void CvGameTextMgr::setUnitCombatHelp(CvWStringBuffer& szBuffer, UnitCombatTypes
 			if (info.getDomainModifierPercent(iI) != 0)
 			{
 				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_VERSUS", info.getDomainModifierPercent(iI), CvWString(GC.getDomainInfo((DomainTypes)iI).getType()), GC.getDomainInfo((DomainTypes)iI).getTextKeyWide()));
+				szBuffer.append(gDLL->getText("TXT_KEY_PROMOTIONHELP_VERSUS", info.getDomainModifierPercent(iI), CvWString(GC.getDomainInfo((DomainTypes)iI).getType()).c_str(), GC.getDomainInfo((DomainTypes)iI).getTextKeyWide()));
 			}
 		}
 	}
@@ -31894,7 +31884,7 @@ void CvGameTextMgr::getActiveTeamRelationsString(CvWStringBuffer& szString, Team
 	if (kThisTeam.isAtWar(eActiveTeam))
 	{
 		szString.append(NEWLINE);
-		szString.append(gDLL->getText(L"TXT_KEY_AT_WAR_WITH_YOU"));
+		szString.append(gDLL->getText(L"TXT_KEY_AT_WAR_WITH_YOU", kThisTeam.AI_getAtWarCounter(eActiveTeam)));
 	}
 	else if (kThisTeam.isForcePeace(eActiveTeam))
 	{
@@ -35244,7 +35234,7 @@ void CvGameTextMgr::getPlotHelp(CvPlot* mousePlot, CvCity* city, CvPlot* flagPlo
 						const CvUnit* pShadowUnit = mousePlot->getCenterUnit(false);
 						if (pShadowUnit)
 						{
-							const int iValidShadowUnits = algo::count_if(mousePlot->units(), bind(CvUnit::canShadowAt, pHeadSelectedUnit, mousePlot, _1));
+							const int iValidShadowUnits = algo::count_if(mousePlot->units(), bind(&CvUnit::canShadowAt, pHeadSelectedUnit, mousePlot, _1));
 							if (iValidShadowUnits == 0)
 							{
 								bool bFirst = true;
@@ -36339,7 +36329,7 @@ void CvGameTextMgr::getDefenseHelp(CvWStringBuffer &szBuffer, CvCity& city)
 	for (int iJ = 0; iJ < GC.getNumBuildingInfos(); iJ++)
 	{
 		const BuildingTypes eBuilding = static_cast<BuildingTypes>(iJ);
-		if (city.isActiveBuilding(eBuilding))
+		if (!city.isActiveBuilding(eBuilding))
 		{
 			continue;
 		}

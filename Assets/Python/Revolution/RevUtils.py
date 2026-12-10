@@ -347,7 +347,9 @@ def getHandoverUnitTypes(CyCity):
 		if not iCounter == UnitTypes.NO_UNIT:
 			iBestDefender = iCounter
 		else:
-			iBestDefender = GC.getInfoTypeForString("UNIT_CLUBMAN")
+			iClubman = GC.getInfoTypeForString("UNIT_CLUBMAN")
+			if iClubman != UnitTypes.NO_UNIT and CyCity.canTrain(iClubman, False, False, False, False):
+				iBestDefender = iClubman
 	if iCounter == UnitTypes.NO_UNIT: iCounter = iBestDefender
 	if iAttack == UnitTypes.NO_UNIT: iAttack = iCounter
 

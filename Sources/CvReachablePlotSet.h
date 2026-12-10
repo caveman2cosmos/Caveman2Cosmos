@@ -2,6 +2,7 @@
 
 #ifndef CvReachablePlotSet_h__
 #define CvReachablePlotSet_h__
+#include "StablePlotHash.h"
 
 //#include <queue>
 
@@ -20,6 +21,7 @@ typedef struct CvReachablePlotInfo
 
 class CvPlot;
 class CvSelectionGroup;
+typedef stdext::hash_map<CvPlot*, CvReachablePlotInfo, StablePlotHash<CvPlot> > ReachablePlotMap;
 
 class CvReachablePlotSet
 {
@@ -28,7 +30,7 @@ public:
 	{
 	friend CvReachablePlotSet;
 	protected:
-		const_iterator(const CvReachablePlotSet* parent, stdext::hash_map<CvPlot*,CvReachablePlotInfo>::const_iterator& itr);
+		const_iterator(const CvReachablePlotSet* parent, const ReachablePlotMap::const_iterator& itr);
 
 	public:
 		const_iterator& operator++();
@@ -47,7 +49,7 @@ public:
 		void setOpaqueInfo(int iActivityId, int iValue);
 
 	private:
-		stdext::hash_map<CvPlot*,CvReachablePlotInfo>::const_iterator m_itr;
+		ReachablePlotMap::const_iterator m_itr;
 		const CvReachablePlotSet* m_parent;
 	};
 
@@ -75,7 +77,7 @@ private:
 	static CvReachablePlotSet* findCachedPlotSet(const CvSelectionGroup* pGroup, int iFlags, int iOutsideOwnedRange);
 
 protected:
-	stdext::hash_map<CvPlot*, CvReachablePlotInfo>* m_reachablePlots;
+	ReachablePlotMap* m_reachablePlots;
 	const CvSelectionGroup*	m_group;
 	int					m_iFlags;
 	int					m_iRange;

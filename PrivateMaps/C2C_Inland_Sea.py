@@ -162,7 +162,7 @@ def getCustomMapOptionName(argsList):
 	option_names = {
 		0: "TXT_KEY_MAP_WORLD_WRAP",
 		1: "TXT_KEY_CONCEPT_RESOURCES",
-		2: "Team Start"
+		2: "TXT_KEY_MAPSCRIPT_INLANDSEA_OPT_TEAM_START"
 		}
 	translated_text = unicode(CyTranslator().getText(option_names[iOption], ()))
 	return translated_text
@@ -180,19 +180,19 @@ def getCustomMapOptionDescAt(argsList):
 	[iOption, iSelection] = argsList
 	selection_names = {
 		0:	{
-			0: "Flat",
-			1: "Cylindrical (X-Wraped)",
-			2: "Tubular (Y-Wraped)",
-			3: "Toroidal (XY-Wraped)"
+			0: "TXT_KEY_MAP_WRAP_FLAT",
+			1: "TXT_KEY_MAPSCRIPT_INLANDSEA_WRAP_X",
+			2: "TXT_KEY_MAPSCRIPT_INLANDSEA_WRAP_Y",
+			3: "TXT_KEY_MAPSCRIPT_INLANDSEA_WRAP_XY"
 			},
 		1:	{
-			0: "Standard",
-			1: "Balanced"
+			0: "TXT_KEY_MAPSCRIPT_INLANDSEA_RESOURCES_STANDARD",
+			1: "TXT_KEY_MAPSCRIPT_INLANDSEA_RESOURCES_BALANCED"
 			},
 		2:	{
-			0: "Team Neighbors",
-			1: "Team Separated",
-			2: "Randomly Placed"
+			0: "TXT_KEY_MAPSCRIPT_INLANDSEA_TEAM_START_NEIGHBORS",
+			1: "TXT_KEY_MAPSCRIPT_INLANDSEA_TEAM_START_SEPARATED",
+			2: "TXT_KEY_MAPSCRIPT_INLANDSEA_TEAM_START_RANDOM"
 			}
 		}
 	translated_text = unicode(CyTranslator().getText(selection_names[iOption][iSelection], ()))

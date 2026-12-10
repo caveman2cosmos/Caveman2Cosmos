@@ -147,6 +147,8 @@ class TestCode:
 			for i in range(2):
 				aBuildingGOMReqList.append([])
 			self.HF.getGOMReqs(CvBuildingInfo.getConstructCondition(), GOMTypes.GOM_BUILDING, aBuildingGOMReqList)
+			#Debug tooling doesn't need to distinguish sibling Or-groups, so flatten back to a plain Or list.
+			aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] = [iID for aOrGroup in aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] for iID in aOrGroup]
 
 			#Analyze GOM AND Building reqs
 			aRequirementTechLocList = []
@@ -311,6 +313,8 @@ class TestCode:
 			for i in range(2):
 				aBuildingGOMReqList.append([])
 			self.HF.getGOMReqs(CvBuildingInfo.getConstructCondition(), GOMTypes.GOM_BUILDING, aBuildingGOMReqList)
+			#Debug tooling doesn't need to distinguish sibling Or-groups, so flatten back to a plain Or list.
+			aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] = [iID for aOrGroup in aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] for iID in aOrGroup]
 
 			#Analyze GOM AND Building reqs
 			aBuildingGOMAndRequirementList = []
@@ -455,6 +459,8 @@ class TestCode:
 			for i in range(2):
 				aBuildingGOMReqList.append([])
 			self.HF.getGOMReqs(CvBuildingInfo.getConstructCondition(), GOMTypes.GOM_BUILDING, aBuildingGOMReqList)
+			#Debug tooling doesn't need to distinguish sibling Or-groups, so flatten back to a plain Or list.
+			aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] = [iID for aOrGroup in aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] for iID in aOrGroup]
 
 			#Analyze GOM AND Building reqs
 			aBuildingRequirementObsoleteTechLocList = []
@@ -2049,6 +2055,8 @@ class TestCode:
 			for i in range(2):
 				aBonusGOMReqList.append([])
 			self.HF.getGOMReqs(CvBuildingInfo.getConstructCondition(), GOMTypes.GOM_BONUS, aBonusGOMReqList)
+			#Debug tooling doesn't need to distinguish sibling Or-groups, so flatten back to a plain Or list.
+			aBonusGOMReqList[BoolExprTypes.BOOLEXPR_OR] = [iID for aOrGroup in aBonusGOMReqList[BoolExprTypes.BOOLEXPR_OR] for iID in aOrGroup]
 
 			#Analyze GOM AND Bonus reqs
 			aBonusTechLocList = []
@@ -2109,6 +2117,8 @@ class TestCode:
 			for i in range(2):
 				aBuildingGOMReqList.append([])
 			self.HF.getGOMReqs(CvBuildingInfo.getConstructCondition(), GOMTypes.GOM_BUILDING, aBuildingGOMReqList)
+			#Debug tooling doesn't need to distinguish sibling Or-groups, so flatten back to a plain Or list.
+			aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] = [iID for aOrGroup in aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] for iID in aOrGroup]
 
 			#Analyze GOM AND Building reqs
 			for iBuildingRequirement in xrange(len(aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_AND])):
@@ -2319,6 +2329,8 @@ class TestCode:
 			for i in range(2):
 				aBuildingGOMReqList.append([])
 			self.HF.getGOMReqs(CvBuildingInfo.getConstructCondition(), GOMTypes.GOM_BUILDING, aBuildingGOMReqList)
+			#Debug tooling doesn't need to distinguish sibling Or-groups, so flatten back to a plain Or list.
+			aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] = [iID for aOrGroup in aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] for iID in aOrGroup]
 
 			#Analyze GOM AND Building reqs
 			aBuildingRequirementList = []
@@ -2862,6 +2874,8 @@ class TestCode:
 			for i in range(2):
 				aBuildingGOMReqList.append([])
 			self.HF.getGOMReqs(CvUnitInfo.getTrainCondition(), GOMTypes.GOM_BUILDING, aBuildingGOMReqList)
+			#Debug tooling doesn't need to distinguish sibling Or-groups, so flatten back to a plain Or list.
+			aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] = [iID for aOrGroup in aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] for iID in aOrGroup]
 
 			bGOMAndSpaceRequirement = False
 			for iBuilding in xrange(len(aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_AND])):
@@ -2935,6 +2949,8 @@ class TestCode:
 			for i in range(2):
 				aBonusGOMReqList.append([])
 			self.HF.getGOMReqs(CvUnitInfo.getTrainCondition(), GOMTypes.GOM_BONUS, aBonusGOMReqList)
+			#Debug tooling doesn't need to distinguish sibling Or-groups, so flatten back to a plain Or list.
+			aBonusGOMReqList[BoolExprTypes.BOOLEXPR_OR] = [iID for aOrGroup in aBonusGOMReqList[BoolExprTypes.BOOLEXPR_OR] for iID in aOrGroup]
 
 			#Analyze GOM AND Bonus reqs
 			aBonusTechLocList = []
@@ -2988,6 +3004,8 @@ class TestCode:
 			for i in range(2):
 				aBuildingGOMReqList.append([])
 			self.HF.getGOMReqs(CvUnitInfo.getTrainCondition(), GOMTypes.GOM_BUILDING, aBuildingGOMReqList)
+			#Debug tooling doesn't need to distinguish sibling Or-groups, so flatten back to a plain Or list.
+			aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] = [iID for aOrGroup in aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] for iID in aOrGroup]
 
 			#Analyze GOM AND Building reqs
 			aBuildingNameList = []
@@ -3102,6 +3120,8 @@ class TestCode:
 			for i in range(2):
 				aBuildingGOMReqList.append([])
 			self.HF.getGOMReqs(CvUnitInfo.getTrainCondition(), GOMTypes.GOM_BUILDING, aBuildingGOMReqList)
+			#Debug tooling doesn't need to distinguish sibling Or-groups, so flatten back to a plain Or list.
+			aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] = [iID for aOrGroup in aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] for iID in aOrGroup]
 
 			#Analyze GOM AND Building reqs
 			aBuildingList = []
@@ -3604,6 +3624,8 @@ class TestCode:
 			for i in range(2):
 				aBuildingGOMReqList.append([])
 			self.HF.getGOMReqs(CvBuildingInfo.getConstructCondition(), GOMTypes.GOM_BUILDING, aBuildingGOMReqList)
+			#Debug tooling doesn't need to distinguish sibling Or-groups, so flatten back to a plain Or list.
+			aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] = [iID for aOrGroup in aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_OR] for iID in aOrGroup]
 			for iBuildingRequirement in xrange(len(aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_AND])):
 				iPrereqBuilding = aBuildingGOMReqList[BoolExprTypes.BOOLEXPR_AND][iBuildingRequirement]
 				aBuildings[iPrereqBuilding][iBuilding] = 1

@@ -3,6 +3,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CvMap.h"
 #include "CvGameAI.h"
 #include "CvGlobals.h"
 #include "CvInfos.h"
@@ -1466,11 +1467,13 @@ void CvInitCore::setTeam(PlayerTypes eID, TeamTypes eTeam)
 	FASSERT_BOUNDS(0, MAX_PLAYERS, eID);
 	if (getTeam(eID) != eTeam)
 	{
+		const TeamTypes oldTeam = getTeam(eID);
 		m_aeTeam[eID] = eTeam;
 
 		if (CvPlayerAI::areStaticsInitialized())
 		{
 			GET_PLAYER(eID).updateTeamType();
+			CvMap::invalidateAdjacentLandPlotsForTeams(oldTeam, eTeam);
 		}
 	}
 }

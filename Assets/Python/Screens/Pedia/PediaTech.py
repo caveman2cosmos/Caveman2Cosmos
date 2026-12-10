@@ -156,7 +156,8 @@ class PediaTech:
 			for i in range(2):
 				aGOMTechReqList.append([])
 			self.HF.getGOMReqs(GC.getBuildingInfo(iBuilding).getConstructCondition(), GOMTypes.GOM_TECH, aGOMTechReqList)
-			if isTechRequiredForBuilding(iTheTech, iBuilding) or iTheTech in aGOMTechReqList[BoolExprTypes.BOOLEXPR_AND] or iTheTech in aGOMTechReqList[BoolExprTypes.BOOLEXPR_OR]:
+			if isTechRequiredForBuilding(iTheTech, iBuilding) or iTheTech in aGOMTechReqList[BoolExprTypes.BOOLEXPR_AND] \
+			or any(iTheTech in aOrGroup for aOrGroup in aGOMTechReqList[BoolExprTypes.BOOLEXPR_OR]):
 				aList1.append(iBuilding)
 		for iProject in range(GC.getNumProjectInfos()):
 			if isTechRequiredForProject(iTheTech, iProject):
@@ -186,7 +187,8 @@ class PediaTech:
 			for i in range(2):
 				aGOMTechReqList.append([])
 			self.HF.getGOMReqs(GC.getUnitInfo(iUnit).getTrainCondition(), GOMTypes.GOM_TECH, aGOMTechReqList)
-			if isTechRequiredForUnit(iTheTech, iUnit) or iTheTech in aGOMTechReqList[BoolExprTypes.BOOLEXPR_AND] or iTheTech in aGOMTechReqList[BoolExprTypes.BOOLEXPR_OR]:
+			if isTechRequiredForUnit(iTheTech, iUnit) or iTheTech in aGOMTechReqList[BoolExprTypes.BOOLEXPR_AND] \
+			or any(iTheTech in aOrGroup for aOrGroup in aGOMTechReqList[BoolExprTypes.BOOLEXPR_OR]):
 				aList1.append(iUnit)
 		if aList1:
 			Pnl = aName()

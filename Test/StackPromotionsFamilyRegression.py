@@ -1,7 +1,7 @@
 """Compare the actual old/new family-selection functions, including >32 profiles.
 
-The fixture supplies immutable rule/unit/pool data; both complete production
-calculate bodies run against the same inputs, with the real threshold helper.
+The legacy map-based reference uses the current highest-unlocked-tier policy.
+Both family-selection bodies run against the same immutable fixture inputs.
 """
 from pathlib import Path
 import subprocess,os,json
@@ -12,6 +12,17 @@ def extract(s,sig):
  while depth:depth+=(s[b]=='{')-(s[b]=='}');b+=1
  return s[a:b]
 before=subprocess.check_output(['git','show','a59e4c4f348cd2c361c995f12fffc27219e7ec55:Sources/StackPromotions.cpp'],cwd=R).decode('latin1')
+# Independently select the highest available tier in the legacy reference;
+# historical all-or-nothing technology gating is intentionally superseded.
+before=before.replace('const int tier = StackPromotionMath::aidTier(strength, u.baseCombatStr());', '''int tier = 0;
+                const int maximum = StackPromotionMath::aidTier(strength, u.baseCombatStr());
+                for (int level = 1; level <= maximum; ++level)
+                {
+                    const PromotionTypes candidate = profile.levels[level - 1];
+                    if (candidate == NO_PROMOTION) continue;
+                    const TechTypes tech = GC.getPromotionInfo(candidate).getTechPrereq();
+                    if (tech == NO_TECH || GET_TEAM(u.getTeam()).isHasTech(tech)) tier = level;
+                }''')
 after=(R/'Sources/StackPromotions.cpp').read_bytes().decode('latin1')
 cpp=r'''
 #include <vector>
@@ -48,9 +59,13 @@ struct Team {bool techs[100];bool isHasTech(int t)const{return techs[t];}} team;
 struct Pool {std::vector<long long> strength;int count[2];};
 struct Runtime {std::vector<Profile> profiles;int crowded[4];unsigned unitBuilds;Pool totals;};
 struct Effects {int count;int promotions[32];Effects():count(0){}};
+bool military(const CvUnit&,const Runtime&){return true;}
+bool canReceiveSupport(const CvUnit&,const Runtime&){return true;}
 Pool& pool(Runtime& r,const CvPlot&,int){return r.totals;}
 bool recipient(const CvUnit&,const CvPromotionInfo& p){return p.accepts;}
+bool recipient(const CvUnit&,const CvPromotionInfo& p,const Runtime&){return p.accepts;}
 bool provider(const CvUnit&,const Profile& p,const Runtime&){return p.self;}
+bool provider(const CvUnit&,const Profile& p){return p.self;}
 int weight(const CvPromotionInfo& p){return p.effect;}
 int limit(int,const CvPlot&,int){return 15;}
 void add(Effects& e,int p){if(p>=0&&e.count<32)e.promotions[e.count++]=p;}

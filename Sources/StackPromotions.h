@@ -20,6 +20,31 @@ namespace StackPromotions
         Effects();
     };
 
+    // Planning uses coarse XML roles. Mechanical execution and UI stay exact.
+    enum EvaluationPhase { NO_PHASE = -1, PLAYER_UPDATE, GROUP_UPDATE, UNIT_UPDATE, UPGRADE, PROMOTE, PROMOTION_VALUE, NUM_PHASES };
+    class EvaluationScope
+    {
+        bool previous, previousPlanning;
+        EvaluationPhase phase;
+        int unitRole;
+        __int64 started;
+        EvaluationScope(const EvaluationScope&);
+        EvaluationScope& operator=(const EvaluationScope&);
+    public:
+        explicit EvaluationScope(bool exact, EvaluationPhase phase = NO_PHASE, int unitRole = -1);
+        ~EvaluationScope();
+    };
+    class MechanicsScope
+    {
+        MechanicsScope(const MechanicsScope&);
+        MechanicsScope& operator=(const MechanicsScope&);
+    public:
+        MechanicsScope();
+        ~MechanicsScope();
+    };
+    bool detailed();
+    bool detailedForCombat(bool concreteOpponent);
+    void initialize();
     bool enabled();
     bool eligible(const CvUnit& unit);
     const Effects& effects(const CvUnit& unit, const CvPlot* at = NULL);

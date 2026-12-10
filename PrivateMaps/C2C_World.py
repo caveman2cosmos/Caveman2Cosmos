@@ -3941,14 +3941,14 @@ class MapOptions:
 	def __init__(self):
 		self.optionList = \
 		[	# Title, Default, Random, Choices
-			["Hills:",			3,	True, 6],
-			["Peaks:",			3,	True, 6],
-			["Landform:",		2,	True, 5],
-			["World Wrap:",		0, False, 3],
-			["Start:",			1, False, 2],
-			["Rivers:",			4,	True, 9],
-			["Resources:",		5,	True, 9],
-			["Pangea Breaker:",	0, False, 2]
+			["TXT_KEY_MAPSCRIPT_WORLD_OPT_HILLS",			3,	True, 6],
+			["TXT_KEY_MAPSCRIPT_WORLD_OPT_PEAKS",			3,	True, 6],
+			["TXT_KEY_MAPSCRIPT_WORLD_OPT_LANDFORM",		2,	True, 5],
+			["TXT_KEY_MAPSCRIPT_WORLD_OPT_WORLD_WRAP",		0, False, 3],
+			["TXT_KEY_MAPSCRIPT_WORLD_OPT_START",			1, False, 2],
+			["TXT_KEY_MAPSCRIPT_WORLD_OPT_RIVERS",			4,	True, 9],
+			["TXT_KEY_MAPSCRIPT_WORLD_OPT_RESOURCES",		5,	True, 9],
+			["TXT_KEY_MAPSCRIPT_WORLD_OPT_PANGEA_BREAKER",	0, False, 2]
 		] # When adding/removing options: Update the return of getNumCustomMapOptions().
 
 		fileName = os.path.join(self.civFilePath(),"World_MapDefaults.cfg")
@@ -4030,7 +4030,7 @@ def getCustomMapOptionDefault(argsList):
 	return mo.optionList[argsList[0]][1]
 
 def getCustomMapOptionName(argsList):
-	return mo.optionList[argsList[0]][0]
+	return unicode(CyTranslator().getText(mo.optionList[argsList[0]][0], ()))
 
 def getNumCustomMapOptionValues(argsList):
 	return mo.optionList[argsList[0]][3]
@@ -4061,33 +4061,33 @@ def getCustomMapOptionDescAt(argsList):
 	# Landform
 	if optionID == 2:
 		if selectionID == 0:
-			return "Dryland"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_WORLD_LANDFORM_V0", ()))
 		if selectionID == 1:
-			return "Pangea"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_WORLD_LANDFORM_V1", ()))
 		if selectionID == 2:
-			return "Continents"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_WORLD_LANDFORM_V2", ()))
 		if selectionID == 3:
-			return "Archipelago"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_WORLD_LANDFORM_V3", ()))
 		if selectionID == 4:
-			return "Waterworld"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_WORLD_LANDFORM_V4", ()))
 
 	# World Wrap
 	if optionID == 3:
 		if selectionID == 0:
-			return "Cylindrical"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_WORLD_WORLD_WRAP_V0", ()))
 		if selectionID == 1:
-			return "Toroidal"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_WORLD_WORLD_WRAP_V1", ()))
 		if selectionID == 2:
-			return "Flat"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_WORLD_WORLD_WRAP_V2", ()))
 
 	# Start
 	if optionID == 4:
 		if selectionID == 0:
-			return "Everywhere"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_WORLD_START_V0", ()))
 		if selectionID == 1:
 			if optionList[2][1] == 0 or optionList[2][1] == 1:
-				return "Everywhere (Dryland|Pangea)"
-			return "Old World"
+				return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_WORLD_START_V1", ()))
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_WORLD_START_V2", ()))
 
 	# Rivers
 	if optionID == 5:
@@ -4113,7 +4113,7 @@ def getCustomMapOptionDescAt(argsList):
 	# Resources
 	if optionID == 6:
 		if selectionID == 0:
-			return "None"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_WORLD_RESOURCES_V0", ()))
 		if selectionID == 1:
 			return "20%"
 		if selectionID == 2:
@@ -4135,10 +4135,10 @@ def getCustomMapOptionDescAt(argsList):
 	if optionID == 7:
 		if selectionID == 0: # On
 			if optionList[2][1] == 0 or optionList[2][1] == 1:
-				return "Off (Dryland|Pangea)"
-			return "On"
+				return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_WORLD_PANGEA_BREAKER_V0", ()))
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_WORLD_PANGEA_BREAKER_V1", ()))
 		if selectionID == 1: # Off
-			return "Off"
+			return unicode(CyTranslator().getText("TXT_KEY_MAPSCRIPT_WORLD_PANGEA_BREAKER_V2", ()))
 	return ""
 
 

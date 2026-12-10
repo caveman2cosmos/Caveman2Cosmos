@@ -28,6 +28,7 @@ class CvSymbol;
 class CvFlagEntity;
 class CvPathGeneratorPlotInfo;
 class CvPathPlotInfoStore;
+class CvRandom;
 enum UnitValueFlags;
 
 typedef bool (*ConstPlotUnitFunc)( const CvUnit* pUnit, int iData1, int iData2, const CvUnit* eUnit);
@@ -191,7 +192,7 @@ public:
 	void updateFog(const bool bApplyDecay = false);
 	void updateVisibility();
 #ifdef ENABLE_FOGWAR_DECAY
-	void InitFogDecay(const bool pWithRandom = false);
+	void InitFogDecay(CvRandom* pFogRandom = NULL);
 	short getVisibilityDecayBonus(const bool pSeaPlot = false);
 	short getVisibilityDecay(TeamTypes eTeam) const;
 	void setVisibilityDecay(TeamTypes eTeam, short iNewValue);

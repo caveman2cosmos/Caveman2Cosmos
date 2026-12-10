@@ -12,8 +12,11 @@ struct Win32
 	static void pythonPublish();
 
 	static bool isFocused();
+	static bool isRenderWindowReady();
+	static unsigned int getRenderWindowEpoch();
 	static HWND getToplevelWindow();
 	static POINT getCursorPos();
+	static POINT getCursorPosInRenderArea(int width, int height);
 	static bool isLMB();
 	static bool isRMB();
 	static bool isMMB();
