@@ -6114,10 +6114,11 @@ bool CvUnit::canEnterPlot(const CvPlot* pPlot, MoveCheck::flags flags /*= MoveCh
 		default: FErrorMsg("error");
 	}
 
-	if ((m_pUnitInfo->getPassableRouteNeeded(0) || m_pUnitInfo->getPassableRouteNeeded(1))
-	&& (!m_pUnitInfo->getPassableRouteNeeded(pPlot->getRouteType()) || !pPlot->isRoute()))
+	if (m_pUnitInfo->getPassableRouteNeeded(0) || m_pUnitInfo->getPassableRouteNeeded(1))
 	{
-		return false;
+		const RouteTypes road = pPlot->getRoadRouteType(), rail = pPlot->getRailRouteType();
+		if ((road == NO_ROUTE || !m_pUnitInfo->getPassableRouteNeeded(road))
+			&& (rail == NO_ROUTE || !m_pUnitInfo->getPassableRouteNeeded(rail))) return false;
 	}
 
 	//ls612: For units that can't enter non-Owned Cities

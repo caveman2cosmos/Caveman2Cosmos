@@ -62,6 +62,7 @@ CvMap::CvMap(MapTypes eType)
 	, m_bCitiesDisplayed(true)
 	, m_bUnitsDisplayed(true)
 	, m_pMapPlots(NULL)
+	, m_legacyRailways(false)
 	, m_climateZones(NULL)
 {
 	OutputDebugString("Calling constructor for Map: Start\n");
@@ -136,6 +137,9 @@ void CvMap::init(CvMapInitData* pInitInfo/*=NULL*/)
 
 void CvMap::uninit()
 {
+	if (!m_railways.empty()) --m_railwayMaps;
+	m_railways.clear();
+	m_legacyRailways = false;
 	forgetAdjacencyMap(this);
 	forgetPlayerBorderMap(this);
 	PROFILE_EXTRA_FUNC();
@@ -417,6 +421,53 @@ void CvMap::setRevealedPlots(TeamTypes eTeam, bool bNewValue, bool bTerrainOnly)
 	GC.getGame().updatePlotGroups();
 }
 
+
+int CvMap::m_railwayMaps = 0;
+
+int CvMap::railwayPlotIndex(const CvPlot& plot) const
+{
+	if (!m_pMapPlots || !isPlot(plot.getX(), plot.getY())) return -1;
+	const int index = plotNum(plot.getX(), plot.getY());
+	return &m_pMapPlots[index] == &plot ? index : -1;
+}
+
+CvMap* CvMap::mapForPlot(const CvPlot& plot)
+{
+	CvMap& active = GC.getMap();
+	if (active.railwayPlotIndex(plot) >= 0) return &active;
+	// Loading/migration can inspect an inactive Parallel Map. Coordinates alone
+	// are not an identity: confirm that the plot belongs to the owning array.
+	for (int i = 0; i < NUM_MAPS; ++i)
+	{
+		CvMap& candidate = GC.getMapByIndex(static_cast<MapTypes>(i));
+		if (&candidate != &active && candidate.railwayPlotIndex(plot) >= 0) return &candidate;
+	}
+	return NULL;
+}
+
+RouteTypes CvMap::getRailRouteType(const CvPlot& plot) const
+{
+	if (m_railways.empty()) return NO_ROUTE;
+	const int index = railwayPlotIndex(plot);
+	return index < 0 ? NO_ROUTE : static_cast<RouteTypes>(m_railways.get(index));
+}
+
+bool CvMap::setRailRouteType(const CvPlot& plot, RouteTypes route)
+{
+	const int index = railwayPlotIndex(plot);
+	if (index < 0) return false;
+	const bool wasEmpty = m_railways.empty();
+	if (!m_railways.set(index, route, numPlots())) return false;
+	if (wasEmpty != m_railways.empty()) m_railwayMaps += wasEmpty ? 1 : -1;
+	return true;
+}
+
+void CvMap::migrateLegacyRailways()
+{
+	if (!m_legacyRailways) return;
+	for (int index = 0; index < numPlots(); ++index) m_pMapPlots[index].migrateLegacyRailway();
+	m_legacyRailways = false;
+}
 
 void CvMap::resetRevealedPlots(TeamTypes eTeam)
 {
