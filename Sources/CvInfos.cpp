@@ -12800,6 +12800,7 @@ m_iValue(0),
 m_iMovementCost(0),
 m_iFlatMovementCost(0),
 m_bSeaTunnel(false),
+m_bRailInfrastructure(false),
 m_iPrereqBonus(NO_BONUS),
 m_piYieldChange(NULL),
 m_piTechMovementChange(NULL),
@@ -12910,6 +12911,7 @@ bool CvRouteInfo::read(CvXMLLoadUtility* pXML)
 	pXML->GetOptionalChildXmlValByName(&m_iMovementCost, L"iMovement");
 	pXML->GetOptionalChildXmlValByName(&m_iFlatMovementCost, L"iFlatMovement");
 	pXML->GetOptionalChildXmlValByName(&m_bSeaTunnel, L"bSeaTunnel");
+	pXML->GetOptionalChildXmlValByName(&m_bRailInfrastructure, L"bRailInfrastructure");
 
 	pXML->GetOptionalChildXmlValByName(szTextVal, L"BonusType");
 	m_iPrereqBonus = pXML->GetInfoClass(szTextVal);
@@ -12957,6 +12959,7 @@ void CvRouteInfo::copyNonDefaults(const CvRouteInfo* pClassInfo)
 /*																							  */
 /************************************************************************************************/
 	if (!isSeaTunnel()) m_bSeaTunnel = pClassInfo->isSeaTunnel();
+	if (!isRailInfrastructure()) m_bRailInfrastructure = pClassInfo->isRailInfrastructure();
 /************************************************************************************************/
 /* JOOYO_ADDON						  END													 */
 /************************************************************************************************/
@@ -13002,6 +13005,7 @@ void CvRouteInfo::getCheckSum(uint32_t& iSum) const
 	CheckSum(iSum, m_iFlatMovementCost);
 
 	CheckSum(iSum, m_bSeaTunnel);
+	CheckSum(iSum, m_bRailInfrastructure);
 	CheckSum(iSum, m_iPrereqBonus);
 
 	// Arrays
