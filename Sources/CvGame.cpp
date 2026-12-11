@@ -6362,8 +6362,13 @@ void CvGame::doSpawns(PlayerTypes ePlayer)
 					if (pLoopPlot->area() == pArea)
 					{
 						localAreaSize++;
-						localUnitTypeCount += pLoopPlot->plotCount(PUF_isUnitType, eUnit);
-						localPlayerUnitCount += pLoopPlot->plotCount(PUF_isPlayer, ePlayer);
+						// Both counts use the same living units: visit the stack once.
+						foreach_(const CvUnit* unit, pLoopPlot->units())
+						{
+							if (unit->isDead()) continue;
+							if (unit->getUnitType() == eUnit) ++localUnitTypeCount;
+							if (unit->getOwner() == ePlayer) ++localPlayerUnitCount;
+						}
 					}
 				}
 				if (localUnitTypeCount == 0
