@@ -3509,7 +3509,7 @@ void CvTaggedSaveFormatWrapper::ReadClassArray(const char* name, RemappedClassTy
 	{
 		DEBUG_TRACE4("Read class array, name %s, classType=%d, count=%d\n", name, classType, count)
 
-		if (Expect(name, SAVE_VALUE_TYPE_UNSIGNED_LONG_LONG_ARRAY))
+		if (Expect(name, SAVE_VALUE_TYPE_CLASS_UNSIGNED_LONG_LONG_ARRAY))
 		{
 			value_entry_class_unsigned_long_long_array entry;
 
