@@ -284,6 +284,7 @@ public:
 	void checkStackPromotionsOption();
 	void checkNativePromotionsOption();
 	void checkDoctrinePromotionsOption();
+	void checkPeacekeepingOption();
 	void endGameSetup();
 
 // BUG - EXE/DLL Paths - start
@@ -303,6 +304,7 @@ protected:
 	void refreshVictories();
 	void readStackPromotionsOption(CvTaggedSaveFormatWrapper& wrapper);
 	void readDoctrinePromotionsOption(CvTaggedSaveFormatWrapper& wrapper);
+	void readPeacekeepingOption(CvTaggedSaveFormatWrapper& wrapper);
 
 	// ***
 	// CORE GAME INIT DATA
@@ -418,6 +420,7 @@ protected:
 	bool m_bStackPromotionsMissingFromSave;
 	bool m_bNativePromotionsMissingFromSave;
 	bool m_bDoctrinePromotionsMissingFromSave;
+	bool m_bPeacekeepingMissingFromSave;
 };
 
 #endif

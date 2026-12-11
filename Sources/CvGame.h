@@ -716,6 +716,8 @@ public:
 	PlayerVoteTypes getPlayerVote(PlayerTypes eOwnerIndex, int iVoteId) const;
 	void setPlayerVote(PlayerTypes eOwnerIndex, int iVoteId, PlayerVoteTypes eNewValue);
 	void castVote(PlayerTypes eOwnerIndex, int iVoteId, PlayerVoteTypes ePlayerVote);
+    // Reproducible WorldBuilder/console regression entry point. Refuses normal games.
+    int debugPeacekeepingMissionVote(int source, int aggressor, int host, const std::string& ballot);
 
 	DllExport const CvWString & getName();
 	void setName(const char* szName);

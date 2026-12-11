@@ -50,6 +50,7 @@
 //	adjacent coastal land should be considerd part of the set
 #define	MOVE_ALLOW_ADJACENT_COASTAL						(0x00020000)
 #define MOVE_TRESPASS_CONFIRMED (0x00040000) // Human approved this movement order
+#define MOVE_PEACEKEEPING_CONFIRMED (0x00080000) // Human approved this peacekeeping route
 //	Top byte used to represent max path len
 //#define	MOVE_MAX_PATHLEN_MASK							(0xFF000000)
 //#define MOVE_MAX_PATHLEN_FROM_INFO(x)					((x) >> 24)

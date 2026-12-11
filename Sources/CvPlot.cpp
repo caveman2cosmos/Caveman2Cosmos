@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "PeacekeepingMissions.h"
 #include "CombatDisplayQuery.h"
 #include "CultureMath.h"
 #include "TerritoryIncursions.h"
@@ -3988,7 +3989,8 @@ static bool isTargetCityDefender(const CvUnit& unit, const CvPlot& city, PlayerT
 	{
 		return true;
 	}
-	return !unit.isNPC() && atWar(unitTeam, attackerTeam) && !unit.isEnemy(cityTeam, &city);
+	return PeacekeepingMissions::target(unit, attacker, city)
+        || !unit.isNPC() && atWar(unitTeam, attackerTeam) && !unit.isEnemy(cityTeam, &city);
 }
 
 // returns a sum of the strength (adjusted by firepower) of all the units on a plot
@@ -4014,7 +4016,8 @@ int CvPlot::AI_sumStrength(PlayerTypes eOwner, PlayerTypes eAttackingPlayer, Dom
 			if ((eOwner == NO_PLAYER || pLoopUnit->getOwner() == eOwner)
 				&& (!bTargetCityDefenders || isTargetCityDefender(*pLoopUnit, *this, eAttackingPlayer))
 				&& (eAttackingPlayer == NO_PLAYER || !pLoopUnit->isInvisible(GET_PLAYER(eAttackingPlayer).getTeam(), false))
-				&& (!bTestAtWar || eAttackingPlayer == NO_PLAYER || atWar(GET_PLAYER(eAttackingPlayer).getTeam(), pLoopUnit->getTeam()))
+				&& (!bTestAtWar || eAttackingPlayer == NO_PLAYER || atWar(GET_PLAYER(eAttackingPlayer).getTeam(), pLoopUnit->getTeam())
+					|| PeacekeepingMissions::hostile(*pLoopUnit, GET_PLAYER(eAttackingPlayer).getTeam(), *this))
 				&& (!bTestPotentialEnemy || eAttackingPlayer == NO_PLAYER || pLoopUnit->isPotentialEnemy(GET_PLAYER(eAttackingPlayer).getTeam(), this))
 				&& (eDomainType == NO_DOMAIN || pLoopUnit->getDomainType() == eDomainType)
 				)
@@ -6741,6 +6744,13 @@ void CvPlot::setOwner(PlayerTypes eNewValue, bool bCheckUnits, bool bUpdatePlotG
 		algo::for_each(rect(2, 2), bind(&CvPlot::invalidateBorderDangerCache, _1));
 
 		updateSymbols();
+
+		if (PeacekeepingMissions::enabled() && GC.IsGraphicsInitialized() && isInViewport())
+		{
+			foreach_(CvUnit* unit, units())
+				if (!unit->isUsingDummyEntities())
+					gDLL->getEntityIFace()->updateEnemyGlow(unit->getUnitEntity());
+		}
 
 		// C2C Optimization: If a plot with a resource changes owner, clear the vicinity cache for old and new players' cities.
 		if (getBonusType() != NO_BONUS)

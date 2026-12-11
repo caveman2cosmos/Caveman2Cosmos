@@ -19,7 +19,8 @@ namespace TerritoryIncursions
         const CvTeamAI& us=GET_TEAM(unit.getTeam());
         return us.isFriendlyTerritory(team) || us.isAtWar(team) || us.isOpenBorders(team)
             || (us.isLimitedBorders(team) && (unit.isOnlyDefensive() || !unit.canFight() || unit.isPassage()))
-            || unit.isRivalTerritory() || unit.alwaysInvisible() || unit.isHiddenNationality();
+            || unit.isRivalTerritory() || unit.alwaysInvisible() || unit.isHiddenNationality()
+            || PeacekeepingMissions::mayEnter(unit,team);
     }
 
     bool relaxedEntry(const CvUnit& unit, TeamTypes team)

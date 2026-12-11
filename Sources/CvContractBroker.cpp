@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "PeacekeepingMissions.h"
 #include "CvCity.h"
 #include "CvContractBroker.h"
 #include "CvGameAI.h"
@@ -783,7 +784,18 @@ bool CvContractBroker::makeContract(CvUnit* pUnit, int& iAtX, int& iAtY, CvUnit*
 				iAtY = contractedRequest->iAtY;
 
 				pJoinUnit = findUnit(contractedRequest->iUnitId);
-				FAssert(NULL != pJoinUnit);
+				// Plot/city requests deliberately use -1 and have no join unit.
+				// A named unit can also disappear before its contractor moves;
+				// release that assignment rather than treating it as a plot job.
+				if (!PeacekeepingMissions::enabled())
+				{
+					FAssert(NULL != pJoinUnit);
+				}
+				else if (contractedRequest->iUnitId != -1 && pJoinUnit == NULL)
+				{
+					m_advertisingUnits[iI].iContractedWorkRequest = -1;
+					return false;
+				}
 				return true;
 			}
 			return false;

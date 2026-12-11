@@ -1,6 +1,7 @@
 // playerAI.cpp
 
 #include "CvGameCoreDLL.h"
+#include "PeacekeepingMissions.h"
 #include <limits.h>
 #include "TerritoryIncursions.h"
 #include "StackPromotions.h"
@@ -961,6 +962,7 @@ void CvPlayerAI::AI_doPeace()
 				{
 					bConsiderPeace = GET_TEAM(getTeam()).AI_getAtWarCounter(GET_PLAYER((PlayerTypes)iI).getTeam()) > 10;
 				}
+				bConsiderPeace = bConsiderPeace || PeacekeepingMissions::seekPeace(getTeam(), GET_PLAYER((PlayerTypes)iI).getTeam());
 				if (!bConsiderPeace)
 				{
 					continue;
@@ -1002,7 +1004,8 @@ void CvPlayerAI::AI_doPeace()
 				}
 			}
 
-			if (!bOffered && GC.getGame().getSorenRandNum(GC.getLeaderHeadInfo(getPersonalityType()).getContactRand(CONTACT_PEACE_TREATY), "AI Diplo Peace Treaty") == 0)
+			if (!bOffered && (PeacekeepingMissions::seekPeace(getTeam(), GET_PLAYER((PlayerTypes)iI).getTeam())
+                || GC.getGame().getSorenRandNum(GC.getLeaderHeadInfo(getPersonalityType()).getContactRand(CONTACT_PEACE_TREATY), "AI Diplo Peace Treaty") == 0))
 			{
 				setTradeItem(&item, TRADE_PEACE_TREATY);
 
@@ -3607,7 +3610,7 @@ bool CvPlayerAI::AI_getVisiblePlotDanger(const CvPlot* pPlot, int iRange, bool b
 				}
 			}
 
-			if (pLoopUnit->isEnemy(getTeam())
+			if (pLoopUnit->isEnemy(getTeam(), PeacekeepingMissions::enabled() ? pPlot : NULL)
 			&&
 			(
 				!bAnimalOnly
@@ -3662,7 +3665,7 @@ int CvPlayerAI::AI_plotDangerUnitCheck(
 			}
 		}
 		else if (
-			unitX->isEnemy(eTeam)
+			unitX->isEnemy(eTeam, PeacekeepingMissions::enabled() ? plot0 : NULL)
 		&&  unitX->canAttack()
 		&& !unitX->isInvisible(eTeam)
 		&& (!plot0->isCity(true) || !unitX->isBlendIntoCity()))
@@ -3671,7 +3674,7 @@ int CvPlayerAI::AI_plotDangerUnitCheck(
 		}
 	}
 	else if (
-		unitX->isEnemy(eTeam)
+		unitX->isEnemy(eTeam, PeacekeepingMissions::enabled() ? plot0 : NULL)
 	&&  unitX->canAttack()
 	&& !unitX->isInvisible(eTeam)
 	&&  unitX->canEnterOrAttackPlot(plot0))
@@ -3696,7 +3699,10 @@ bool CvPlayerAI::AI_getAnyPlotDanger(const CvPlot* pPlot, int iRange, bool bTest
 
 	if (iRange == -1) iRange = DANGER_RANGE;
 
-	if (isTurnActive())
+	// Local intervention rights can change without a diplomatic war transition.
+	// Query threats directly in that theatre, retaining the normal caches elsewhere.
+	const bool peaceTheatre = PeacekeepingMissions::theatre(pPlot->getTeam(), getTeam());
+	if (isTurnActive() && !peaceTheatre)
 	{
 		PROFILE("CvPlayerAI::AI_getAnyPlotDanger.ActiveTurn");
 
@@ -3807,7 +3813,7 @@ bool CvPlayerAI::AI_getAnyPlotDanger(const CvPlot* pPlot, int iRange, bool bTest
 		}
 	}
 
-	if (isTurnActive() && !GC.getGame().isMPOption(MPOPTION_SIMULTANEOUS_TURNS))
+	if (isTurnActive() && !peaceTheatre && !GC.getGame().isMPOption(MPOPTION_SIMULTANEOUS_TURNS))
 	{
 		if (bResult)
 		{
@@ -3880,7 +3886,8 @@ int CvPlayerAI::AI_getPlotDangerInternal(const CvPlot* pPlot, int iRange, bool b
 		iCount += (1 + iBorderDanger) / 2;
 	}
 
-	if (isTurnActive() && !GC.getGame().isMPOption(MPOPTION_SIMULTANEOUS_TURNS))
+	if (isTurnActive() && !PeacekeepingMissions::theatre(pPlot->getTeam(), getTeam())
+        && !GC.getGame().isMPOption(MPOPTION_SIMULTANEOUS_TURNS))
 	{
 		if (iCount > 0)
 		{
@@ -3911,6 +3918,8 @@ int CvPlayerAI::AI_getPlotDanger(const CvPlot* pPlot, int iRange, bool bTestMove
 	{
 		iRange = DANGER_RANGE;
 	}
+	if (PeacekeepingMissions::theatre(pPlot->getTeam(), getTeam()))
+		return AI_getPlotDangerInternal(pPlot, iRange, bTestMoves);
 
 	if (isTurnActive() && iRange <= pPlot->getActivePlayerSafeRangeCache(bTestMoves))
 	{
@@ -6825,7 +6834,8 @@ bool CvPlayerAI::AI_isWillingToTalk(PlayerTypes ePlayer) const
 			iRefuseDuration /= 100;
 		}
 
-		if (GET_TEAM(getTeam()).AI_getAtWarCounter(GET_PLAYER(ePlayer).getTeam()) < iRefuseDuration)
+		if (!PeacekeepingMissions::seekPeace(getTeam(), GET_PLAYER(ePlayer).getTeam())
+            && GET_TEAM(getTeam()).AI_getAtWarCounter(GET_PLAYER(ePlayer).getTeam()) < iRefuseDuration)
 		{
 			return false;
 		}
@@ -7579,6 +7589,7 @@ int CvPlayerAI::AI_getRivalTradeAttitude(PlayerTypes ePlayer) const
 
 int CvPlayerAI::AI_getMemoryAttitude(PlayerTypes ePlayer, MemoryTypes eMemory) const
 {
+	if (eMemory == MEMORY_DEFIED_PEACE_RESOLUTION || eMemory == MEMORY_PEACEKEEPING_INTERVENTION) return AI_getMemoryCount(ePlayer, eMemory) > 0 ? -1 : 0;
 	return ((AI_getMemoryCount(ePlayer, eMemory) * GC.getLeaderHeadInfo(getPersonalityType()).getMemoryAttitudePercent(eMemory)) / 100);
 }
 
@@ -7601,6 +7612,8 @@ PlayerVoteTypes CvPlayerAI::AI_diploVote(const VoteSelectionSubData& kVoteData, 
 	PROFILE_FUNC();
 
 	const VoteTypes eVote = kVoteData.eVote;
+	if (PeacekeepingMissions::resolution(eVoteSource, kVoteData))
+		return PeacekeepingMissions::vote(kVoteData, eVoteSource, getID());
 
 	if (GC.getGame().isTeamVote(eVote))
 	{
@@ -17177,6 +17190,7 @@ int CvPlayerAI::AI_getMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2) cons
 {
 	FASSERT_BOUNDS(0, MAX_PC_PLAYERS, eIndex1);
 	FASSERT_BOUNDS(0, NUM_MEMORY_TYPES, eIndex2);
+	if ((eIndex2 == MEMORY_DEFIED_PEACE_RESOLUTION || eIndex2 == MEMORY_PEACEKEEPING_INTERVENTION) && !PeacekeepingMissions::enabled()) return 0;
 	return m_aaiMemoryCount[eIndex1][eIndex2];
 }
 
@@ -24045,7 +24059,8 @@ int CvPlayerAI::AI_getEnemyPlotStrength(const CvPlot* pPlot, int iRange, bool bD
 
 		foreach_(const CvUnit * unitX, plotX->units())
 		{
-			if (atWar(unitX->getTeam(), getTeam())
+			if ((atWar(unitX->getTeam(), getTeam())
+				|| PeacekeepingMissions::hostile(*unitX, getTeam(), *pPlot))
 			&& (bDefensiveBonuses && unitX->canDefend() || unitX->canAttack())
 			&& !unitX->canCoexistWithTeamOnPlot(getTeam(), *pPlot)
 			&& pPlot->isValidDomainForAction(*unitX)

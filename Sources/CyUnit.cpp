@@ -1,4 +1,5 @@
 #include "CvGameCoreDLL.h"
+#include "PeacekeepingMissions.h"
 #include "StackPromotions.h"
 #include "CvUnit.h"
 #include "CyArea.h"
@@ -631,8 +632,15 @@ bool CyUnit::isPromotionOverriden(int /*PromotionTypes*/eIndex) const
 
 bool CyUnit::isHasPromotion(int /*PromotionTypes*/eIndex) const
 {
-	return m_pUnit->isHasPromotion((PromotionTypes)eIndex) || StackPromotions::has(*m_pUnit, (PromotionTypes)eIndex);
+	return m_pUnit->isHasPromotion((PromotionTypes)eIndex) || StackPromotions::has(*m_pUnit, (PromotionTypes)eIndex)
+        || PeacekeepingMissions::hasPromotion(*m_pUnit, (PromotionTypes)eIndex);
 }
+
+int CyUnit::getPeacekeepingMissionSource() const
+{ return (int)PeacekeepingMissions::unitSource(*m_pUnit); }
+
+bool CyUnit::isLocalPeaceEnemy(int team) const
+{ return team >= 0 && team < MAX_TEAMS && PeacekeepingMissions::hostile(*m_pUnit, (TeamTypes)team, *m_pUnit->plot()); }
 
 int CyUnit::getStackSupportStat(int stat) const
 {

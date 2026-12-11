@@ -1978,7 +1978,13 @@ class CvMainInterface:
 
 			aList.append([CyUnit, iUnitType, bEnable, bSelected, fHP, [iDot0, iDot1], szActivity, bPromo, bUpg])
 
-		if aList == self.aPlotListList:
+		# Cache derived mandate state as well as ordinary unit presentation.
+		bPeacekeeping = GAME.isOption(GameOptionTypes.GAMEOPTION_PEACEKEEPING_MISSIONS)
+		peaceState = []
+		if bPeacekeeping:
+			iPeaceViewer = GC.getPlayer(iPlayerAct).getTeam()
+			peaceState = [(entry[0].getPeacekeepingMissionSource(), entry[0].isLocalPeaceEnemy(iPeaceViewer)) for entry in aList]
+		if aList == self.aPlotListList and (not bPeacekeeping or peaceState == getattr(self, "peacePlotListState", None)):
 			return
 
 		# Total visible units count
@@ -2001,6 +2007,7 @@ class CvMainInterface:
 			screen.hide("PlotList|Scroll1")
 			screen.hide("PlotListScroll")
 		self.aPlotListList = aList
+		self.peacePlotListState = peaceState
 
 		eWidGen = WidgetTypes.WIDGET_GENERAL
 		Area = "PlotListPanel"
@@ -2043,6 +2050,23 @@ class CvMainInterface:
 				screen.addDDSGFCAt(DDS, Area, artPathHilite, x, y+2, iSize4, iSize4, eWidGen, 1, 1, False)
 				screen.setHitTest(DDS, HitTestTypes.HITTEST_NOHIT)
 			screen.setImageButtonAt(PF, Area, aMap[iUnitType][0], x+2, y+4, iSize0, iSize0, eWidGen, 1, 1)
+			if bPeacekeeping:
+				# Mandate badges are derived; nationality and global diplomacy stay unchanged.
+				iPeaceSource = CyUnit.getPeacekeepingMissionSource()
+				if iPeaceSource >= 0:
+					sSource = GC.getVoteSourceInfo(iPeaceSource).getType()
+					sPromo = {"DIPLOVOTE_UN": "PROMOTION_PEACEKEEPING_UN", "DIPLOVOTE_POPE": "PROMOTION_DEFENDER_OF_THE_FAITH",
+							  "DIPLOVOTE_CVIENNA": "PROMOTION_CONGRESSIONAL_INTERVENTION"}.get(sSource)
+					if sPromo:
+						iPromo = GC.getInfoTypeForString(sPromo)
+						if iPromo >= 0:
+							DDS = PF + "Mandate"
+							screen.addDDSGFCAt(DDS, Area, GC.getPromotionInfo(iPromo).getButton(), x+iSize0-12, y+4, 14, 14, eWidGen, 1, 1, False)
+							screen.setHitTest(DDS, HitTestTypes.HITTEST_NOHIT)
+				if CyUnit.isLocalPeaceEnemy(GC.getPlayer(iPlayerAct).getTeam()):
+					DDS = PF + "PeaceEnemy"
+					screen.addDDSGFCAt(DDS, Area, "Art/Interface/Buttons/peacekeepingmissions/HostileFrame.dds", x+2, y+4, iSize0, iSize0, eWidGen, 1, 1, False)
+					screen.setHitTest(DDS, HitTestTypes.HITTEST_NOHIT)
 			if bEnable:
 				if bPromo:
 					DDS = PF + "PromoFrame"

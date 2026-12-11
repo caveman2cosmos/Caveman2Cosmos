@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "PeacekeepingMissions.h"
 #include "CombatDisplayQuery.h"
 #include "CultureMath.h"
 #include "TerritoryIncursions.h"
@@ -3845,7 +3846,9 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 				GET_PLAYER(pDefender->getOwner()).changeWinsVsBarbs(1);
 			}
 
-			if (!isHiddenNationality() && !pDefender->isHiddenNationality()
+			PeacekeepingMissions::battle(*pDefender, *this, *pPlot, false);
+			if ((!PeacekeepingMissions::enabled() || GET_TEAM(getTeam()).isAtWar(pDefender->getTeam()))
+                && !isHiddenNationality() && !pDefender->isHiddenNationality()
                 && (!TerritoryIncursions::enabled() || GET_TEAM(getTeam()).isAtWar(pDefender->getTeam())))
 			{
 				const int attackerWarWearinessChangeTimes100 = std::max(1, 100 * GC.getDefineINT("WW_UNIT_KILLED_ATTACKING") * (getMaxHP() - getPreCombatDamage()) / getMaxHP());
@@ -4723,7 +4726,9 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 				GET_PLAYER(getOwner()).changeWinsVsBarbs(1);
 			}
 
-			if (!isHiddenNationality() && !pDefender->isHiddenNationality()
+			PeacekeepingMissions::battle(*this, *pDefender, *pPlot, true);
+			if ((!PeacekeepingMissions::enabled() || GET_TEAM(getTeam()).isAtWar(pDefender->getTeam()))
+                && !isHiddenNationality() && !pDefender->isHiddenNationality()
                 && (!TerritoryIncursions::enabled() || GET_TEAM(getTeam()).isAtWar(pDefender->getTeam())))
 			{
 				const int defenderWarWearinessChangeTimes100 =
@@ -5856,6 +5861,8 @@ bool CvUnit::canEnterTerritory(TeamTypes eTeam, bool bIgnoreRightOfPassage) cons
 	{
 		return true;
 	}
+
+	if (PeacekeepingMissions::mayEnter(*this, eTeam)) return true;
 
 	if (isRivalTerritory())
 	{
@@ -12759,7 +12766,7 @@ bool CvUnit::canCoexistWithAttacker(const CvUnit& attacker, bool bStealthDefend,
 		// Invisibility to the attacking team (nullified by stealthDefend)
 		|| !bStealthDefend && isInvisible(attackerTeam, false)
 		// War enemy, or just always hostile
-		|| !isEnemy(attackerTeam) && !alwaysHostile(*this, attacker)
+		|| !isEnemy(attackerTeam, plot(), PeacekeepingMissions::enabled() ? &attacker : NULL) && !alwaysHostile(*this, attacker)
 			&& !TerritoryIncursions::canDefendAgainst(attacker,*this)
 		// Checks for differing domains, transport status, amnesty game setting
 		|| canUnitCoexistWithArrivingUnit(attacker)
@@ -16103,6 +16110,7 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 		pNewPlot->changeAdjacentSight(getTeam(), visibilityRange(pNewPlot), true, this, true); // needs to be here so that the square is considered visible when we move into it...
 		changeDebugCount(1);
 		pNewPlot->addUnit(this, bUpdate && !hasCargo());
+		if (!bInit && PeacekeepingMissions::enabled()) PeacekeepingMissions::entered(*this);
 
 		if (!bInit && shouldLoadOnMove(pNewPlot))
 		{
@@ -20265,6 +20273,7 @@ bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion, PromotionRequirement
 
 bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion, bool bIgnoreHas, bool bEquip, bool bAfflict, bool bForLeader, bool bForOffset, bool bForFree, bool bForBuildUp, bool bForStatus, bool bBattlefield) const
 {
+    if (PeacekeepingMissions::derivedPromotion(ePromotion)) return false;
 	PROFILE_FUNC();
 
 	FASSERT_BOUNDS(NO_PROMOTION, GC.getNumPromotionInfos(), ePromotion);
@@ -22228,6 +22237,7 @@ void CvUnit::setHasPromotion(PromotionTypes eIndex, bool bNewValue, PromotionApp
 
 void CvUnit::setHasPromotion(PromotionTypes eIndex, bool bNewValue, bool bFree, bool bDying, bool bInitial, bool bFromTrait)
 {
+    if (PeacekeepingMissions::derivedPromotion(eIndex)) return;
 	PROFILE_FUNC();
 
 	FASSERT_BOUNDS(0, GC.getNumPromotionInfos(), eIndex);
@@ -25987,7 +25997,8 @@ bool CvUnit::isEnemy(TeamTypes eTeam, const CvPlot* pPlot, const CvUnit* pUnit) 
 	{
 		return false;
 	}
-	return atWar(GET_PLAYER(getCombatOwner(eTeam, pPlot ? pPlot : plot())).getTeam(), eTeam);
+	return atWar(GET_PLAYER(getCombatOwner(eTeam, pPlot ? pPlot : plot())).getTeam(), eTeam)
+        || PeacekeepingMissions::enabled() && PeacekeepingMissions::hostile(*this, eTeam, *(pPlot ? pPlot : plot()), pUnit);
 }
 
 bool CvUnit::isPotentialEnemy(TeamTypes eTeam, const CvPlot* pPlot, const CvUnit* pUnit) const
@@ -25996,7 +26007,8 @@ bool CvUnit::isPotentialEnemy(TeamTypes eTeam, const CvPlot* pPlot, const CvUnit
 	{
 		return false;
 	}
-	return ::isPotentialEnemy(GET_PLAYER(getCombatOwner(eTeam, pPlot ? pPlot : plot())).getTeam(), eTeam);
+	return ::isPotentialEnemy(GET_PLAYER(getCombatOwner(eTeam, pPlot ? pPlot : plot())).getTeam(), eTeam)
+        || PeacekeepingMissions::enabled() && PeacekeepingMissions::hostile(*this, eTeam, *(pPlot ? pPlot : plot()), pUnit);
 }
 
 bool CvUnit::isSuicide() const
@@ -26384,6 +26396,12 @@ bool CvUnit::shouldShowEnemyGlow(TeamTypes eForTeam) const
 	if (pPlot == NULL)
 	{
 		return false;
+	}
+
+	// Use the executable's normal enemy marker for local mandate opponents too.
+	if (eForTeam != NO_TEAM && PeacekeepingMissions::hostile(*this, eForTeam, *pPlot))
+	{
+		return true;
 	}
 
 	const TeamTypes ePlotTeam = pPlot->getTeam();

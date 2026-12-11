@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "PeacekeepingMissions.h"
 #include "CvArea.h"
 #include "CvArtFileMgr.h"
 #include "CvBuildingInfo.h"
@@ -199,6 +200,14 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 		}
 		case BUTTONPOPUP_DECLAREWARMOVE:
 		{
+            if (info.getText() == L"PEACEKEEPING_MISSIONS_DECISION")
+            {
+                if (pPopupReturn->getButtonClicked() >= 0 && pPopupReturn->getButtonClicked() < 2)
+                    CvMessageControl::getInstance().sendModNetMessage(PeacekeepingMissions::DecisionMessage,
+                        GC.getGame().getActivePlayer(), info.getData1(), pPopupReturn->getButtonClicked() == 0, 0);
+                else PeacekeepingMissions::postpone(info.getData1());
+                break;
+            }
 			if (info.getText()==L"FIXED_BORDER_DECISION")
 			{
 				const int button=pPopupReturn->getButtonClicked();
@@ -207,6 +216,15 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 						info.getData1(),info.getData2(),button==1 ? 1 : 0,0);
 				break;
 			}
+            if (info.getText().find(L"PEACEKEEPING_ENTRY\n") == 0)
+            {
+                CvUnit* selected = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
+                if (pPopupReturn->getButtonClicked() == 0 && selected && selected->getID() == info.getData1()
+                    && selected->getOwner() == GC.getGame().getActivePlayer() && PeacekeepingMissions::enabled())
+                    GC.getGame().selectionListGameNetMessageInternal(GAMEMESSAGE_PUSH_MISSION, MISSION_MOVE_TO,
+                        info.getData2(), info.getData3(), info.getFlags(), false, info.getOption1(), false);
+                break;
+            }
 			if (info.getText().find(L"TERRITORY_INCURSION\n")==0)
 			{
 				CvUnit* selected=gDLL->getInterfaceIFace()->getHeadSelectedUnit();
@@ -779,6 +797,17 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 			}
 			break;
 		}
+        case BUTTONPOPUP_PEACEKEEPING_MIGRATION:
+        {
+            if (1 == pPopupReturn->getButtonClicked() && !GC.getGame().isNetworkMultiPlayer()
+                && GC.getGame().isOption(GAMEOPTION_ENABLE_UNITED_NATIONS))
+            {
+                GC.getGame().setOption(GAMEOPTION_PEACEKEEPING_MISSIONS, true);
+                gDLL->getInterfaceIFace()->setDirty(InfoPane_DIRTY_BIT, true);
+                gDLL->getInterfaceIFace()->setDirty(SelectionButtons_DIRTY_BIT, true);
+            }
+            break;
+        }
 		case BUTTONPOPUP_STACK_PROMOTIONS_MIGRATION:
 		{
 			if (1 == pPopupReturn->getButtonClicked() && !GC.getGame().isNetworkMultiPlayer())
@@ -1194,6 +1223,10 @@ bool CvDLLButtonPopup::launchButtonPopup(CvPopup* pPopup, CvPopupInfo &info)
 		{
 			return launchModifierRecalculationPopup(pPopup, info);
 		}
+        case BUTTONPOPUP_PEACEKEEPING_MIGRATION:
+        {
+            return launchPeacekeepingMigrationPopup(pPopup, info);
+        }
 		case BUTTONPOPUP_STACK_PROMOTIONS_MIGRATION:
 		{
 			return launchStackPromotionsMigrationPopup(pPopup, info);
@@ -1715,6 +1748,15 @@ bool CvDLLButtonPopup::launchAlarmPopup(CvPopup* pPopup, CvPopupInfo &info)
 
 bool CvDLLButtonPopup::launchDeclareWarMovePopup(CvPopup* pPopup, CvPopupInfo &info)
 {
+    if (info.getText() == L"PEACEKEEPING_MISSIONS_DECISION")
+    {
+        if (!PeacekeepingMissions::pending(info.getData1())) return false;
+        gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, PeacekeepingMissions::decisionHelp(info.getData1()).c_str());
+        gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_PEACEKEEPING_MISSIONS_COMPLY").c_str(), NULL, 0);
+        gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_PEACEKEEPING_MISSIONS_REFUSE").c_str(), NULL, 1);
+        gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
+        return true;
+    }
 	if (info.getText()==L"FIXED_BORDER_DECISION")
 	{
 		const PlayerTypes player=(PlayerTypes)info.getData1(), host=(PlayerTypes)info.getData2();
@@ -1730,6 +1772,17 @@ bool CvDLLButtonPopup::launchDeclareWarMovePopup(CvPopup* pPopup, CvPopupInfo &i
 		gDLL->getInterfaceIFace()->popupLaunch(pPopup,false,POPUPSTATE_IMMEDIATE);
 		return true;
 	}
+    if (info.getText().find(L"PEACEKEEPING_ENTRY\n") == 0)
+    {
+        if (!PeacekeepingMissions::enabled()) return false;
+        gDLL->getInterfaceIFace()->popupSetHeaderString(pPopup, gDLL->getText(info.getOption2()
+            ? "TXT_KEY_PEACEKEEPING_FAITH_ENTER_TITLE" : "TXT_KEY_PEACEKEEPING_ENTER_TITLE").c_str());
+        gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, info.getText().substr(CvWString(L"PEACEKEEPING_ENTRY\n").length()).c_str());
+        gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_YES").c_str(), NULL, 0);
+        gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_NO").c_str());
+        gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
+        return true;
+    }
 	if (info.getText().find(L"TERRITORY_INCURSION\n")==0)
 	{
 		gDLL->getInterfaceIFace()->popupSetBodyString(pPopup,info.getText().substr(20).c_str());
@@ -2683,6 +2736,18 @@ bool CvDLLButtonPopup::launchModifierRecalculationPopup(CvPopup* pPopup, CvPopup
 
 	gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
 	return true;
+}
+
+bool CvDLLButtonPopup::launchPeacekeepingMigrationPopup(CvPopup* pPopup, CvPopupInfo &info)
+{
+    if (GC.getGame().isNetworkMultiPlayer() || !GC.getGame().isOption(GAMEOPTION_ENABLE_UNITED_NATIONS)
+        || GC.getGame().isOption(GAMEOPTION_PEACEKEEPING_MISSIONS)) return false;
+    gDLL->getInterfaceIFace()->popupSetHeaderString(pPopup, gDLL->getText("TXT_KEY_POPUP_PEACEKEEPING_MIGRATION"));
+    gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, gDLL->getText("TXT_KEY_POPUP_PEACEKEEPING_MIGRATION_BODY"));
+    gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_YES"), NULL, 1, WIDGET_GENERAL);
+    gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_NO"), NULL, 0, WIDGET_GENERAL);
+    gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
+    return true;
 }
 
 bool CvDLLButtonPopup::launchStackPromotionsMigrationPopup(CvPopup* pPopup, CvPopupInfo &info)

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Civ4GameText xmlns="http://www.firaxis.com">
+    <TEXT>
+        <Tag>TXT_KEY_GAMEOPTION_PEACEKEEPING_MISSIONS</Tag>
+        <English>Diplomacy - Peacekeeping Missions</English>
+        <Polish>Dyplomacja - Misje pokojowe</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_GAMEOPTION_PEACEKEEPING_MISSIONS_HELP</Tag>
+        <English>If an aggressor rejects a peace resolution passed by the United Nations, Apostolic Palace or Congress of Vienna, nations that voted YES may send combat-capable land units to attack the aggressor's land forces within the defended nation's current territory without declaring war. The aggressor may fight these peacekeeping units there in return. The defended nation must vote YES. Units participate automatically while in the defended territory; the mandate ends when the war ends. Refusal causes the usual unrest and a non-stacking -1 attitude penalty from supporters. [NEWLINE]Requires Enable - United Nations to be enabled. Peacekeeping Missions cannot be enabled without it and will not enable it automatically.</English>
+        <Polish>Jeśli agresor odrzuci rezolucję pokojową przyjętą przez ONZ, Pałac Apostolski lub Kongres Wiedeński, państwa głosujące ZA mogą wysłać zdolne do walki jednostki lądowe, aby atakowały wojska lądowe agresora na aktualnym terytorium bronionego państwa bez wypowiadania wojny. Agresor może tam również atakować jednostki misji pokojowej. Bronione państwo musi zagłosować ZA. Jednostki uczestniczą automatycznie, gdy znajdują się na bronionym terytorium; mandat wygasa wraz z końcem wojny. Odmowa powoduje dotychczasowe niepokoje i niekumulowaną karę -1 do relacji ze zwolennikami uchwały. [NEWLINE]Wymaga włączonej opcji Enable - United Nations. Bez niej nie można włączyć misji pokojowych. Misje nie włączają tej opcji automatycznie.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_MISSION_UN</Tag>
+        <English>UN Peacekeeping Mission</English>
+        <Polish>Misja pokojowa ONZ</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_MISSION_FAITH</Tag>
+        <English>Defender of the Faith</English>
+        <Polish>Obrońca Wiary</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACE_MISSION_CONGRESS</Tag>
+        <English>Congressional Intervention</English>
+        <Polish>Interwencja kongresowa</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_MEMORY_DEFIED_PEACE_RESOLUTION</Tag>
+        <English>You rejected a peace resolution we supported</English>
+        <Polish>Odrzuciłeś popartą przez nas rezolucję pokojową</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_MISSIONS_RESOLUTION</Tag>
+        <English>Demand that %s1 end its war against %s2. Refusal authorizes intervention in territory controlled by %s3. Requires %d4 of %d5 votes and the protected nation's consent.</English>
+        <Polish>Zażądać, aby %s1 zakończyło wojnę przeciw %s2. Odmowa upoważnia do interwencji na terytorium %s3. Wymaga %d4 z %d5 głosów oraz zgody chronionego państwa.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_MISSIONS_DECISION</Tag>
+        <English>%s1 has demanded that you end your war against %s2.[NEWLINE][NEWLINE]Accept: conclude a peace treaty with %s3 only.[NEWLINE]Refuse: nations that voted YES may fight your land forces within territory currently controlled by %s4 without declaring a full war. Your forces may fight them there in return. Refusal causes the usual unrest and a -1 attitude penalty from supporters.</English>
+        <Polish>%s1 żąda zakończenia twojej wojny przeciw %s2.[NEWLINE][NEWLINE]Przyjmij: zawrzyj pokój tylko z %s3.[NEWLINE]Odmów: państwa głosujące ZA mogą walczyć z twoimi wojskami lądowymi na aktualnym terytorium %s4 bez wypowiadania pełnej wojny. Ty możesz atakować je na tym obszarze. Odmowa powoduje dotychczasowe niepokoje i karę -1 do relacji ze zwolennikami uchwały.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_MISSIONS_COMPLY</Tag>
+        <English>Accept the peace resolution</English>
+        <Polish>Przyjmij rezolucję pokojową</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_MISSIONS_REFUSE</Tag>
+        <English>Refuse: continue the war and face intervention</English>
+        <Polish>Odmów: kontynuuj wojnę i licz się z interwencją</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_MISSIONS_ACCEPTED</Tag>
+        <English>%s1 accepted the peace demand concerning %s2 from %s3.</English>
+        <Polish>%s1 przyjęło żądanie pokoju z %s2 wystosowane przez %s3.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_MISSIONS_REFUSED</Tag>
+        <English>%s1 rejected the peace demand of %s3. Supporters may now intervene in defence of %s2.</English>
+        <Polish>%s1 odrzuciło żądanie pokoju wystosowane przez %s3. Zwolennicy uchwały mogą interweniować w obronie %s2.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_MISSIONS_ENDED</Tag>
+        <English>The %s3 intervention mandate protecting %s2 against %s1 has ended.</English>
+        <Polish>Wygasł mandat %s3 dotyczący ochrony %s2 przed %s1.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_MISSIONS_UNIT_HELP</Tag>
+        <English>[NEWLINE][COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]: protecting %s2 against %s3.</English>
+        <Polish>[NEWLINE][COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]: ochrona %s2 przed %s3.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_MISSIONS_CONDEMNED</Tag>
+        <English>[NEWLINE][COLOR_WARNING_TEXT]Condemned by %s1[COLOR_REVERT]</English>
+        <Polish>[NEWLINE][COLOR_WARNING_TEXT]Potępiony przez %s1[COLOR_REVERT]</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_MISSIONS_INTERVENTION_TARGET</Tag>
+        <English>[NEWLINE][COLOR_WARNING_TEXT]Target of intervention authorized by %s1[COLOR_REVERT]</English>
+        <Polish>[NEWLINE][COLOR_WARNING_TEXT]Cel interwencji zatwierdzonej przez %s1[COLOR_REVERT]</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_MISSIONS_PROMOTION_HELP</Tag>
+        <English>Authorized intervention in the protected nation's current territory. Only land units belonging to nations that voted YES may participate. Both sides may fight there without declaring a full war.</English>
+        <Polish>Interwencja na aktualnym terytorium chronionego państwa. Uczestniczą wyłącznie jednostki lądowe państw głosujących ZA. Obie strony mogą tam walczyć bez wypowiadania pełnej wojny.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_ENTER_TITLE</Tag>
+        <English>Peacekeeping Mission?</English>
+        <Polish>Misja pokojowa?</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_FAITH_ENTER_TITLE</Tag>
+        <English>Defense of the Faith?</English>
+        <Polish>Obrona wiary?</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_PEACEKEEPING_ENTER_BODY</Tag>
+        <English>Enter %s1 to defend it against %s2? Your troops will begin the mission without declaring war. Participation carries a -1 relations penalty with %s3.</English>
+        <Polish>Czy chcesz wkroczyć na terytorium %s1, aby bronić tego państwa przed %s2? Twoje wojska rozpoczną misję bez wypowiadania wojny. Udział oznacza karę -1 do twoich relacji z %s3.</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_MEMORY_PEACEKEEPING_INTERVENTION</Tag>
+        <English>You intervened against us in a peacekeeping mission</English>
+        <Polish>Interweniowałeś przeciwko nam w misji pokojowej</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_POPUP_PEACEKEEPING_MIGRATION</Tag>
+        <English>Enable Peacekeeping Missions?</English>
+        <Polish>Włączyć misje pokojowe?</Polish>
+    </TEXT>
+    <TEXT>
+        <Tag>TXT_KEY_POPUP_PEACEKEEPING_MIGRATION_BODY</Tag>
+        <English>This save predates the Peacekeeping Missions game option. Would you like to enable it?[NEWLINE][NEWLINE]If an aggressor rejects a peace resolution from the UN, Apostolic Palace or Congress of Vienna, nations that voted YES may send land units to defend the protected nation's territory and cities without declaring war.[NEWLINE][NEWLINE]Yes enables Peacekeeping Missions. No keeps it disabled. Your choice is remembered when you save.</English>
+        <Polish>Ten zapis powstał przed dodaniem opcji Misje pokojowe. Czy chcesz ją włączyć?[NEWLINE][NEWLINE]Jeśli agresor odrzuci rezolucję pokojową ONZ, Pałacu Apostolskiego lub Kongresu Wiedeńskiego, państwa głosujące ZA mogą wysłać jednostki lądowe do obrony terytorium i miast chronionego państwa bez wypowiadania wojny.[NEWLINE][NEWLINE]Wybierz Tak, aby włączyć misje pokojowe, lub Nie, aby pozostawić je wyłączone. Wybór zostanie zapamiętany po zapisaniu gry.</Polish>
+    </TEXT>
+</Civ4GameText>
