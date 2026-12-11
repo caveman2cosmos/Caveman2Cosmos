@@ -26,6 +26,9 @@ namespace PeacekeepingMissions
     void postpone(int mandate);
     CvWString decisionHelp(int mandate);
     void update();
+    // Synced, once-per-turn AI compliance resolution. Must be called from
+    // CvGame::doTurn(), not the frame-tied update() - see definition.
+    void doTurn();
     void reset();
     void read(CvTaggedSaveFormatWrapper& wrapper);
     void write(CvTaggedSaveFormatWrapper& wrapper);

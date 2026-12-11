@@ -5876,6 +5876,7 @@ void CvGame::doTurn()
 	doHeadquarters();
 
 	doDiploVote();
+	PeacekeepingMissions::doTurn();
 
 	// Recalculate vision on load (a stickytape - can't find where it's skewing visibility counts)
 	//Hopefully won't create a noteable delay but it may

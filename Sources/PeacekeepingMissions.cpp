@@ -342,25 +342,37 @@ namespace PeacekeepingMissions
             if (m.state == Pending && !displayed.count(m.id))
             {
                 const PlayerTypes receiver = GET_TEAM(m.aggressor).getSecretaryID();
-                if (receiver != NO_PLAYER)
+                // Non-human receivers are resolved from doTurn() instead (synced
+                // once-per-turn processing), not here: this function is tied to
+                // render frames, and comply() draws from the synced RNG, so its
+                // call timing isn't guaranteed to line up across MP clients.
+                if (receiver != NO_PLAYER && GET_PLAYER(receiver).isHumanPlayer())
                 {
-                    if (!GET_PLAYER(receiver).isHumanPlayer()) resolve(receiver, m.id, comply(m));
-                    else
+                    bool queued = false;
+                    foreach_(const CvPopupInfo* info, GET_PLAYER(receiver).getPopups())
+                        if (info->getText() == L"PEACEKEEPING_MISSIONS_DECISION" && info->getData1() == m.id) queued = true;
+                    if (!queued)
                     {
-                        bool queued = false;
-                        foreach_(const CvPopupInfo* info, GET_PLAYER(receiver).getPopups())
-                            if (info->getText() == L"PEACEKEEPING_MISSIONS_DECISION" && info->getData1() == m.id) queued = true;
-                        if (!queued)
-                        {
-                            CvPopupInfo* info = new CvPopupInfo(BUTTONPOPUP_DECLAREWARMOVE);
-                            info->setText(L"PEACEKEEPING_MISSIONS_DECISION"); info->setData1(m.id);
-                            gDLL->getInterfaceIFace()->addPopup(info, receiver);
-                        }
-                        displayed.insert(m.id);
+                        CvPopupInfo* info = new CvPopupInfo(BUTTONPOPUP_DECLAREWARMOVE);
+                        info->setText(L"PEACEKEEPING_MISSIONS_DECISION"); info->setData1(m.id);
+                        gDLL->getInterfaceIFace()->addPopup(info, receiver);
                     }
+                    displayed.insert(m.id);
                 }
             }
             ++i;
+        }
+    }
+    void doTurn()
+    {
+        if (!enabled()) return;
+        for (size_t i = 0; i < mandates.size(); ++i)
+        {
+            const Mandate& m = mandates[i];
+            if (m.state != Pending || !current(m)) continue;
+            const PlayerTypes receiver = GET_TEAM(m.aggressor).getSecretaryID();
+            if (receiver != NO_PLAYER && !GET_PLAYER(receiver).isHumanPlayer())
+                resolve(receiver, m.id, comply(m));
         }
     }
     void reset()
