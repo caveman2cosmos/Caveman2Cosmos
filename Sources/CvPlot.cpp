@@ -243,6 +243,11 @@ void CvPlot::uninit()
 // Initializes data members that are serialized.
 void CvPlot::reset(int iX, int iY, bool bConstructorCall)
 {
+	if (!bConstructorCall)
+	{
+		CvMap* map = CvMap::mapForPlot(*this);
+		if (map) map->setRailRouteType(*this, NO_ROUTE);
+	}
 	invalidateStackSupport();
 	PROFILE_EXTRA_FUNC();
 	//--------------------------------
@@ -356,9 +361,9 @@ void CvPlot::clearModifierTotals()
 	clearVisibilityCounts();
 
 	// Fix any spurious routes that are on water tiles
-	if (isWater() && getRouteType() != NO_ROUTE && !GC.getRouteInfo(getRouteType()).isSeaTunnel())
+	if (isWater() && getRouteType() != NO_ROUTE && !isSeaTunnel())
 	{
-		setRouteType(NO_ROUTE, false);
+		setRouteLayers(NO_ROUTE, NO_ROUTE, false);
 	}
 	unitGameStateCorrections();
 
@@ -579,7 +584,7 @@ void CvPlot::erase()
 
 	setBonusType(NO_BONUS);
 	setImprovementType(NO_IMPROVEMENT);
-	setRouteType(NO_ROUTE, false);
+	setRouteLayers(NO_ROUTE, NO_ROUTE, false);
 	setFeatureType(NO_FEATURE);
 
 	// disable rivers
@@ -3554,9 +3559,10 @@ bool CvPlot::canBuild(BuildTypes eBuild, PlayerTypes ePlayer, bool bTestVisible,
 
 	if (eRoute != NO_ROUTE)
 	{
-		if (getRouteType() != NO_ROUTE)
+		const RouteTypes existing = getRouteTypeForBuild(eRoute);
+		if (existing != NO_ROUTE)
 		{
-			if (GC.getRouteInfo(getRouteType()).getValue() >= GC.getRouteInfo(eRoute).getValue())
+			if (GC.getRouteInfo(existing).getValue() >= GC.getRouteInfo(eRoute).getValue())
 			/* Version to allow same route value in future maybe:
 			if (GC.getRouteInfo(getRouteType()).getValue() > GC.getRouteInfo(eRoute).getValue()
 			||  eRoute == getRouteType()) */
@@ -3656,7 +3662,7 @@ int CvPlot::getBuildTime(BuildTypes eBuild) const
 
 	if (kBuild.getRoute() != NO_ROUTE)
 	{
-		const RouteTypes eCurrentRoute = getRouteType();
+		const RouteTypes eCurrentRoute = getRouteTypeForBuild(static_cast<RouteTypes>(kBuild.getRoute()));
 		if (eCurrentRoute != NO_ROUTE && GC.getDefineINT("ROUTES_UPGRADE") > 0)
 		{
 			for (int iI = 0; iI < GC.getNumBuildInfos(); iI++)
@@ -4621,28 +4627,10 @@ int CvPlot::movementCost(const CvUnit* pUnit, const CvPlot* pFromPlot) const
 
 		const bool bRiverCrossing = pFromPlot->isRiverCrossing(directionXY(pFromPlot, this));
 
-		if (pFromPlot->isValidRoute(pUnit) && isValidRoute(pUnit) && (!bRiverCrossing || GET_TEAM(pUnit->getTeam()).isBridgeBuilding()))
+		const int routeCost = routeMovementCost(pUnit, pFromPlot);
+		if (routeCost > 0 && (!bRiverCrossing || GET_TEAM(pUnit->getTeam()).isBridgeBuilding()))
 		{
-			const RouteTypes fromRouteType = pFromPlot->getRouteType();
-			const CvRouteInfo& fromRoute = GC.getRouteInfo(fromRouteType);
-			const RouteTypes toRouteType = getRouteType();
-			const CvRouteInfo& toRoute = GC.getRouteInfo(toRouteType);
-
-			int iRouteCost = fromRoute.getMovementCost() + GET_TEAM(pUnit->getTeam()).getRouteChange(fromRouteType);
-			FAssertMsg(iRouteCost > 0, "Route cost is expected to be greater than 0");
-			if (toRouteType != fromRouteType)
-			{
-				const int iToRouteCost = toRoute.getMovementCost() + GET_TEAM(pUnit->getTeam()).getRouteChange(toRouteType);
-
-				if (iToRouteCost > iRouteCost)
-				{
-					iRouteCost = iToRouteCost;
-				}
-			}
-
-			const int iRouteFlatCost = std::max(fromRoute.getFlatMovementCost(), toRoute.getFlatMovementCost()) * pUnit->baseMoves();
-			FAssert(iRouteFlatCost > 0);
-			iResult = std::min(iMoveDenominator, std::min(iRouteCost, iRouteFlatCost));
+			iResult = routeCost;
 		}
 		else
 		{
@@ -5609,7 +5597,8 @@ bool CvPlot::isCanMoveSeaUnits() const
 
 bool CvPlot::isSeaTunnel() const
 {
-	return isRoute() && GC.getRouteInfo(getRouteType()).isSeaTunnel();
+	const RouteTypes road = getRoadRouteType();
+	return road != NO_ROUTE && GC.getRouteInfo(road).isSeaTunnel();
 }
 
 // Walks outward through contiguous sea tunnel plots only (tunnels are short, so this is cheap)
@@ -7808,21 +7797,85 @@ void CvPlot::setImprovementType(ImprovementTypes eNewImprovement)
 }
 
 
+namespace
+{
+	unsigned int roadLayerHash(RouteTypes road)
+	{
+		const unsigned int value = GC.getRouteInfo(road).getZobristValue();
+		return (value << 13) | (value >> 19);
+	}
+
+	RouteTypes legacyRailwayRoad(TeamTypes team)
+	{
+		RouteTypes best = NO_ROUTE;
+		int value = -1;
+		for (int i = 0; i < GC.getNumBuildInfos(); ++i)
+		{
+			const CvBuildInfo& build = GC.getBuildInfo(static_cast<BuildTypes>(i));
+			const RouteTypes route = static_cast<RouteTypes>(build.getRoute());
+			if (route == NO_ROUTE || build.isDisabled() || build.getTime() < 0) continue;
+			const CvRouteInfo& info = GC.getRouteInfo(route);
+			if (info.isRailInfrastructure() || info.isSeaTunnel() || info.getValue() <= value) continue;
+			if (build.getTechPrereq() != NO_TECH && (team == NO_TEAM || !GET_TEAM(team).isHasTech(build.getTechPrereq()))) continue;
+			if (team != NO_TEAM && build.getObsoleteTech() != NO_TECH && GET_TEAM(team).isHasTech(build.getObsoleteTech())) continue;
+			best = route;
+			value = info.getValue();
+		}
+		if (best == NO_ROUTE)
+		{
+			const int paved = GC.getInfoTypeForString("ROUTE_PAVED_ROAD", true);
+			if (paved >= 0 && paved < GC.getNumRouteInfos() && !GC.getRouteInfo(static_cast<RouteTypes>(paved)).isRailInfrastructure())
+				best = static_cast<RouteTypes>(paved);
+		}
+		return best;
+	}
+}
+
+void CvPlot::migrateLegacyRailway()
+{
+	const RouteTypes legacy = static_cast<RouteTypes>(m_eRouteType);
+	if (legacy == NO_ROUTE || !GC.getRouteInfo(legacy).isRailInfrastructure()) return;
+	CvMap* map = CvMap::mapForPlot(*this);
+	if (!map || !map->setRailRouteType(*this, legacy)) { FErrorMsg("Cannot migrate legacy railway"); return; }
+	// Old saves retain only their visible route. Reconstruct the discarded
+	// road after technologies load, without replaying construction callbacks.
+	const RouteTypes road = legacyRailwayRoad(getTeam());
+	m_eRouteType = road;
+	if (road != NO_ROUTE) m_movementCharacteristicsHash ^= roadLayerHash(road);
+}
+
 RouteTypes CvPlot::getRouteType() const
 {
-	return (RouteTypes)m_eRouteType;
+	const RouteTypes rail = getRailRouteType();
+	return rail != NO_ROUTE ? rail : getRoadRouteType();
+}
+
+RouteTypes CvPlot::getRailRouteType() const
+{
+	// Until the first actual railway, do not even look up the plot's map.
+	if (!CvMap::hasRailways()) return NO_ROUTE;
+	const CvMap* map = CvMap::mapForPlot(*this);
+	return map ? map->getRailRouteType(*this) : NO_ROUTE;
 }
 
 
-void CvPlot::setRouteType(RouteTypes eNewValue, bool bUpdatePlotGroups)
+void CvPlot::setRouteLayers(RouteTypes road, RouteTypes rail, bool bUpdatePlotGroups)
 {
 	PROFILE_EXTRA_FUNC();
-	const RouteTypes eOldRoute = getRouteType();
-
-	if (eOldRoute == eNewValue)
+	if (road < NO_ROUTE || road >= GC.getNumRouteInfos() || rail < NO_ROUTE || rail >= GC.getNumRouteInfos()
+		|| (road != NO_ROUTE && GC.getRouteInfo(road).isRailInfrastructure())
+		|| (rail != NO_ROUTE && !GC.getRouteInfo(rail).isRailInfrastructure()) || rail > 254)
 	{
+		FErrorMsg("Invalid or unrepresentable road/rail identifier");
 		return;
 	}
+	CvMap* map = CvMap::mapForPlot(*this);
+	if (rail != NO_ROUTE && !map) { FErrorMsg("Railway plot has no owning map"); return; }
+	const RouteTypes oldRoad = getRoadRouteType(), oldRail = getRailRouteType();
+	if (oldRoad == road && oldRail == rail) return;
+	const RouteTypes eNewValue = rail != NO_ROUTE ? rail : road;
+	const RouteTypes eOldRoute = getRouteType();
+
 	const bool bOldRoute = eOldRoute != NO_ROUTE;
 	const bool bNewRoute = eNewValue != NO_ROUTE;
 	const bool bOldSeaRoute = isSeaTunnel();
@@ -7842,7 +7895,17 @@ void CvPlot::setRouteType(RouteTypes eNewValue, bool bUpdatePlotGroups)
 		m_movementCharacteristicsHash ^= GC.getRouteInfo(eNewValue).getZobristValue();
 	}
 
-	m_eRouteType = eNewValue;
+	// The existing field remains the road; only railway data is map-owned.
+	if (oldRail != NO_ROUTE && oldRoad != NO_ROUTE)
+		m_movementCharacteristicsHash ^= roadLayerHash(oldRoad);
+	if (map)
+	{
+		const bool stored = map->setRailRouteType(*this, rail);
+		FAssertMsg(stored, "Validated railway storage update failed");
+	}
+	m_eRouteType = road;
+	if (rail != NO_ROUTE && road != NO_ROUTE)
+		m_movementCharacteristicsHash ^= roadLayerHash(road);
 
 	if (isOwned())
 	{
@@ -7869,11 +7932,13 @@ void CvPlot::setRouteType(RouteTypes eNewValue, bool bUpdatePlotGroups)
 		updateRouteSymbol(true, true);
 	}
 
-	if (bNewRoute)
+	const RouteTypes built = rail != oldRail && rail != NO_ROUTE ? rail
+		: road != oldRoad && road != NO_ROUTE ? road : NO_ROUTE;
+	if (built != NO_ROUTE)
 	{
-		CvEventReporter::getInstance().routeBuilt(eNewValue, getX(), getY());
+		CvEventReporter::getInstance().routeBuilt(built, getX(), getY());
 	}
-	else if (bOldSeaRoute)
+	else if (bOldSeaRoute && !isSeaTunnel())
 	{
 		foreach_(CvUnit* pLoopUnit, units())
 		{
@@ -7887,26 +7952,73 @@ void CvPlot::setRouteType(RouteTypes eNewValue, bool bUpdatePlotGroups)
 	}
 }
 
+RouteTypes CvPlot::getRouteTypeForBuild(RouteTypes requested) const
+{
+	if (requested == NO_ROUTE) return getRouteType();
+	return GC.getRouteInfo(requested).isRailInfrastructure() ? getRailRouteType() : getRoadRouteType();
+}
+
+int CvPlot::routeMovementCost(const CvUnit* unit, const CvPlot* from) const
+{
+	if (!from->isValidRoute(unit) || !isValidRoute(unit)) return -1;
+	const RouteTypes source[2] = { from->getRoadRouteType(), from->getRailRouteType() };
+	const RouteTypes target[2] = { getRoadRouteType(), getRailRouteType() };
+	int best = -1;
+	for (int layer = 0; layer < 2; ++layer)
+	{
+		if (source[layer] == NO_ROUTE || target[layer] == NO_ROUTE) continue;
+		const CvRouteInfo& a = GC.getRouteInfo(source[layer]);
+		const CvRouteInfo& b = GC.getRouteInfo(target[layer]);
+		const CvTeam& team = GET_TEAM(unit->getTeam());
+		const int regular = std::max(a.getMovementCost() + team.getRouteChange(source[layer]),
+			b.getMovementCost() + team.getRouteChange(target[layer]));
+		const int flat = std::max(a.getFlatMovementCost(), b.getFlatMovementCost()) * unit->baseMoves();
+		FAssert(regular > 0 && flat > 0);
+		const int cost = std::min(GC.getMOVE_DENOMINATOR(), std::min(regular, flat));
+		if (best < 0 || cost < best) best = cost;
+	}
+	return best;
+}
+
+void CvPlot::setRouteType(RouteTypes route, bool bUpdatePlotGroups)
+{
+	RouteTypes road = getRoadRouteType(), rail = getRailRouteType();
+	if (route == NO_ROUTE)
+	{
+		if (rail != NO_ROUTE) rail = NO_ROUTE;
+		else road = NO_ROUTE;
+	}
+	else if (route < 0 || route >= GC.getNumRouteInfos()) return;
+	else if (GC.getRouteInfo(route).isRailInfrastructure()) rail = route;
+	else road = route;
+	setRouteLayers(road, rail, bUpdatePlotGroups);
+}
+
 
 void CvPlot::updateCityRoute(bool bUpdatePlotGroup)
 {
 	PROFILE_FUNC();
-
-	RouteTypes eCityRoute;
-
-	if (isCity())
+	if (!isCity() || !isOwned()) return;
+	RouteTypes road = getRoadRouteType(), rail = getRailRouteType();
+	const CvTeam& team = GET_TEAM(getTeam());
+	for (int i = 0; i < GC.getNumBuildInfos(); ++i)
 	{
-		FAssertMsg(isOwned(), "isOwned is expected to be true");
-
-		eCityRoute = GET_PLAYER(getOwner()).getBestRoute();
-
-		if (eCityRoute == NO_ROUTE)
-		{
-			eCityRoute = ((RouteTypes)(GC.getDefineINT("INITIAL_CITY_ROUTE_TYPE")));
-		}
-
-		setRouteType(eCityRoute, bUpdatePlotGroup);
+		const CvBuildInfo& build = GC.getBuildInfo(static_cast<BuildTypes>(i));
+		const RouteTypes route = static_cast<RouteTypes>(build.getRoute());
+		if (route == NO_ROUTE || build.isDisabled() || build.getTime() < 0
+			|| (build.getTechPrereq() != NO_TECH && !team.isHasTech(build.getTechPrereq()))
+			|| (build.getObsoleteTech() != NO_TECH && team.isHasTech(build.getObsoleteTech()))) continue;
+		const CvRouteInfo& info = GC.getRouteInfo(route);
+		if (info.isSeaTunnel()) continue;
+		RouteTypes& layer = info.isRailInfrastructure() ? rail : road;
+		if (layer == NO_ROUTE || info.getValue() > GC.getRouteInfo(layer).getValue()) layer = route;
 	}
+	if (road == NO_ROUTE)
+	{
+		const RouteTypes initial = static_cast<RouteTypes>(GC.getDefineINT("INITIAL_CITY_ROUTE_TYPE"));
+		if (initial != NO_ROUTE && !GC.getRouteInfo(initial).isRailInfrastructure()) road = initial;
+	}
+	setRouteLayers(road, rail, bUpdatePlotGroup);
 }
 
 
@@ -11304,6 +11416,23 @@ void CvPlot::read(FDataStreamBase* pStream)
 	WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "CvPlot", REMAPPED_CLASS_TYPE_BONUSES, &m_eBonusType);
 	WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "CvPlot", REMAPPED_CLASS_TYPE_IMPROVEMENTS, &m_eImprovementType);
 	WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "CvPlot", REMAPPED_CLASS_TYPE_ROUTES, &m_eRouteType);
+	// Empty plots add no new save record. A present record distinguishes a
+	// preserved road (including NO_ROUTE) from a legacy single-layer railway.
+	short roadUnderRail = -2;
+	if (wrapper.isUsingTaggedFormat())
+	{
+		WRAPPER_READ_CLASS_ENUM_DECORATED_ALLOW_MISSING(wrapper, "CvPlot", REMAPPED_CLASS_TYPE_ROUTES, &roadUnderRail, "m_eRoadUnderRail");
+	}
+	if (m_eRouteType != NO_ROUTE && GC.getRouteInfo(static_cast<RouteTypes>(m_eRouteType)).isRailInfrastructure())
+	{
+		CvMap* map = CvMap::mapForPlot(*this);
+		if (map && roadUnderRail >= NO_ROUTE && map->setRailRouteType(*this, static_cast<RouteTypes>(m_eRouteType)))
+			m_eRouteType = roadUnderRail;
+		else if (map) map->m_legacyRailways = true;
+	}
+	else if (m_eRouteType == NO_ROUTE && roadUnderRail >= NO_ROUTE)
+		m_eRouteType = roadUnderRail; // A removed railway XML entry must not lose its road.
+
 	WRAPPER_READ(wrapper, "CvPlot", &m_eRiverNSDirection);
 	WRAPPER_READ(wrapper, "CvPlot", &m_eRiverWEDirection);
 
@@ -11672,6 +11801,8 @@ void CvPlot::read(FDataStreamBase* pStream)
 	if ( getRouteType() != NO_ROUTE )
 	{
 		m_movementCharacteristicsHash ^= GC.getRouteInfo(getRouteType()).getZobristValue();
+		if (getRailRouteType() != NO_ROUTE && getRoadRouteType() != NO_ROUTE)
+			m_movementCharacteristicsHash ^= roadLayerHash(getRoadRouteType());
 	}
 	if (getRiverNSDirection() != NO_CARDINALDIRECTION)
 	{
@@ -11737,7 +11868,12 @@ void CvPlot::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_CLASS_ENUM(wrapper, "CvPlot", REMAPPED_CLASS_TYPE_FEATURES, m_eFeatureType);
 	WRAPPER_WRITE_CLASS_ENUM(wrapper, "CvPlot", REMAPPED_CLASS_TYPE_BONUSES, m_eBonusType);
 	WRAPPER_WRITE_CLASS_ENUM(wrapper, "CvPlot", REMAPPED_CLASS_TYPE_IMPROVEMENTS, m_eImprovementType);
-	WRAPPER_WRITE_CLASS_ENUM(wrapper, "CvPlot", REMAPPED_CLASS_TYPE_ROUTES, m_eRouteType);
+	const short primaryRoute = static_cast<short>(getRouteType());
+	WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvPlot", REMAPPED_CLASS_TYPE_ROUTES, primaryRoute, "m_eRouteType");
+	if (wrapper.isUsingTaggedFormat() && getRailRouteType() != NO_ROUTE)
+	{
+		WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvPlot", REMAPPED_CLASS_TYPE_ROUTES, m_eRouteType, "m_eRoadUnderRail");
+	}
 	WRAPPER_WRITE(wrapper, "CvPlot", m_eRiverNSDirection);
 	WRAPPER_WRITE(wrapper, "CvPlot", m_eRiverWEDirection);
 
