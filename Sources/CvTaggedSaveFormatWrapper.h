@@ -222,7 +222,7 @@ public:
 	void ReadClassArray(const char* name, RemappedClassType classType, int count, bool values[], bool allowMissing = false, bool allowRawArray = false);
 	//	Array whose values are class enum entities
 	void ReadClassEnumArray(const char* name, RemappedClassType classType, int count, int16_t values[], bool allowMissing = false);
-	void ReadClassEnumArray(const char* name, RemappedClassType classType, int count, int values[], bool allowMissing = false);
+	void ReadClassEnumArray(const char* name, RemappedClassType classType, int count, int values[], bool allowMissing = false, CvString* savedTypes = NULL);
 	//	The following are for arrays whose index is a class enum value and value is another class enum value
 	void ReadClassArrayOfClassEnum(const char* name, RemappedClassType indexClassType, RemappedClassType valueClassType, int count, int values[]);
 

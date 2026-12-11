@@ -1817,7 +1817,8 @@ void CvInitCore::read(FDataStreamBase* pStream)
 	WRAPPER_READ_ARRAY(wrapper, "CvInitCore", MAX_PLAYERS, m_abWhiteFlag);
 	WRAPPER_READ_STRING_ARRAY(wrapper, "CvInitCore", MAX_PLAYERS, m_aszFlagDecal);
 
-	WRAPPER_READ_CLASS_ENUM_ARRAY_ALLOW_MISSING(wrapper, "CvInitCore", REMAPPED_CLASS_TYPE_CIVILIZATIONS, MAX_PLAYERS, (int*)m_aeCiv);
+	CvString savedCivilizationTypes[MAX_PLAYERS];
+	wrapper.ReadClassEnumArray("CvInitCore::m_aeCiv", REMAPPED_CLASS_TYPE_CIVILIZATIONS, MAX_PLAYERS, (int*)m_aeCiv, true, savedCivilizationTypes);
 	WRAPPER_READ_CLASS_ENUM_ARRAY_ALLOW_MISSING(wrapper, "CvInitCore", REMAPPED_CLASS_TYPE_LEADERHEADS, MAX_PLAYERS, (int*)m_aeLeader);
 
 	WRAPPER_READ_ARRAY(wrapper, "CvInitCore", MAX_PLAYERS, (int*)m_aeTeam);
@@ -1892,7 +1893,9 @@ void CvInitCore::read(FDataStreamBase* pStream)
 						m_aeColor[i] = (PlayerColorTypes)GC.getCivilizationInfo((CivilizationTypes)j).getDefaultPlayerColor();
 						m_aeArtStyle[i] = (ArtStyleTypes)GC.getCivilizationInfo((CivilizationTypes)j).getArtStyleType();
 						m_aszFlagDecal[i] = (CvWString)GC.getCivilizationInfo((CivilizationTypes)j).getFlagTexture();
-						wrapper.warning(CvString::format("An in-use civilization is no longer defined.  Using civilization %S in its place", GC.getCivilizationInfo((CivilizationTypes)j).getDescription()));
+						wrapper.warning(CvString::format("An in-use civilization (%s) is no longer defined.  Using civilization %S in its place",
+							savedCivilizationTypes[i].empty() ? "unknown" : savedCivilizationTypes[i].c_str(),
+							GC.getCivilizationInfo((CivilizationTypes)j).getDescription()));
 						break;
 					}
 				}

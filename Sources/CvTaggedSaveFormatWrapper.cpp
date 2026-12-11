@@ -3764,7 +3764,7 @@ void CvTaggedSaveFormatWrapper::ReadClassEnumArray(const char* name, RemappedCla
 }
 
 //	The following methods must be used for entities that correspond to class enums
-void CvTaggedSaveFormatWrapper::ReadClassEnumArray(const char* name, RemappedClassType classType, int count, int values[], bool allowMissing)
+void CvTaggedSaveFormatWrapper::ReadClassEnumArray(const char* name, RemappedClassType classType, int count, int values[], bool allowMissing, CvString* savedTypes)
 {
 	PROFILE_FUNC();
 
@@ -3795,6 +3795,10 @@ void CvTaggedSaveFormatWrapper::ReadClassEnumArray(const char* name, RemappedCla
 			{
 				if ( values[i] != -1 )
 				{
+					if (savedTypes != NULL && values[i] >= 0 && values[i] < (int)m_enumMaps[classType].size())
+					{
+						savedTypes[i] = m_enumMaps[classType][values[i]].m_szType;
+					}
 					values[i] = getNewClassEnumValue(classType, values[i], allowMissing);
 				}
 			}
