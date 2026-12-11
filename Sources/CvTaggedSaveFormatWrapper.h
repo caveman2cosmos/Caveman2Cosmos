@@ -222,7 +222,8 @@ public:
 	void ReadClassArray(const char* name, RemappedClassType classType, int count, bool values[], bool allowMissing = false, bool allowRawArray = false);
 	//	Array whose values are class enum entities
 	void ReadClassEnumArray(const char* name, RemappedClassType classType, int count, int16_t values[], bool allowMissing = false);
-	void ReadClassEnumArray(const char* name, RemappedClassType classType, int count, int values[], bool allowMissing = false);
+	// Save compatibility: optionally retain original XML types for replacement warnings.
+	void ReadClassEnumArray(const char* name, RemappedClassType classType, int count, int values[], bool allowMissing = false, CvString* savedTypes = NULL);
 	//	The following are for arrays whose index is a class enum value and value is another class enum value
 	void ReadClassArrayOfClassEnum(const char* name, RemappedClassType indexClassType, RemappedClassType valueClassType, int count, int values[]);
 
@@ -269,6 +270,8 @@ public:
 	void Read(const char* name, int count, double values[]);
 
 	void SkipElement(const char* name, SaveValueType saveType);
+	// Save compatibility: inspect optional legacy fields without consuming their values.
+	bool hasElement(const char* name, SaveValueType saveType);
 
 	//	Methods to allow warnings and errors associated with the load/save to be reported
 	void warning(const char* msg);

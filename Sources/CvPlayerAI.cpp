@@ -21024,13 +21024,19 @@ void CvPlayerAI::read(FDataStreamBase* pStream)
 		{
 			WRAPPER_READ_ARRAY_ALLOW_TRUNCATE(wrapper, "CvPlayerAI", NUM_MEMORY_TYPES, m_aaiMemoryCount[i]);
 		}
+		// Save compatibility: skip legacy NPC memory rows to keep subsequent AI fields aligned.
+		while (wrapper.hasElement("CvPlayerAI::m_aaiMemoryCount[i]", SAVE_VALUE_TYPE_INT_ARRAY))
+		{
+			WRAPPER_SKIP_ELEMENT(wrapper, "CvPlayerAI", m_aaiMemoryCount[i], SAVE_VALUE_TYPE_INT_ARRAY);
+		}
 		WRAPPER_READ(wrapper, "CvPlayerAI", &m_bWasFinancialTrouble);
 		WRAPPER_READ(wrapper, "CvPlayerAI", &m_iTurnLastProductionDirty);
 		{
 			for (int iMap = 0; iMap < NUM_MAPS; iMap++)
 			{
 				m_aiAICitySites[iMap].clear();
-				uint iSize;
+				// Save compatibility: older saves have one shared list; absent map lists must stay empty.
+				uint iSize = 0;
 				WRAPPER_READ(wrapper, "CvPlayerAI", &iSize);
 				for (uint i = 0; i < iSize; i++)
 				{
