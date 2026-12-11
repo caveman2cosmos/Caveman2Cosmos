@@ -11461,6 +11461,7 @@ void CvPlot::read(FDataStreamBase* pStream)
 	WRAPPER_READ_STRING(wrapper, "CvPlot", &m_szScriptData);
 
 	// @SAVEBREAK EVALUATE
+	// Save compatibility: restore raw short arrays and class arrays, including saves without a count.
 	SAFE_DELETE_ARRAY(m_paiBuildProgress);
 
 	//	Old format just saved these as a short array
@@ -11695,7 +11696,7 @@ void CvPlot::read(FDataStreamBase* pStream)
 		}
 	}
 	WRAPPER_READ_ARRAY(wrapper, "CvPlot", NUM_YIELD_TYPES, m_aExtraYield.c_array());
-	// Fold legacy game-level plot yields into the field written by current saves.
+	// Save compatibility: migrate old game-level yields into the plot field used by current saves.
 	foreach_(const YieldTypes eYield, YieldTypesRange())
 	{
 		m_aExtraYield[eYield] += GC.getGame().getPlotExtraYield(m_iX, m_iY, eYield);

@@ -491,7 +491,7 @@ protected:
 
 	int m_iNumSessions;
 
-	// Transient migration data, never written by the current save format.
+	// Save compatibility: transient legacy plot yields; current saves write yields on each plot.
 	std::vector<PlotExtraYield> m_aPlotExtraYields;
 	stdext::hash_map<VoteSourceTypes, ReligionTypes> m_mapVoteSourceReligions;
 	std::vector<EventTriggerTypes> m_aeInactiveTriggers;
@@ -807,6 +807,7 @@ public:
 	CultureLevelTypes culturalVictoryCultureLevel() const;
 	int getCultureThreshold(CultureLevelTypes eLevel) const;
 
+	// Save compatibility: supply old game-level yields to the plot loader.
 	int getPlotExtraYield(int iX, int iY, YieldTypes eYield) const;
 	ReligionTypes getVoteSourceReligion(VoteSourceTypes eVoteSource) const;
 	void setVoteSourceReligion(VoteSourceTypes eVoteSource, ReligionTypes eReligion, bool bAnnounce = false);

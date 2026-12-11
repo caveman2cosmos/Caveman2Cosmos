@@ -17668,6 +17668,7 @@ void CvCity::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "CvCity", &m_iExtraLocalCaptureProbabilityModifier);
 	WRAPPER_READ(wrapper, "CvCity", &m_iExtraLocalCaptureResistanceModifier);
 
+	// Save compatibility: convert legacy per-building flags into the current disabled-building list.
 	m_vReligiouslyDisabledBuildings.clear();
 	if (wrapper.hasElement("CvCity::m_pabReligiouslyDisabledBuilding", SAVE_VALUE_TYPE_CLASS_BOOL_ARRAY)
 		|| wrapper.hasElement("CvCity::m_pabReligiouslyDisabledBuilding", SAVE_VALUE_TYPE_BOOL_ARRAY))

@@ -665,7 +665,7 @@ struct EventMessage
 	std::wstring getDescription() const { return szDescription;	}
 };
 
-// Load-only data from pre-cleanup saves; migrated into each plot's current yields.
+// Save compatibility: load-only legacy data migrated into each plot's current yield fields.
 struct PlotExtraYield
 {
 	int m_iX;

@@ -221,6 +221,7 @@ void VoteTriggeredData::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_OBJECT_END(wrapper);
 }
 
+// Save compatibility: decode retired game-level yield records for migration into plots.
 void PlotExtraYield::read(FDataStreamBase* pStream)
 {
 	PROFILE_EXTRA_FUNC();
