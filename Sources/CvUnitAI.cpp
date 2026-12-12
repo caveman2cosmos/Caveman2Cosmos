@@ -13379,7 +13379,8 @@ bool CvUnitAI::AI_guardFortMinDefender(bool bSearch)
 	const CvPlot* pBestPlot = NULL;
 	const CvPlot* pBestGuardPlot = NULL;
 
-	for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
+	const std::vector<int>& owned = GC.getMap().getOwnedPlotIndices(getOwner());
+	foreach_(const int iI, owned)
 	{
 		const CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
 
@@ -22282,7 +22283,8 @@ bool CvUnitAI::AI_irrigateTerritory()
 	CvPlot* pBestPlot = NULL;
 	int iBestValue = 0;
 
-	for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
+	const std::vector<int>& owned = GC.getMap().getOwnedPlotIndices(getOwner());
+	foreach_(const int iI, owned)
 	{
 		CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
 
