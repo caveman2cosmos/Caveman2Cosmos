@@ -409,6 +409,11 @@ bool CvUnitAI::AI_update()
 			}
 			break;
 		}
+		case AUTOMATE_JOBQUEUE:
+		{
+			AI_jobQueueMove(); // Job Queue mod
+			break;
+		}
 		case AUTOMATE_HERD:
 		{
 			if (AI_getUnitAIType() == UNITAI_SUBDUED_ANIMAL)

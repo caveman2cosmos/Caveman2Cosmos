@@ -18,6 +18,8 @@
 #include "CyPlot.h"
 #include "CySelectionGroup.h"
 #include "CyUnit.h"
+#include "CvPlot.h"
+#include "CvViewport.h"
 
 //
 // Python wrapper class for CvPlayer
@@ -343,6 +345,543 @@ bool CyPlayer::hasBonus(int /*BonusTypes*/ eBonus) const
 bool CyPlayer::hasHeritage(int iType) const
 {
 	return m_pPlayer->hasHeritage((HeritageTypes)iType);
+}
+
+// Job Queue mod
+bool CyPlayer::addJob(int iX, int iY, int eBuild, int ePriority)
+{
+	return m_pPlayer->getJobQueue().addJob(iX, iY, (BuildTypes)eBuild, (JobPriorityTypes)ePriority, m_pPlayer->getID());
+}
+
+int CyPlayer::removeJob(int iX, int iY, int eSlot)
+{
+	if (eSlot < 0 || eSlot > NUM_JOB_SLOTS)
+	{
+		return 0;
+	}
+	return m_pPlayer->getJobQueue().removeJob(iX, iY, (JobSlotTypes)eSlot);
+}
+
+void CyPlayer::clearJobs()
+{
+	m_pPlayer->getJobQueue().clear();
+}
+
+int CyPlayer::getNumJobs() const
+{
+	return m_pPlayer->getJobQueue().getNumJobsOnCurrentMap();
+}
+
+int CyPlayer::getJobBuild(int iX, int iY, int eSlot) const
+{
+	if (eSlot < 0 || eSlot >= NUM_JOB_SLOTS)
+	{
+		return NO_BUILD;
+	}
+	const CvJob* job = m_pPlayer->getJobQueue().getJob(iX, iY, (JobSlotTypes)eSlot);
+	return job ? job->eBuild : NO_BUILD;
+}
+
+int CyPlayer::getJobPriority(int iX, int iY, int eSlot) const
+{
+	if (eSlot < 0 || eSlot >= NUM_JOB_SLOTS)
+	{
+		return -1;
+	}
+	const CvJob* job = m_pPlayer->getJobQueue().getJob(iX, iY, (JobSlotTypes)eSlot);
+	return job ? (int)job->ePriority : -1;
+}
+
+int CyPlayer::getJobBuildStatus(int iX, int iY, int eBuild) const
+{
+	const CvPlot* pPlot = GC.getMap().plot(iX, iY);
+
+	if (pPlot == NULL || eBuild <= NO_BUILD || eBuild >= GC.getNumBuildInfos())
+	{
+		return 3;
+	}
+	CvJob job;
+	job.eMap = GC.getMap().getType();
+	job.iX = iX;
+	job.iY = iY;
+	job.eBuild = (BuildTypes)eBuild;
+
+	if (CvJobQueue::isJobDone(job, pPlot))
+	{
+		return 1;
+	}
+	if (!CvJobQueue::isBuildReachable(pPlot, (BuildTypes)eBuild))
+	{
+		return 4;
+	}
+	if (getJobSpacingConflictPlot(iX, iY, eBuild, NULL) != NULL)
+	{
+		return 5;	// too close to an improvement of its family, built or queued
+	}
+	if (CvJobQueue::canStartBuild(m_pPlayer->getID(), pPlot, (BuildTypes)eBuild, true))
+	{
+		return 0;	// A terraform the tile cannot take directly counts as the chain to its terrain
+	}
+	// An improvement queued after a terrain or vegetation job on its tile waits for it.
+	return m_pPlayer->getJobQueue().isWaitingForTile(m_pPlayer->getID(), job) ? 6 : 2;
+}
+
+const CvPlot* CyPlayer::getJobSpacingConflictPlot(int iX, int iY, int eBuild, bool* pbPlanned) const
+{
+	const CvJobQueue& kQueue = m_pPlayer->getJobQueue();
+	// The job already queued there with this build is judged as itself (it may win); anything else as a new job.
+	const CvJob* pSelf = kQueue.getJob(iX, iY, CvJobQueue::getSlotForBuild((BuildTypes)eBuild));
+
+	if (pSelf != NULL && pSelf->eBuild != (BuildTypes)eBuild)
+	{
+		pSelf = NULL;
+	}
+	bool bPlanned = false;
+	const CvPlot* pConflict = kQueue.getSpacingConflict(GC.getMap().plot(iX, iY), (BuildTypes)eBuild, pSelf, bPlanned);
+
+	if (pbPlanned != NULL)
+	{
+		*pbPlanned = bPlanned;
+	}
+	return pConflict;
+}
+
+python::list CyPlayer::getJobTerraformPath(int iX, int iY, int eBuild) const
+{
+	python::list list;
+	const CvPlot* pPlot = GC.getMap().plot(iX, iY);
+
+	if (pPlot == NULL || eBuild <= NO_BUILD || eBuild >= GC.getNumBuildInfos() || GC.getBuildInfo((BuildTypes)eBuild).getTerrainChange() == NO_TERRAIN)
+	{
+		return list;
+	}
+	std::vector<BuildTypes> path;
+	if (CvJobQueue::getTerraformPath(m_pPlayer->getID(), pPlot->getTerrainType(), (TerrainTypes)GC.getBuildInfo((BuildTypes)eBuild).getTerrainChange(), path))
+	{
+		for (int i = 0; i < (int)path.size(); i++)
+		{
+			list.append(python::make_tuple((int)path[i], m_pPlayer->getBuildCost(pPlot, path[i])));
+		}
+	}
+	return list;
+}
+
+int CyPlayer::getJobFinalBuild(int iX, int iY, int eSlot) const
+{
+	if (eSlot < 0 || eSlot >= NUM_JOB_SLOTS)
+	{
+		return -1;
+	}
+	const CvJob* pJob = m_pPlayer->getJobQueue().getJob(iX, iY, (JobSlotTypes)eSlot);
+	return (pJob == NULL) ? -1 : (int)pJob->eFinalBuild;
+}
+
+python::tuple CyPlayer::getJobVicinityLoss(int iX, int iY, int eBuild) const
+{
+	CvJobVicinityLoss kLoss;
+
+	if (!CvJobQueue::getVicinityLoss(m_pPlayer->getID(), GC.getMap().plot(iX, iY), (BuildTypes)eBuild, kLoss))
+	{
+		return python::make_tuple(-1, -1, -1, -1);
+	}
+	return python::make_tuple(kLoss.iCityID, kLoss.iKind, kLoss.iType, (int)kLoss.eBuilding);
+}
+
+python::tuple CyPlayer::getJobSpacingConflict(int iX, int iY, int eBuild) const
+{
+	if (GC.getMap().plot(iX, iY) == NULL || eBuild <= NO_BUILD || eBuild >= GC.getNumBuildInfos())
+	{
+		return python::make_tuple(-1, -1, -1, false);
+	}
+	bool bPlanned = false;
+	const CvPlot* pConflict = getJobSpacingConflictPlot(iX, iY, eBuild, &bPlanned);
+
+	if (pConflict == NULL)
+	{
+		return python::make_tuple(-1, -1, -1, false);
+	}
+	int iImprovement = pConflict->getImprovementType();
+
+	if (bPlanned)
+	{
+		// The queued job's improvement (any slot: the family check found it)
+		for (int iSlot = 0; iSlot < NUM_JOB_SLOTS; iSlot++)
+		{
+			const CvJob* pJob = m_pPlayer->getJobQueue().getJob(pConflict->getX(), pConflict->getY(), (JobSlotTypes)iSlot);
+
+			if (pJob != NULL && CvJobQueue::getSpacingFamily(pJob->eBuild) != NO_IMPROVEMENT)
+			{
+				iImprovement = CvJobQueue::getBuildImprovement(pJob->eBuild);
+				break;
+			}
+		}
+	}
+	return python::make_tuple(pConflict->getX(), pConflict->getY(), iImprovement, bPlanned);
+}
+
+python::tuple CyPlayer::getJobSpacing(int eBuild) const
+{
+	return python::make_tuple(CvJobQueue::getSpacingRange((BuildTypes)eBuild), (int)CvJobQueue::getSpacingFamily((BuildTypes)eBuild));
+}
+
+int CyPlayer::getJobSlot(int eBuild) const
+{
+	if (eBuild <= NO_BUILD || eBuild >= GC.getNumBuildInfos())
+	{
+		return -1;
+	}
+	return CvJobQueue::getSlotForBuild((BuildTypes)eBuild);
+}
+
+int CyPlayer::getJobBuildYieldChange(int iX, int iY, int eBuild, int eYield) const
+{
+	return CvJobQueue::getBuildYieldChange(GC.getMap().plot(iX, iY), (BuildTypes)eBuild, (YieldTypes)eYield, m_pPlayer->getID());
+}
+
+int CyPlayer::getJobQueueRevision() const
+{
+	return CvJobQueue::getRevision();
+}
+
+int CyPlayer::getJobSetting(int iSetting) const
+{
+	if (iSetting < 0 || iSetting >= NUM_JOB_SETTINGS)
+	{
+		return -1;
+	}
+	return m_pPlayer->getJobQueue().getSetting((JobSettingTypes)iSetting);
+}
+
+void CyPlayer::setJobQueueDetailedLog(bool bDetailed) const
+{
+	CvJobQueue::setDetailedLog(bDetailed);
+}
+
+void CyPlayer::addJobQueuePerf(int iType, int iMicroseconds) const
+{
+	CvJobQueuePerf::addMicroseconds(iType, iMicroseconds);
+}
+
+python::list CyPlayer::getJobPalette() const
+{
+	CvJobQueueTimer kTimer(JOB_PERF_QUERY);
+	python::list list = python::list();
+	const PlayerTypes ePlayer = m_pPlayer->getID();
+
+	for (int iBuild = 0; iBuild < GC.getNumBuildInfos(); iBuild++)
+	{
+		if (CvJobQueue::isBuildUnlocked(ePlayer, (BuildTypes)iBuild))
+		{
+			list.append(python::make_tuple(iBuild, (int)CvJobQueue::getSlotForBuild((BuildTypes)iBuild),
+				CvJobQueue::hasUnitForBuild(ePlayer, (BuildTypes)iBuild)));
+		}
+	}
+	return list;
+}
+
+namespace {
+	// One worker line for the painter's Workers view: (unitID, unitType, x, y, targetX, targetY, build, state[, automate]).
+	// state 0 = idle (for a queue worker: asked this turn, no job found), 1 = on its way to build (MISSIONAI_BUILD with
+	// missions queued), 2 = building where it stands, 3 = queue worker idle whose automation has not run yet this turn,
+	// 4 = queue worker without a job on its way to wait in a city (target = the city),
+	// For queue workers without missions: 5 = has a job from this turn's last run but no moves left (starts next turn),
+	// 6 = no job and no moves left (finished a build or a move this turn), 7 = has a job and moves - starts as soon as
+	// nothing else moves (target and build = the job).
+	void appendJobWorker(python::list& list, const CvUnit* pUnit, bool bWithAutomate)
+	{
+		const CvSelectionGroup* pGroup = pUnit->getGroup();
+		int iState = 0;
+		int iTargetX = -1;
+		int iTargetY = -1;
+		int iBuild = pUnit->getBuildType();
+
+		if (iBuild != NO_BUILD)
+		{
+			iState = 2;
+			iTargetX = pUnit->getX();
+			iTargetY = pUnit->getY();
+		}
+		else if (pGroup->getLengthMissionQueue() > 0 && pGroup->AI_getMissionAIType() == MISSIONAI_BUILD && pGroup->AI_getMissionAIPlot() != NULL)
+		{
+			const CvPlot* pTarget = pGroup->AI_getMissionAIPlot();
+			iState = 1;
+			iTargetX = pTarget->getX();
+			iTargetY = pTarget->getY();
+
+			for (CLLNode<MissionData>* pNode = pGroup->headMissionQueueNode(); pNode != NULL; pNode = pGroup->nextMissionQueueNode(pNode))
+			{
+				if (pNode->m_data.eMissionType == MISSION_BUILD)
+				{
+					iBuild = pNode->m_data.iData1;
+					break;
+				}
+			}
+		}
+		else if (pGroup->getLengthMissionQueue() > 0 && pGroup->AI_getMissionAIType() == MISSIONAI_JOBQUEUE_PARK && pGroup->AI_getMissionAIPlot() != NULL)
+		{
+			iState = 4;	// No job, on its way to wait in a city
+			iTargetX = pGroup->AI_getMissionAIPlot()->getX();
+			iTargetY = pGroup->AI_getMissionAIPlot()->getY();
+		}
+		if (iState == 0 && pGroup->getAutomateType() == AUTOMATE_JOBQUEUE)
+		{
+			// A queue worker without missions may already have a job from this turn's last run that it could not
+			// start (no moves left: it finished a build or a move this turn), or none and no moves either.
+			const CvJobQueue& kQueue = GET_PLAYER(pUnit->getOwner()).getJobQueue();
+			const CvJobAssignment* pJob = kQueue.peekAssignment(pUnit->getGroupID());
+			const bool bNoMoves = pUnit->movesLeft() <= 0;
+
+			if (pJob != NULL)
+			{
+				iState = bNoMoves ? 5 : 7;
+				iTargetX = pJob->iX;
+				iTargetY = pJob->iY;
+				iBuild = pJob->eBuild;
+			}
+			else if (bNoMoves)
+			{
+				iState = 6;
+			}
+			else if (!kQueue.hasAskedThisTurn(pUnit->getGroupID()))
+			{
+				iState = 3;
+			}
+		}
+		if (bWithAutomate)
+		{
+			list.append(python::make_tuple(pUnit->getID(), (int)pUnit->getUnitType(), pUnit->getX(), pUnit->getY(), iTargetX, iTargetY, iBuild, iState,
+				(int)pGroup->getAutomateType(), pUnit->getGroupID()));
+		}
+		else
+		{
+			list.append(python::make_tuple(pUnit->getID(), (int)pUnit->getUnitType(), pUnit->getX(), pUnit->getY(), iTargetX, iTargetY, iBuild, iState));
+		}
+	}
+}
+
+python::list CyPlayer::getJobQueueWorkers() const
+{
+	CvJobQueueTimer kTimer(JOB_PERF_QUERY);
+	python::list list = python::list();
+
+	foreach_(const CvUnit* pUnit, m_pPlayer->units())
+	{
+		if (pUnit->getGroup() != NULL && pUnit->getGroup()->getAutomateType() == AUTOMATE_JOBQUEUE)
+		{
+			appendJobWorker(list, pUnit, false);
+		}
+	}
+	return list;
+}
+
+python::list CyPlayer::getJobWorkers(int iFilter) const
+{
+	CvJobQueueTimer kTimer(JOB_PERF_QUERY);
+	python::list list = python::list();
+
+	foreach_(const CvUnit* pUnit, m_pPlayer->units())
+	{
+		const CvSelectionGroup* pGroup = pUnit->getGroup();
+
+		if (pGroup == NULL)
+		{
+			continue;
+		}
+		const AutomateTypes eAutomate = pGroup->getAutomateType();
+		bool bShow = false;
+
+		switch (iFilter)
+		{
+			case 0:
+				bShow = eAutomate == AUTOMATE_JOBQUEUE;
+				break;
+			case 1:
+				bShow = eAutomate == AUTOMATE_BUILD || eAutomate == AUTOMATE_NETWORK || eAutomate == AUTOMATE_CITY;
+				break;
+			default:
+				bShow = eAutomate == AUTOMATE_JOBQUEUE || pUnit->canAutomate(AUTOMATE_JOBQUEUE);
+				break;
+		}
+		if (bShow)
+		{
+			appendJobWorker(list, pUnit, true);
+		}
+	}
+	return list;
+}
+
+python::list CyPlayer::getJobOrder() const
+{
+	python::list list = python::list();
+	const std::vector<const CvJob*> jobs = m_pPlayer->getJobQueue().getOrderedJobs(m_pPlayer->getID());
+
+	foreach_(const CvJob* pJob, jobs)
+	{
+		list.append(python::make_tuple(pJob->iX, pJob->iY, (int)pJob->getSlot()));
+	}
+	return list;
+}
+
+python::list CyPlayer::getJobList() const
+{
+	CvJobQueueTimer kTimer(JOB_PERF_QUERY);
+	python::list list = python::list();
+	const CvJobQueue& kQueue = m_pPlayer->getJobQueue();
+
+	foreach_(const CvJob* pJob, kQueue.getJobsOnCurrentMap())
+	{
+		const CvJobDispatchInfo kInfo = kQueue.getDispatchInfo(pJob->iX, pJob->iY, pJob->getSlot());
+		list.append(python::make_tuple(pJob->iX, pJob->iY, (int)pJob->eBuild, (int)pJob->ePriority, pJob->iCreatedTurn, (int)pJob->getSlot(),
+			getJobBuildStatus(pJob->iX, pJob->iY, pJob->eBuild), kInfo.iWorkers, (int)kInfo.eResult, kInfo.iTried, kInfo.iRetryTurn));
+	}
+	return list;
+}
+
+python::tuple CyPlayer::getJobDispatchSummary() const
+{
+	const CvJobDispatchSummary k = m_pPlayer->getJobQueue().getDispatchSummary();
+	return python::make_tuple(k.iTurn, k.iJobs, k.iFreeJobs, k.iFreeGroups, k.iBusyGroups, k.iAssigned, k.iHelpers, k.iIdle, k.iPaths,
+		k.iNoPath, k.iNoWorker, k.iBackoff, k.iUnreachable, k.iSpacing, k.iWaiting);
+}
+
+python::tuple CyPlayer::debugJobSearch(int iX, int iY, int eBuild) const
+{
+	int iUnits = 0;
+	int iCanBuild = 0;
+	int iReach = 0;
+	int iReachAny = 0;
+	m_pPlayer->getJobQueue().debugSearch(m_pPlayer->getID(), iX, iY, (BuildTypes)eBuild, iUnits, iCanBuild, iReach, iReachAny);
+	return python::make_tuple(iUnits, iCanBuild, iReach, iReachAny);
+}
+
+// (x, y, region) for every plot of the current map that units of eUnit may stand on (reach regions, this turn).
+python::list CyPlayer::getJobRegions(int eUnit) const
+{
+	python::list list;
+
+	if (eUnit < 0 || eUnit >= GC.getNumUnitInfos())
+	{
+		return list;
+	}
+	const std::vector<int>& region = m_pPlayer->getJobQueue().getReachRegions(m_pPlayer->getID(), (UnitTypes)eUnit);
+	const CvMap& kMap = GC.getMap();
+
+	for (int i = 0; i < (int)region.size(); i++)
+	{
+		if (region[i] >= 0)
+		{
+			const CvPlot* pPlot = kMap.plotByIndex(i);
+			list.append(python::make_tuple(pPlot->getX(), pPlot->getY(), region[i]));
+		}
+	}
+	return list;
+}
+
+python::tuple CyPlayer::getJobRegion(int iX, int iY) const
+{
+	int iBody = -1;
+	CvWString szLabel;
+	CvJobQueue::getRegion(GC.getMap().plot(iX, iY), iBody, szLabel);
+	return python::make_tuple(iBody, std::wstring(szLabel.c_str()));	// std::wstring has a converter, CvWString not
+}
+
+python::list CyPlayer::getJobRecommendations(int iSource, int iScope, int iRankYield, int iReplace) const
+{
+	python::list list;
+
+	if (iSource < 0 || iSource >= NUM_JOB_RECOMMEND_SOURCES || iScope < 0 || iScope >= NUM_JOB_RECOMMEND_SCOPES)
+	{
+		return list;
+	}
+	std::vector<CvJobRecommendation> recs;
+	m_pPlayer->getJobQueue().collectRecommendations(m_pPlayer->getID(), (JobRecommendSources)iSource, (JobRecommendScopes)iScope,
+		iRankYield, (iReplace & 1) != 0, (iReplace & 2) != 0, (iReplace & 4) != 0, recs);	// Bit 1 terraforming, bit 2 chains
+
+	for (int i = 0; i < (int)recs.size(); i++)
+	{
+		const CvJobRecommendation& r = recs[i];
+		// make_tuple takes at most 15 arguments: the growth fields follow as a second tuple.
+		const python::tuple first = python::make_tuple(r.iX, r.iY, (int)r.eBuild, r.aiYield[YIELD_FOOD], r.aiYield[YIELD_PRODUCTION],
+			r.aiYield[YIELD_COMMERCE], r.iValue, r.iCityID, (int)r.bUpgrades, (int)r.eSlot, (int)r.eBonus, (int)r.eBonusTier,
+			(int)r.bNeedsRoute, (int)r.eReplaces, r.iReplacesPriority);
+		list.append(first + python::make_tuple((int)r.eGrowsInto, r.iGrowTurns, (int)r.eThenBuild, (int)r.eAfterBuild));
+	}
+	return list;
+}
+
+bool CyPlayer::lookAtJobPlot(int iX, int iY) const
+{
+	if (m_pPlayer->getID() != GC.getGame().getActivePlayer())
+	{
+		return false;
+	}
+	const CvPlot* pPlot = GC.getMap().plot(iX, iY);
+
+	if (pPlot == NULL)
+	{
+		return false;
+	}
+	if (pPlot->isInViewport())
+	{
+		gDLL->getInterfaceIFace()->lookAt(pPlot->getPoint(), CAMERALOOKAT_NORMAL);
+	}
+	else
+	{
+		GC.getCurrentViewport()->bringIntoView(iX, iY, NULL, true);
+	}
+	return true;
+}
+
+bool CyPlayer::selectJobQueueWorker(int iUnitID) const
+{
+	if (m_pPlayer->getID() != GC.getGame().getActivePlayer())
+	{
+		return false;
+	}
+	CvUnit* pUnit = m_pPlayer->getUnit(iUnitID);
+
+	if (pUnit == NULL)
+	{
+		return false;
+	}
+	GC.getGame().selectUnit(pUnit, true, false, true);
+	gDLL->getInterfaceIFace()->lookAtSelectionPlot();
+	return true;
+}
+
+python::list CyPlayer::getJobFillPlots(int iMode, int iX, int iY, int eBuild) const
+{
+	python::list list = python::list();
+
+	const int iRadius = (iMode >> 4) & 0xF;	// packJobFillMode
+	const int iPriority = (iMode >> 8) & 0xF;	// The fill's priority (0 = existing jobs are never taken)
+	const bool bSpaced = (iMode & 0x1000) == 0;	// highlight: every plot a single job could take
+	iMode &= 0xF;
+
+	if (iMode < 0 || iMode >= NUM_JOB_FILL_MODES || iRadius > JOB_FILL_MAX_RADIUS)
+	{
+		return list;
+	}
+	const std::vector<CvPlot*> plots = m_pPlayer->getJobQueue().collectFillPlots(m_pPlayer->getID(), (JobFillModes)iMode, iX, iY, (BuildTypes)eBuild,
+		iRadius, iPriority, bSpaced);
+
+	foreach_(const CvPlot* pPlot, plots)
+	{
+		list.append(python::make_tuple(pPlot->getX(), pPlot->getY()));
+	}
+	return list;
+}
+
+python::list CyPlayer::getJobs() const
+{
+	python::list list = python::list();
+	const std::vector<const CvJob*> jobs = m_pPlayer->getJobQueue().getJobsOnCurrentMap();
+
+	foreach_(const CvJob* job, jobs)
+	{
+		list.append(python::make_tuple(job->iX, job->iY, (int)job->eBuild, (int)job->ePriority, job->iCreatedTurn));
+	}
+	return list;
 }
 
 bool CyPlayer::isTurnActive() const

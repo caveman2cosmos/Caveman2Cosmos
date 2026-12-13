@@ -239,6 +239,7 @@ class CvMainInterface:
 			self.artPathOverlayAutoCity			= afm.getInterfaceArtInfo("OVERLAY_ACTION_AUTO_CITY").getPath()
 			self.artPathOverlayAutoNetwork		= afm.getInterfaceArtInfo("OVERLAY_ACTION_AUTO_NETWORK").getPath()
 			self.artPathOverlayAutoReligion		= afm.getInterfaceArtInfo("OVERLAY_ACTION_AUTO_RELIGION").getPath()
+			self.artPathOverlayAutoJobQueue		= afm.getInterfaceArtInfo("OVERLAY_ACTION_AUTO_JOBQUEUE").getPath()
 			self.artPathOverlayBuild			= afm.getInterfaceArtInfo("OVERLAY_ACTION_BUILD").getPath()
 			self.artPathOverlayGoTo				= afm.getInterfaceArtInfo("OVERLAY_ACTION_GOTO").getPath()
 			self.artPathOverlayActionFortify	= afm.getInterfaceArtInfo("OVERLAY_ACTION_FORTIFY").getPath()
@@ -1945,6 +1946,9 @@ class CvMainInterface:
 					# is unit automated spread religion (only missionary units)
 					elif eType == AutomateTypes.AUTOMATE_RELIGION:
 						szActivity = self.artPathOverlayAutoReligion
+					# is unit on the job queue (Job Queue mod; only worker units)
+					elif eType == AutomateTypes.AUTOMATE_JOBQUEUE:
+						szActivity = self.artPathOverlayAutoJobQueue
 					# has unit a mission
 					elif CyUnit.getGroup().getLengthMissionQueue() > 0:
 						eType = CyUnit.getGroup().getMissionType(0)

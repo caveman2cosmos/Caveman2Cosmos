@@ -1481,6 +1481,7 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 	m_commodoreFieldPlots.clear();
 	m_idleCities.clear();
 	m_myHeritage.clear();
+	m_jobQueue.reset();
 }
 
 
@@ -12318,6 +12319,7 @@ void CvPlayer::setTurnActiveForPbem(bool bActive)
 void CvPlayer::setTurnActive(bool bNewValue, bool bDoTurn)
 {
 	PROFILE_FUNC();
+	const CvJobQueueTurnSwitch kJobQueueTurnClock(getID(), bNewValue, m_bTurnActive != bNewValue); // Job Queue mod
 
 	bool bFinancialTrouble = false;
 	
@@ -12754,6 +12756,7 @@ void CvPlayer::changeEndTurn(const bool bNewValue, const bool bForce)
 				group->setForceUpdate(true);
 				group->AI_update();
 			}
+			CvJobQueuePerf::noteEndTurnPressed(getID()); // Job Queue mod
 			setAutoMoves(true);
 		}
 		else m_bForcedCityCycle = false;
@@ -20390,6 +20393,9 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		// Save compatibility: fold legacy tax income into the field written by current saves.
 		m_iCorporateMaintenance += legacyCorporateTaxIncome;
 
+		// Job Queue mod - absent in older saves, which then load with an empty queue
+		m_jobQueue.read(wrapper);
+
 		//Example of how to skip element
 		//WRAPPER_SKIP_ELEMENT(wrapper, "CvPlayer", m_iPopulationgrowthratepercentage, SAVE_VALUE_ANY);
 	}
@@ -21204,6 +21210,9 @@ void CvPlayer::write(FDataStreamBase* pStream)
 			}
 		}
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iCorporateMaintenance);
+
+		// Job Queue mod
+		m_jobQueue.write(wrapper);
 	}
 	WRAPPER_WRITE_OBJECT_END(wrapper);
 }

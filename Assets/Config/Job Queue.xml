@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+	Job Queue mod (private): map overlay, painter and options for the painted worker job queue.
+	See Assets/Python/JobQueue/ (JobQueueOverlay.py, CvJobQueueScreen.py, JobQueueOptionsTab.py). Loaded from init.xml.
+	Option labels and tooltips: TXT_KEY_BUG_OPT_JOBQUEUE__* in XML/GameText/JobQueue_CIV4GameText.xml.
+-->
+<mod id="JobQueue" module="JobQueueOverlay" name="Job Queue" author="CheatingChicken" version="0.6" date="11/29/2026">
+
+	<options id="JobQueue" file="Job Queue.ini">
+		<section id="JobQueue">
+			<!-- Overlay -->
+			<option id="OverlayVisible" key="Overlay Visible" type="boolean" default="True">
+				<change function="onOptionChanged"/>
+			</option>
+			<option id="OverlayBrightness" key="Overlay Brightness" type="int" default="80">
+				<change function="onOptionChanged"/>
+			</option>
+			<!-- Painter -->
+			<list id="DefaultPriority" key="Default Priority" type="int" default="5" listType="int" values="1,2,3,4,5,6,7,8,9"/>
+			<list id="FillConfirm" key="Fill Confirm Above" type="int" default="100" listType="int" values="0,25,50,100,250,500,2000"/>
+			<list id="NoUnitBuilds" key="No Unit Builds" type="int" default="0" listType="string" values="Show, marked|Hide"/>
+			<!-- Copy of the per-player game setting (saved in the game, changed by net message) -->
+			<list id="WorkersPerJob" key="Workers Per Job" type="int" default="3" listType="int" values="1,2,3,4,5,6,7,8">
+				<change function="onWorkersPerJobChanged"/>
+			</list>
+			<!-- Copies of the per-player dispatcher settings (HelperMaxTurns: index into 0, 2, 5, 10 turns) -->
+			<list id="DispatchMode" key="Dispatch Mode" type="int" default="0" listType="string" values="Breadth first|Fill first">
+				<change function="onDispatchSettingChanged"/>
+			</list>
+			<list id="HelperTarget" key="Helper Target" type="int" default="0" listType="string" values="Nearest job|Most urgent job">
+				<change function="onDispatchSettingChanged"/>
+			</list>
+			<list id="HelperMaxTurns" key="Helper Max Turns" type="int" default="0" listType="string" values="No limit|2 turns|5 turns|10 turns">
+				<change function="onDispatchSettingChanged"/>
+			</list>
+			<!-- pulling helpers from lower-priority jobs -->
+			<list id="PullHelpers" key="Pull Helpers" type="int" default="1" listType="string" values="Off|On">
+				<change function="onDispatchSettingChanged"/>
+			</list>
+			<list id="PullLastWorker" key="Pull Last Worker" type="int" default="0" listType="string" values="Never|Yes - started jobs may be left unattended">
+				<change function="onDispatchSettingChanged"/>
+			</list>
+			<!-- workers left over once every job has "workers per job" -->
+			<list id="OverflowWorkers" key="Overflow Workers" type="int" default="0" listType="string" values="Wait idle|Join a job anyway">
+				<change function="onDispatchSettingChanged"/>
+			</list>
+			<!-- Copies of the per-player tie-breaker slots (index = JobTieBreakTypes, 0 = off) -->
+			<list id="TieBreak1" key="Tie Break 1" type="int" default="1" listType="string" values="Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city">
+				<change function="onTieBreakChanged"/>
+			</list>
+			<list id="TieBreak2" key="Tie Break 2" type="int" default="2" listType="string" values="Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city">
+				<change function="onTieBreakChanged"/>
+			</list>
+			<list id="TieBreak3" key="Tie Break 3" type="int" default="3" listType="string" values="Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city">
+				<change function="onTieBreakChanged"/>
+			</list>
+			<list id="TieBreak4" key="Tie Break 4" type="int" default="4" listType="string" values="Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city">
+				<change function="onTieBreakChanged"/>
+			</list>
+			<list id="TieBreak5" key="Tie Break 5" type="int" default="5" listType="string" values="Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city">
+				<change function="onTieBreakChanged"/>
+			</list>
+			<list id="TieBreak6" key="Tie Break 6" type="int" default="8" listType="string" values="Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city">
+				<change function="onTieBreakChanged"/>
+			</list>
+			<list id="TieBreak7" key="Tie Break 7" type="int" default="6" listType="string" values="Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city">
+				<change function="onTieBreakChanged"/>
+			</list>
+			<list id="TieBreak8" key="Tie Break 8" type="int" default="7" listType="string" values="Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city">
+				<change function="onTieBreakChanged"/>
+			</list>
+			<!-- Local only -->
+			<option id="DetailedLog" key="Detailed Log" type="boolean" default="False">
+				<change function="onDetailedLogChanged"/>
+			</option>
+			<!-- The painter's Debug tab -->
+			<option id="DebugTab" key="Debug Tab" type="boolean" default="False">
+				<change function="onDebugTabChanged"/>
+			</option>
+			<!-- The painter views' dropdowns and toggles ("Key=value;..."), written by the painter, no control -->
+			<option id="ViewPrefs" key="View Prefs" type="string" default=""/>
+		</section>
+	</options>
+
+	<!-- The options tab is registered in init.xml (<screen id="BUGFull">): BUG accepts <tab> only inside <screen>,
+	     and an invalid child here aborts the rest of this file (events, shortcuts) without a visible error. -->
+
+	<event type="gameUpdate" function="onGameUpdate"/>
+	<event type="GameStart" function="onGameStart"/>
+	<event type="OnLoad" function="onLoad"/>
+	<event type="PythonReloaded" function="onLoad"/>
+
+	<shortcut key="Ctrl J" function="togglePainter"/>
+	<shortcut key="Ctrl Shift J" function="toggleOverlay"/>
+</mod>
