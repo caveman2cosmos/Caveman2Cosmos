@@ -3669,11 +3669,12 @@ int routeValid(FAStarNode* parent, FAStarNode* node, int data, const void* point
 	const CvPlot* pNewPlot = GC.getMap().plotSorenINLINE(node->m_iX, node->m_iY);
 
 	const PlayerTypes ePlayer = (PlayerTypes)gDLL->getFAStarIFace()->GetInfo(finder);
+	const RouteTypes eBestRoute = GET_PLAYER(ePlayer).getBestRoute(pNewPlot);
 
 	return (
 		(!pNewPlot->isOwned() || pNewPlot->getTeam() == GET_PLAYER(ePlayer).getTeam())
 		&&
-		pNewPlot->getRouteType() == GET_PLAYER(ePlayer).getBestRoute(pNewPlot)
+		pNewPlot->getRouteTypeForBuild(eBestRoute) == eBestRoute
 	);
 }
 
