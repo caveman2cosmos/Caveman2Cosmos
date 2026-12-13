@@ -4835,7 +4835,9 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 	int iHasMetCount = kTeam.getHasMetCivCount(true);
 	int iCoastalCities = countNumCoastalCities();
-	int iConnectedForeignCities = countPotentialForeignTradeCitiesConnected();
+	// Only route-granting techs use this potentially expensive network scan.
+	const int iConnectedForeignCities = kTech.getTradeRoutes() != 0
+		? countPotentialForeignTradeCitiesConnected() : 0;
 
 	const int iCityCount = getNumCities();
 	const int iRCSMultiplier = 1 + GC.getGame().isOption(GAMEOPTION_CULTURE_REALISTIC_SPREAD);
