@@ -23638,8 +23638,13 @@ void CvUnit::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "CvUnit", &m_bHasHNCapturePromotion);
 	WRAPPER_READ(wrapper, "CvUnit", (int*)&m_eCapturingUnit.eOwner);
 	WRAPPER_READ(wrapper, "CvUnit", &m_eCapturingUnit.iID);
-		WRAPPER_READ(wrapper, "CvUnit", &m_iExileCount);
+	WRAPPER_READ(wrapper, "CvUnit", &m_iExileCount);
+	// Save compatibility: saves from before the Excile -> Exile rename (#1332) use the old name. Without this
+	// read the stream stops at that element and every later unit field keeps its default (workers lose m_worker).
+	WRAPPER_READ_DECORATED(wrapper, "CvUnit", &m_iExileCount, "m_iExcileCount");
 	WRAPPER_READ(wrapper, "CvUnit", &m_iPassageCount);
+	// Save compatibility: removed with the NoNonOwnedCityEntry flag (#306), still present in older saves.
+	WRAPPER_SKIP_ELEMENT(wrapper, "CvUnit", m_iNoNonOwnedCityEntryCount, SAVE_VALUE_ANY);
 	WRAPPER_READ(wrapper, "CvUnit", &m_iBarbCoExistCount);
 	WRAPPER_READ(wrapper, "CvUnit", &m_iBlendIntoCityCount);
 	WRAPPER_READ(wrapper, "CvUnit", &m_iUpgradeAnywhereCount);
