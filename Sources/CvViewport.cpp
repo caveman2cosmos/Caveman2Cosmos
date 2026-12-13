@@ -426,6 +426,9 @@ void CvViewport::restoreBrowsingSelection()
 		clearBrowsingSelection();
 		return;
 	}
+	// Offscreen entities can have a native handle without a scene model.
+	// Keep the saved selection pending until its head is resident again.
+	if (!head->isInViewport()) return;
 	const std::vector<IDInfo> units = browsingSelection.units;
 	clearBrowsingSelection(); // Consume before callbacks into the native UI.
 	if (!CvUnit::isRealEntity(head->getEntity())) head->reloadEntity(true);
