@@ -2709,9 +2709,12 @@ void CvGame::implementDeal(PlayerTypes eWho, PlayerTypes eOtherWho, CLinkList<Tr
 	FAssertMsg(eWho != eOtherWho, "eWho is not expected to be equal with eOtherWho");
 
 	CvDeal* pDeal = addDeal();
-	pDeal->init(pDeal->getID(), eWho, eOtherWho);
+	const int iDealID = pDeal->getID();
+	pDeal->init(iDealID, eWho, eOtherWho);
 	pDeal->addTrades(pOurList, pTheirList, !bForce);
-	if ((pDeal->getLengthFirstTrades() == 0) && (pDeal->getLengthSecondTrades() == 0))
+	// Merging teams during addTrades can delete this deal.
+	pDeal = getDeal(iDealID);
+	if (pDeal != NULL && (pDeal->getLengthFirstTrades() == 0) && (pDeal->getLengthSecondTrades() == 0))
 	{
 		pDeal->kill();
 	}
