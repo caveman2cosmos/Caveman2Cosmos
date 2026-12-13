@@ -3362,7 +3362,14 @@ void CvTaggedSaveFormatWrapper::ReadClassEnum(const char* name, RemappedClassTyp
 	{
 		DEBUG_TRACE3("Read class enum, name %s, classType=%d\n", name, classType)
 
-		if (Expect(name, SAVE_VALUE_TYPE_CLASS_ENUM))
+		// Save compatibility: old enum fields used ordinary ints but still require XML-ID remapping.
+		if (Expect(name, SAVE_VALUE_TYPE_INT))
+		{
+			int legacy;
+			m_stream->Read(&legacy);
+			*value = legacy == -1 ? -1 : getNewClassEnumValue(classType, legacy, allowMissing);
+		}
+		else if (Expect(name, SAVE_VALUE_TYPE_CLASS_ENUM))
 		{
 			value_class_enum	entry;
 
@@ -3509,7 +3516,15 @@ void CvTaggedSaveFormatWrapper::ReadClassArray(const char* name, RemappedClassTy
 	{
 		DEBUG_TRACE4("Read class array, name %s, classType=%d, count=%d\n", name, classType, count)
 
-		if (Expect(name, SAVE_VALUE_TYPE_CLASS_UNSIGNED_LONG_LONG_ARRAY))
+		// Save compatibility: widen old research arrays and recognize the current writer's class tag.
+		if (hasElement(name, SAVE_VALUE_TYPE_CLASS_INT_ARRAY))
+		{
+			// Widen only after the existing reader has remapped the old XML IDs.
+			std::vector<int> legacy(count, 0);
+			ReadClassArray(name, classType, count, count ? &legacy[0] : NULL);
+			for (int i = 0; i < count; ++i) values[i] = static_cast<int64_t>(legacy[i]);
+		}
+		else if (Expect(name, SAVE_VALUE_TYPE_CLASS_UNSIGNED_LONG_LONG_ARRAY))
 		{
 			value_entry_class_unsigned_long_long_array entry;
 
@@ -3750,7 +3765,7 @@ void CvTaggedSaveFormatWrapper::ReadClassEnumArray(const char* name, RemappedCla
 }
 
 //	The following methods must be used for entities that correspond to class enums
-void CvTaggedSaveFormatWrapper::ReadClassEnumArray(const char* name, RemappedClassType classType, int count, int values[], bool allowMissing)
+void CvTaggedSaveFormatWrapper::ReadClassEnumArray(const char* name, RemappedClassType classType, int count, int values[], bool allowMissing, CvString* savedTypes)
 {
 	PROFILE_FUNC();
 
@@ -3781,6 +3796,11 @@ void CvTaggedSaveFormatWrapper::ReadClassEnumArray(const char* name, RemappedCla
 			{
 				if ( values[i] != -1 )
 				{
+					// Save compatibility: keep the original type for warnings before replacing its saved ID.
+					if (savedTypes != NULL && values[i] >= 0 && values[i] < (int)m_enumMaps[classType].size())
+					{
+						savedTypes[i] = m_enumMaps[classType][values[i]].m_szType;
+					}
 					values[i] = getNewClassEnumValue(classType, values[i], allowMissing);
 				}
 			}
@@ -3962,6 +3982,16 @@ CvTaggedSaveFormatWrapper::SkipElement(const char* name, SaveValueType saveType)
 			SkipElement();
 		}
 	}
+}
+
+// Save compatibility: probe optional legacy fields without consuming their values.
+bool CvTaggedSaveFormatWrapper::hasElement(const char* name, SaveValueType saveType)
+{
+	FAssert(name != NULL && saveType >= 0);
+	if (!m_useTaggedFormat || !Expect(name, saveType)) return false;
+	// Expect has read only the header. Leave it pending for the actual reader.
+	m_bReadNextElementHeader = true;
+	return true;
 }
 
 //	Consume an unwanted element from the stream
@@ -4152,6 +4182,15 @@ CvTaggedSaveFormatWrapper::SkipElement()
 			m_stream->Read(&entry.count);
 
 			ConsumeBytes(sizeof(int)*entry.count);
+		}
+		break;
+	// Save compatibility: consume skipped 64-bit class arrays so subsequent fields remain aligned.
+	case SAVE_VALUE_TYPE_CLASS_UNSIGNED_LONG_LONG_ARRAY:
+		{
+			value_entry_class_unsigned_long_long_array entry;
+			m_stream->Read(sizeof(RemappedClassType), (uint8_t*)&entry.classType);
+			m_stream->Read(&entry.numLongLongs);
+			ConsumeBytes(sizeof(uint64_t) * entry.numLongLongs);
 		}
 		break;
 	default:

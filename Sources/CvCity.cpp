@@ -17668,10 +17668,23 @@ void CvCity::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "CvCity", &m_iExtraLocalCaptureProbabilityModifier);
 	WRAPPER_READ(wrapper, "CvCity", &m_iExtraLocalCaptureResistanceModifier);
 
+	// Save compatibility: convert legacy per-building flags into the current disabled-building list.
+	m_vReligiouslyDisabledBuildings.clear();
+	if (wrapper.hasElement("CvCity::m_pabReligiouslyDisabledBuilding", SAVE_VALUE_TYPE_CLASS_BOOL_ARRAY)
+		|| wrapper.hasElement("CvCity::m_pabReligiouslyDisabledBuilding", SAVE_VALUE_TYPE_BOOL_ARRAY))
 	{
-		short iSize;
-		short iType;
-		m_vReligiouslyDisabledBuildings.clear();
+		bst::scoped_array<bool> legacy(new bool[GC.getNumBuildingInfos()]());
+		wrapper.ReadClassArray("CvCity::m_pabReligiouslyDisabledBuilding", REMAPPED_CLASS_TYPE_BUILDINGS,
+			GC.getNumBuildingInfos(), legacy.get(), true, true);
+		for (int i = 0; i < GC.getNumBuildingInfos(); ++i)
+		{
+			if (legacy[i]) m_vReligiouslyDisabledBuildings.push_back(static_cast<short>(i));
+		}
+	}
+	else
+	{
+		short iSize = 0;
+		short iType = -1;
 		WRAPPER_READ_DECORATED(wrapper, "CvCity", &iSize, "ReligiouslyDisabledBuildingsSize");
 		for (short i = 0; i < iSize; ++i)
 		{
