@@ -121,7 +121,7 @@ class PediaBonus:
 				if CvBuildingInfo.getPrereqAndBonus() == iTheBonus \
 				or iTheBonus in CvBuildingInfo.getPrereqOrBonuses() \
 				or iTheBonus in aGOMBonusReqList[BoolExprTypes.BOOLEXPR_AND] \
-				or any(iTheBonus in aOrGroup for aOrGroup in aGOMBonusReqList[BoolExprTypes.BOOLEXPR_OR]):
+				or [aOrGroup for aOrGroup in aGOMBonusReqList[BoolExprTypes.BOOLEXPR_OR] if iTheBonus in aOrGroup]:
 					aNeededByBuildings.append(iBuilding)
 		# Loop through all units and find those connected to the bonus.
 		aNeededByUnits = []
@@ -139,7 +139,7 @@ class PediaBonus:
 				bValid = False
 			elif iTheBonus in CvUnitInfo.getPrereqOrBonuses() \
 			or iTheBonus in aGOMBonusReqList[BoolExprTypes.BOOLEXPR_AND] \
-			or any(iTheBonus in aOrGroup for aOrGroup in aGOMBonusReqList[BoolExprTypes.BOOLEXPR_OR]):
+			or [aOrGroup for aOrGroup in aGOMBonusReqList[BoolExprTypes.BOOLEXPR_OR] if iTheBonus in aOrGroup]:
 				aNeededByUnits.append(iUnit)
 			if bValid:
 				iBonusProductionModifier = CvUnitInfo.getBonusProductionModifier(iTheBonus)
