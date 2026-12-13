@@ -7,8 +7,10 @@
 # Neighbouring tiles of the same kind merge into one outlined area, like the dot map's city crosses.
 #
 # Redraws only when something it shows can have changed: the job queue (CyPlayer.getJobQueueRevision), the
-# active player (hotseat), the current map (multi-maps) or the game turn (build status). The per-frame
-# gameUpdate check is a handful of int compares.
+# active player (hotseat), the current map (multi-maps), the game turn (build status) or the viewport. The
+# per-frame gameUpdate check is a handful of int compares.
+# C2C viewports: jobs are kept in map coordinates, the engine draws in viewport coordinates. ViewportEngine
+# converts them and skips plots outside the viewport; a moved viewport redraws everything (viewportStamp).
 # A redraw is incremental. Area-border layers can only be cleared as a whole, so new tiles are added to their
 # layer as they are, and only a layer that lost a tile is cleared and drawn again. Brightness, visibility, player
 # and map changes still redraw everything.
@@ -17,7 +19,7 @@
 # Ctrl+J) is open it is always shown. Brightness is a BUG option too (BUG options screen, tab "Job Queue").
 # Registered as a BUG mod in Assets/Config/Job Queue.xml.
 
-from CvPythonExtensions import CyGlobalContext, CyEngine
+from CvPythonExtensions import CyGlobalContext, CyEngine, CyMap
 import BugCore
 import time
 
@@ -68,13 +70,55 @@ def addPerf(iType, fStart):
 		GC.getPlayer(ePlayer).addJobQueuePerf(iType, int((time.clock() - fStart) * 1000000))
 
 
+def viewportStamp():
+	"The visible part of the map (None without viewports): a map drawing is redrawn when it changes."
+	map = CyMap()
+	if not map.viewportsEnabled():
+		return None
+	return (map.getViewportWidth(), map.getViewportHeight(), map.getMapXFromViewportX(0), map.getMapYFromViewportY(0),
+		map.getMapXFromViewportX(1), map.getMapYFromViewportY(1))
+
+
+class ViewportEngine:
+	"""CyEngine's plot drawing, called with map coordinates. The engine draws in viewport coordinates (C2C
+	viewports): a plot outside the viewport is skipped. Without viewports both are the same."""
+
+	def __init__(self):
+		self.engine = CyEngine()
+		self.map = CyMap()
+		self.bViewports = self.map.viewportsEnabled()
+
+	def _toViewport(self, x, y):
+		if not self.bViewports:
+			return (x, y)
+		if not self.map.isInViewport(x, y):
+			return None
+		return (self.map.getViewportXFromMapX(x), self.map.getViewportYFromMapY(y))
+
+	def fillAreaBorderPlotAlt(self, x, y, iLayer, szColor, fAlpha):
+		xy = self._toViewport(x, y)
+		if xy is not None:
+			self.engine.fillAreaBorderPlotAlt(xy[0], xy[1], iLayer, szColor, fAlpha)
+
+	def addColoredPlotAlt(self, x, y, eStyle, iLayer, szColor, fAlpha):
+		xy = self._toViewport(x, y)
+		if xy is not None:
+			self.engine.addColoredPlotAlt(xy[0], xy[1], eStyle, iLayer, szColor, fAlpha)
+
+	def clearAreaBorderPlots(self, iLayer):
+		self.engine.clearAreaBorderPlots(iLayer)
+
+	def clearColoredPlots(self, iLayer):
+		self.engine.clearColoredPlots(iLayer)
+
+
 class JobQueueOverlay:
 
 	def __init__(self):
 		self.bForced = False	# the painter is open
 		self.lastState = None
 		self.drawn = {}			# (x, y, slot) -> layer currently drawn
-		self.drawnKey = None	# (alpha, player, map) the drawn tiles belong to; None = nothing drawn
+		self.drawnKey = None	# (alpha, player, map, viewport) the drawn tiles belong to; None = nothing drawn
 
 	def _state(self):
 		ePlayer = GC.getGame().getActivePlayer()
@@ -83,7 +127,7 @@ class JobQueueOverlay:
 		player = GC.getPlayer(ePlayer)
 		# The dispatch summary changes with every dispatcher run, whose results colour unreached jobs red.
 		return (self._isShown(), JobQueueOpt.getOverlayBrightness(), ePlayer, player.getJobQueueRevision(), GC.getGame().getCurrentMap(),
-			GC.getGame().getGameTurn(), player.getJobDispatchSummary())
+			GC.getGame().getGameTurn(), player.getJobDispatchSummary(), viewportStamp())
 
 	def update(self):
 		state = self._state()
@@ -110,7 +154,7 @@ class JobQueueOverlay:
 		self.update()
 
 	def clear(self):
-		engine = CyEngine()
+		engine = ViewportEngine()
 		for i in range(len(LAYER_COLORS)):
 			engine.clearAreaBorderPlots(FIRST_LAYER + i)
 		self.drawn = {}
@@ -128,7 +172,7 @@ class JobQueueOverlay:
 			return
 		player = GC.getPlayer(ePlayer)
 		fAlpha = min(100, max(10, JobQueueOpt.getOverlayBrightness())) / 100.0
-		key = (fAlpha, ePlayer, GC.getGame().getCurrentMap())
+		key = (fAlpha, ePlayer, GC.getGame().getCurrentMap(), viewportStamp())
 		if key != self.drawnKey:
 			self.clear()
 			self.drawnKey = key
@@ -145,7 +189,7 @@ class JobQueueOverlay:
 		for (k, layer) in self.drawn.items():
 			if wanted.get(k) != layer:
 				dirty[layer] = True
-		engine = CyEngine()
+		engine = ViewportEngine()
 		for layer in dirty.keys():
 			engine.clearAreaBorderPlots(FIRST_LAYER + layer)
 		for (k, layer) in wanted.items():

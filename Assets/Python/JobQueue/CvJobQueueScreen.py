@@ -764,6 +764,7 @@ class CvJobQueueScreen:
 		self.iRegionType = -1		# Unit type whose reach regions the Debug view shows, -1 = off
 		self.regionKey = None
 		self.regionLegend = u""
+		self.viewStamp = None		# JobQueueOverlay.viewportStamp() of the last frame: map drawings follow the viewport
 		self.listsDirtyAt = None	# time.clock() after which the lists read the game again (net message sent)
 		self.workerLines = {}		# first unit ID of a line -> [(unitID, groupID, automateType), ...]
 		self.workerSel = None		# the selected line's entry of workerLines, or a whole group's entries
@@ -851,7 +852,7 @@ class CvJobQueueScreen:
 		self.iPriority = PRIO_DEFAULT
 		self.iRecPriority = PRIO_DEFAULT
 		self.bPriorityFromOption = False
-		engine = CyEngine()
+		engine = JobQueueOverlay.ViewportEngine()
 		engine.clearAreaBorderPlots(PREVIEW_LAYER)
 		engine.clearAreaBorderPlots(HIGHLIGHT_LAYER)
 		engine.clearAreaBorderPlots(TARGET_LAYER)
@@ -1376,7 +1377,10 @@ class CvJobQueueScreen:
 		screen.deleteWidget("JQTarget")
 		screen.setText("JQTarget", "Background", szText, 1<<0, self.x0 + 16, self.targetY, 0, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 		self._hideOutsideView("JQTarget", VIEW_PAINTER)
-		engine = CyEngine()
+		self._drawTarget()
+
+	def _drawTarget(self):
+		engine = JobQueueOverlay.ViewportEngine()
 		engine.clearAreaBorderPlots(TARGET_LAYER)
 		if self.target is not None:
 			engine.fillAreaBorderPlotAlt(self.target[0], self.target[1], TARGET_LAYER, TARGET_COLOR, 1.0)
@@ -3010,6 +3014,13 @@ class CvJobQueueScreen:
 	def _update(self):
 		bOverMap = isMouseOverGameSurface()
 		self._pollHover()
+		stamp = JobQueueOverlay.viewportStamp()
+		if stamp != self.viewStamp:
+			# The viewport moved: the highlight, regions and radii follow through their keys; redraw the rest.
+			self.viewStamp = stamp
+			self._drawTarget()
+			self.previewKey = None
+			self._drawPreview()
 
 		bLeft = CyInterface().isLeftMouseDown()
 		bRight = CyInterface().isRightMouseDown()
@@ -3289,16 +3300,16 @@ class CvJobQueueScreen:
 		bBuild = self.iView == VIEW_PAINTER and self.iBuild >= 0
 		if bBuild and (self.iHighlight != HIGHLIGHT_OFF or self.iYieldView != YIELD_VIEW_OFF):
 			key = (self.iHighlight, self.iYieldView, self.iBuild, _player().getJobQueueRevision(), GC.getGame().getGameTurn(),
-				_player().getNumCities())
+				_player().getNumCities(), self.viewStamp)
 		elif self.iRecMap and not bBuild and self.iView in (VIEW_PAINTER, VIEW_RECOMMEND):
 			self._recommendations()
-			key = ("rec", self.recCache[0], self.iRecRank)
+			key = ("rec", self.recCache[0], self.iRecRank, self.viewStamp)
 		else:
 			key = None
 		if key == self.highlightKey:
 			return
 		self.highlightKey = key
-		engine = CyEngine()
+		engine = JobQueueOverlay.ViewportEngine()
 		engine.clearAreaBorderPlots(HIGHLIGHT_LAYER)
 		engine.clearColoredPlots(YIELD_VIEW_LAYER)
 		if key is None:
@@ -3328,12 +3339,12 @@ class CvJobQueueScreen:
 		if self.iView != VIEW_DEBUG or self.iRegionType < 0:
 			key = None
 		else:
-			key = (self.iRegionType, GC.getGame().getGameTurn())
+			key = (self.iRegionType, GC.getGame().getGameTurn(), self.viewStamp)
 		if key == self.regionKey:
 			return
 		bWasShown = self.regionKey is not None
 		self.regionKey = key
-		engine = CyEngine()
+		engine = JobQueueOverlay.ViewportEngine()
 		if key is None:
 			if bWasShown:
 				engine.clearColoredPlots(YIELD_VIEW_LAYER)
@@ -3411,7 +3422,7 @@ class CvJobQueueScreen:
 				engine.addColoredPlotAlt(x, y, YIELD_VIEW_STYLE, YIELD_VIEW_LAYER, YIELD_LOSS_COLOR, 0.5)
 
 	def _drawPreview(self):
-		engine = CyEngine()
+		engine = JobQueueOverlay.ViewportEngine()
 		if self.iView != VIEW_PAINTER or self.hover is None or (self.iBuild < 0 and self.iTool != TOOL_PICK):
 			if self.previewKey is not None:
 				engine.clearAreaBorderPlots(PREVIEW_LAYER)
@@ -3420,9 +3431,9 @@ class CvJobQueueScreen:
 
 		if self.iTool in FILL_MODES:
 			key, plots = self._fillPlots()
-			if self.previewKey == ("fill", key):
-				return	# whole-map fills do not change with the mouse: draw them once
-			self.previewKey = ("fill", key)
+			if self.previewKey == ("fill", key, self.viewStamp):
+				return	# whole-map fills do not change with the mouse: draw them once (per viewport)
+			self.previewKey = ("fill", key, self.viewStamp)
 			engine.clearAreaBorderPlots(PREVIEW_LAYER)
 			if plots:
 				for (x, y) in plots:
@@ -3458,7 +3469,7 @@ class CvJobQueueScreen:
 		engine.fillAreaBorderPlotAlt(x, y, PREVIEW_LAYER, color, 0.9)
 
 	def _clearCityRadii(self):
-		engine = CyEngine()
+		engine = JobQueueOverlay.ViewportEngine()
 		for i in range(RADIUS_GRID * RADIUS_GRID):
 			engine.clearAreaBorderPlots(RADIUS_FIRST_LAYER + i)
 
@@ -3468,7 +3479,7 @@ class CvJobQueueScreen:
 		if self.iCityRadius == 0:
 			key = None
 		else:
-			key = (self.iCityRadius, GC.getGame().getGameTurn(), player.getNumCities())
+			key = (self.iCityRadius, GC.getGame().getGameTurn(), player.getNumCities(), self.viewStamp)
 		if key == self.radiusKey:
 			return
 		bWasDrawn = self.radiusKey is not None
@@ -3477,7 +3488,7 @@ class CvJobQueueScreen:
 			self._clearCityRadii()
 		if key is None:
 			return
-		engine = CyEngine()
+		engine = JobQueueOverlay.ViewportEngine()
 		for city in player.cities():
 			cx, cy = city.getX(), city.getY()
 			iLayer = (cx % RADIUS_GRID) * RADIUS_GRID + (cy % RADIUS_GRID)

@@ -202,6 +202,11 @@ land neighbour.
   turn, another queue change or any Recommended setting).
 - **Debug tab** only with the BUG option "Debug tab in the painter" (default off).
 - `JobQueueOverlay.py` – the painted jobs on the map (colour per slot), redrawn incrementally; BUG options handlers.
+- **C2C viewports**: jobs, fills and highlights stay in map coordinates; every map drawing goes through
+  `JobQueueOverlay.ViewportEngine`, which converts them to viewport coordinates and skips plots outside the viewport.
+  The overlay's and the painter's draw keys carry `viewportStamp()`, so a moved viewport redraws them. Jumping to a job
+  or selecting a worker outside the viewport (or near its edge) moves the viewport first, as
+  `CvGame::cycleSelectionGroups` does.
 - `JobQueueOptionsTab.py` – the BUG options tab.
 
 - **Group: region** (Recommended, Jobs, Workers) – the terrain's first map category (Earth, Lunar, Martian, ...), split

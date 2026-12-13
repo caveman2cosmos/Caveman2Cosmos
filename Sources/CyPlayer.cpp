@@ -821,7 +821,8 @@ bool CyPlayer::lookAtJobPlot(int iX, int iY) const
 	{
 		return false;
 	}
-	if (pPlot->isInViewport())
+	// Like CvGame::cycleSelectionGroups: a plot near the viewport's edge moves the viewport as well.
+	if (GC.getCurrentViewport()->isInViewport(iX, iY, GC.getVIEWPORT_FOCUS_BORDER()))
 	{
 		gDLL->getInterfaceIFace()->lookAt(pPlot->getPoint(), CAMERALOOKAT_NORMAL);
 	}
@@ -843,6 +844,13 @@ bool CyPlayer::selectJobQueueWorker(int iUnitID) const
 	if (pUnit == NULL)
 	{
 		return false;
+	}
+	// C2C viewports: a unit outside the viewport has no graphics to select. Switch the viewport; the switch
+	// selects the unit (as in CvGame::cycleSelectionGroups).
+	if (!GC.getCurrentViewport()->isInViewport(pUnit->getX(), pUnit->getY(), GC.getVIEWPORT_FOCUS_BORDER()))
+	{
+		GC.getCurrentViewport()->bringIntoView(pUnit->getX(), pUnit->getY(), pUnit);
+		return true;
 	}
 	GC.getGame().selectUnit(pUnit, true, false, true);
 	gDLL->getInterfaceIFace()->lookAtSelectionPlot();
