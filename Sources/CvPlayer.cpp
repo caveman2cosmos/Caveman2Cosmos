@@ -7909,7 +7909,7 @@ bool CvPlayer::isRouteValid(RouteTypes eRoute, BuildTypes eRouteBuild, const CvP
 			return false;
 		}
 	}
-	else if (pPlot->getRouteType() != eRoute && !canBuild(pPlot, eRouteBuild))
+	else if (pPlot->getRouteTypeForBuild(eRoute) != eRoute && !canBuild(pPlot, eRouteBuild))
 	{
 		return false;
 	}
@@ -7947,6 +7947,8 @@ RouteTypes CvPlayer::getBestRoute(const CvPlot* pPlot, bool bConnect, const CvUn
 // Find the yield difference from current plot yield for given yieldType, if eRoute is placed on pPlot
 int CvPlayer::calculatePlotRouteYieldDifference(const CvPlot* pPlot, const RouteTypes eRoute, YieldTypes eYield) const
 {
+	// Road work under a railway does not replace the visible yield-bearing route.
+	if (!GC.getRouteInfo(eRoute).isRailInfrastructure() && pPlot->getRailRouteType() != NO_ROUTE) return 0;
 	// We're always gaining the yield type from the proposed route to place; might need to subtract existing route/improvement yields though.
 	int iYield = GC.getRouteInfo(eRoute).getYieldChange(eYield);
 
@@ -17726,7 +17728,7 @@ void CvPlayer::doAdvancedStartAction(AdvancedStartActionTypes eAction, int iX, i
 			}
 			else // Remove City from the map
 			{
-				pPlot->setRouteType(NO_ROUTE, true);
+				pPlot->setRouteLayers(NO_ROUTE, NO_ROUTE, true);
 				pPlot->getPlotCity()->kill(true);
 				pPlot->setImprovementType(NO_IMPROVEMENT);
 				changeAdvancedStartPoints(iCost);
@@ -17868,9 +17870,10 @@ void CvPlayer::doAdvancedStartAction(AdvancedStartActionTypes eAction, int iX, i
 			// Remove Route from the Plot
 			else
 			{
-				if (pPlot->getRouteType() != eRoute)
+				const RouteTypes currentRoute = pPlot->getRouteTypeForBuild(eRoute);
+				if (currentRoute != eRoute)
 				{
-					eRoute = pPlot->getRouteType();
+					eRoute = currentRoute != NO_ROUTE ? currentRoute : pPlot->getRouteType();
 					iCost = getAdvancedStartRouteCost(eRoute, bAdd);
 				}
 
@@ -17879,7 +17882,9 @@ void CvPlayer::doAdvancedStartAction(AdvancedStartActionTypes eAction, int iX, i
 					return;
 				}
 
-				pPlot->setRouteType(NO_ROUTE, true);
+				const bool rail = GC.getRouteInfo(eRoute).isRailInfrastructure();
+				pPlot->setRouteLayers(rail ? pPlot->getRoadRouteType() : NO_ROUTE,
+					rail ? NO_ROUTE : pPlot->getRailRouteType(), true);
 				changeAdvancedStartPoints(iCost);
 			}
 
@@ -18394,12 +18399,12 @@ int CvPlayer::getAdvancedStartRouteCost(RouteTypes eRoute, bool bAdd, const CvPl
 				return -1;
 			}
 			// Can't place twice
-			if (pPlot->getRouteType() == eRoute)
+			if (pPlot->getRouteTypeForBuild(eRoute) == eRoute)
 			{
 				return -1;
 			}
 		}
-		else if (pPlot->getRouteType() != eRoute)
+		else if (pPlot->getRouteTypeForBuild(eRoute) != eRoute)
 		{
 			return -1; // Need Route to remove it
 		}

@@ -732,6 +732,12 @@ public:
 	bool isImprovementDestructible() const;
 
 	RouteTypes getRouteType() const;
+	RouteTypes getRoadRouteType() const { return static_cast<RouteTypes>(m_eRouteType); }
+	RouteTypes getRailRouteType() const;
+	RouteTypes getRouteTypeForBuild(RouteTypes requested) const;
+	int routeMovementCost(const CvUnit* unit, const CvPlot* from) const;
+	void setRouteLayers(RouteTypes road, RouteTypes rail, bool bUpdatePlotGroup);
+	void migrateLegacyRailway();
 	void setRouteType(RouteTypes eNewValue, bool bUpdatePlotGroup);
 	void updateCityRoute(bool bUpdatePlotGroup);
 

@@ -1,4 +1,5 @@
 #pragma once
+#include "RailwayLayer.h"
 
 #ifndef CIV4_MAP_H
 #define CIV4_MAP_H
@@ -47,6 +48,7 @@ inline int coordRange(int iCoord, int iRange, bool bWrap)
 class CvMap : public CvMapInterfaceBase
 {
 	friend class CyMap;
+	friend class CvPlot;
 
 public:
 	explicit CvMap(MapTypes eMap);
@@ -65,6 +67,9 @@ protected:
 
 public:
 	MapTypes getType() const;
+	RouteTypes getRailRouteType(const CvPlot& plot) const;
+	static bool hasRailways() { return m_railwayMaps != 0; }
+	void migrateLegacyRailways();
 
 	void beforeSwitch();
 	void afterSwitch();
@@ -263,6 +268,9 @@ public:
 	ClimateZoneTypes getClimateZone(const int y);
 
 private:
+	static CvMap* mapForPlot(const CvPlot& plot);
+	int railwayPlotIndex(const CvPlot& plot) const;
+	bool setRailRouteType(const CvPlot& plot, RouteTypes route);
 	void rebuildPlayerBorders(PlayerTypes player) const;
 	void calculateAreas();
 
@@ -299,6 +307,9 @@ private:
 
 	// DLL-only state; append without shifting existing fields. Not serialized.
 	OwnedPlotIndex m_ownedPlotIndex;
+	RailwayLayer m_railways;
+	static int m_railwayMaps;
+	bool m_legacyRailways;
 };
 
 #endif
