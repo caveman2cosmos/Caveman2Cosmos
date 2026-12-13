@@ -226,7 +226,7 @@ class WBCorporationScreen:
 			CyGame().clearHeadquarters(item)
 		else:
 			bonuses = GC.getCorporationInfo(item).getPrereqBonuses()
-			if bonuses and not any(pCity.hasBonus(eBonus) for eBonus in bonuses):
+			if bonuses and not [eBonus for eBonus in bonuses if pCity.hasBonus(eBonus)]:
 				CyInterface().addImmediateMessage(
 					CyTranslator().getText("TXT_KEY_WB_CORPORATION_NO_BONUS", (pCity.getName(), GC.getCorporationInfo(item).getDescription())),
 					"AS2D_ERROR"
