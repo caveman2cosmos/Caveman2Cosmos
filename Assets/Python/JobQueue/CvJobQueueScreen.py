@@ -3007,6 +3007,9 @@ class CvJobQueueScreen:
 	def update(self, fDelta):
 		if not self.bActive:
 			return
+		if not JobQueueOverlay.isFeatureOn():
+			self.hideScreen()	# the game option went off while the painter was open
+			return
 		fStart = time.clock()
 		self._update()
 		JobQueueOverlay.addPerf(JobQueueOverlay.PERF_PY_SCREEN, fStart)

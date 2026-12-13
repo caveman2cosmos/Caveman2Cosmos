@@ -82,6 +82,12 @@
 		</section>
 	</options>
 
+	<!-- The feature toggle: an unsaved mirror of the game option GAMEOPTION_JOB_QUEUE, which the save holds
+	     (JobQueueOverlay.onFeatureChanged / syncFeatureOption, as MilitaryDoctrines.xml does it). -->
+	<option id="Enabled" type="boolean" default="False">
+		<change function="onFeatureChanged"/>
+	</option>
+
 	<!-- The options tab is registered in init.xml (<screen id="BUGFull">): BUG accepts <tab> only inside <screen>,
 	     and an invalid child here aborts the rest of this file (events, shortcuts) without a visible error. -->
 

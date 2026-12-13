@@ -350,6 +350,13 @@ class CvJobQueue
 public:
 	CvJobQueue();
 
+	// GAMEOPTION_JOB_QUEUE. Off: no queue automation, no job changes (net messages are dropped), no job check-off,
+	// no tooltip lines; Python hides the painter and the overlay. The jobs stay in the save, dormant.
+	static bool isEnabled();
+	// CvGame::setOption after a switch in a running game. Off: queue workers lose their automation and the dispatch
+	// state is dropped. On: jobs finished while the option was off are pruned.
+	static void onOptionChanged(bool bEnabled);
+
 	// The improvement eBuild leaves on the tile - NO_IMPROVEMENT for a build that changes terrain or vegetation
 	// (its improvement is a placeholder the game never places)
 	static ImprovementTypes getBuildImprovement(BuildTypes eBuild);

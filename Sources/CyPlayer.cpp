@@ -348,25 +348,6 @@ bool CyPlayer::hasHeritage(int iType) const
 }
 
 // Job Queue mod
-bool CyPlayer::addJob(int iX, int iY, int eBuild, int ePriority)
-{
-	return m_pPlayer->getJobQueue().addJob(iX, iY, (BuildTypes)eBuild, (JobPriorityTypes)ePriority, m_pPlayer->getID());
-}
-
-int CyPlayer::removeJob(int iX, int iY, int eSlot)
-{
-	if (eSlot < 0 || eSlot > NUM_JOB_SLOTS)
-	{
-		return 0;
-	}
-	return m_pPlayer->getJobQueue().removeJob(iX, iY, (JobSlotTypes)eSlot);
-}
-
-void CyPlayer::clearJobs()
-{
-	m_pPlayer->getJobQueue().clear();
-}
-
 int CyPlayer::getNumJobs() const
 {
 	return m_pPlayer->getJobQueue().getNumJobsOnCurrentMap();

@@ -7,6 +7,7 @@
 #include "CvCity.h"
 #include "CvInfos.h"
 #include "CvImprovementInfo.h"
+#include "CvInitCore.h"
 #include "CvMap.h"
 #include "CvMessageControl.h"
 #include "CvPlayerAI.h"
@@ -276,7 +277,7 @@ namespace {
 	// Only the active human's turn is clocked, and only with the detailed log.
 	bool clockPlayer(PlayerTypes ePlayer)
 	{
-		if (!s_bDetailedLog || ePlayer == NO_PLAYER || ePlayer != GC.getGame().getActivePlayer())
+		if (!s_bDetailedLog || ePlayer == NO_PLAYER || ePlayer != GC.getGame().getActivePlayer() || !CvJobQueue::isEnabled())
 		{
 			return false;
 		}
@@ -455,6 +456,51 @@ void CvJobQueue::bumpRevision(bool bRemovalOnly)
 	{
 		s_iJobQueueWorkRevision++;
 	}
+}
+
+bool CvJobQueue::isEnabled()
+{
+	return GC.getGame().isOption(GAMEOPTION_JOB_QUEUE);
+}
+
+void CvJobQueue::onOptionChanged(bool bEnabled)
+{
+	for (int iPlayer = 0; iPlayer < MAX_PLAYERS; iPlayer++)
+	{
+		CvPlayer& kPlayer = GET_PLAYER((PlayerTypes)iPlayer);
+
+		if (!kPlayer.isAlive())
+		{
+			continue;
+		}
+		CvJobQueue& kQueue = kPlayer.getJobQueue();
+
+		if (bEnabled)
+		{
+			// The jobs slept: drop the ones finished meanwhile (current map; other maps prune when visited).
+			kQueue.pruneFinished();
+			continue;
+		}
+		// Off: queue workers become ordinary units where they stand; the jobs stay for a later switch-on.
+		int iGroups = 0;
+		foreach_(CvSelectionGroup* pGroup, kPlayer.groups())
+		{
+			if (pGroup->getAutomateType() == AUTOMATE_JOBQUEUE || pGroup->getAutomateType() == AUTOMATE_JOBQUEUE_SPLIT)
+			{
+				pGroup->clearMissionQueue();
+				pGroup->setAutomateType(NO_AUTOMATE);
+				// Drop the queue's mission AI too (e.g. MISSIONAI_JOBQUEUE_PARK), or the AI's mission counts see it.
+				pGroup->AI_setMissionAI(NO_MISSIONAI, NULL, NULL);
+				iGroups++;
+			}
+		}
+		kQueue.m_dispatch.clear();
+		if (iGroups > 0 || kQueue.getNumJobs() > 0)
+		{
+			jobQueueLog("game option off: player %d, %d worker group(s) released, %d job(s) kept", iPlayer, iGroups, kQueue.getNumJobs());
+		}
+	}
+	bumpRevision();
 }
 
 void CvJobQueue::clear()
@@ -1140,6 +1186,13 @@ bool CvJobQueue::executeNetMessage(int iData1, int iData2, int iData3, int iData
 		return false;
 	}
 	const int iOp = iData1 & ~JOB_NET_MAGIC_MASK;
+
+	if (!isEnabled())
+	{
+		// Consumed, not passed on to Python: with the option off no message changes jobs, settings or units.
+		jobQueueLog("net message op %d: IGNORED - Job Queue game option is off", iOp);
+		return true;
+	}
 	const PlayerTypes ePlayer = (PlayerTypes)iData2;
 
 	if (ePlayer < 0 || ePlayer >= MAX_PLAYERS || !GET_PLAYER(ePlayer).isAlive())
@@ -1274,8 +1327,21 @@ void CvJobQueue::read(CvTaggedSaveFormatWrapper& wrapper)
 	m_jobs.clear();
 	bumpRevision();
 
-	uint iSize = 0;
+	// Missing in saves of builds without the Job Queue; the sentinel tells that apart from an empty queue.
+	const uint NO_SAVED_QUEUE = (uint)-1;
+	uint iSize = NO_SAVED_QUEUE;
 	WRAPPER_READ_DECORATED(wrapper, "CvJobQueue", &iSize, "JobQueueSize");
+
+	if (iSize == NO_SAVED_QUEUE)
+	{
+		iSize = 0;
+	}
+	else if (GC.getInitCore().isJobQueueOptionMissingFromSave() && !GC.getInitCore().getOption(GAMEOPTION_JOB_QUEUE))
+	{
+		// A save from before GAMEOPTION_JOB_QUEUE, written by a Job Queue build: the feature was on there.
+		GC.getInitCore().setOption(GAMEOPTION_JOB_QUEUE, true);
+		jobQueueLog("load: save predates the Job Queue game option and holds Job Queue data - option turned on");
+	}
 
 	for (uint i = 0; i < iSize; i++)
 	{

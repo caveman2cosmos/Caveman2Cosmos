@@ -5040,6 +5040,8 @@ void CvGame::setOption(GameOptionTypes eIndex, bool bEnabled)
 	GC.getInitCore().setOption(eIndex, bEnabled);
 	if (changed && isFinalInitialized() && eIndex == GAMEOPTION_COMBAT_MILITARY_DOCTRINES && bEnabled)
 		DoctrinePromotions::processOwned(true);
+	if (changed && isFinalInitialized() && eIndex == GAMEOPTION_JOB_QUEUE)
+		CvJobQueue::onOptionChanged(bEnabled); // Job Queue mod
 }
 
 
@@ -7249,7 +7251,7 @@ void CvGame::updateMoves()
 
 			// Job Queue mod: groups switched to the queue mid-turn, or idle ones the player sent asking
 			// again, act now instead of at the next automation pass.
-			if (player.getJobQueue().hasPending() && !player.hasBusyUnit())
+			if (CvJobQueue::isEnabled() && player.getJobQueue().hasPending() && !player.hasBusyUnit())
 			{
 				player.getJobQueue().updatePending(player.getID());
 			}

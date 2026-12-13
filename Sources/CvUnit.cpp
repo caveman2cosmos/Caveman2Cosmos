@@ -6727,7 +6727,7 @@ bool CvUnit::canAutomate(AutomateTypes eAutomate) const
 	case AUTOMATE_JOBQUEUE:
 		// Job Queue mod: any worker that can build something. Offered even with an empty queue;
 		// the unit then waits until jobs are painted (see CvUnitAI::AI_jobQueueMove).
-		if ((AI_getUnitAIType() != UNITAI_WORKER && AI_getUnitAIType() != UNITAI_WORKER_SEA)
+		if (!CvJobQueue::isEnabled() || (AI_getUnitAIType() != UNITAI_WORKER && AI_getUnitAIType() != UNITAI_WORKER_SEA)
 		|| m_pUnitInfo->getNumBuilds() == 0)
 		{
 			return false;
@@ -6737,7 +6737,7 @@ bool CvUnit::canAutomate(AutomateTypes eAutomate) const
 	case AUTOMATE_JOBQUEUE_SPLIT:
 	{
 		// Job Queue mod: a group of two or more with at least one queue worker (any unit may lead it).
-		if (getGroup()->getNumUnits() < 2)
+		if (!CvJobQueue::isEnabled() || getGroup()->getNumUnits() < 2)
 		{
 			return false;
 		}
@@ -11663,8 +11663,12 @@ bool CvUnit::build(BuildTypes eBuild)
 
 	if (bFinished)
 	{
-		// Job Queue mod: check off the owner's job for this build on this plot (whoever built it)
-		GET_PLAYER(getOwner()).getJobQueue().onBuildFinished(getX(), getY(), eBuild);
+		// Job Queue mod: check off the owner's job for this build on this plot (whoever built it). With the option
+		// off the jobs sleep; CvJobQueue::onOptionChanged prunes the finished ones at the next switch-on.
+		if (CvJobQueue::isEnabled())
+		{
+			GET_PLAYER(getOwner()).getJobQueue().onBuildFinished(getX(), getY(), eBuild);
+		}
 
 		const CvBuildInfo& kBuild = GC.getBuildInfo(eBuild);
 		// Super Forts begin *culture*

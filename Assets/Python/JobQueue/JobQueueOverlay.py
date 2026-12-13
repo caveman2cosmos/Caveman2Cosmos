@@ -18,8 +18,12 @@
 # Ctrl+Shift+J toggles it (saved as the BUG option "Show job overlay"); while the painter (CvJobQueueScreen,
 # Ctrl+J) is open it is always shown. Brightness is a BUG option too (BUG options screen, tab "Job Queue").
 # Registered as a BUG mod in Assets/Config/Job Queue.xml.
+#
+# The whole feature follows the game option GAMEOPTION_JOB_QUEUE (isFeatureOn). Off: no overlay, the hotkeys only
+# say so, no setting messages are sent. The BUG checkbox "Enable the Job Queue" mirrors the option (see the
+# feature toggle section below).
 
-from CvPythonExtensions import CyGlobalContext, CyEngine, CyMap
+from CvPythonExtensions import CyGlobalContext, CyEngine, CyMap, CyInterface, GameOptionTypes
 import BugCore
 import time
 
@@ -140,7 +144,7 @@ class JobQueueOverlay:
 		self.drawnKey = None	# the next redraw starts from scratch
 
 	def _isShown(self):
-		return self.bForced or JobQueueOpt.isOverlayVisible()
+		return isFeatureOn() and (self.bForced or JobQueueOpt.isOverlayVisible())
 
 	def toggle(self):
 		# Flip the saved option (its change handler redraws) and write the ini, so it survives a restart.
@@ -209,6 +213,7 @@ def onGameUpdate(argsList):
 def onLoad(argsList):
 	# A loaded game carries its own settings: show them in the options.
 	g_overlay.reset()
+	syncFeatureOption()
 	ePlayer = GC.getGame().getActivePlayer()
 	if ePlayer >= 0:
 		iWorkers = GC.getPlayer(ePlayer).getJobSetting(SETTING_WORKERS_PER_JOB)
@@ -227,6 +232,7 @@ def onLoad(argsList):
 def onGameStart(argsList):
 	# A new game takes the settings from the options.
 	g_overlay.reset()
+	syncFeatureOption()
 	_sendWorkersPerJob(JobQueueOpt.getWorkersPerJob())
 	_sendTieBreaks()
 	_applyDetailedLog()
@@ -252,7 +258,7 @@ def _gameToIndex(iValue, values):
 
 def _sendTieBreaks():
 	# Every slot whose option differs from the game's value goes out as a setting message.
-	if not GC.getGame().isFinalInitialized():
+	if not GC.getGame().isFinalInitialized() or not isFeatureOn():
 		return
 	ePlayer = GC.getGame().getActivePlayer()
 	if ePlayer < 0:
@@ -275,8 +281,8 @@ def onDispatchSettingChanged(option, value):
 	_sendTieBreaks()	# sends every synced dispatcher setting that differs, the dispatcher modes included
 
 def _sendWorkersPerJob(iValue):
-	if not GC.getGame().isFinalInitialized():
-		return	# main menu: the next new game sends it from onGameStart
+	if not GC.getGame().isFinalInitialized() or not isFeatureOn():
+		return	# main menu: the next new game sends it from onGameStart; option off: sent when it is switched on
 	ePlayer = GC.getGame().getActivePlayer()
 	if ePlayer >= 0 and GC.getPlayer(ePlayer).getJobSetting(SETTING_WORKERS_PER_JOB) != iValue:
 		from CvPythonExtensions import CyMessageControl
@@ -302,8 +308,73 @@ def onOptionChanged(option, value):
 	g_overlay.update()
 
 def toggleOverlay(args=None):
+	if _sayIfOff():
+		return
 	g_overlay.toggle()
 
 def togglePainter(args=None):
+	if _sayIfOff():
+		return
 	import CvScreensInterface
 	CvScreensInterface.toggleJobQueueScreen()
+
+
+# --- The feature toggle (GAMEOPTION_JOB_QUEUE) ---------------------------------------------------------------
+# The game option is saved with the game and authoritative; the BUG checkbox JobQueue__Enabled only mirrors it, as
+# DoctrineOptions does for Military Doctrines. Single player can switch it any time; in multiplayer it is fixed at
+# game setup (the checkbox is greyed out). The DLL side of a switch is CvJobQueue::onOptionChanged.
+
+_syncing = False
+
+def isFeatureOn():
+	return GC.getGame().isOption(GameOptionTypes.GAMEOPTION_JOB_QUEUE)
+
+def canChangeFeature():
+	game = GC.getGame()
+	return game.isFinalInitialized() and not game.isGameMultiPlayer()  # network, hotseat and PBEM: fixed at setup
+
+def syncFeatureOption():
+	"Shows the game's value in the checkbox (without acting on it)."
+	global _syncing
+	if not GC.getGame().isFinalInitialized():
+		return
+	_syncing = True
+	try:
+		JobQueueOpt.setEnabled(isFeatureOn())
+	finally:
+		_syncing = False
+
+def onFeatureChanged(option, value):
+	if _syncing:
+		return
+	if not canChangeFeature():
+		syncFeatureOption()
+		return
+	bOn = bool(value)
+	if isFeatureOn() != bOn:
+		GC.getGame().setOption(GameOptionTypes.GAMEOPTION_JOB_QUEUE, bOn)
+		_applyFeature(bOn)
+	syncFeatureOption()
+
+def _applyFeature(bOn):
+	import CvScreensInterface
+	if not bOn and CvScreensInterface.jobQueueScreen.bActive:
+		CvScreensInterface.jobQueueScreen.hideScreen()
+	g_overlay.reset()
+	g_overlay.update()
+	if bOn:
+		# The game kept its own dispatcher settings; the options may have changed meanwhile.
+		_sendWorkersPerJob(JobQueueOpt.getWorkersPerJob())
+		_sendTieBreaks()
+		_applyDetailedLog()
+	import JobQueueOptionsTab
+	JobQueueOptionsTab.refreshEnabled()
+
+def _sayIfOff():
+	"True (after a message) when the feature is off."
+	if isFeatureOn():
+		return False
+	import BugUtil
+	CyInterface().addImmediateMessage(BugUtil.getPlainText("TXT_KEY_JOBQUEUE_FEATURE_OFF",
+		"The Job Queue is off. Switch it on in the BUG options, tab Job Queue."), "")
+	return True

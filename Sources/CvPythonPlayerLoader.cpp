@@ -459,9 +459,6 @@ void CvPythonPlayerLoader::CyPlayerPythonInterface3(boost::python::class_<CyPlay
 		.def("hasHeritage", &CyPlayer::hasHeritage, "bool hasHeritage(int iType)")
 
 		// Job Queue mod
-		.def("addJob", &CyPlayer::addJob, "bool (int iX, int iY, BuildTypes eBuild, int iPriority) - local only, see JobQueue.py for MP")
-		.def("removeJob", &CyPlayer::removeJob, "int (int iX, int iY, int iSlot) - iSlot 3 = all slots; local only")
-		.def("clearJobs", &CyPlayer::clearJobs, "void () - all maps; local only")
 		.def("getNumJobs", &CyPlayer::getNumJobs, "int () - current map")
 		.def("getJobBuild", &CyPlayer::getJobBuild, "BuildTypes (int iX, int iY, int iSlot)")
 		.def("getJobPriority", &CyPlayer::getJobPriority, "int (int iX, int iY, int iSlot) - priority of the job in the slot, -1 = none")

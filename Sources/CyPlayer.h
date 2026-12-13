@@ -97,10 +97,8 @@ public:
 
 	bool hasHeritage(int iType) const;
 
-	// Job Queue mod. The mutators act on this machine only; in multiplayer use the net-message helpers (P3).
-	bool addJob(int iX, int iY, int /*BuildTypes*/ eBuild, int /*JobPriorityTypes*/ ePriority);
-	int removeJob(int iX, int iY, int /*JobSlotTypes*/ eSlot);
-	void clearJobs();
+	// Job Queue mod: read-only queries. Queue changes go through the CyMessageControl net messages, so they stay
+	// in sync in multiplayer and respect the game option.
 	int getNumJobs() const;
 	int getJobBuild(int iX, int iY, int /*JobSlotTypes*/ eSlot) const;
 	int getJobPriority(int iX, int iY, int /*JobSlotTypes*/ eSlot) const; // -1 = no job in the slot

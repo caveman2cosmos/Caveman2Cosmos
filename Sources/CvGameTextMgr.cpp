@@ -10077,7 +10077,7 @@ void CvGameTextMgr::setPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot)
 	}
 
 	// Job Queue mod: the active player's queued jobs on this plot
-	if (GC.getGame().getActivePlayer() != NO_PLAYER)
+	if (CvJobQueue::isEnabled() && GC.getGame().getActivePlayer() != NO_PLAYER)
 	{
 		CvJobQueueTimer kJobTimer(JOB_PERF_PLOT_HELP);
 		const CvJobQueue& kQueue = GET_PLAYER(GC.getGame().getActivePlayer()).getJobQueue();

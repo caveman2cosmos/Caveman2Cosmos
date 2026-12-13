@@ -18,6 +18,25 @@ explains the pieces and the rules behind them, for reviewers and later maintaine
   helper target, helper travel limit, pulling helpers (and whether a job's last worker may be pulled), eight
   tie-breaker slots.
 
+## The game option (`GAMEOPTION_JOB_QUEUE`, off by default)
+
+- Everything above only acts while the game option is on (`CvJobQueue::isEnabled`). Off, the feature leaves the game
+  exactly as without it: the two automate actions are unavailable (`CvUnit::canAutomate`), the AI never uses them, a
+  group still carrying one is released (`CvUnitAI::AI_update`), finished builds are not checked off, the pending
+  dispatch in `CvGame::updateMoves` is skipped, the plot tooltip shows no jobs, and job net messages are consumed
+  without effect. The queue code uses no random numbers. Checked with a 50-turn AI autoplay from the same save:
+  upstream's DLL and this one with the option off end in byte-identical OOS-logger dumps.
+- Still on while off, all inert: the saved queue block (empty or dormant), the per-turn perf counters (local only),
+  the read-only `CyPlayer` queries.
+- In the game setup screen like any option. In single player it can also be switched in a running game from the BUG
+  tab ("Enable the Job Queue", mirrored onto the game option); in any multiplayer game (network, hotseat, PBEM) it
+  is fixed at setup. Switching off releases every queue worker where it stands (missions, automation and mission AI
+  cleared) and keeps the jobs; switching on prunes the jobs finished meanwhile.
+- Saves from before the option load with it off, unless they already hold a job queue (saves of earlier builds of
+  this feature): then it is switched on (`CvInitCore::readJobQueueOption`, `CvJobQueue::read`).
+- Python: `JobQueueOverlay.isFeatureOn` gates the overlay, the painter and its hotkeys (a message instead) and the
+  setting messages; the BUG tab greys its controls while off.
+
 ## Changes travel as net messages
 
 Every change (add, remove, clear, fill, setting, automate, "idle workers ask now") goes out through

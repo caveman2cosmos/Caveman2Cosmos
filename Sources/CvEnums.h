@@ -896,7 +896,8 @@ enum GameOptionTypes
 	GAMEOPTION_NOMADIC_START, // Beta
 	GAMEOPTION_COMBAT_STACK_PROMOTIONS,
 	GAMEOPTION_COMBAT_MILITARY_DOCTRINES,
-	GAMEOPTION_PEACEKEEPING_MISSIONS
+	GAMEOPTION_PEACEKEEPING_MISSIONS,
+	GAMEOPTION_JOB_QUEUE // Job Queue mod: off = no queue automation, painter or overlay (CvJobQueue::isEnabled)
 };
 
 enum MultiplayerOptionTypes
