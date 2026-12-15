@@ -10,14 +10,6 @@ import CvPythonExtensions
 import SdToolKit
 import RevDefs
 
-#   Loads previously initialized data for Revolution mod from the central reservoir. If no data is found, init it.
-def revLoad(object):
-	cyTable = SdToolKit.sdLoad(object)
-
-	if 'Revolution' in cyTable:
-		return cyTable['Revolution']
-	return {}
-
 #----------------- OBJECT FUNCTIONS -------------------#
 
 #   revObjectInit ( object, Template_dictionary )

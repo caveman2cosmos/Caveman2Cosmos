@@ -869,41 +869,6 @@ class RevolutionWatchAdvisor:
 		# Draw the customization controls (but don't SHOW them)
 		self.drawCustomizationControls()
 
-	# Draw the specialist and their increase and decrease buttons
-	def drawSpecialists (self):
-		""" The function to draw but not show all the specialists."""
-		screen = self.getScreen()
-
-		# Citizen Buttons
-		for i in range( self.getNumSpecialistInfos() ):
-
-			if (gc.getSpecialistInfo(i).isVisible()):
-
-				szName = self.SPECIALIST_IMAGE_NAME + str(i)
-				screen.setImageButton( szName, gc.getSpecialistInfo(i).getTexture(), self.nFirstSpecialistX + (self.nSpecialistDistance * i), self.nSpecialistY, self.nSpecialistWidth, self.nSpecialistLength, WidgetTypes.WIDGET_CITIZEN, i, -1 )
-				screen.hide( szName )
-
-		# Increase Specialists...
-		for i in range( self.getNumSpecialistInfos() ):
-			if (gc.getSpecialistInfo(i).isVisible()):
-				szName = self.SPECIALIST_PLUS_NAME + str(i)
-				screen.setButtonGFC( szName, u"", "", self.nFirstSpecialistX + (self.nSpecialistDistance * i) + self.nPlusOffsetX, self.nSpecialistY + self.nPlusOffsetY, self.nPlusWidth, self.nPlusHeight, WidgetTypes.WIDGET_CHANGE_SPECIALIST, i, 1, ButtonStyles.BUTTON_STYLE_CITY_PLUS )
-				screen.hide( szName )
-
-		# Decrease specialists
-		for i in range( self.getNumSpecialistInfos() ):
-			if (gc.getSpecialistInfo(i).isVisible()):
-				szName = self.SPECIALIST_MINUS_NAME + str(i)
-				screen.setButtonGFC( szName, u"", "", self.nFirstSpecialistX + (self.nSpecialistDistance * i) + self.nMinusOffsetX, self.nSpecialistY + self.nMinusOffsetY, self.nMinusWidth, self.nMinusHeight, WidgetTypes.WIDGET_CHANGE_SPECIALIST, i, -1, ButtonStyles.BUTTON_STYLE_CITY_MINUS )
-				screen.hide( szName )
-
-		# Specialist text
-		for i in range (self.getNumSpecialistInfos()):
-			if (gc.getSpecialistInfo(i).isVisible()):
-				szName = self.SPECIALIST_TEXT_NAME + str(i)
-				screen.setText (szName, "Background", "", 1<<0, self.nFirstSpecialistX + (self.nSpecialistDistance * i) + self.nSpecTextOffsetX, self.nSpecialistY + self.nSpecTextOffsetY, self.Z_TEXT, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
-				screen.hide (szName)
-
 	def showSpecialists (self):
 		""" Function which shows the specialists."""
 		pass
@@ -1226,9 +1191,6 @@ class RevolutionWatchAdvisor:
 
 	def calculateProduction (self, city, szKey, arg):
 		return unicode(city.getCurrentProductionDifference (True, False))
-
-	def calculateMaintenance (self, city, szKey, arg):
-		return unicode(city.getMaintenance())
 
 	def calculateTrade (self, city, szKey, arg):
 		"""arg: None to sum all, 'D' to count domestic, 'F' to count foreign."""
@@ -1856,24 +1818,6 @@ class RevolutionWatchAdvisor:
 	def getDeltaTrendVal(self, city):
 		return city.getRevolutionIndex() - city.getRevIndexAverage()
 
-	def getDeltaTrendText(self, city):
-		showTrend = RevDefs.showTrend
-		trend = self.getDeltaTrendVal(city)
-		trendText = "-"
-		if trend > 10*showTrend:
-			trendText = localText.getText("TXT_ADVISOR_RAPIDLY_WORSENING", ())
-			trendText = localText.changeTextColor (trendText, gc.getCOLOR_RED())
-		elif trend > showTrend:
-			trendText = localText.getText("TXT_ADVISOR_WORSENING", ())
-			trendText = localText.changeTextColor (trendText, gc.getInfoTypeForString("COLOR_PLAYER_ORANGE"))
-		elif trend < -showTrend:
-			trendText = localText.getText("TXT_ADVISOR_IMPROVING", ())
-			trendText = localText.changeTextColor (trendText, gc.getCOLOR_GREEN())
-		else:
-			trendText = localText.getText("TXT_ADVISOR_FLAT", ())
-			trendText = localText.changeTextColor (trendText, gc.getCOLOR_WHITE())
-		return trendText
-
 	def getRevolutionStatusText(self, city):
 		critical = RevInstances.RevolutionInst.alwaysViolentThreshold
 		danger = RevInstances.RevolutionInst.revInstigatorThreshold
@@ -2358,9 +2302,6 @@ class RevolutionWatchAdvisor:
 					self.columnWidth[col[0]] = col[1]
 				break
 
-	def isPageActive(self, page):
-		return self.currentPage == self.getPageID(page)
-
 	def getPageID(self, page):
 		for i, p in enumerate(self.PAGES):
 			if(p["name"] == page):
@@ -2574,25 +2515,6 @@ class RevolutionWatchAdvisor:
 		page["showRevolutionLegend"] = not page["showRevolutionLegend"]
 		page["showGPLegend"] = not page["showGPLegend"]
 #		screen.setState(self.TOGGLE_SPECS_NAME, page["showSpecControls"])
-		return 1
-
-	def toggleShowCultureLegend(self, inputClass):
-		"""
-		Toggle the page's 'show culture legend' field.
-		"""
-		page = self.PAGES[self.currentPageNum]
-		# RevolutionDCM - legend control 7
-		page["showRevolutionLegend"] = not page["showRevolutionLegend"]
-
-		return 1
-
-	def toggleShowGPLegend(self, inputClass):
-		"""
-		Toggle the page's 'show GP legend' field.
-		"""
-		page = self.PAGES[self.currentPageNum]
-		page["showGPLegend"] = not page["showGPLegend"]
-
 		return 1
 
 	# RevolutionDCM - legend control 8

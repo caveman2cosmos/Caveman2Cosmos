@@ -225,17 +225,6 @@ def changedPlayerColor(option, value):
 	if iColor >= 0:
 		CyMessageControl().sendModNetMessage(COLOR_EVENT_ID, GC.getGame().getActivePlayer(), iColor, 0, 0)
 
-def updateAliveCivsOption():
-	import BugGame
-	aliveCivsOption = BugGame.ANewDawnSettings.AliveCivilization
-	descs = []
-	for iPlayer in range(GC.getMAX_PC_PLAYERS()):
-		CyPlayer = GC.getPlayer(iPlayer)
-		if CyPlayer.isHuman() and CyPlayer.isAlive():
-			descs.append(GC.getCivilizationInfo(CyPlayer.getCivilizationType()).getShortDescription())
-	descs.sort()
-	aliveCivsOption.setValues(descs)
-
 def changedCurrentDifficulty(option, value):
 	if (value > 0):
 		CyMessageControl().sendModNetMessage(DIFFICULTY_EVENT_ID, GC.getGame().getActivePlayer(), value - 1, 0, 0)

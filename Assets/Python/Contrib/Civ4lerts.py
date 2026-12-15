@@ -298,10 +298,6 @@ class AbstractCityTestAlert(AbstractCityAlert):
 		if message:
 			addMessage(iPlayer, message, icon, city.getX(), city.getY(), True, True)
 
-	def _passedTest(self, cityId):
-		"Returns True if the city passed the test last turn."
-		return cityId in self.cities
-
 	def _passesTest(self, city):
 		"Returns True if the city passes the test."
 		return False

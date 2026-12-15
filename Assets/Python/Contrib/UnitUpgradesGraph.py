@@ -83,9 +83,6 @@ class UnitUpgradesGraph:
 	def placeOnScreen(self, screen, unit, xPos, yPos):
 		screen.setImageButtonAt(self.pediaScreen.getNextWidgetName(), self.upgradesList, GC.getUnitInfo(unit).getButton(), xPos, yPos, self.buttonSize, self.buttonSize, WidgetTypes.WIDGET_PEDIA_JUMP_TO_UNIT, unit, 1)
 
-	def unitToString(self, unit):
-		return GC.getUnitInfo(unit).getDescription() + ":%d"%(unit, )
-
 	################## Stuff to generate Unit Upgrade Graph ##################
 
 	def addUpgradePath(self, graph, unitFrom, unitTo):
@@ -546,9 +543,6 @@ class PromotionsGraph(UnitUpgradesGraph):
 			unitC = GC.getPromotionInfo(unitA).getPrereqOrPromotion2()
 			self.addUpgradePath(graph, unitC, unitA)
 
-	def unitToString(self, unit):
-		return GC.getPromotionInfo(unit).getDescription() + ":%d"%(unit, )
-
 	def placeOnScreen(self, screen, unit, xPos, yPos):
 		screen.setImageButtonAt(self.pediaScreen.getNextWidgetName(), self.upgradesList, GC.getPromotionInfo(unit).getButton(), xPos, yPos, self.buttonSize, self.buttonSize, WidgetTypes.WIDGET_PEDIA_JUMP_TO_PROMOTION, unit, 1)
 
@@ -614,9 +608,6 @@ class BuildingsGraph(UnitUpgradesGraph):
 			#Generate graph
 			for numB in buildingReplacesA:
 				self.addUpgradePath(graph, buildingA, numB)
-
-	def unitToString(self, unit):
-		return GC.getBuildingInfo(unit).getDescription() + ":%d"%(unit, )
 
 	def placeOnScreen(self, screen, unit, xPos, yPos):
 		screen.setImageButtonAt(self.pediaScreen.getNextWidgetName(), self.upgradesList, GC.getBuildingInfo(unit).getButton(), xPos, yPos, self.buttonSize, self.buttonSize, WidgetTypes.WIDGET_PEDIA_JUMP_TO_BUILDING, unit, 1)

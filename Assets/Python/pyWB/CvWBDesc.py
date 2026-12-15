@@ -36,11 +36,6 @@ class CvWBParser:
 				return l[1]
 		return -1 # failed
 
-	def getTokenValue(self, token):
-		l = token.split("=")
-		if len(l) > 1:
-			return l[1]
-
 	# Find the next line that contains token, breakpoints should be a token without value.
 	# returns token with value if
 	def findToken(self, f, token, breakPoint=None):

@@ -843,22 +843,6 @@ def BicubicInterpolate(v, muX, muY):
 	return CubicInterpolate(a0, a1, a2, a3, muY)
 
 
-def CubicDerivative(v0, v1, v2, v3, mu):
-	mu2 = mu * mu
-	a0 = v3 - v2 - v0 + v1
-	a1 = v0 - v1 - a0
-	a2 = v2 - v0
-	return ((3 * a0 * mu2) + (2 * a1 * mu + a2))
-
-
-def BicubicDerivative(v, muX, muY):
-	a0 = CubicInterpolate(v[1],	 v[2],	v[3],	 v[4],	muX)
-	a1 = CubicInterpolate(v[5],	 v[6],	v[7],	 v[8],	muX)
-	a2 = CubicInterpolate(v[9],	 v[10], v[11], v[12], muX)
-	a3 = CubicInterpolate(v[13], v[14], v[15], v[16], muX)
-	return CubicDerivative(a0, a1, a2, a3, muY)
-
-
 ##This function gets a smoothly interpolated value from srcMap.
 ##x and y are non-integer coordinates of where the value is to
 ##be calculated, and wrap in both directions. srcMap is an object
@@ -878,24 +862,6 @@ def GetInterpolatedValue(X, Y, srcMap):
 			srcIndex = srcMap.GetRectIndex(x, y)
 			points[(pY * 4 + pX) + 1] = srcMap.data[int(srcIndex)]
 	finalValue = BicubicInterpolate(points, fractionX, fractionY)
-	return finalValue
-
-
-def GetDerivativeValue(X, Y, srcMap):
-	points = {}
-	fractionX = X - math.floor(X)
-	fractionY = Y - math.floor(Y)
-	##wrappedX and wrappedY are set to -1,-1 of the sampled area
-	##so that the sample area is in the middle quad of the 4x4 grid
-	wrappedX = ((math.floor(X) - 1) % srcMap.rectWidth)	 + srcMap.rectX
-	wrappedY = ((math.floor(Y) - 1) % srcMap.rectHeight) + srcMap.rectY
-	for pY in range(4):
-		y = pY + wrappedY
-		for pX in range(4):
-			x = pX + wrappedX
-			srcIndex = srcMap.GetRectIndex(x, y)
-			points[(pY * 4) + pX + 1] = srcMap.data[int(srcIndex)]
-	finalValue = BicubicDerivative(points, fractionX, fractionY)
 	return finalValue
 
 
@@ -925,35 +891,6 @@ def GetPerlinNoise(x, y, destMapWidth, destMapHeight, initialFrequency, initialA
 			noiseMap.rectHeight = noiseMap.height
 			frequencyY = frequency
 		finalValue = finalValue + GetInterpolatedValue(x * frequencyX, y * frequencyY, noiseMap) * amplitude
-		frequency = frequency * 2.0
-		amplitude = amplitude * amplitudeChange
-	finalValue = finalValue / octaves
-	return finalValue
-
-
-def GetPerlinDerivative(x, y, destMapWidth, destMapHeight, initialFrequency, initialAmplitude, amplitudeChange, octaves, noiseMap):
-	finalValue = 0.0
-	frequency = initialFrequency
-	amplitude = initialAmplitude
-	##slight adjustment for seamless wrapping
-	for i in range(1, octaves + 1):
-		if noiseMap.wrapX:
-			noiseMap.rectX = math.floor(noiseMap.width / 2 - (destMapWidth * frequency) / 2)
-			noiseMap.rectWidth = math.floor(destMapWidth * frequency)
-			frequencyX = noiseMap.rectWidth/destMapWidth
-		else:
-			noiseMap.rectX = 0
-			noiseMap.rectWidth = noiseMap.width
-			frequencyX = frequency
-		if noiseMap.wrapY:
-			noiseMap.rectY = math.floor(noiseMap.height / 2 - (destMapHeight * frequency) / 2)
-			noiseMap.rectHeight = math.floor(destMapHeight * frequency)
-			frequencyY = noiseMap.rectHeight/destMapHeight
-		else:
-			noiseMap.rectY = 0
-			noiseMap.rectHeight = noiseMap.height
-			frequencyY = frequency
-		finalValue = finalValue + GetDerivativeValue(x * frequencyX, y * frequencyY, noiseMap) * amplitude
 		frequency = frequency * 2.0
 		amplitude = amplitude * amplitudeChange
 	finalValue = finalValue / octaves
@@ -1032,12 +969,6 @@ class FloatMap:
 		else:
 			yy = y
 		return yy * self.width + xx
-
-
-	def GetXYFromIndex(self, i):
-		x = i % self.width
-		y = (i - x) / self.width
-		return x, y
 
 
 	##quadrants are labeled
@@ -1125,11 +1056,6 @@ class FloatMap:
 	def GetLatitudeForY(self, y):
 		range = mc.topLatitude - mc.bottomLatitude
 		return (float(y) * range) / self.height + mc.bottomLatitude
-
-
-	def GetYForLatitude(self, lat):
-		range = mc.topLatitude - mc.bottomLatitude
-		return math.floor(((float(lat) - mc.bottomLatitude) * self.height / range) + 0.5)
 
 
 	def GetZone(self, y):
@@ -1540,12 +1466,6 @@ class ElevationMap(FloatMap):
 								self.data[i] = self.seaLevelThreshold
 
 
-	def GetDifferenceAroundHex(self, x, y):
-		avg = self.GetAverageInHex(x, y, 1)
-		i = self.GetIndex(x, y)
-		return self.data[i] - avg
-
-
 ##############################################################################
 ## PW2 ClimateMap Class
 ##############################################################################
@@ -1824,13 +1744,6 @@ class WindZones:
 				if zone == self.GetZone(y):
 					return y
 		return -1
-
-
-	def GetZoneSize(self):
-		latitudeRange = self.topLat - self.botLat
-		degreesPerDY = float(latitudeRange) / float(self.height)
-		size = 30.0 / degreesPerDY
-		return size
 
 
 	def GetWindDirections(self, y):
@@ -2600,11 +2513,6 @@ def GetInfoType(string):
 	return cgc.getInfoTypeForString(string)
 
 
-def GetDistance(x, y, dx, dy):
-	distance = math.sqrt(abs((float(x - dx) * float(x - dx)) + (float(y - dy) * float(y - dy))))
-	return distance
-
-
 def GetXYFromDirection(x, y, direction):
 	xx = x
 	yy = y
@@ -3021,27 +2929,6 @@ class PangaeaBreaker:
 					if w != s:
 						C[w].centrality = C[w].centrality + delta[w]
 		return C
-
-
-	def isNeighbor(self, x, y, xx, yy):
-		if mc.WrapX == True:
-			mx = xx % mc.width
-		elif x < 0 or x >= mc.width:
-			return False
-		else:
-			mx = xx
-		if mc.WrapY == True:
-			my = yy % mc.height
-		elif y < 0 or y >= mc.height:
-			return False
-		else:
-			my = yy
-		if abs(x - mx) <= 1 and abs(y - my) <= 1:
-			if x == mx and y == my:
-				return False
-			else:
-				return True
-		return False
 
 
 pb = PangaeaBreaker()

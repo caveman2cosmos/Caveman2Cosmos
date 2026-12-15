@@ -25,15 +25,6 @@ def getNewEventID():
 	g_nextEventID += 1
 	return g_nextEventID
 
-# Screen IDs
-BUG_FIRST_SCREEN = 1000
-g_nextScreenID = BUG_FIRST_SCREEN
-def getNewScreenID():
-	global g_nextScreenID
-	id = g_nextScreenID
-	g_nextScreenID += 1
-	return id
-
 # Popup defines
 FONT_CENTER_JUSTIFY=1<<2
 FONT_RIGHT_JUSTIFY=1<<1

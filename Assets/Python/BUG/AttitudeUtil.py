@@ -202,12 +202,6 @@ class Attitude:
 				%(self.iThisPlayer, self.iTargetPlayer, self.iAttitudeSum, self.eAttitudeType,
 				   self.bHasActiveMetBoth, str(self.iAttitudeModifiers), self.sAttitudeString))
 
-	def hasModifier(self, sKey):
-		""" Does the attitude contain given modifier? """
-		if self.bHasActiveMetBoth:
-			return(sKey in self.iAttitudeModifiers)
-		return False
-
 	def getModifier(self, sKey):
 		""" Returns integer value of given attitude modifer. """
 		if self.bHasActiveMetBoth:

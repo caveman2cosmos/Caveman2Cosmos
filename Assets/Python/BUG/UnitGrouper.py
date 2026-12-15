@@ -404,9 +404,6 @@ class GrouperStats:
 		else:
 			return None
 
-	def itergroupings(self):
-		return self.groupings.itervalues()
-
 class GroupingStats:
 	"""
 	Holds stats for a grouping.

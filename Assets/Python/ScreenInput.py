@@ -40,10 +40,6 @@ class ScreenInput:
 	def getID (self):
 		return self.iItemID
 
-	# Python File
-	def getPythonFile (self):
-		return self.ePythonFileEnum
-
 	# Function Name...
 	def getFunctionName (self):
 		return self.szFunctionName

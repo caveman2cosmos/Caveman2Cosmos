@@ -16,28 +16,6 @@ class DebugUtils:
 	def __init__(self):
 		self.iLastUnitPicker = -1
 
-	def resetUnitMovement(self):
-		for iPlayer in xrange(GC.getMAX_PLAYERS()):
-			for CyUnit in GC.getPlayer(iPlayer).units():
-				CyUnit.setMoves(0)
-
-	def allBonuses(self):
-		iNBonuses = GC.getNumBonusInfos()
-		map = GC.getMap()
-		if iNBonuses < map.getGridWidth() * map.getGridHeight():
-			for x in xrange(map.getGridWidth()):
-				for y in xrange((iNBonuses//map.getGridWidth())+1):
-					map.plot(x,y).setBonusType((x + y * map.getGridWidth())%iNBonuses)
-
-	def allImprovements(self):
-		iNImprovements = GC.getNumImprovementInfos()
-		map = GC.getMap()
-		if (iNImprovements < map.getGridWidth() * map.getGridHeight()):
-			for x in xrange(map.getGridWidth()):
-				for y in xrange((iNImprovements//map.getGridWidth())+1):
-					map.plot(x,y).setImprovementType((x + y * map.getGridWidth())%iNImprovements)
-
-
 ################ TRIGGERED EVENTS ################
 
 	# Event 1050

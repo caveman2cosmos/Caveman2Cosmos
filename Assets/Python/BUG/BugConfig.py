@@ -141,20 +141,6 @@ class Element:
 		else:
 			return default
 
-	def getRequiredAttribute(self, name, inherit=False):
-		value = self.getAttribute(name, None, inherit)
-		if value is not None:
-			return value
-		else:
-			raise BugUtil.ConfigError("Element <%s> requires attribute %s", self.tag, name)
-
-	def getRequiredInheritedAttribute(self, name):
-		value = self.getInheritedAttribute(name, None)
-		if value is not None:
-			return value
-		else:
-			raise BugUtil.ConfigError("Element <%s> requires inherited attribute %s", self.tag, name)
-
 	def getFlatAttribute(self, name):
 		return self.flatAttrs.get(name)
 
@@ -217,9 +203,6 @@ class Handler:
 		self.validChildren = set(validChildren)
 		self.accumulatedTags = set()
 		self.elementClass = elementClass
-
-	def addValidAttribute(self, name):
-		self.validAttrs.add(name)
 
 	def addAttribute(self, name, required=False, inherited=False, default=None, fallback=None, exclude=False):
 		self.attributes.append((name, required, inherited, default, fallback, exclude))

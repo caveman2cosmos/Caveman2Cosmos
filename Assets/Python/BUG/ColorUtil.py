@@ -43,12 +43,6 @@ COLOR_DISPLAY_NAMES = []
 TYPES_BY_KEY = {}
 
 
-def getColorKeys():
-	return COLOR_KEYS
-
-def getColorTypes():
-	return COLOR_TYPES
-
 def getColorDisplayNames():
 	"""Returns a tuple of the color display names from the color names above."""
 	return COLOR_DISPLAY_NAMES

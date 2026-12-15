@@ -222,9 +222,6 @@ def getDotMap():
 		print "[ERROR] CvStrategyOverlay has not been initialized"
 	return g_DotMap
 
-def hideDotMap(args=None):
-	g_DotMap.hide()
-
 def toggleDotMapSize(args=None):
 	g_DotMap.toggleSize()
 
@@ -529,11 +526,6 @@ class DotMapLayer(StrategyLayer):
 		# Erases the given layer and draws all city crosses in that layer.
 		self.clearCrossLayer(layer)
 		self.drawCrosses(layer, skip)
-
-	def redrawDots(self):
-		# Erases and redraws all city dots as they are all in the same layer.
-		self.clearDotLayer()
-		self.drawDots()
 
 	def drawCities(self, skip=None):
 		# Draws all of the cities except skip, if given.

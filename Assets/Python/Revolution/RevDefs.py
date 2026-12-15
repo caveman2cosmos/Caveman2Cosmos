@@ -129,25 +129,6 @@ class RevoltData:
 
 		return dataDict
 
-	def fromDict( self, sourceDict ) :
-		# To use, pass Nones to RevoltData() then call this func with a full dict
-
-		self.specialDataDict = dict()
-
-		for [key,value] in sourceDict.iteritems() :
-			if( key == 'iPlayer' ) :
-				self.iPlayer = value
-			elif( key == 'cityList' ) :
-				self.cityList = value
-			elif( key == 'revType' ) :
-				self.revType = value
-			elif( key == 'bPeaceful' ) :
-				self.bPeaceful = value
-			else :
-				self.specialDataDict[key] = value
-
-		self.dict = self.toDict()
-
 ## ---------- Revolution constants ---------- ##
 # Changing these values is not recommended
 revReadyDividend = 3

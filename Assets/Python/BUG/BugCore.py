@@ -24,12 +24,6 @@ class Game(object):
 		self._screens = {}
 		self._inited = False
 
-	def _createMod(self, id):
-		if self._inited:
-			raise BugUtil.ConfigError("cannot create mod '%s' after initialization" % id)
-		else:
-			return self._newMod(id)
-
 	def _newMod(self, id):
 		mod = Mod(id)
 		self._emptyMods[id] = mod

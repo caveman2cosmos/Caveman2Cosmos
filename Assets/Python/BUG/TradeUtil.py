@@ -164,41 +164,6 @@ def canSignOpenBorders(fromTeam, toTeam):
 	if fromTeam.isOpenBorders(toTeam.getID()) or toTeam.isOpenBorders(fromTeam.getID()):
 		return False
 	return fromTeam.isOpenBordersTrading() or toTeam.isOpenBordersTrading()
-#Afforess
-def getLimitedBordersTradePartners(playerOrID):
-	"""
-	Returns a list of CyPlayers that can sign an Limited Borders agreement with <player>.
-	"""
-	return getTradePartnersByTeam(playerOrID, canSignLimitedBorders)
-
-def canSignLimitedBorders(fromTeam, toTeam):
-	"""
-	Returns True if the two CyTeams can sign an Limited Borders agreement.
-	Limited Borders are enabled when Open Borders are, so the functions are identical.
-	"""
-	if fromTeam.isOpenBorders(toTeam.getID()) or toTeam.isOpenBorders(fromTeam.getID()):
-		return False
-	if not GAME.isOption(GameOptionTypes.GAMEOPTION_ADVANCED_DIPLOMACY):
-		return False
-	return fromTeam.isOpenBordersTrading() or toTeam.isOpenBordersTrading()
-
-def getEmbassyTradePartners(playerOrID):
-	"""
-	Returns a list of CyPlayers that can sign an Limited Borders agreement with <player>.
-	"""
-	return getTradePartnersByTeam(playerOrID, canTradeEmbassy)
-
-def canTradeEmbassy(fromTeam, toTeam):
-	"""
-	Returns True if the two CyTeams can trade for an Embassy.
-	Embassies are enabled when Open Borders are, so the functions are identical.
-	"""
-	if fromTeam.isOpenBorders(toTeam.getID()) or toTeam.isOpenBorders(fromTeam.getID()):
-		return False
-	if not GAME.isOption(GameOptionTypes.GAMEOPTION_ADVANCED_DIPLOMACY):
-		return False
-	return fromTeam.isOpenBordersTrading() or toTeam.isOpenBordersTrading()
-
 #Afforess End
 def getDefensivePactTradePartners(playerOrID):
 	"""

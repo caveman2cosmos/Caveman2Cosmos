@@ -1652,6 +1652,19 @@ void CvPlot::nukeExplosion(int iRange, CvUnit* pNukeUnit)
 	{
 		CvCity* city = plotX->getPlotCity();
 
+		// Tactical Fusion Nuke: converts its impact plot to ocean, razing any city there via
+		// erase()'s unconditional city/unit kill inside setPlotType(). This used to crash on
+		// CvArea splits; setPlotType() now detects that case and falls back to a full
+		// recalculateAreas(), and separately already corrects coast/sea/ocean terrain types
+		// on the new coastline via correctWaterTerrains(), so both reasons this was disabled
+		// no longer apply.
+		if (plotX == this && !plotX->isWater()
+		&& pNukeUnit && pNukeUnit->getUnitType() == static_cast<UnitTypes>(GC.getInfoTypeForString("UNIT_FUSION_NUKE")))
+		{
+			plotX->setPlotType(PLOT_OCEAN, true, true);
+			continue;
+		}
+
 		if (!city && !plotX->isWater() && !plotX->isImpassable()
 		&& (NO_FEATURE == plotX->getFeatureType() || !GC.getFeatureInfo(plotX->getFeatureType()).isNukeImmune())
 		&& GC.getGame().getSorenRandNum(100, "Nuke Fallout") < GC.getDefineINT("NUKE_FALLOUT_PROB"))

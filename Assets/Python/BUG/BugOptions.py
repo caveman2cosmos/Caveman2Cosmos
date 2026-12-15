@@ -425,17 +425,11 @@ class AbstractOption(object):
 	def getID(self):
 		return self.id
 
-	def getFullID(self):
-		return self.idFull
-
 	def getMod(self):
 		return self.mod
 
 	def getTrimmedID(self):
 		return unqualify(self.id)
-
-	def getDll(self):
-		return self.dll
 
 	def isDll(self):
 		return self.dll > 0

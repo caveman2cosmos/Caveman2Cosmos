@@ -146,8 +146,6 @@ class Table(object):
 		return self[key]
 	def setValue(self, key, value):
 		self[key] = value
-	def delValue(self, key):
-		del self[key]
 
 	def hasTable(self, *keys):
 		if len(keys) == 1:

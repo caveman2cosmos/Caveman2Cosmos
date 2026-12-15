@@ -73,10 +73,6 @@ def isModifier(key):
 def codeToKey(code):
 	return KEYS_BY_CODE[code]
 
-def keyToCode(key):
-	return CODES_BY_KEY[key]
-
-
 def stringToKeystroke(key):
 	"""
 	Returns a Keystroke created from the given string.

@@ -3735,9 +3735,6 @@ def normalizeAddExtras():
 					#plot.setFeatureType(featIce,-1)
 					plot.setBonusType(bonusTypes._data[index+5][0])
 
-def cmpByPlacementOrder(x, y):
-	return x[1].getPlacementOrder() - y[1].getPlacementOrder()
-
 def enumeratePlaceableBonusTypes():
 	cgc = CyGlobalContext()
 	arr = bArray()

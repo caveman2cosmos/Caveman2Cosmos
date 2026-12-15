@@ -323,25 +323,6 @@ class HelperFunctions:
 
 		return iTechLoc, iTechRow, iTechXY, sTechDesc
 
-	#Promotion tech location
-	def checkPromotionTechRequirementLocation(self, CvPromotionInfo):
-		#Promotions have one tech requirement.
-		TechReq = CvPromotionInfo.getTechPrereq()
-		if TechReq != -1:
-			iTechLoc = GC.getTechInfo(TechReq).getGridX()
-			iTechRow = GC.getTechInfo(TechReq).getGridY()
-		else:
-			iTechLoc = 0
-			iTechRow = 0
-
-		#This is a Tech location ID - X grid varies from 0 to 160, and Ygrid varies from 0 to 20
-		#If infotype doesn't have tech requirement, then both infotype X/Y grid is 0
-		#Otherwise infotype gets highest Xgrid tech requirement and related Ygrid position
-		#Xgrid is multiplied by 100, and then its value is increased by Ygrid
-		iTechXY = 100*iTechLoc + iTechRow
-		sTechDesc = self.getTechName(iTechXY)
-
-		return iTechLoc, iTechRow, iTechXY, sTechDesc
 
 	#Bonus tech locations
 	def checkBonusTechRequirementLocation(self, CvBonusInfo):

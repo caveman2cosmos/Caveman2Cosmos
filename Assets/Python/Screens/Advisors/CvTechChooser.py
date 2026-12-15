@@ -624,10 +624,6 @@ class CvTechChooser:
 
 		self.updates.extend(changed)
 
-	def updateTechStates(self, techs):
-		for iTech in techs:
-			self.updateTechState(iTech)
-
 	def updateTechState(self, iTech):
 		screen = self.screen()
 		iTechStr = str(iTech)
@@ -1234,21 +1230,3 @@ class CvTechChooser:
 			12: "Button_TechForeground_12_Style",
 			13: "Button_TechForeground_13_Style",
 		}.get(era, "Button_TechForeground_0_Style")
-
-	def getIntroStyleForEra(self, era):
-		return {
-			0: "Panel_TechIntro_0_Style",
-			1: "Panel_TechIntro_1_Style",
-			2: "Panel_TechIntro_2_Style",
-			3: "Panel_TechIntro_3_Style",
-			4: "Panel_TechIntro_4_Style",
-			5: "Panel_TechIntro_5_Style",
-			6: "Panel_TechIntro_6_Style",
-			7: "Panel_TechIntro_7_Style",
-			8: "Panel_TechIntro_8_Style",
-			9: "Panel_TechIntro_9_Style",
-			10: "Panel_TechIntro_10_Style",
-			11: "Panel_TechIntro_11_Style",
-			12: "Panel_TechIntro_12_Style",
-			13: "Panel_TechIntro_13_Style",
-		}.get(era, "Panel_TechIntro_0_Style")

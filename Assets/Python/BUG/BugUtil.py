@@ -516,28 +516,10 @@ def extend(function, toModule, asName=None, how="instead", log=True):
 			debug("BugUtil - extending %s.%s %s %s", function.__module__, asName, how, toModule)
 	export(newFunc, toModule, asName, False)
 
-def extendBefore(function, toModule, asName=None, log=True):
-	extend(function, toModule, asName, "before", log)
-
-def extendAfter(function, toModule, asName=None, log=True):
-	extend(function, toModule, asName, "after", log)
-
-def extendInstead(function, toModule, asName=None, log=True):
-	extend(function, toModule, asName, "instead", log)
-
 def extendFunction(module, name, toModule, asName=None, how="instead", log=True):
 	if asName is None:
 		asName = name
 	extend(lookupFunction(module, name, False), toModule, asName, how, log)
-
-def extendBeforeFunction(module, name, toModule, asName=None, log=True):
-	extendFunction(module, name, toModule, asName, "before", log)
-
-def extendAfterFunction(module, name, toModule, asName=None, log=True):
-	extendFunction(module, name, toModule, asName, "after", log)
-
-def extendInsteadFunction(module, name, toModule, asName=None, log=True):
-	extendFunction(module, name, toModule, asName, "instead", log)
 
 
 ## Python

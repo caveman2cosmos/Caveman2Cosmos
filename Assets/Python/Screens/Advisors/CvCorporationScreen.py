@@ -351,10 +351,6 @@ class CvCorporationScreen:
 		szName = self.BUTTON_NAME + str(iCorporation)
 		return szName
 
-	def getCorporationTextName(self, iCorporation):
-		szName = self.CORPORATION_NAME + str(iCorporation)
-		return szName
-
 	# Will handle the input for this screen...
 	def handleInput (self, inputClass):
 		if (inputClass.getNotifyCode() == NotifyCode.NOTIFY_LISTBOX_ITEM_SELECTED):

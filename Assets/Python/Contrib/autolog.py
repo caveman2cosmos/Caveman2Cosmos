@@ -47,9 +47,6 @@ class autologInstance:
 		self.LogFilePath = LogFilePath
 		self.updateLogFile()
 
-	def getLogFilePath(self):
-		return self.LogFilePath
-
 	def updateLogFile(self):
 		if self.LogFileName and self.LogFilePath:
 			self.bStarted = False

@@ -629,15 +629,4 @@ class CvReligionScreen:
 				self.iReligionSelected = self.NUM_RELIGIONS
 			self.drawCityInfo(self.iReligionSelected)
 
-	def calculateBuilding (self, city, bldg):
-		if city.hasBuilding(bldg):
-			return self.objectHave
-		if city.GetCy().getFirstBuildingOrder(bldg) != -1:
-			return self.objectUnderConstruction
-		if city.GetCy().canConstruct(bldg, False, False, False):
-			return self.objectPossible
-		if city.GetCy().canConstruct(bldg, True, False, False):
-			return self.objectPossibleConcurrent
-
-		return self.objectNotPossible
 

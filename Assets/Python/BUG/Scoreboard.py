@@ -153,9 +153,6 @@ class Scoreboard:
 	def setMaster(self):
 		self._set(MASTER, unichr(8859))
 
-	def setMasterSelf(self):
-		self._set(MASTER, unichr(8858))
-
 	def setScore(self, value):
 		self._set(SCORE, value)
 
@@ -225,9 +222,6 @@ class Scoreboard:
 
 	def setNetStats(self, value):
 		self._set(NET_STATS, value)
-
-	def setOOS(self, value):
-		self._set(OOS, value)
 
 	def _getDealWidget(self, type):
 		# lookup the Deal containing the given tradeable item type

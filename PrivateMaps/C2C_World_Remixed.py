@@ -3963,14 +3963,6 @@ class MapOptions:
 		except:
 			return ""
 
-	def regRead(self, registry, path, field):
-		try:
-			pathKey = _winreg.OpenKey(registry, path)
-			fieldValue = _winreg.QueryValueEx(pathKey, field)
-			return fieldValue[0]
-		finally:
-			pathKey.Close()
-
 mo = MapOptions()
 
 

@@ -1148,9 +1148,6 @@ class Pedia:
 		self.aList = self.getSortedList(GC.getNumLeaderHeadInfos(), GC.getLeaderHeadInfo)
 		self.placeItems(WidgetTypes.WIDGET_PEDIA_JUMP_TO_LEADER, GC.getLeaderHeadInfo)
 
-	def getLeaderList(self):
-		return self.getSortedList(GC.getNumLeaderHeadInfos(), GC.getLeaderHeadInfo)
-
 	def placeTraits(self):
 		print "Category: Traits"
 		self.aList = self.getSortedList(GC.getNumTraitInfos(), GC.getTraitInfo)

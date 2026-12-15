@@ -72,16 +72,6 @@ class BugOptionsScreen:
 			tabControl.destroy()
 		CyGlobalContext().refreshOptionsBUG()
 
-	def setOptionValue(self, name, value):
-		option = self.options.getOption(name)
-		if option is not None:
-			option.setValue(value)
-
-	def setOptionIndex(self, name, index):
-		option = self.options.getOption(name)
-		if option is not None:
-			option.setIndex(index)
-
 g_screen = BugOptionsScreen()
 
 ## Configuration

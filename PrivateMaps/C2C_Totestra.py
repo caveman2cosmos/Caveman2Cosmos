@@ -1450,9 +1450,6 @@ def ShuffleList(theList):
 def GetInfoType(string):
 	return CyGlobalContext().getInfoTypeForString(string)
 
-def GetDistance(x,y,dx,dy):
-	return math.sqrt(abs((float(x - dx) * float(x - dx)) + (float(y - dy) * float(y - dy))))
-
 def GetXYFromDirection(x,y,direction):
 	xx = x
 	yy = y
@@ -2096,29 +2093,6 @@ class HeightMap :
 			return True
 		return False
 
-	def GetInfluFromDistance(self,sinkValue,peakValue,searchRadius,distance):
-		influence = peakValue
-		maxDistance = math.sqrt(pow(float(searchRadius),2) + pow(float(searchRadius),2))
-		#minDistance = 1.0
-		influence -= ((peakValue - sinkValue)* (distance - 1.0))/(maxDistance - 1.0)
-		return influence
-
-	def FindDistanceToPlateBoundary(self,x,y,searchRadius):
-		minDistance = 10.0
-		i = self.GetIndex(x,y)
-		for yy in range(y - searchRadius,y + searchRadius):
-			for xx in range(x - searchRadius,x + searchRadius):
-				ii = self.GetIndex(xx,yy)
-				if self.plateMap[i] != self.plateMap[ii]:
-					distance = math.sqrt(pow(float(xx-x),2) + pow(float(yy-y),2))
-					if distance < minDistance:
-						minDistance = distance
-
-		if minDistance == 10.0:
-			return 0.0
-
-		return minDistance
-
 	def fillInLakes(self):
 		#smaller lakes need to be filled in for now. The river system will
 		#most likely recreate them later due to drainage calculation
@@ -2640,12 +2614,6 @@ class WindZones :
 				if zone == self.GetZone(y):
 					return y
 		return -1
-
-	def GetZoneSize(self):
-		latitudeRange = self.topLat - self.botLat
-		degreesPerDY = float(latitudeRange)/float(self.mapHeight)
-		size = 30.0/degreesPerDY
-		return size
 
 	def GetWindDirections(self,y):
 		z = self.GetZone(y)
@@ -3526,26 +3494,6 @@ class PangaeaBreaker :
 
 		return C
 
-	def isNeighbor(self,x,y,xx,yy):
-			#Check X for wrap
-		if mc.WrapX == True:
-			mx = xx % mc.hmWidth
-		elif x < 0 or x >= mc.hmWidth:
-			return False
-		else:
-			mx = xx
-		#Check y for wrap
-		if mc.WrapY == True:
-			my = yy % mc.hmHeight
-		elif y < 0 or y >= mc.hmHeight:
-			return False
-		else:
-			my = yy
-
-		if abs(x - mx) <= 1 and abs(y - my) <= 1:
-			return x != mx or y != my
-
-		return False
 
 
 pb = PangaeaBreaker()

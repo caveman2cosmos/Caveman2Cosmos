@@ -18,9 +18,6 @@ class CvGFCScreen:
 		screen = CyGInterfaceScreen(self.screenName, self.screenID)
 		return screen
 
-	def setCloseButton(self, widgetname, text, x, y):
-		return
-
 	def addText(self, widgetName,message, iX,iY, iWidth, iHeight):
 		screen = self.getScreen()
 		screen.addMultilineText( widgetName, unicode(message),

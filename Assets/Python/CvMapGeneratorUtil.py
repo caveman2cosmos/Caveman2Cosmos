@@ -253,11 +253,6 @@ class HintedWorld(FractalWorld):
 		else:
 			return None
 
-	def blockToPlot(self, blockx, blocky):
-		scalex, scaley = self.plotsPerBlockX, self.plotsPerBlockY
-		plotx, ploty = scalex*(blockx), scaley*(blocky)
-		return (int(plotx), int(ploty))
-
 	# nested class to describe a continent in the hinted world
 	class Continent:
 		def __init__(self, world, numBlocks, x, y, maxradius):
@@ -295,12 +290,6 @@ class HintedWorld(FractalWorld):
 				if pointInRect(point, rect):
 					return True
 			return False
-
-		def getCenterPlot(self):
-			scalex, scaley = self.world.plotsPerBlockX, self.world.plotsPerBlockY
-			x = scalex*(self.centerx+0.5)
-			y = scaley*(self.centery+0.5)
-			return x,y
 
 		def findStartingPlot(self, playerID):
 			validFn = lambda playerID, x, y: self.containsPlot(x,y)
