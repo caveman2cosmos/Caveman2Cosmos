@@ -50,32 +50,60 @@ OF THE POSSIBILITY OF SUCH DAMAGE.
 
 extern void CreateMiniDump(EXCEPTION_POINTERS *pep);
 
+// #252 defensive fix: gDLL's availability is checked independently at allocation time
+// and at free time. If it differs between the two (e.g. something allocated at DLL
+// startup before gDLL is wired up, then freed later once it is; or the mirror case at
+// shutdown, once gDLL has already been torn down), the free call used the wrong
+// allocator - undefined behaviour, observed as crashes on exit. Recording which
+// allocator actually serviced the allocation, in a small header just ahead of the
+// returned pointer, lets CvFree/CvFreeArray always match it - by construction, not by
+// re-checking gDLL's current state.
+namespace
+{
+	const size_t ALLOC_HEADER_SIZE = sizeof(size_t);
+	const size_t TAG_MALLOC = 0;
+	const size_t TAG_GDLL = 1;
+
+	void* ToRaw(void* userPtr)
+	{
+		return reinterpret_cast<char*>(userPtr) - ALLOC_HEADER_SIZE;
+	}
+}
+
 void* CvMalloc(size_t size)
 {
+	void* raw = NULL;
+	size_t tag = TAG_MALLOC;
+
 	if (gDLL)
 	{
-		void* result = NULL;
-
 		try
 		{
-			result = gDLL->newMem(size, __FILE__, __LINE__);
-
-#ifdef _DEBUG
-			memset(result, 0xDA, size);
-#endif
+			raw = gDLL->newMem(size + ALLOC_HEADER_SIZE, __FILE__, __LINE__);
+			tag = TAG_GDLL;
 		}
 		catch (std::exception&)
 		{
 			CreateMiniDump(NULL);
+			return NULL;
 		}
-
-		return result;
+	}
+	else
+	{
+		raw = malloc(size + ALLOC_HEADER_SIZE);
 	}
 
-	//OutputDebugString("Alloc [unsafe]");
-	//::MessageBoxA(NULL, "UNsafe alloc", "CvGameCore", MB_OK);
+	if (raw == NULL)
+		return NULL;
 
-	return malloc(size);
+	*reinterpret_cast<size_t*>(raw) = tag;
+	void* result = reinterpret_cast<char*>(raw) + ALLOC_HEADER_SIZE;
+
+#ifdef _DEBUG
+	memset(result, 0xDA, size);
+#endif
+
+	return result;
 }
 
 
@@ -84,45 +112,62 @@ void CvFree(void* p)
 	if (p == NULL)
 		return;
 
-	if (gDLL)
-	{
-#ifdef _DEBUG
-		memset(p, 0xFA, gDLL->memSize(p));
-#endif
-		gDLL->delMem(p, __FILE__, __LINE__);
+	void* raw = ToRaw(p);
+	const size_t tag = *reinterpret_cast<size_t*>(raw);
 
+	if (tag == TAG_GDLL)
+	{
+		// Only safe to free through gDLL while it's still around. If it's gone by now,
+		// there's no safe way to free this block at all - leaking a few bytes at exit
+		// is harmless; calling through a dead interface pointer is not.
+		if (gDLL)
+		{
+#ifdef _DEBUG
+			memset(p, 0xFA, gDLL->memSize(raw));
+#endif
+			gDLL->delMem(raw, __FILE__, __LINE__);
+		}
 	}
 	else
 	{
-		free(p);
+		free(raw);
 	}
 }
 
 void* CvMallocArray(size_t size)
 {
+	void* raw = NULL;
+	size_t tag = TAG_MALLOC;
+
 	if (gDLL)
 	{
-		//OutputDebugString("Alloc [safe]");
-
-		void* result = NULL;
 		try
 		{
-			result = gDLL->newMemArray(size, __FILE__, __LINE__);
-#ifdef _DEBUG
-			memset(result, 0xDA, size);
-#endif
+			raw = gDLL->newMemArray(size + ALLOC_HEADER_SIZE, __FILE__, __LINE__);
+			tag = TAG_GDLL;
 		}
 		catch (std::exception&)
 		{
 			CreateMiniDump(NULL);
+			return NULL;
 		}
-
-		return result;
+	}
+	else
+	{
+		raw = malloc(size + ALLOC_HEADER_SIZE);
 	}
 
-	// OutputDebugString("Alloc [unsafe]");
-	// ::MessageBoxA(NULL, "UNsafe alloc", "CvGameCore", MB_OK);
-	return malloc(size);
+	if (raw == NULL)
+		return NULL;
+
+	*reinterpret_cast<size_t*>(raw) = tag;
+	void* result = reinterpret_cast<char*>(raw) + ALLOC_HEADER_SIZE;
+
+#ifdef _DEBUG
+	memset(result, 0xDA, size);
+#endif
+
+	return result;
 }
 
 void CvFreeArray(void* p)
@@ -130,33 +175,36 @@ void CvFreeArray(void* p)
 	if (p == NULL)
 		return;
 
-	if (gDLL)
+	void* raw = ToRaw(p);
+	const size_t tag = *reinterpret_cast<size_t*>(raw);
+
+	if (tag == TAG_GDLL)
 	{
-#ifdef _DEBUG
-		// memset(p, 0xFA, gDLL->memSize(p));
-#endif
-		gDLL->delMemArray(p, __FILE__, __LINE__);
+		if (gDLL)
+		{
+			gDLL->delMemArray(raw, __FILE__, __LINE__);
+		}
 	}
 	else
 	{
-		free(p);
+		free(raw);
 	}
 }
 
 void* reallocMem(void* a, unsigned int uiBytes, const char* pcFile, int iLine)
 {
-	void* result;
+	if (!gDLL)
+		return NULL;
 
-	result = gDLL->reallocMem(a, uiBytes, pcFile, iLine);
-
-	return result;
+	return gDLL->reallocMem(a, uiBytes, pcFile, iLine);
 }
 
 unsigned int memSize(void* a)
 {
-	unsigned int result = gDLL->memSize(a);
+	if (!gDLL)
+		return 0;
 
-	return result;
+	return gDLL->memSize(a);
 }
 
 
