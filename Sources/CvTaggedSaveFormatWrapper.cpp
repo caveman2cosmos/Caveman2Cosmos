@@ -3941,6 +3941,11 @@ CvTaggedSaveFormatWrapper::Expect(const char* name, SaveValueType type)
 			//	now has added fields to the serialisation of the current object.  These
 			//	are skipped and it is assumed that their default initialization suffices
 			//	to provide default semantics
+			//	#258: make this observable instead of silent - a same-type name mismatch here
+			//	is usually benign version skew, but it's also exactly the shape a real bug takes.
+			HandleRecoverableIncompatibleSave(CvString::format(
+				"Expect(%s): found tag '%s' of the same type instead - possible save format mismatch",
+				name, m_idDictionary[m_iNextElementNameId].m_name.c_str()).c_str());
 			return false;
 		}
 	}
@@ -3949,6 +3954,12 @@ CvTaggedSaveFormatWrapper::Expect(const char* name, SaveValueType type)
 		//	Expected position is out of step with stream.  Assuming this IS a comatible
 		//	save this will mean that the (presumed newer) current version is expecting
 		//	extra elements.  Thes will continue to be skipped until synchronisation is re-acquired
+		//	#258: make this observable instead of silent - unlike the object-delimiter case
+		//	above (which just means "nothing more in this object", and is routine), landing
+		//	here means something WAS found but didn't match at all - the more suspicious case.
+		HandleRecoverableIncompatibleSave(CvString::format(
+			"Expect(%s, type %d): stream out of sync, found tag '%s' of type %d instead - possible save format mismatch",
+			name, (int)type, m_idDictionary[m_iNextElementNameId].m_name.c_str(), (int)m_iNextElementType).c_str());
 		return false;
 	}
 }

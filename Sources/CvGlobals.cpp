@@ -194,6 +194,8 @@ cvInternalGlobals::~cvInternalGlobals()
 
 #include <dbghelp.h>
 #pragma comment (lib, "dbghelp.lib")
+#include <shfolder.h>
+#pragma comment (lib, "shfolder.lib")
 
 
 std::string getPyTrace()
@@ -210,6 +212,109 @@ std::string getPyTrace()
 	}
 
 	return buffer.str();
+}
+
+// Bundles the dump with the BTS logs, the most recently written save, UserSettings and the
+// mod's ini into one zip next to the dump, so a bug report is a single file to attach. Runs
+// as a separate, non-blocking process (via the tar.exe bsdtar build bundled with Windows
+// since 10 1803) rather than doing file/archive work in-process, since we're inside a crash
+// handler and the thread that just faulted is not a safe place to do more work on.
+void CollectCrashReport(const char* dumpFilename, const struct tm* timeinfo)
+{
+	char reportName[256];
+	sprintf(reportName, "CrashReport-%s-%d%02d%02d-%02d%02d%02d.zip", C2C_VERSION, 1900 + timeinfo->tm_year, timeinfo->tm_mon, timeinfo->tm_mday, timeinfo->tm_hour, timeinfo->tm_min, timeinfo->tm_sec);
+
+	// getModDir() inconsistently includes a trailing separator depending on whether it came
+	// from the DLL's own path or the dev-environment git_directory.txt redirect; normalize so
+	// paths built from it below don't end up with a doubled-up backslash.
+	std::string modDir = getModDir();
+	while (!modDir.empty() && (modDir[modDir.size() - 1] == '\\' || modDir[modDir.size() - 1] == '/'))
+	{
+		modDir.erase(modDir.size() - 1);
+	}
+	std::vector<std::string> items;
+
+	if (GetFileAttributesA(dumpFilename) != INVALID_FILE_ATTRIBUTES)
+	{
+		items.push_back(dumpFilename);
+	}
+
+	char documentsPath[MAX_PATH];
+	if (SUCCEEDED(SHGetFolderPathA(NULL, CSIDL_PERSONAL, NULL, 0, documentsPath)))
+	{
+		const std::string logsDir = std::string(documentsPath) + "\\My Games\\Beyond the Sword\\Logs";
+		if (GetFileAttributesA(logsDir.c_str()) != INVALID_FILE_ATTRIBUTES)
+		{
+			items.push_back(logsDir);
+		}
+	}
+
+	std::string latestSave;
+	unsigned __int64 latestSaveTime = 0;
+	const char* saveSubdirs[] = { "\\Saves\\single", "\\Saves\\multi" };
+	for (int i = 0; i < 2; ++i)
+	{
+		const std::string searchDir = modDir + saveSubdirs[i];
+		WIN32_FIND_DATAA findData;
+		HANDLE hFind = FindFirstFileA((searchDir + "\\*.CivBeyondSwordSave").c_str(), &findData);
+		if (hFind != INVALID_HANDLE_VALUE)
+		{
+			do
+			{
+				ULARGE_INTEGER writeTime;
+				writeTime.LowPart = findData.ftLastWriteTime.dwLowDateTime;
+				writeTime.HighPart = findData.ftLastWriteTime.dwHighDateTime;
+				if (writeTime.QuadPart > latestSaveTime)
+				{
+					latestSaveTime = writeTime.QuadPart;
+					latestSave = searchDir + "\\" + findData.cFileName;
+				}
+			}
+			while (FindNextFileA(hFind, &findData));
+			FindClose(hFind);
+		}
+	}
+	if (!latestSave.empty())
+	{
+		items.push_back(latestSave);
+	}
+
+	const std::string userSettingsDir = modDir + "\\UserSettings";
+	if (GetFileAttributesA(userSettingsDir.c_str()) != INVALID_FILE_ATTRIBUTES)
+	{
+		items.push_back(userSettingsDir);
+	}
+
+	const std::string iniFile = modDir + "\\Caveman2Cosmos.ini";
+	if (GetFileAttributesA(iniFile.c_str()) != INVALID_FILE_ATTRIBUTES)
+	{
+		items.push_back(iniFile);
+	}
+
+	if (items.empty())
+	{
+		return;
+	}
+
+	std::string command = "tar.exe -a -cf \"";
+	command += reportName;
+	command += "\"";
+	for (size_t i = 0; i < items.size(); ++i)
+	{
+		command += " \"" + items[i] + "\"";
+	}
+
+	STARTUPINFOA startupInfo;
+	ZeroMemory(&startupInfo, sizeof(startupInfo));
+	startupInfo.cb = sizeof(startupInfo);
+	PROCESS_INFORMATION procInfo;
+	ZeroMemory(&procInfo, sizeof(procInfo));
+
+	if (CreateProcessA(NULL, (LPSTR)command.c_str(), NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &startupInfo, &procInfo))
+	{
+		CloseHandle(procInfo.hProcess);
+		CloseHandle(procInfo.hThread);
+	}
 }
 
 void CreateMiniDump(EXCEPTION_POINTERS *pep)
@@ -260,6 +365,8 @@ void CreateMiniDump(EXCEPTION_POINTERS *pep)
 	{
 		gDLL->logMsg("PythonCallstack.log", pyTrace.c_str(), true, false);
 	}
+
+	CollectCrashReport(filename, timeinfo);
 }
 
 LONG WINAPI CustomFilter(EXCEPTION_POINTERS *ExceptionInfo)
