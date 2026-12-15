@@ -4656,7 +4656,9 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 		}
 		else if (m_combatResult.bAttackerWithdraws)
 		{
-			if (!m_combatResult.bAttackerStampedes && !m_combatResult.bAttackerOnslaught)
+			if ((!m_combatResult.bAttackerStampedes && !m_combatResult.bAttackerOnslaught)
+				|| (getDamage() <= getPreCombatDamage()
+					&& pDefender->getDamage() <= pDefender->getPreCombatDamage()))
 			{
 				if (bHuman)
 				{
