@@ -2127,7 +2127,7 @@ void CvPlayerAI::AI_conquerCity(PlayerTypes eOldOwner, CvCity* pCity, bool bConq
 
 				iRazeValue -= pCity->calculateTeamCulturePercent(getTeam());
 
-				for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
+				for (int iI = 0; iI < NUM_CITY_PLOTS_4; iI++)
 				{
 					const CvPlot* pLoopPlot = plotCity(pCity->getX(), pCity->getY(), iI);
 
@@ -3457,7 +3457,7 @@ int CvPlayerAI::AI_targetCityValue(const CvCity* pCity, bool bRandomize, bool bI
 	}
 
 	int iPlots = 0;
-	for (iI = 0; iI < NUM_CITY_PLOTS; iI++)
+	for (iI = 0; iI < NUM_CITY_PLOTS_4; iI++)
 	{
 		pLoopPlot = plotCity(pCity->getX(), pCity->getY(), iI);
 
@@ -18784,7 +18784,7 @@ void CvPlayerAI::AI_doDiplo()
 									int iCount = 0;
 									int iPossibleCount = 0;
 
-									for (int iJ = 0; iJ < NUM_CITY_PLOTS; iJ++)
+									for (int iJ = 0; iJ < NUM_CITY_PLOTS_4; iJ++)
 									{
 										CvPlot* pLoopPlot = plotCity(pLoopCity->getX(), pLoopCity->getY(), iJ);
 

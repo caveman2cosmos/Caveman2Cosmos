@@ -2193,7 +2193,7 @@ bool CvTeamAI::AI_acceptSurrender(TeamTypes eSurrenderTeam) const
 				if (!bValuable)
 				{
 					// Valuable terrain bonuses
-					foreach_(const CvPlot* loopPlot, pLoopCity->plots(NUM_CITY_PLOTS))
+					foreach_(const CvPlot* loopPlot, pLoopCity->plots(NUM_CITY_PLOTS_4))
 					{
 						const BonusTypes eBonus = loopPlot->getNonObsoleteBonusType(getID());
 

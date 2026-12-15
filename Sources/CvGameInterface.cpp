@@ -140,7 +140,7 @@ void CvGame::updateColoredPlots()
 		player.setTurnHadUIInteraction(true);
 		if (gDLL->getInterfaceIFace()->isCityScreenUp())
 		{
-			for (int i = 0; i < NUM_CITY_PLOTS; i++)
+			for (int i = 0; i < NUM_CITY_PLOTS_4; i++)
 			{
 				if (pHeadSelectedCity->isWorkingPlot(i))
 				{

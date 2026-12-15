@@ -40,11 +40,11 @@ CvPlot* plotCity(int iX, int iY, int iIndex)
 
 int plotCityXY(int iDX, int iDY)
 {
-	if (abs(iDX) > CITY_PLOTS_RADIUS || abs(iDY) > CITY_PLOTS_RADIUS)
+	if (abs(iDX) > CITY_PLOTS_RADIUS_4 || abs(iDY) > CITY_PLOTS_RADIUS_4)
 	{
 		return -1;
 	}
-	return GC.getXYCityPlot((iDX + CITY_PLOTS_RADIUS), (iDY + CITY_PLOTS_RADIUS));
+	return GC.getXYCityPlot((iDX + CITY_PLOTS_RADIUS_4), (iDY + CITY_PLOTS_RADIUS_4));
 }
 
 int plotCityXY(const CvCity* pCity, const CvPlot* pPlot)

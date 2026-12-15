@@ -52,6 +52,12 @@ STATIC_ASSERT(safety::SAFETY_DOMAIN_IMMOBILE == DOMAIN_IMMOBILE, safety_pruning_
 
 PlayerTypes	CvUnitAI::m_cachedPlayer = NO_PLAYER;
 CvReachablePlotSet* CvUnitAI::m_cachedMissionaryPlotset = NULL;
+PlayerTypes CvUnitAI::m_eNoSpreadTargetReligionPlayer = NO_PLAYER;
+ReligionTypes CvUnitAI::m_eNoSpreadTargetReligion = NO_RELIGION;
+int CvUnitAI::m_iNoSpreadTargetReligionTurn = -1;
+PlayerTypes CvUnitAI::m_eNoSpreadTargetCorporationPlayer = NO_PLAYER;
+CorporationTypes CvUnitAI::m_eNoSpreadTargetCorporation = NO_CORPORATION;
+int CvUnitAI::m_iNoSpreadTargetCorporationTurn = -1;
 static PlayerTypes eCachedTargetCityPlayer = NO_PLAYER;
 static PlayerTypes eCachedAttackOddsPlayer = NO_PLAYER;
 
@@ -102,6 +108,13 @@ void CvUnitAI::AI_clearCaches()
 {
 	m_cachedPlayer = NO_PLAYER;
 	SAFE_DELETE(m_cachedMissionaryPlotset);
+
+	m_eNoSpreadTargetReligionPlayer = NO_PLAYER;
+	m_eNoSpreadTargetReligion = NO_RELIGION;
+	m_iNoSpreadTargetReligionTurn = -1;
+	m_eNoSpreadTargetCorporationPlayer = NO_PLAYER;
+	m_eNoSpreadTargetCorporation = NO_CORPORATION;
+	m_iNoSpreadTargetCorporationTurn = -1;
 
 	eCachedTargetCityPlayer = NO_PLAYER;
 	eCachedAttackOddsPlayer = NO_PLAYER;
@@ -13890,6 +13903,10 @@ bool CvUnitAI::AI_spreadReligion()
 		m_cachedMissionaryPlotset = new CvReachablePlotSet(getGroup(), MOVE_NO_ENEMY_TERRITORY, MAX_INT, false);
 
 		m_cachedPlayer = getOwner();
+
+		// Reachable area changed, so any cached "nothing to spread" conclusion no longer applies.
+		m_eNoSpreadTargetReligionPlayer = NO_PLAYER;
+		m_eNoSpreadTargetCorporationPlayer = NO_PLAYER;
 	}
 
 	int iBaseFlags = isHuman() ? MOVE_NO_ENEMY_TERRITORY : (MOVE_NO_ENEMY_TERRITORY | MOVE_IGNORE_DANGER);
@@ -13940,6 +13957,13 @@ bool CvUnitAI::AI_spreadReligion()
 
 	if (pBestSpreadPlot == NULL)
 	{
+		if (m_eNoSpreadTargetReligionPlayer == getOwner()
+		&& m_eNoSpreadTargetReligion == eReligion
+		&& m_iNoSpreadTargetReligionTurn == GC.getGame().getGameTurn())
+		{
+			return false;
+		}
+
 		const bool bCultureVictory = owner.AI_isDoVictoryStrategy(AI_VICTORY_CULTURE2);
 		const bool bHasHolyCity = GET_TEAM(getTeam()).hasHolyCity(eReligion);
 
@@ -14115,6 +14139,9 @@ bool CvUnitAI::AI_spreadReligion()
 		FAssert(!atPlot(pBestPlot));
 		return getGroup()->pushMissionInternal(MISSION_MOVE_TO, pBestPlot->getX(), pBestPlot->getY(), iBaseFlags, false, false, MISSIONAI_SPREAD, pBestSpreadPlot);
 	}
+	m_eNoSpreadTargetReligionPlayer = getOwner();
+	m_eNoSpreadTargetReligion = eReligion;
+	m_iNoSpreadTargetReligionTurn = GC.getGame().getGameTurn();
 	return false;
 }
 
@@ -14155,6 +14182,10 @@ bool CvUnitAI::AI_spreadCorporation()
 		m_cachedMissionaryPlotset = new CvReachablePlotSet(getGroup(), MOVE_NO_ENEMY_TERRITORY, MAX_INT, false);
 
 		m_cachedPlayer = getOwner();
+
+		// Reachable area changed, so any cached "nothing to spread" conclusion no longer applies.
+		m_eNoSpreadTargetReligionPlayer = NO_PLAYER;
+		m_eNoSpreadTargetCorporationPlayer = NO_PLAYER;
 	}
 
 	//CvReachablePlotSet plotSet(getGroup(), MOVE_NO_ENEMY_TERRITORY, MAX_INT);
@@ -14220,6 +14251,13 @@ bool CvUnitAI::AI_spreadCorporation()
 
 	if (pBestSpreadPlot == NULL)
 	{
+		if (m_eNoSpreadTargetCorporationPlayer == getOwner()
+		&& m_eNoSpreadTargetCorporation == eCorporation
+		&& m_iNoSpreadTargetCorporationTurn == GC.getGame().getGameTurn())
+		{
+			return false;
+		}
+
 		const CvTeam& kTeam = GET_TEAM(getTeam());
 		for (int iI = 0; iI < MAX_PLAYERS; iI++)
 		{
@@ -14379,6 +14417,9 @@ bool CvUnitAI::AI_spreadCorporation()
 		}
 	}
 
+	m_eNoSpreadTargetCorporationPlayer = getOwner();
+	m_eNoSpreadTargetCorporation = eCorporation;
+	m_iNoSpreadTargetCorporationTurn = GC.getGame().getGameTurn();
 	return false;
 }
 
@@ -18520,7 +18561,7 @@ bool CvUnitAI::AI_pillageAroundCity(const CvCity* pTargetCity, int iBonusValueTh
 	CvPlot* pBestPlot = NULL;
 	const CvPlot* pBestPillagePlot = NULL;
 
-	foreach_(const CvPlot * pLoopPlot, pTargetCity->plots(NUM_CITY_PLOTS))
+	foreach_(const CvPlot * pLoopPlot, pTargetCity->plots(NUM_CITY_PLOTS_4))
 	{
 		if (AI_plotValid(pLoopPlot) && !(pLoopPlot->isNPC()))
 		{

@@ -113,10 +113,22 @@
 #define NUM_CITY_PLOTS_1								(9)
 #define NUM_CITY_PLOTS_2								(21)
 #define NUM_CITY_PLOTS									(37)
+// Megacities/4th-ring support (radius 4, 57 plots). Deliberately NOT reusing the
+// bare NUM_CITY_PLOTS/CITY_PLOTS_RADIUS names for this: those two are used all over
+// CvPlayerAI/CvCity/CvGame as a "typical/standard city size" constant for AI scoring,
+// health/culture scans, site-placement heuristics etc., unrelated to any specific
+// city's actual unlocked radius. Growing their value would have silently retuned all
+// of that for every city in every game, not just the rare radius-4 ones. Only the
+// things that must actually represent a real radius-4 city (the global plot-offset
+// tables in CvGlobals.cpp, CvCity::m_pabWorkingPlot, and the reverse coord lookup)
+// use these.
+#define NUM_CITY_PLOTS_4								(57)
 #define CITY_HOME_PLOT									(0)
 #define SKIP_CITY_HOME_PLOT								(1)
 #define CITY_PLOTS_RADIUS								(3)
 #define CITY_PLOTS_DIAMETER								((CITY_PLOTS_RADIUS*2) + 1)
+#define CITY_PLOTS_RADIUS_4								(4)
+#define CITY_PLOTS_DIAMETER_4							((CITY_PLOTS_RADIUS_4*2) + 1)
 
 #define GAME_NAME										("Game")
 

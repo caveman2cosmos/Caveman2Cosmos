@@ -4908,7 +4908,7 @@ int CvPlayer::countCityFeatures(FeatureTypes eFeature) const
 
 	foreach_(const CvCity* city, cities())
 	{
-		iCount += algo::count_if(city->plots(NUM_CITY_PLOTS), CvPlot::fn::getFeatureType() == eFeature);
+		iCount += algo::count_if(city->plots(NUM_CITY_PLOTS_4), CvPlot::fn::getFeatureType() == eFeature);
 	}
 
 	return iCount;
@@ -21603,7 +21603,7 @@ EventTriggeredData* CvPlayer::initTriggeredData(EventTriggerTypes eEventTrigger,
 		}
 		if (bPickPlot)
 		{
-			foreach_(CvPlot* pLoopPlot, pCity->plots(NUM_CITY_PLOTS, true))
+			foreach_(CvPlot* pLoopPlot, pCity->plots(NUM_CITY_PLOTS_4, true))
 			{
 				if (pLoopPlot->canTrigger(eEventTrigger, getID()))
 				{
@@ -26480,7 +26480,7 @@ void CvPlayer::getReligionLayerColors(ReligionTypes eSelectedReligion, std::vect
 					fAlpha *= 0.5f;
 				}
 
-				foreach_(const CvPlot* pLoopPlot, pLoopCity->plots(NUM_CITY_PLOTS)
+				foreach_(const CvPlot* pLoopPlot, pLoopCity->plots(NUM_CITY_PLOTS_4)
 				| filtered(CvPlot::fn::isRevealed(getTeam(), true) && CvPlot::fn::isInViewport()))
 				{
 					const int iIndex = GC.getCurrentViewport()->plotNum(pLoopPlot->getViewportX(), pLoopPlot->getViewportY());

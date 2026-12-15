@@ -2887,6 +2887,15 @@ public:
 
 	static PlayerTypes			m_cachedPlayer;
 	static CvReachablePlotSet*	m_cachedMissionaryPlotset;
+
+	// Throttle: skip the expensive per-turn target scan if it already concluded
+	// "nothing to spread" this same turn for this same player/religion or player/corporation.
+	static PlayerTypes			m_eNoSpreadTargetReligionPlayer;
+	static ReligionTypes		m_eNoSpreadTargetReligion;
+	static int					m_iNoSpreadTargetReligionTurn;
+	static PlayerTypes			m_eNoSpreadTargetCorporationPlayer;
+	static CorporationTypes	m_eNoSpreadTargetCorporation;
+	static int					m_iNoSpreadTargetCorporationTurn;
 };
 
 #endif

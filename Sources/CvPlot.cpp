@@ -6479,7 +6479,7 @@ void CvPlot::updateShowCitySymbols()
 		const int iX = getX();
 		const int iY = getY();
 
-		for (int iI = 0; iI < NUM_CITY_PLOTS; ++iI)
+		for (int iI = 0; iI < NUM_CITY_PLOTS_4; ++iI)
 		{
 			const CvPlot* plotX = plotCity(iX, iY, iI);
 
@@ -7262,7 +7262,7 @@ void CvPlot::setFeatureType(FeatureTypes eNewValue, int iVariety, bool bImprovem
 		&& (eNewValue == NO_FEATURE || GC.getFeatureInfo(eNewValue).getHealthPercent() < 0)
 		&& (getLandmarkType() == LANDMARK_FOREST || getLandmarkType() == LANDMARK_JUNGLE))
 		{
-			for (int iI = 0; iI < NUM_CITY_PLOTS; ++iI)
+			for (int iI = 0; iI < NUM_CITY_PLOTS_4; ++iI)
 			{
 				CvPlot* plotX = plotCity(getX(), getY(), iI);
 				if (plotX)
@@ -7346,7 +7346,7 @@ void CvPlot::setFeatureType(FeatureTypes eNewValue, int iVariety, bool bImprovem
 			updateRiverSymbolArt(true);
 		}
 
-		for (int iI = 0; iI < NUM_CITY_PLOTS; ++iI)
+		for (int iI = 0; iI < NUM_CITY_PLOTS_4; ++iI)
 		{
 			CvPlot* plotX = plotCity(getX(), getY(), iI);
 			if (plotX)
@@ -7754,7 +7754,7 @@ void CvPlot::setImprovementType(ImprovementTypes eNewImprovement)
 		updateIrrigated();
 		updateYield();
 
-		for (int iI = 0; iI < NUM_CITY_PLOTS; ++iI)
+		for (int iI = 0; iI < NUM_CITY_PLOTS_4; ++iI)
 		{
 			CvPlot* pLoopPlot = plotCity(getX(), getY(), iI);
 
@@ -8143,7 +8143,7 @@ void CvPlot::updateWorkingCity()
 		const int* cityPlotPriority = GC.getCityPlotPriority();
 		int iBestPlot;
 
-		for (int iI = 0; iI < NUM_CITY_PLOTS; ++iI)
+		for (int iI = 0; iI < NUM_CITY_PLOTS_4; ++iI)
 		{
 			CvPlot* plotX = plotCity(getX(), getY(), iI);
 

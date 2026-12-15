@@ -10084,7 +10084,7 @@ void CvGameTextMgr::setCityPlotYieldValueString(CvWStringBuffer& szString, CvCit
 
 	CvPlot* pPlot = NULL;
 
-	if (iIndex >= 0 && iIndex < NUM_CITY_PLOTS)
+	if (iIndex >= 0 && iIndex < NUM_CITY_PLOTS_4)
 		pPlot = pCity->getCityIndexPlot(iIndex);
 
 	if (pPlot && pPlot->getWorkingCity() == pCity)
@@ -23191,7 +23191,7 @@ void CvGameTextMgr::setBuildingHelp(CvWStringBuffer &szBuffer, const BuildingTyp
 						if (bCity)
 						{
 							int iCount = 0;
-							foreach_(const CvPlot* plotX, pCity->plots(NUM_CITY_PLOTS))
+							foreach_(const CvPlot* plotX, pCity->plots(NUM_CITY_PLOTS_4))
 							{
 								if (plotX->getPlotType() == pair.first && pCity->canWork(plotX))
 								{
@@ -23232,7 +23232,7 @@ void CvGameTextMgr::setBuildingHelp(CvWStringBuffer &szBuffer, const BuildingTyp
 						if (bCity)
 						{
 							int iCount = 0;
-							foreach_(const CvPlot* plotX, pCity->plots(NUM_CITY_PLOTS))
+							foreach_(const CvPlot* plotX, pCity->plots(NUM_CITY_PLOTS_4))
 							{
 								if (plotX->getTerrainType() == pair.first && pCity->canWork(plotX))
 								{
@@ -25240,7 +25240,7 @@ void CvGameTextMgr::setBadHealthHelp(CvWStringBuffer &szBuffer, CvCity& city)
 		iSum += iHealth;
 		FeatureTypes eFeature = NO_FEATURE;
 
-		foreach_(const CvPlot* pLoopPlot, city.plots(NUM_CITY_PLOTS))
+		foreach_(const CvPlot* pLoopPlot, city.plots(NUM_CITY_PLOTS_4))
 		{
 			if (pLoopPlot->getFeatureType() != NO_FEATURE
 			&& GC.getFeatureInfo(pLoopPlot->getFeatureType()).getHealthPercent() < 0)
@@ -25442,7 +25442,7 @@ void CvGameTextMgr::setGoodHealthHelp(CvWStringBuffer &szBuffer, CvCity& city)
 		iSum += iHealth;
 		FeatureTypes eFeature = NO_FEATURE;
 
-		foreach_(const CvPlot* pLoopPlot, city.plots(NUM_CITY_PLOTS))
+		foreach_(const CvPlot* pLoopPlot, city.plots(NUM_CITY_PLOTS_4))
 		{
 			if (pLoopPlot->getFeatureType() != NO_FEATURE
 			&& GC.getFeatureInfo(pLoopPlot->getFeatureType()).getHealthPercent() > 0)

@@ -437,39 +437,48 @@ void cvInternalGlobals::init()
 		0,	// CARDINALDIRECTION_WEST
 	};
 
-	int aiCityPlotX[NUM_CITY_PLOTS] =
+	// Ring 4 (indices 37-56, Megacities/4th-ring) is generated and verified against the
+	// radius 1-3 shape rule by scratchpad/city_plots.py before being transcribed here:
+	// bijective with the shape rule max(|x|,|y|)<=4 && |x|+|y|<=5, clockwise from North,
+	// and confirmed to leave every existing index 0-36 and its (x,y) completely unchanged.
+	int aiCityPlotX[NUM_CITY_PLOTS_4] =
 	{
 		0,
 		0, 1, 1, 1, 0,-1,-1,-1,
 		0, 1, 2, 2, 2, 1, 0,-1,-2,-2,-2,-1,
 		0, 1, 2, 3, 3, 3, 2, 1, 0, -1, -2, -3, -3, -3, -2, -1,
+		0, 1, 2, 3, 4, 4, 4, 3, 2, 1, 0, -1, -2, -3, -4, -4, -4, -3, -2, -1,
 	};
 
-	int aiCityPlotY[NUM_CITY_PLOTS] =
+	int aiCityPlotY[NUM_CITY_PLOTS_4] =
 	{
 		0,
 		1, 1, 0,-1,-1,-1, 0, 1,
 		2, 2, 1, 0,-1,-2,-2,-2,-1, 0, 1, 2,
 		3, 3, 2, 1, 0, -1, -2, -3, -3, -3, -2, -1, 0, 1, 2, 3,
+		4, 4, 3, 2, 1, 0, -1, -2, -3, -4, -4, -4, -3, -2, -1, 0, 1, 2, 3, 4,
 	};
 
-	int aiCityPlotPriority[NUM_CITY_PLOTS] =
+	int aiCityPlotPriority[NUM_CITY_PLOTS_4] =
 	{
 		0,
 		1, 2, 1, 2, 1, 2, 1, 2,
 		3, 4, 4, 3, 4, 4, 3, 4, 4, 3, 4, 4,
 		5, 6, 7, 6, 5, 6, 7, 6, 5, 6, 7, 6, 5, 6, 7, 6,
+		8, 9, 10, 10, 9, 8, 9, 10, 10, 9, 8, 9, 10, 10, 9, 8, 9, 10, 10, 9,
 	};
 
-	int aaiXYCityPlot[CITY_PLOTS_DIAMETER][CITY_PLOTS_DIAMETER] =
+	int aaiXYCityPlot[CITY_PLOTS_DIAMETER_4][CITY_PLOTS_DIAMETER_4] =
 	{
-		{-1, -1, 32, 33, 34, -1, -1},
-		{-1, 31, 17, 18, 19, 35, -1},
-		{30, 16, 6,   7,  8, 20, 36},
-		{29, 15, 5,   0,  1,  9, 21},
-		{28, 14, 4,   3,  2, 10, 22},
-		{-1, 27, 13, 12, 11, 23, -1},
-		{-1, -1, 26, 25, 24, -1, -1},
+		{ -1,  -1,  -1,  51,  52,  53,  -1,  -1,  -1},
+		{ -1,  -1,  50,  32,  33,  34,  54,  -1,  -1},
+		{ -1,  49,  31,  17,  18,  19,  35,  55,  -1},
+		{ 48,  30,  16,   6,   7,   8,  20,  36,  56},
+		{ 47,  29,  15,   5,   0,   1,   9,  21,  37},
+		{ 46,  28,  14,   4,   3,   2,  10,  22,  38},
+		{ -1,  45,  27,  13,  12,  11,  23,  39,  -1},
+		{ -1,  -1,  44,  26,  25,  24,  40,  -1,  -1},
+		{ -1,  -1,  -1,  43,  42,  41,  -1,  -1,  -1},
 	};
 
 	DirectionTypes aeTurnRightDirection[NUM_DIRECTION_TYPES] =
@@ -682,8 +691,8 @@ int* cvInternalGlobals::getCityPlotPriority() const
 
 int cvInternalGlobals::getXYCityPlot(int i, int j) const
 {
-	FASSERT_BOUNDS(0, CITY_PLOTS_DIAMETER, i);
-	FASSERT_BOUNDS(0, CITY_PLOTS_DIAMETER, j);
+	FASSERT_BOUNDS(0, CITY_PLOTS_DIAMETER_4, i);
+	FASSERT_BOUNDS(0, CITY_PLOTS_DIAMETER_4, j);
 	return m_aaiXYCityPlot[i][j];
 }
 

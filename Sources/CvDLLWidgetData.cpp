@@ -3012,7 +3012,7 @@ void CvDLLWidgetData::parseActionHelp(CvWidgetDataStruct &widgetDataStruct, CvWS
 							{
 								iBadPercentChange = iHealthPercent;
 							}
-							for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
+							for (int iI = 0; iI < NUM_CITY_PLOTS_4; iI++)
 							{
 								CvPlot* pLoopPlot = plotCity(pMissionPlot->getX(), pMissionPlot->getY(), iI);
 

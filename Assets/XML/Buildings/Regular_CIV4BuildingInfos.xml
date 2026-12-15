@@ -2951,9 +2951,6 @@
 			<Advisor>ADVISOR_SCIENCE</Advisor>
 			<ArtDefineTag>ART_DEF_BUILDING_AEROTROPOLIS</ArtDefineTag>
 			<fVisibilityPriority>1</fVisibilityPriority>
-			<MapCategoryTypes>
-				<MapCategoryType>MAPCATEGORY_EARTH</MapCategoryType>
-			</MapCategoryTypes>
 			<PrereqTech>TECH_MEGACITIES</PrereqTech>
 			<iCost>2625</iCost>
 			<CostSizeModifier>BUILDINGCOSTSIZE_HUGE</CostSizeModifier>
@@ -2961,6 +2958,7 @@
 			<CostMaterialsModifier>BUILDINGCOSTMATERIALS_NORMAL</CostMaterialsModifier>
 			<CostComplexityModifier>BUILDINGCOSTCOMPLEXITY_COMPLEX</CostComplexityModifier>
 			<iTradeRouteModifier>5</iTradeRouteModifier>
+			<iWorkableRadius>4</iWorkableRadius>
 			<TechYieldChanges>
 				<TechYieldChange>
 					<PrereqTech>TECH_SKYROADS</PrereqTech>
@@ -3003,9 +3001,6 @@
 					</TechYield>
 				</TechYieldChange>
 			</TechYieldChanges>
-			<PrereqInCityBuildings>
-				<BuildingType>BUILDING_COMMERCIAL_AIRPORT</BuildingType>
-			</PrereqInCityBuildings>
 			<PropertyManipulators>
 				<PropertySource>
 					<PropertySourceType>PROPERTYSOURCE_CONSTANT</PropertySourceType>

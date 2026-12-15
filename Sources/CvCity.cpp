@@ -908,8 +908,8 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 			m_abCachedBestSeeInvisibleUnitSea[iI] = false;
 		}
 
-		m_pabWorkingPlot = new bool[NUM_CITY_PLOTS];
-		for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
+		m_pabWorkingPlot = new bool[NUM_CITY_PLOTS_4];
+		for (int iI = 0; iI < NUM_CITY_PLOTS_4; iI++)
 		{
 			m_pabWorkingPlot[iI] = false;
 		}
@@ -1120,7 +1120,7 @@ void CvCity::kill(bool bUpdatePlotGroups, bool bUpdateCulture)
 	}
 
 	algo::for_each(
-		plots(NUM_CITY_PLOTS) | filtered(CvPlot::fn::getWorkingCityOverride() == this),
+		plots(NUM_CITY_PLOTS_4) | filtered(CvPlot::fn::getWorkingCityOverride() == this),
 		CvPlot::fn::setWorkingCityOverride(NULL)
 	);
 	setCultureLevel(NO_CULTURELEVEL, false);
@@ -1863,7 +1863,7 @@ bool CvCity::canWork(const CvPlot* pPlot) const
 
 void CvCity::verifyWorkingPlot(int iIndex)
 {
-	FASSERT_BOUNDS(0, NUM_CITY_PLOTS, iIndex);
+	FASSERT_BOUNDS(0, NUM_CITY_PLOTS_4, iIndex);
 
 	if (isWorkingPlot(iIndex))
 	{
@@ -8308,7 +8308,7 @@ void CvCity::updateFeatureHealth()
 void CvCity::calculateFeatureHealthPercent(int& iGood, int& iBad) const
 {
 	PROFILE_EXTRA_FUNC();
-	foreach_(const CvPlot* loopPlot, plots(NUM_CITY_PLOTS))
+	foreach_(const CvPlot* loopPlot, plots(NUM_CITY_PLOTS_4))
 	{
 		const FeatureTypes eFeature = loopPlot->getFeatureType();
 
@@ -8345,7 +8345,7 @@ namespace {
 void CvCity::calculateFeatureHealthPercentChange(int& iGood, int& iBad, CvPlot* pIgnorePlot) const
 {
 	PROFILE_EXTRA_FUNC();
-	foreach_(const CvPlot* loopPlot, plots(NUM_CITY_PLOTS))
+	foreach_(const CvPlot* loopPlot, plots(NUM_CITY_PLOTS_4))
 	{
 		if (loopPlot == pIgnorePlot || !loopPlot->isVisible(getTeam(), true))
 			continue;
@@ -8893,7 +8893,7 @@ int CvCity::getAdditionalHappinessByCivic(CivicTypes eCivic, bool bDifferenceToC
 
 			if (iTempHappy != 0)
 			{
-				iHappy += iTempHappy * algo::count_if(plots(NUM_CITY_PLOTS), CvPlot::fn::getFeatureType() == (FeatureTypes)iI);
+				iHappy += iTempHappy * algo::count_if(plots(NUM_CITY_PLOTS_4), CvPlot::fn::getFeatureType() == (FeatureTypes)iI);
 			}
 		}
 	}
@@ -11267,7 +11267,7 @@ int CvCity::getAdditionalBaseYieldByBuilding(YieldTypes eIndex, BuildingTypes eB
 	if (building.getRiverPlotYieldChange(eIndex) != 0)
 	{
 		const int iChange = building.getRiverPlotYieldChange(eIndex);
-		for (int iI = 0; iI < NUM_CITY_PLOTS; ++iI)
+		for (int iI = 0; iI < NUM_CITY_PLOTS_4; ++iI)
 		{
 			if (isWorkingPlot(iI) && getCityIndexPlot(iI)->isRiver())
 			{
@@ -11378,7 +11378,7 @@ int CvCity::getAdditionalExtraYieldByBuilding(YieldTypes eIndex, BuildingTypes e
                && hasVicinityBonus((BonusTypes)iI))
            {
                int iVicinityCount = 0;
-               for (int i = 0; i < NUM_CITY_PLOTS; ++i)
+               for (int i = 0; i < NUM_CITY_PLOTS_4; ++i)
                {
                    CvPlot* pPlot = getCityIndexPlot(i);
                    if (pPlot != NULL
@@ -11407,7 +11407,7 @@ int CvCity::getAdditionalExtraYieldByBuilding(YieldTypes eIndex, BuildingTypes e
                && hasVicinityBonus((BonusTypes)iI))
             {
                int iVicinityCount = 0;
-               for (int i = 0; i < NUM_CITY_PLOTS; ++i)
+               for (int i = 0; i < NUM_CITY_PLOTS_4; ++i)
                {
                    CvPlot* pPlot = getCityIndexPlot(i);
                    if (pPlot != NULL
@@ -14562,7 +14562,7 @@ void CvCity::changeEspionageDefenseModifier(int iChange)
 
 bool CvCity::isWorkingPlot(int iIndex) const
 {
-	FASSERT_BOUNDS(0, NUM_CITY_PLOTS, iIndex);
+	FASSERT_BOUNDS(0, NUM_CITY_PLOTS_4, iIndex);
 
 	return (m_bPlotWorkingMasked ? 0 : m_pabWorkingPlot[iIndex]);
 }
@@ -14620,7 +14620,7 @@ void CvCity::processWorkingPlot(int iPlot, int iChange, bool yieldsOnly)
 
 void CvCity::setWorkingPlot(int iIndex, bool bNewValue)
 {
-	FASSERT_BOUNDS(0, NUM_CITY_PLOTS, iIndex);
+	FASSERT_BOUNDS(0, NUM_CITY_PLOTS_4, iIndex);
 
 	if (isWorkingPlot(iIndex) != bNewValue)
 	{
@@ -14638,7 +14638,7 @@ void CvCity::setWorkingPlot(int iIndex, bool bNewValue)
 
 void CvCity::alterWorkingPlot(int iIndex)
 {
-	FASSERT_BOUNDS(0, NUM_CITY_PLOTS, iIndex);
+	FASSERT_BOUNDS(0, NUM_CITY_PLOTS_4, iIndex);
 
 	if (iIndex != CITY_HOME_PLOT)
 	{
@@ -17465,7 +17465,7 @@ void CvCity::read(FDataStreamBase* pStream)
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_RELIGIONS, GC.getNumReligionInfos(), m_paiReligionInfluence);
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_RELIGIONS, GC.getNumReligionInfos(), m_paiStateReligionHappiness);
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_COMBATINFOS, GC.getNumUnitCombatInfos(), m_paiUnitCombatFreeExperience);
-	WRAPPER_READ_ARRAY(wrapper, "CvCity", NUM_CITY_PLOTS, m_pabWorkingPlot);
+	WRAPPER_READ_ARRAY(wrapper, "CvCity", NUM_CITY_PLOTS_4, m_pabWorkingPlot);
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_RELIGIONS, GC.getNumReligionInfos(), m_pabHasReligion);
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_CORPORATIONS, GC.getNumCorporationInfos(), m_pabHasCorporation);
 
@@ -18222,7 +18222,7 @@ void CvCity::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_RELIGIONS, GC.getNumReligionInfos(), m_paiStateReligionHappiness);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_COMBATINFOS, GC.getNumUnitCombatInfos(), m_paiUnitCombatFreeExperience);
 
-	WRAPPER_WRITE_ARRAY(wrapper, "CvCity", NUM_CITY_PLOTS, m_pabWorkingPlot);
+	WRAPPER_WRITE_ARRAY(wrapper, "CvCity", NUM_CITY_PLOTS_4, m_pabWorkingPlot);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_RELIGIONS, GC.getNumReligionInfos(), m_pabHasReligion);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_CORPORATIONS, GC.getNumCorporationInfos(), m_pabHasCorporation);
 
@@ -19247,10 +19247,10 @@ void CvCity::applyEvent(EventTypes eEvent, const EventTriggeredData* pTriggeredD
 			int iNumPillaged = 0;
 			for (int i = 0; i < iNumPillage; ++i)
 			{
-				int iRandOffset = GC.getGame().getSorenRandNum(NUM_CITY_PLOTS, "Pick event pillage plot");
-				for (int j = 0; j < NUM_CITY_PLOTS; ++j)
+				int iRandOffset = GC.getGame().getSorenRandNum(NUM_CITY_PLOTS_4, "Pick event pillage plot");
+				for (int j = 0; j < NUM_CITY_PLOTS_4; ++j)
 				{
-					int iPlot = (j + iRandOffset) % NUM_CITY_PLOTS;
+					int iPlot = (j + iRandOffset) % NUM_CITY_PLOTS_4;
 					if (CITY_HOME_PLOT != iPlot)
 					{
 						CvPlot* pPlot = getCityIndexPlot(iPlot);
@@ -19922,7 +19922,7 @@ int CvCity::getBestYieldAvailable(YieldTypes eYield) const
 	PROFILE_EXTRA_FUNC();
 	int iBestYieldAvailable = 0;
 
-	for (int iJ = SKIP_CITY_HOME_PLOT; iJ < NUM_CITY_PLOTS; ++iJ)
+	for (int iJ = SKIP_CITY_HOME_PLOT; iJ < NUM_CITY_PLOTS_4; ++iJ)
 	{
 		if (!isWorkingPlot(iJ))
 		{
@@ -20131,8 +20131,8 @@ bool CvCity::isInquisitionConditions() const
 
 /*
 Checks the cities culture level and if it meets the criteria specified in the CultureLevelsInfo.xml, the city radius expands.
-NUM_CITY_PLOTS is the largest city size, a radius of 3, NUM_CITY_PLOTS_2 is the standard BTS city size ( a radius of 2), and NUM_CITY_PLOTS_3
-is a city size of 1.
+NUM_CITY_PLOTS_1 is a city size of radius 1, NUM_CITY_PLOTS_2 is the standard BTS city size (radius 2), NUM_CITY_PLOTS_4
+is radius 3 (e.g. Metropolitan Administration), and NUM_CITY_PLOTS_4 is radius 4 (Megacities).
 */
 int CvCity::getNumCityPlots() const
 {
@@ -20154,6 +20154,10 @@ int CvCity::getNumCityPlots() const
 	);
 	switch (iRadius)
 	{
+		case 4:
+		{
+			return NUM_CITY_PLOTS_4;
+		}
 		case 3:
 		{
 			return NUM_CITY_PLOTS;
@@ -22350,7 +22354,7 @@ void CvCity::removeWorstCitizenActualEffects(int iNumCitizens, int& iGreatPeople
 	PROFILE_FUNC();
 
 	std::vector<SpecialistTypes> paeRemovedSpecailists(iNumCitizens, NO_SPECIALIST);
-	std::vector<bool> abRemovedPlots(NUM_CITY_PLOTS, false);
+	std::vector<bool> abRemovedPlots(NUM_CITY_PLOTS_4, false);
 
 	iGreatPeopleRate = 0;
 	iHappiness = 0;
@@ -22402,7 +22406,7 @@ void CvCity::removeWorstCitizenActualEffects(int iNumCitizens, int& iGreatPeople
 
 		// check all the plots we working
 		int iWorstPlot = -1;
-		for (int plotIdx = SKIP_CITY_HOME_PLOT; plotIdx < NUM_CITY_PLOTS; plotIdx++)
+		for (int plotIdx = SKIP_CITY_HOME_PLOT; plotIdx < NUM_CITY_PLOTS_4; plotIdx++)
 		{
 			if (isWorkingPlot(plotIdx) && !abRemovedPlots[plotIdx])
 			{
@@ -22457,7 +22461,7 @@ void CvCity::removeWorstCitizenActualEffects(int iNumCitizens, int& iGreatPeople
 	}
 	iHealthiness /= 100;
 	iHappiness /= 100;
-	for (int plotIdx = 0; plotIdx < NUM_CITY_PLOTS; plotIdx++)
+	for (int plotIdx = 0; plotIdx < NUM_CITY_PLOTS_4; plotIdx++)
 	{
 		if (abRemovedPlots[plotIdx])
 		{
@@ -22791,7 +22795,7 @@ void CvCity::recalculateModifiers()
 
 	m_bPlotWorkingMasked = false;
 
-	for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
+	for (int iI = 0; iI < NUM_CITY_PLOTS_4; iI++)
 	{
 		if (isWorkingPlot(iI))
 		{

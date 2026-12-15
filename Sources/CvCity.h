@@ -146,7 +146,7 @@ public:
 		void increment()
 		{
 			m_curr = nullptr;
-			while (m_curr == nullptr && m_idx < m_numPlots/*NUM_CITY_PLOTS*/)
+			while (m_curr == nullptr && m_idx < m_numPlots/*NUM_CITY_PLOTS_4*/)
 			{
 				m_curr = plotCity(m_centerX, m_centerY, m_idx);
 				++m_idx;

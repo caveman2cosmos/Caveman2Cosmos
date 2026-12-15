@@ -212,7 +212,7 @@ public:
 	int getBARBARIAN_PLAYER() const { return BARBARIAN_PLAYER; }
 	int getBARBARIAN_TEAM() const { return BARBARIAN_TEAM; }
 
-	int getNUM_CITY_PLOTS() const { return NUM_CITY_PLOTS; }
+	int getNUM_CITY_PLOTS() const { return NUM_CITY_PLOTS_4; }
 
 	void setIsBug() { GC.setIsBug(); }
 	void refreshOptionsBUG() { GC.refreshOptionsBUG(); }

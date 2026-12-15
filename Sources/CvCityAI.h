@@ -644,9 +644,9 @@ protected:
 	bool m_bForceEmphasizeCulture;
 
 	bool m_bestBuildValuesStale;
-	int m_aiBestBuildValue[NUM_CITY_PLOTS];
+	int m_aiBestBuildValue[NUM_CITY_PLOTS_4];
 
-	BuildTypes m_aeBestBuild[NUM_CITY_PLOTS];
+	BuildTypes m_aeBestBuild[NUM_CITY_PLOTS_4];
 
 	bool* m_pbEmphasize;
 	bool* m_pbEmphasizeSpecialist;
