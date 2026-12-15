@@ -9217,7 +9217,11 @@ void CvGame::setVoteSourceReligion(VoteSourceTypes eVoteSource, ReligionTypes eR
 
 bool CvGame::culturalVictoryValid() const
 {
-	return m_eCultureVictoryCultureLevel != NO_CULTURELEVEL && m_iNumCultureVictoryCities > 0;
+	// Defensive bounds check: m_eCultureVictoryCultureLevel has been observed holding an
+	// in-range-looking but invalid value (see #1851); root cause not found, this guards
+	// every caller (they all gate on this function before reading culturalVictoryCultureLevel()).
+	return m_eCultureVictoryCultureLevel >= 0 && m_eCultureVictoryCultureLevel < GC.getNumCultureLevelInfos()
+		&& m_iNumCultureVictoryCities > 0;
 }
 
 int CvGame::culturalVictoryNumCultureCities() const
