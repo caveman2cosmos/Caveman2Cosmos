@@ -13330,7 +13330,7 @@ int CvUnit::maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDet
 				iModifier += (iExtraModifier + iBarbsMod);
 				if (pCombatDetails != NULL)
 				{
-					pCombatDetails->iAIBarbarianCombatModifierTB = (iExtraModifier + iBarbsMod);
+					pCombatDetails->iAIBarbarianCombatModifierAB = (iExtraModifier + iBarbsMod);
 				}
 			}
 		}

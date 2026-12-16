@@ -1647,7 +1647,7 @@
 		<UnitArtInfo>
 			<Type>ART_DEF_UNIT_CAMEL_RIDER</Type>
 			<Button>Art/Interface/Buttons/Units/camel_rider.dds</Button>
-			<fScale>1.4</fScale>
+			<fScale>0.39</fScale>
 			<fInterfaceScale>0.22</fInterfaceScale>
 			<NIF>art/Units/Camel_Rider/CamelRider.nif</NIF>
 			<KFM>art/Units/Camel_Rider/CamelRider.kfm</KFM>
@@ -4234,7 +4234,7 @@
 		<UnitArtInfo>
 			<Type>ART_DEF_UNIT_FUSION_BATTLESHIP</Type>
 			<Button>Art/Interface/Buttons/Units/sparth/fusion_battleship.dds</Button>
-			<fScale>0.21</fScale>
+			<fScale>0.7</fScale>
 			<fInterfaceScale>0.8</fInterfaceScale>
 			<NIF>Art/Units/FinalFrontier_Battleship/Battleship.nif</NIF>
 			<KFM>Art/Units/FinalFrontier_Battleship/Battleship.kfm</KFM>
@@ -4271,7 +4271,7 @@
 		<UnitArtInfo>
 			<Type>ART_DEF_UNIT_FUSION_CARRIER</Type>
 			<Button>Art/Interface/Buttons/Units/sparth/fusion_carrier.dds</Button>
-			<fScale>0.21</fScale>
+			<fScale>1.0</fScale>
 			<fInterfaceScale>0.78</fInterfaceScale>
 			<NIF>Art/Units/FinalFrontier_Carrier/Carrier.nif</NIF>
 			<KFM>Art/Units/FinalFrontier_Carrier/Carrier.kfm</KFM>
@@ -4308,7 +4308,7 @@
 		<UnitArtInfo>
 			<Type>ART_DEF_UNIT_FUSION_CRUISER</Type>
 			<Button>Art/Interface/Buttons/Units/sparth/fusion_cruiser.dds</Button>
-			<fScale>0.25</fScale>
+			<fScale>0.6</fScale>
 			<fInterfaceScale>.85</fInterfaceScale>
 			<NIF>Art/Units/FinalFrontier_Cruiser/Cruiser.nif</NIF>
 			<KFM>Art/Units/FinalFrontier_Cruiser/Cruiser.kfm</KFM>
@@ -4428,7 +4428,7 @@
 		<UnitArtInfo>
 			<Type>ART_DEF_UNIT_FUSION_TRANSPORT</Type>
 			<Button>Art/Interface/Buttons/Units/sparth/fusion_transport.dds</Button>
-			<fScale>0.5</fScale>
+			<fScale>1.0</fScale>
 			<fInterfaceScale>.8</fInterfaceScale>
 			<NIF>Art/Units/FinalFrontier_InvasionShip/InvasionShip.nif</NIF>
 			<KFM>Art/Units/FinalFrontier_InvasionShip/InvasionShip.kfm</KFM>
@@ -6050,7 +6050,7 @@
 		<UnitArtInfo>
 			<Type>ART_DEF_UNIT_JET_TACTICAL_BOMBER</Type>
 			<Button>Art/Interface/Buttons/Units/sparth/jet_tactical_bomber.dds</Button>
-			<fScale>0.08</fScale>
+			<fScale>0.5</fScale>
 			<fInterfaceScale>0.7</fInterfaceScale>
 			<NIF>Art/Units/planes/jet_tactical_bomber/Thunderbolt.nif</NIF>
 			<KFM>Art/Units/StealthBomber/StealthBomber.kfm</KFM>
@@ -12517,7 +12517,7 @@
 		<UnitArtInfo>
 			<Type>ART_DEF_UNIT_WORKER_BUFFALO</Type>
 			<Button>Art/Interface/Buttons/Units/sparth/worker_oxen.dds</Button>
-			<fScale>25.0</fScale>
+			<fScale>0.25</fScale>
 			<fInterfaceScale>1</fInterfaceScale>
 			<NIF>Art/Units/animals/Buffalo/Buffalo.nif</NIF>
 			<KFM>Art/Units/Panther/Panther.kfm</KFM>
