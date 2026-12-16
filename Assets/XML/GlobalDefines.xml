@@ -1762,6 +1762,13 @@
 		<DefineName>AI_WORKER_MAX_DISTANCE_FROM_CITY_OUT_BORDERS</DefineName>
 		<iDefineIntVal>5</iDefineIntVal>
 	</Define>
+	<!-- Max percent of gold income the AI is willing to spend on worker upkeep.
+	Once worker upkeep would exceed this share of gold per turn, AI_neededWorkers()
+	stops asking for more workers even if the count-based cap would still allow it. -->
+	<Define>
+		<DefineName>AI_WORKER_BUDGET_PERCENT_OF_INCOME</DefineName>
+		<iDefineIntVal>20</iDefineIntVal>
+	</Define>
 	<Define>
 		<DefineName>SUPER_FORTS_DURATION_BEFORE_REVOLT</DefineName>
 		<iDefineIntVal>5</iDefineIntVal>

@@ -12306,6 +12306,16 @@ int CvPlayerAI::AI_neededWorkers(const CvArea* pArea) const
 	}
 	iNeeded = std::min(iNeeded, 1 + intSqrt(iCities) * 2); // max 1 + 1 worker per city squared in area.  Calvitix Reduce to 1 workers per city suqared in area
 
+	// Budget cap: Civ4 doesn't track upkeep per unit type, so civilian unit upkeep (which
+	// workers are normally the bulk of) is used as a proxy. Once it already exceeds the
+	// configured share of gold income, stop asking for more workers than we already have.
+	const int64_t iIncome = getCommerceRate(COMMERCE_GOLD) + std::max<int64_t>(0, getGoldPerTurn());
+	const int64_t iBudget = iIncome * GC.getAI_WORKER_BUDGET_PERCENT_OF_INCOME() / 100;
+	if (getUnitUpkeepCivilianNet() > iBudget)
+	{
+		iNeeded = std::min(iNeeded, AI_totalAreaUnitAIs(pArea, UNITAI_WORKER));
+	}
+
 	if (gPlayerLogLevel > 2)
 	{
 		LOG_BBAI_PLAYER(2, ("Player %d needs %d Workers in Area %d for %d cities.\n", getID(), iNeeded, pArea->getID(), iCities));

@@ -16685,6 +16685,20 @@ bool CvUnitAI::AI_patrol(bool bIgnoreDanger)
 				}
 			}
 
+			// Suppress the random walk's tendency to double back on itself so patrolling
+			// units actually range afield, mirroring the heading bias AI_patrolBorders()
+			// already uses to avoid nonsensical back-and-forth movement.
+			const DirectionTypes eCandidateDirection = directionXY(plot(), pAdjacentPlot);
+			const DirectionTypes eOppositeFacing = getOppositeDirection(getFacingDirection(false));
+			if (eCandidateDirection == eOppositeFacing)
+			{
+				iValue /= 25;
+			}
+			else if (isAdjacentDirection(eOppositeFacing, eCandidateDirection))
+			{
+				iValue /= 10;
+			}
+
 			if (iValue > iBestValue && (bIgnoreDanger || !exposedToDanger(pAdjacentPlot, 60)))
 			{
 				iBestValue = iValue;
@@ -23437,24 +23451,38 @@ bool CvUnitAI::AI_connectBonus(bool bTestTrade)
 	const CvArea* pArea = area();
 	const TeamTypes eTeam = getTeam();
 	const PlayerTypes ePlayer = getOwner();
+	const CvPlayerAI& owner = GET_PLAYER(ePlayer);
 
-	// Retain descending candidate order and live mission checks.
+	// Rank unconnected bonus plots by value (ties keep the prior descending plot-index
+	// order) so the most valuable resource gets connected first, instead of just the
+	// first unconnected bonus found while scanning.
+	std::multimap<int, CvPlot*> candidates;
+
 	const std::vector<int>& owned = map.getOwnedPlotIndices(ePlayer);
 	for (std::vector<int>::const_reverse_iterator it = owned.rbegin(); it != owned.rend(); ++it)
 	{
 		CvPlot* plotX = map.plotByIndex(*it);
+		const BonusTypes eBonus = plotX->getNonObsoleteBonusType(eTeam);
 
 		if (plotX->getOwner() == ePlayer
 		&& AI_plotValid(plotX)
 		&& plotX->area() == pArea
-		&& plotX->getNonObsoleteBonusType(eTeam) != NO_BONUS
+		&& eBonus != NO_BONUS
 		&& !plotX->isConnectedToCapital()
 		&& (
 			!bTestTrade
 			|| plotX->getImprovementType() != NO_IMPROVEMENT
-			&& GC.getImprovementInfo(plotX->getImprovementType()).isImprovementBonusTrade(plotX->getNonObsoleteBonusType(eTeam))
-			)
-		&& AI_connectPlot(plotX))
+			&& GC.getImprovementInfo(plotX->getImprovementType()).isImprovementBonusTrade(eBonus)
+			))
+		{
+			candidates.insert(std::pair<int, CvPlot*>(-owner.AI_bonusVal(eBonus), plotX));
+		}
+	}
+
+	// Live mission checks still happen inside AI_connectPlot for each attempt, in order.
+	for (std::multimap<int, CvPlot*>::const_iterator itr = candidates.begin(); itr != candidates.end(); ++itr)
+	{
+		if (AI_connectPlot(itr->second))
 		{
 			return true;
 		}
@@ -23571,6 +23599,7 @@ bool CvUnitAI::AI_routeTerritory(bool bImprovementOnly)
 			continue;
 		}
 		bool bValid = !bImprovementOnly;
+		bool bYieldBoost = false;
 
 		if (!bValid)
 		{
@@ -23585,6 +23614,7 @@ bool CvUnitAI::AI_routeTerritory(bool bImprovementOnly)
 				if (GC.getImprovementInfo(eType).getRouteYieldChanges(eBestRoute, iJ) > 0)
 				{
 					bValid = true;
+					bYieldBoost = true;
 					break;
 				}
 			}
@@ -23594,7 +23624,21 @@ bool CvUnitAI::AI_routeTerritory(bool bImprovementOnly)
 			int iPathTurns;
 			if (generateIgnoreDangerPath(plotX, &iPathTurns))
 			{
-				const int iValue = 10000 / (iPathTurns + 1);
+				int iValue = 10000 / (iPathTurns + 1);
+
+				// Prioritize plots that actually matter over merely-closer filler route tiles.
+				if (plotX->isCity())
+				{
+					iValue *= 2;
+				}
+				if (plotX->getNonObsoleteBonusType(getTeam()) != NO_BONUS)
+				{
+					iValue = iValue * 3 / 2;
+				}
+				if (bYieldBoost)
+				{
+					iValue = iValue * 5 / 4;
+				}
 
 				if (iValue > iBestValue)
 				{
@@ -28513,6 +28557,14 @@ void CvUnitAI::AI_SearchAndDestroyMove(bool bWithCommander)
 	}
 
 	if (AI_huntRange(5, iMinimumOdds, false))
+	{
+		return;
+	}
+
+	// Keep searching further afield before giving up on hunting and falling back to
+	// aimless patrol - a 5-tile leash is fine on land (bounded by borders) but leaves
+	// sea hunters drifting almost all the time, since ocean targets are far sparser.
+	if (AI_huntRange(8, iMinimumOdds + 5, false))
 	{
 		return;
 	}
