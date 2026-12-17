@@ -2,6 +2,7 @@
 // globals.cpp
 //
 #include "CvGameCoreDLL.h"
+#include "BackgroundAutoSave.h"
 #include "DoctrinePromotions.h"
 #include "CvBuildingInfo.h"
 #include "CvGameAI.h"
@@ -579,6 +580,7 @@ namespace
 //
 void cvInternalGlobals::uninit()
 {
+	BackgroundAutoSave::shutdown();
 	PROFILE_EXTRA_FUNC();
 	//
 	// See also CvXMLLoadUtilityInit.cpp::CleanUpGlobalVariables()

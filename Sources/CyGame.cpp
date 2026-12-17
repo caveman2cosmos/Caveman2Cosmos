@@ -1,5 +1,6 @@
 #include "CvGameCoreDLL.h"
 #include "PeacekeepingMissions.h"
+#include "BackgroundAutoSave.h"
 #include "CvCity.h"
 #include "CvGameAI.h"
 #include "CvGlobals.h"
@@ -1116,9 +1117,14 @@ void CyGame::saveGame(std::string fileName) const
 {
 	if (fileName.empty())
 	{
-		gDLL->getEngineIFace()->AutoSave(true);
+		BackgroundAutoSave::request(true);
 	}
 	else gDLL->getEngineIFace()->SaveGame((CvString &)fileName, SAVEGAME_NORMAL);
+}
+
+void CyGame::saveAutoSave(std::string fileName) const
+{
+	BackgroundAutoSave::requestFile(fileName.c_str());
 }
 
 std::string CyGame::getDLLPath() const
