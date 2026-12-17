@@ -18,7 +18,35 @@ static int compression_level;
 static ZStream* captured_stream;
 static unsigned char *buffer,*checksum,*shell;
 static Snapshot snapshot;
-static WCHAR shell_path[MAX_PATH_CHARS],checksum_path[MAX_PATH_CHARS];
+static WCHAR shell_path[MAX_PATH_CHARS],checksum_path[MAX_PATH_CHARS],unit_combat_path[MAX_PATH_CHARS];
+static bool sparse_enabled,manifest_created;
+static const void* template_stream;
+static int template_seq;
+
+// Experimental A/B switch; no change to ordinary background or manual saves.
+static bool prepare_sparse(){
+    char value[2];
+    if(GetEnvironmentVariableA("C2C_AUTOSAVE_SPARSE_UNITCOMBAT",value,sizeof(value))!=1||value[0]!='1')return false;
+    HCRYPTPROV provider=0;
+    if(!CryptAcquireContextW(&provider,NULL,NULL,PROV_RSA_FULL,CRYPT_VERIFYCONTEXT))return false;
+    bool ok=CryptGenRandom(provider,AutoSaveUnitCombat::TOKEN_BYTES,snapshot.unitCombat.token)!=0;
+    CryptReleaseContext(provider,0);
+    // Avoid a zero first byte in the scanner (zero is frequent in native data).
+    snapshot.unitCombat.token[0]|=0x80;
+    return ok;
+}
+static AutoSaveUnitCombat::Metadata* unit_combat(const void* stream,int seq,int rows){
+    if(!sparse_enabled||!owner||owner!=GetCurrentThreadId()||failed||
+       !stream||rows<=0||rows>AutoSaveUnitCombat::MAX_ROWS)return NULL;
+    AutoSaveUnitCombat::Metadata& m=snapshot.unitCombat;
+    if(m.rows){
+        if(template_stream!=stream||template_seq!=seq||m.rows!=(unsigned)rows||
+           m.frames==0xffffffffu)return NULL;
+    }else{
+        template_stream=stream;template_seq=seq;
+    }
+    return &m;
+}
 
 static int drain(){
     if(buffered&&!write_all(raw_file,buffer,buffered))failed=1;
@@ -171,10 +199,12 @@ static bool install()
 static void release(bool removeFiles){
     owner=0;captured_stream=NULL;
     if(raw_file!=INVALID_HANDLE_VALUE)CloseHandle(raw_file);raw_file=INVALID_HANDLE_VALUE;
-    if(removeFiles){DeleteFileW(snapshot.raw);DeleteFileW(shell_path);DeleteFileW(checksum_path);}
+    if(removeFiles){DeleteFileW(snapshot.raw);DeleteFileW(shell_path);DeleteFileW(checksum_path);
+        if(manifest_created)DeleteFileW(unit_combat_path);}
     if(checksum)HeapFree(GetProcessHeap(),0,checksum);checksum=NULL;
     if(shell)HeapFree(GetProcessHeap(),0,shell);shell=NULL;
-    memset(&snapshot,0,sizeof(snapshot));shell_path[0]=checksum_path[0]=0;
+    memset(&snapshot,0,sizeof(snapshot));shell_path[0]=checksum_path[0]=unit_combat_path[0]=0;
+    sparse_enabled=manifest_created=false;template_stream=NULL;template_seq=0;
 }
 static bool begin(const WCHAR* target,DWORD keep){
     WCHAR temp[MAX_PATH_CHARS];
@@ -182,12 +212,14 @@ static bool begin(const WCHAR* target,DWORD keep){
     memset(&snapshot,0,sizeof(snapshot));wcscpy(snapshot.target,target);snapshot.keep=keep;
     DWORD n=GetTempPathW(MAX_PATH_CHARS,temp);
     if(!n||n>MAX_PATH-14||!GetTempFileNameW(temp,L"C2C",0,snapshot.raw))return false;
-    if(!add_suffix(shell_path,snapshot.raw,L".shell")||!add_suffix(checksum_path,snapshot.raw,L".md5")){release(true);return false;}
+    if(!add_suffix(shell_path,snapshot.raw,L".shell")||!add_suffix(checksum_path,snapshot.raw,L".md5")||
+       !add_suffix(unit_combat_path,snapshot.raw,L".unitcombat")){release(true);return false;}
     if(!buffer)buffer=(unsigned char*)HeapAlloc(GetProcessHeap(),0,BUFFER_BYTES);
     raw_file=CreateFileW(snapshot.raw,GENERIC_WRITE,FILE_SHARE_READ,NULL,OPEN_EXISTING,
         FILE_ATTRIBUTE_TEMPORARY|FILE_FLAG_SEQUENTIAL_SCAN,NULL);
     if(!buffer||raw_file==INVALID_HANDLE_VALUE){release(true);return false;}
     buffered=streams=ended=failed=emitted=checksum_bytes=0;raw_bytes=0;
+    sparse_enabled=prepare_sparse();
     owner=GetCurrentThreadId();return true;
 }
 static bool finish(){
@@ -202,6 +234,14 @@ static bool finish(){
     f=CreateFileW(checksum_path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
     if(f==INVALID_HANDLE_VALUE)return false;
     ok=write_all(f,checksum,checksum_bytes)!=0;CloseHandle(f);if(!ok)return false;
+    if(snapshot.unitCombat.frames){
+        unsigned char manifest[AutoSaveUnitCombat::MANIFEST_BYTES];
+        AutoSaveUnitCombat::manifest(snapshot.unitCombat,manifest);
+        f=CreateFileW(unit_combat_path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
+        if(f==INVALID_HANDLE_VALUE)return false;
+        manifest_created=true;
+        ok=write_all(f,manifest,sizeof(manifest))!=0;CloseHandle(f);if(!ok)return false;
+    }
     snapshot.shell=shell;snapshot.rollup=checksum;snapshot.checksumBytes=checksum_bytes;
     snapshot.rawBytes=raw_bytes;snapshot.level=compression_level;return true;
 }
