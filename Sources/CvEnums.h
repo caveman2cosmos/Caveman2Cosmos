@@ -585,6 +585,9 @@ enum WidgetTypes
 	WIDGET_PEDIA_JUMP_TO_HERITAGE,
 	//ls612: Viewport Goto Helper Widget
 	WIDGET_CITY_GOTO,
+	// Job Queue mod: a build row in the job queue screen's lists. iData2 = BuildTypes. Left click: nothing here
+	// (the list box selection goes to Python); right click: Civilopedia page of what the build makes.
+	WIDGET_JOBQUEUE_BUILD,
 
 	NUM_WIDGET_TYPES
 };
@@ -893,7 +896,8 @@ enum GameOptionTypes
 	GAMEOPTION_NOMADIC_START, // Beta
 	GAMEOPTION_COMBAT_STACK_PROMOTIONS,
 	GAMEOPTION_COMBAT_MILITARY_DOCTRINES,
-	GAMEOPTION_PEACEKEEPING_MISSIONS
+	GAMEOPTION_PEACEKEEPING_MISSIONS,
+	GAMEOPTION_JOB_QUEUE // Job Queue mod: off = no queue automation, painter or overlay (CvJobQueue::isEnabled)
 };
 
 enum MultiplayerOptionTypes
@@ -1642,6 +1646,8 @@ enum AutomateTypes
 /* Afforess	                     END                                                            */
 /************************************************************************************************/
 	AUTOMATE_HERD,
+	AUTOMATE_JOBQUEUE, // Job Queue mod; must stay in step with GlobalTypes.xml <AutomateTypes>
+	AUTOMATE_JOBQUEUE_SPLIT, // Job Queue mod: an action only - the group splits, its workers get AUTOMATE_JOBQUEUE
 	NUM_AUTOMATE_TYPES
 };
 
@@ -1861,7 +1867,8 @@ enum MissionAITypes
 	MISSIONAI_SEE_INVISIBLE_MAINTAIN,
 	MISSIONAI_SEE_INVISIBLE_SEA_MAINTAIN,
 	MISSIONAI_WAIT_FOR_ESCORT,
-	MISSIONAI_WAIT_FOR_SEE_INVISIBLE
+	MISSIONAI_WAIT_FOR_SEE_INVISIBLE,
+	MISSIONAI_JOBQUEUE_PARK	// Job Queue mod: idle queue worker on its way to a city
 };
 
 

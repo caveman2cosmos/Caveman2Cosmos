@@ -525,7 +525,9 @@ protected:
 	int GetNumberOfUnitsInGroup();
 	bool AI_upgradeWorker();
 	void AI_workerMove();
-	
+	// Job Queue mod (AUTOMATE_JOBQUEUE), implemented in CvUnitAI_JobQueue.cpp
+	void AI_jobQueueMove();
+
     /**
      * Handles movement logic for barbarian attack units.
      * @brief Executes AI behavior for barbarian units focused on attacking and pillaging.

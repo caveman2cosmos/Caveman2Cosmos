@@ -4325,6 +4325,7 @@ void getMissionAIString(CvWString& szString, MissionAITypes eMissionAI)
 	case MISSIONAI_SEE_INVISIBLE_SEA_MAINTAIN: szString = L"MISSIONAI_SEE_INVISIBLE_SEA_MAINTAIN"; break;
 	case MISSIONAI_WAIT_FOR_ESCORT: szString = L"MISSIONAI_WAIT_FOR_ESCORT"; break;
 	case MISSIONAI_WAIT_FOR_SEE_INVISIBLE: szString = L"MISSIONAI_WAIT_FOR_SEE_INVISIBLE"; break;
+	case MISSIONAI_JOBQUEUE_PARK: szString = L"MISSIONAI_JOBQUEUE_PARK"; break;
 	case MISSIONAI_GUARD_TRADE_NET: szString = L"MISSIONAI_GUARD_TRADE_NET"; break;
 	case MISSIONAI_SPREAD_CORPORATION: szString = L"MISSIONAI_SPREAD_CORPORATION"; break;
 
@@ -4772,6 +4773,7 @@ CvString MissionAITypeToString(MissionAITypes eMissionAI)
 	case MISSIONAI_SEE_INVISIBLE_SEA_MAINTAIN: return "MISSIONAI_SEE_INVISIBLE_SEA_MAINTAIN";
 	case MISSIONAI_WAIT_FOR_ESCORT:            return "MISSIONAI_WAIT_FOR_ESCORT";
 	case MISSIONAI_WAIT_FOR_SEE_INVISIBLE:     return "MISSIONAI_WAIT_FOR_SEE_INVISIBLE";
+	case MISSIONAI_JOBQUEUE_PARK:              return "MISSIONAI_JOBQUEUE_PARK";
 	default:                                   return "UNKNOWN_MISSIONAI";
 	}
 }
@@ -4821,6 +4823,7 @@ CvString MissionAITypeToDescription(MissionAITypes eMissionAI)
 	case MISSIONAI_SEE_INVISIBLE_SEA_MAINTAIN: return "Maintain sea invisible detection";
 	case MISSIONAI_WAIT_FOR_ESCORT:            return "Wait for escort";
 	case MISSIONAI_WAIT_FOR_SEE_INVISIBLE:     return "Wait for see-invisible escort";
+	case MISSIONAI_JOBQUEUE_PARK:              return "Job queue: wait in a city";
 	default:                                   return "Unknown mission AI";
 	}
 }
@@ -4850,6 +4853,8 @@ CvString AutomateTypeToDescription(AutomateTypes eAutomateAI)
 	case AUTOMATE_CANCEL_PROMOTIONS:return "Cancel promotions";
 	case AUTOMATE_SHADOW:          return "Shadow enemy units";
 	case AUTOMATE_HERD:            return "Seek pasture to build a herd";
+	case AUTOMATE_JOBQUEUE:        return "Work the painted job queue";
+	case AUTOMATE_JOBQUEUE_SPLIT:  return "Split, then work the job queue";
 	default:                       return "---";
 	}
 }

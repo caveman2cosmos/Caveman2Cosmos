@@ -97,6 +97,66 @@ public:
 
 	bool hasHeritage(int iType) const;
 
+	// Job Queue mod: read-only queries. Queue changes go through the CyMessageControl net messages, so they stay
+	// in sync in multiplayer and respect the game option.
+	int getNumJobs() const;
+	int getJobBuild(int iX, int iY, int /*JobSlotTypes*/ eSlot) const;
+	int getJobPriority(int iX, int iY, int /*JobSlotTypes*/ eSlot) const; // -1 = no job in the slot
+	python::list getJobs() const; // [(x, y, build, priority, createdTurn), ...] on the current map
+	// 0 = can be queued and built now, 1 = already done on that plot, 2 = player cannot build it there now
+	// (tech, obsolete, terrain, gold, ...), 3 = invalid plot or build, 4 = no unit type can ever work this plot
+	// with this build (map category / domain)
+	int getJobBuildStatus(int iX, int iY, int /*BuildTypes*/ eBuild) const;
+	// Spacing rule: the tile that keeps the build off (x, y), as (x, y, improvement, planned) or -1s.
+	python::tuple getJobSpacingConflict(int iX, int iY, int /*BuildTypes*/ eBuild) const;
+	// (cityID, kind, type, building) when the build takes a city's last tile a building needs there, else -1s
+	python::tuple getJobVicinityLoss(int iX, int iY, int /*BuildTypes*/ eBuild) const;
+	// [(build, gold cost), ...] the terraform steps from the plot's terrain to eBuild's terrain; [] none or not a terraform
+	python::list getJobTerraformPath(int iX, int iY, int /*BuildTypes*/ eBuild) const;
+	// The terraform a chain job in the slot leads to, -1 for an ordinary job or none
+	int getJobFinalBuild(int iX, int iY, int /*JobSlotTypes*/ eSlot) const;
+	python::tuple getJobSpacing(int /*BuildTypes*/ eBuild) const;	// (range, family improvement); range 0 = no rule
+	int getJobSlot(int /*BuildTypes*/ eBuild) const; // 0 improvement, 1 route, 2 feature/other, -1 invalid
+	// How much eYield on the plot changes once eBuild is done (estimate, see CvJobQueue::getBuildYieldChange)
+	int getJobBuildYieldChange(int iX, int iY, int /*BuildTypes*/ eBuild, int /*YieldTypes*/ eYield) const;
+	int getJobQueueRevision() const; // session-wide change counter of all job queues
+	// Painter palette: [(build, slot, bUnitAvailable), ...] for every unlocked, non-obsolete build ("no unit" flag)
+	python::list getJobPalette() const;
+	// Flood-fill preview: [(x, y), ...] the fill would queue (mode 0 connected, 1 within borders, 2 full)
+	python::list getJobFillPlots(int iMode, int iX, int iY, int /*BuildTypes*/ eBuild) const;
+	// Worker list: [(unitID, unitType, x, y, targetX, targetY, build, state), ...] for units automated with
+	// AUTOMATE_JOBQUEUE; state 0 = idle, 1 = on its way to the target, 2 = building there
+	python::list getJobQueueWorkers() const;
+	// Like getJobQueueWorkers plus the group's automate type and group ID, for a filter: 0 = on the job queue,
+	// 1 = on the game's worker automations (build / network / city), 2 = every unit that can work the job queue
+	python::list getJobWorkers(int iFilter) const;
+	// [(x, y, build, priority, createdTurn, slot, buildStatus, workers, result, tried, retryTurn)] on the current
+	// map; workers/result/tried/retryTurn from the last dispatch run (JobDispatchResultTypes)
+	python::list getJobList() const;
+	// (x, y, slot) of the jobs on the current map in the dispatcher's order (priority, then the tie-breakers)
+	python::list getJobOrder() const;
+	// Numbers of the last dispatch run on the current map (turn -1 = none yet): (turn, jobs, freeJobs, freeGroups,
+	// busyGroups, assigned, helpers, idle, paths, noPath, noWorker, backoff, unreachable)
+	python::tuple getJobDispatchSummary() const;
+	// Full search of every unit with the build, written to JobQueue.log: (units, canBuild, reach, reachUnrestricted)
+	python::tuple debugJobSearch(int iX, int iY, int /*BuildTypes*/ eBuild) const;
+	python::list getJobRegions(int /*UnitTypes*/ eUnit) const;
+	// (x, y, build, food, production, commerce, value, city ID, upgrades) per recommended tile of the current map (Job Queue)
+	python::list getJobRecommendations(int iSource, int iScope, int iRankYield, int iReplace) const;
+	// (body, label) of the plot's region for "Group: region": body -1 / label u"" = no region (Job Queue)
+	python::tuple getJobRegion(int iX, int iY) const;
+	// Selects the unit (active player only, interface only - no game state) and centres the camera on it
+	bool selectJobQueueWorker(int iUnitID) const;
+	// Centres the camera on a plot of the current map (active player only, interface only). CyCamera.JustLookAtPlot
+	// raises a C++ exception under C2C's viewports; this goes through the viewport like the DLL's own popups.
+	bool lookAtJobPlot(int iX, int iY) const;
+	// Per-player game setting (JobSettingTypes); change it only through CyMessageControl.sendJobSetting
+	int getJobSetting(int iSetting) const;
+	// Local detailed decision log on/off (no game state)
+	void setJobQueueDetailedLog(bool bDetailed) const;
+	// Python adds its UI times (JobPerfTypes, microseconds) to the per-turn perf line in JobQueue.log
+	void addJobQueuePerf(int iType, int iMicroseconds) const;
+
 	bool isTurnActive() const;
 
 	void receiveGoody(const CyPlot* pPlot, int /*GoodyTypes*/ eGoody, const CyUnit* pUnit);
@@ -475,6 +535,8 @@ public:
 	void removeBLList(int iID);
 
 private:
+	const CvPlot* getJobSpacingConflictPlot(int iX, int iY, int eBuild, bool* pbPlanned) const;	// Job Queue
+
 	CvPlayer* m_pPlayer;
 };
 
