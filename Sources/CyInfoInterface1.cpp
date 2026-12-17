@@ -166,7 +166,9 @@ void CyInfoPythonInterface1()
 
 		.def("isStatus", &CvPromotionInfo::isStatus, "bool ()")
 		.def("isEquipment", &CvPromotionInfo::isEquipment, "bool ()")
-		//.def("isAffliction", &CvPromotionInfo::isAffliction, "bool ()")
+#ifdef OUTBREAKS_AND_AFFLICTIONS
+		.def("isAffliction", &CvPromotionInfo::isAffliction, "bool ()")
+#endif
 
 		.def("getAddsBuildType", &CvPromotionInfo::getAddsBuildType, "int (int i)")
 		.def("getNumAddsBuildTypes", &CvPromotionInfo::getNumAddsBuildTypes, "int ()")

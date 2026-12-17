@@ -28,7 +28,7 @@ def getSurroundBonus(defender):
     """
     # used for checking if its called
     # CvUtil.sendMessage("getSurroundBonus called!", GAME.getActivePlayer(), 0, '', ColorTypes(7), 0, 0, True, True)
-    iSurroundCount = -1
+    iSurroundCount = -1  # cancel out the attacker's own guaranteed +1 (it's always on one of the 8 surrounding tiles pre-advance)
     pPlot = defender.plot()
 
     for dx in [-1, 0, 1]:
