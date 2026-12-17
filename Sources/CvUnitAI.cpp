@@ -1204,7 +1204,7 @@ bool CvUnitAI::AI_getHasAttacked() const
 
 // Returns attack odds out of 100 (the higher, the better...)
 // Withdrawal odds included in returned value
-int CvUnitAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy, CvUnit** ppDefender, bool bAssassinate)
+int CvUnitAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy, CvUnit** ppDefender, bool bAssassinate, bool bRangeStrike)
 {
 	PROFILE_FUNC();
 
@@ -1214,12 +1214,12 @@ int CvUnitAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy, CvUnit** 
 	{
 		*ppDefender = pDefender;
 	}
-	return AI_attackOddsAtPlot(pPlot, pDefender, (ppDefender != NULL));
+	return AI_attackOddsAtPlot(pPlot, pDefender, (ppDefender != NULL), bRangeStrike);
 }
 
 // Returns attack odds out of 100 (the higher, the better...)
 // Withdrawal odds included in returned value
-int CvUnitAI::AI_attackOddsAtPlot(const CvPlot* pPlot, CvUnit* pDefender, bool modifyPredictedResults)
+int CvUnitAI::AI_attackOddsAtPlot(const CvPlot* pPlot, CvUnit* pDefender, bool modifyPredictedResults, bool bRangeStrike)
 {
 	PROFILE_FUNC();
 
@@ -1237,7 +1237,7 @@ int CvUnitAI::AI_attackOddsAtPlot(const CvPlot* pPlot, CvUnit* pDefender, bool m
 		const int defenderPrediction = pDefender->AI_getPredictedHitPoints();
 		const bool attackerHasAttacked = m_bHasAttacked;
 		const bool defenderHasAttacked = pDefender->AI_getHasAttacked();
-		const int odds = AI_attackOddsAtPlotInternal(pPlot, pDefender, false);
+		const int odds = AI_attackOddsAtPlotInternal(pPlot, pDefender, false, bRangeStrike);
 		AI_setPredictedHitPoints(attackerPrediction);
 		pDefender->AI_setPredictedHitPoints(defenderPrediction);
 		m_bHasAttacked = attackerHasAttacked;
@@ -1274,6 +1274,7 @@ int CvUnitAI::AI_attackOddsAtPlot(const CvPlot* pPlot, CvUnit* pDefender, bool m
 		cacheKey.add(getID());
 		cacheKey.add(pDefender->getID());
         cacheKey.add(StackPromotions::detailed() ? 1 : 0);
+        cacheKey.add(bRangeStrike ? 1 : 0);
 
 		stdext::hash_map<int, int>::const_iterator itr = resultsCache->find(cacheKey.get());
 		if (itr != resultsCache->end())
@@ -1282,7 +1283,7 @@ int CvUnitAI::AI_attackOddsAtPlot(const CvPlot* pPlot, CvUnit* pDefender, bool m
 		}
 	}
 
-	const int iResult = AI_attackOddsAtPlotInternal(pPlot, pDefender, modifyPredictedResults);
+	const int iResult = AI_attackOddsAtPlotInternal(pPlot, pDefender, modifyPredictedResults, bRangeStrike);
 
 	if (!modifyPredictedResults)
 	{
@@ -1292,16 +1293,16 @@ int CvUnitAI::AI_attackOddsAtPlot(const CvPlot* pPlot, CvUnit* pDefender, bool m
 	return iResult;
 }
 
-int CvUnitAI::AI_attackOddsAtPlotInternal(const CvPlot* pPlot, CvUnit* pDefender, bool modifyPredictedResults)
+int CvUnitAI::AI_attackOddsAtPlotInternal(const CvPlot* pPlot, CvUnit* pDefender, bool modifyPredictedResults, bool bRangeStrike)
 {
 	PROFILE_FUNC();
 
-	int iOurStrength = ((getDomainType() == DOMAIN_AIR) ? airCurrCombatStr(NULL) : currCombatStr(NULL, NULL));
+	int iOurStrength = ((getDomainType() == DOMAIN_AIR || bRangeStrike) ? airCurrCombatStr(NULL) : currCombatStr(NULL, NULL));
 	if (iOurStrength == 0)
 	{
 		return 1;
 	}
-	int iOurFirepower = ((getDomainType() == DOMAIN_AIR) ? iOurStrength : currFirepower(NULL, NULL));
+	int iOurFirepower = ((getDomainType() == DOMAIN_AIR || bRangeStrike) ? iOurStrength : currFirepower(NULL, NULL));
 
 	const bool bSamePlot = pDefender->plot() == plot();
 
@@ -1349,7 +1350,7 @@ int CvUnitAI::AI_attackOddsAtPlotInternal(const CvPlot* pPlot, CvUnit* pDefender
 	//	iDamageToThem = std::max(1, ((((GC.getCOMBAT_DAMAGE() * (iOurFirepower + iStrengthFactor)) / (iTheirFirepower + iStrengthFactor)) * iDefenderArmor) / 100));
 	//#endif
 
-	if (getDomainType() != DOMAIN_AIR)
+	if (getDomainType() != DOMAIN_AIR && !bRangeStrike)
 	{
 		int iOurFirstStrikesTimes2 = (pDefender->immuneToFirstStrikes() ? 0 : 2 * firstStrikes() + chanceFirstStrikes());
 		int iTheirFirstStrikesTimes2 = (immuneToFirstStrikes() ? 0 : 2 * pDefender->firstStrikes() + pDefender->chanceFirstStrikes());
@@ -1375,6 +1376,7 @@ int CvUnitAI::AI_attackOddsAtPlotInternal(const CvPlot* pPlot, CvUnit* pDefender
 		{
 			AI_setPredictedHitPoints(std::max(0, getHP() - ((iTheirFirstStrikesTimes2 - iOurFirstStrikesTimes2) * iDamageToUs * (100 - iBaseOdds)) / 200));
 
+			// Unreachable when getDomainType() == DOMAIN_AIR or bRangeStrike (the outer if already excludes both).
 			iOurStrength = ((getDomainType() == DOMAIN_AIR) ? airCurrCombatStr(NULL) : currCombatStr(NULL, NULL));
 			iOurFirepower = ((getDomainType() == DOMAIN_AIR) ? iOurStrength : currFirepower(NULL, NULL));
 
@@ -19162,7 +19164,7 @@ bool CvUnitAI::AI_rangeAttack(int iRange)
 		{
 			if (!atPlot(plotX) && canRangeStrikeAt(plot(), plotX->getX(), plotX->getY()))
 			{
-				const int iValue = getGroup()->AI_attackOdds(plotX, true);
+				const int iValue = getGroup()->AI_attackOdds(plotX, true, false, NULL, -1, true);
 
 				if (iValue > iBestValue)
 				{

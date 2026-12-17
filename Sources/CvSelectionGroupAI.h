@@ -28,7 +28,7 @@ public:
 
 	bool AI_update();
 
-	int AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy, bool bForce = false, bool* bWin = NULL, int iTheshold = -1) const;
+	int AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy, bool bForce = false, bool* bWin = NULL, int iTheshold = -1, bool bRangeStrike = false) const;
 
 	CvUnit* AI_getBestGroupAttacker
 	(
@@ -84,7 +84,7 @@ private:
 		AttackSelectionStrengthCache<CvUnit, CvPlot>& strengths,
 		const CvPlot* pPlot, bool bPotentialEnemy, int& iUnitOdds, bool bForce,
 		CvUnit** ppDefender, bool bAssassinate, bool bSuprise, bool bIgnoreMadeAttack,
-		const std::set<int>& ignoreUnitID) const;
+		const std::set<int>& ignoreUnitID, bool bRangeStrike = false) const;
 
 protected:
 	bool AI_isAwaitingContract() const;

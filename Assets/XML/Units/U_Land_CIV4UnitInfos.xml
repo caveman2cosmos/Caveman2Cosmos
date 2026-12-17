@@ -15800,7 +15800,7 @@
 			</PrereqBonuses>
 			<iCost>1100</iCost>
 			<iBaseUpkeep>2</iBaseUpkeep>
-			<iMoves>4</iMoves>
+			<iMoves>3</iMoves>
 			<iCombat>40</iCombat>
 			<iXPValueAttack>3</iXPValueAttack>
 			<iXPValueDefense>1</iXPValueDefense>
@@ -15904,7 +15904,7 @@
 			</PrereqBonuses>
 			<iCost>1200</iCost>
 			<iBaseUpkeep>3</iBaseUpkeep>
-			<iMoves>3</iMoves>
+			<iMoves>2</iMoves>
 			<iCombat>50</iCombat>
 			<iXPValueAttack>3</iXPValueAttack>
 			<iXPValueDefense>1</iXPValueDefense>

@@ -12820,7 +12820,7 @@
 			<iCost>372</iCost>
 			<iMinAreaSize>10</iMinAreaSize>
 			<iBaseUpkeep>1</iBaseUpkeep>
-			<iMoves>4</iMoves>
+			<iMoves>5</iMoves>
 			<iBaseTrade>85</iBaseTrade>
 			<iTradeMultiplier>1</iTradeMultiplier>
 			<iCombat>8</iCombat>

@@ -136,19 +136,19 @@ public:
      * - Considers defender, bonuses, and withdrawal chances.
      * - Returns odds out of 100.
      */
-	int AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy, CvUnit** ppDefender = NULL, bool bAssassinate = false);
+	int AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy, CvUnit** ppDefender = NULL, bool bAssassinate = false, bool bRangeStrike = false);
 
     /**
      * Variant to test a specific defender as if it was in the specified plot.
      * - Returns attack odds.
      */
-	int AI_attackOddsAtPlot(const CvPlot* pPlot, CvUnit* pDefender, bool modifyPredictedResults = false);
+	int AI_attackOddsAtPlot(const CvPlot* pPlot, CvUnit* pDefender, bool modifyPredictedResults = false, bool bRangeStrike = false);
 
     /**
      * Internal variant for attack odds calculation.
      * - Used for caching and advanced calculations.
      */
-	int AI_attackOddsAtPlotInternal(const CvPlot* pPlot, CvUnit* pDefender, bool modifyPredictedResults);
+	int AI_attackOddsAtPlotInternal(const CvPlot* pPlot, CvUnit* pDefender, bool modifyPredictedResults, bool bRangeStrike = false);
 
     /**
      * Determines the best build action in a city.

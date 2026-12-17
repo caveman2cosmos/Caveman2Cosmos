@@ -24920,10 +24920,10 @@ bool CvUnit::canAdvance(const CvPlot* pPlot, int iThreshold) const
 }
 
 
-void CvUnit::collateralCombat(const CvPlot* pPlot, CvUnit* pSkipUnit)
+void CvUnit::collateralCombat(const CvPlot* pPlot, CvUnit* pSkipUnit, bool bRangeStrike)
 {
 	PROFILE_EXTRA_FUNC();
-	const int iCollateralStrength = (getDomainType() == DOMAIN_AIR ? airBaseCombatStr() : baseCombatStr()) * collateralDamage() / 100;
+	const int iCollateralStrength = (getDomainType() == DOMAIN_AIR || bRangeStrike ? airBaseCombatStr() : baseCombatStr()) * collateralDamage() / 100;
 
 	if (iCollateralStrength == 0)
 	{
@@ -25628,7 +25628,7 @@ bool CvUnit::rangeStrike(int iX, int iY)
 		AddDLLMessage(getOwner(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_COMBAT", MESSAGE_TYPE_INFO, pDefender->getButton(), GC.getCOLOR_GREEN(), pPlot->getX(), pPlot->getY());
 	}
 
-	collateralCombat(pPlot, pDefender);
+	collateralCombat(pPlot, pDefender, true);
 
 #ifdef OUTBREAKS_AND_AFFLICTIONS
 	//Afflict
