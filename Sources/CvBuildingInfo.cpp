@@ -2008,6 +2008,7 @@ void CvBuildingInfo::getCheckSum(uint32_t& iSum) const
 	CheckSumC(iSum, m_freeBonuses);
 	CheckSumC(iSum, m_aePrereqOrRawVicinityBonuses);
 	CheckSumC(iSum, m_aePrereqOrBonuses);
+	CheckSumC(iSum, m_aePrereqAndBonuses);
 	CheckSumC(iSum, m_prereqOrHeritage);
 	CheckSumC(iSum, m_aiCategories);
 	CheckSumC(iSum, m_aiPrereqInCityBuildings);
@@ -2129,6 +2130,7 @@ bool CvBuildingInfo::read(CvXMLLoadUtility* pXML)
 	m_iPrereqAndBonus = pXML->GetInfoClass(szTextVal);
 
 	pXML->SetOptionalVector(&m_aePrereqOrBonuses, L"PrereqBonuses");
+	pXML->SetOptionalVector(&m_aePrereqAndBonuses, L"PrereqAndBonuses");
 	pXML->SetOptionalVector(&m_prereqOrHeritage, L"PrereqOrHeritage");
 
 	pXML->GetOptionalChildXmlValByName(szTextVal, L"PowerBonus");
@@ -4279,6 +4281,11 @@ void CvBuildingInfo::copyNonDefaults(CvBuildingInfo* pClassInfo)
 	if (!pClassInfo->m_aePrereqOrBonuses.empty())
 	{
 		CvXMLLoadUtility::CopyNonDefaultsFromVector(m_aePrereqOrBonuses, pClassInfo->m_aePrereqOrBonuses);
+	}
+
+	if (!pClassInfo->m_aePrereqAndBonuses.empty())
+	{
+		CvXMLLoadUtility::CopyNonDefaultsFromVector(m_aePrereqAndBonuses, pClassInfo->m_aePrereqAndBonuses);
 	}
 
 	if (!pClassInfo->m_prereqOrHeritage.empty())

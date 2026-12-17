@@ -5657,6 +5657,21 @@ int CvCityAI::AI_buildingValueThresholdOriginalUncached(BuildingTypes eBuilding,
 								}
 							}
 
+							foreach_(const BonusTypes ePrereqAndBonus, kUnit.getPrereqAndBonuses())
+							{
+								if (!hasBonus(ePrereqAndBonus))
+								{
+									if (kBuilding.getFreeBonuses().hasValue(ePrereqAndBonus))
+									{
+										bUnitIsEnabler = true;
+									}
+									else
+									{
+										bUnitIsBonusEnabled = false;
+									}
+								}
+							}
+
 							bool bHasORBonusAlready = false;
 							bool bFreeBonusIsORBonus = false;
 							int	iFreeExtraBonusCount = 0;
@@ -13341,6 +13356,18 @@ void CvCityAI::CalculateAllBuildingValues(int iFocusFlags)
 									bUnitIsEnabler = true;
 								}
 								else bUnitIsBonusEnabled = false;
+							}
+
+							foreach_(const BonusTypes ePrereqAndBonus, kUnit.getPrereqAndBonuses())
+							{
+								if (!hasBonus(ePrereqAndBonus))
+								{
+									if (kBuilding.getFreeBonuses().hasValue(ePrereqAndBonus))
+									{
+										bUnitIsEnabler = true;
+									}
+									else bUnitIsBonusEnabled = false;
+								}
 							}
 
 							bool bHasORBonusAlready = false;

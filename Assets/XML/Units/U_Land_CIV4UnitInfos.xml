@@ -10867,22 +10867,11 @@
 			</UnitAIs>
 			<PrereqTech>TECH_POWERED_EXOSKELETON</PrereqTech>
 			<BonusType>BONUS_EXOSKELETONS</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NANOTUBES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_NANOTUBES</BonusType>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+			</PrereqAndBonuses>
 			<iCost>2865</iCost>
 			<iBaseUpkeep>2</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -11533,18 +11522,10 @@
 			</UnitAIs>
 			<PrereqTech>TECH_POWERED_EXOSKELETON</PrereqTech>
 			<BonusType>BONUS_NANOTUBES</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+			</PrereqAndBonuses>
 			<iCost>2745</iCost>
 			<iBaseUpkeep>4</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -13523,18 +13504,10 @@
 			</PrereqAndBuildings>
 			<PrereqTech>TECH_MATCHLOCK</PrereqTech>
 			<BonusType>BONUS_SULPHUR</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_HORSE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_HORSE</BonusType>
+				<BonusType>BONUS_FIREARMS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>380</iCost>
 			<iBaseUpkeep>1</iBaseUpkeep>
 			<iMoves>2</iMoves>
@@ -13693,18 +13666,10 @@
 			</PrereqAndBuildings>
 			<PrereqTech>TECH_FLINTLOCK</PrereqTech>
 			<BonusType>BONUS_SULPHUR</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_HORSE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_HORSE</BonusType>
+				<BonusType>BONUS_FIREARMS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>410</iCost>
 			<iBaseUpkeep>1</iBaseUpkeep>
 			<iMoves>3</iMoves>
@@ -13885,18 +13850,10 @@
 			</PrereqAndBuildings>
 			<PrereqTech>TECH_CAVALRY_TACTICS</PrereqTech>
 			<BonusType>BONUS_SULPHUR</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_HORSE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_HORSE</BonusType>
+				<BonusType>BONUS_FIREARMS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>425</iCost>
 			<iBaseUpkeep>1</iBaseUpkeep>
 			<iMoves>2</iMoves>
@@ -14026,18 +13983,10 @@
 			</PrereqAndBuildings>
 			<PrereqTech>TECH_CAVALRY_TACTICS</PrereqTech>
 			<BonusType>BONUS_SULPHUR</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_HORSE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_HORSE</BonusType>
+				<BonusType>BONUS_FIREARMS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>425</iCost>
 			<iBaseUpkeep>1</iBaseUpkeep>
 			<iMoves>2</iMoves>
@@ -14200,18 +14149,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_HORSE</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+			</PrereqAndBonuses>
 			<iCost>525</iCost>
 			<iBaseUpkeep>1</iBaseUpkeep>
 			<iMoves>2</iMoves>
@@ -14364,18 +14305,10 @@
 			</PrereqAndBuildings>
 			<PrereqTech>TECH_TRENCH_WARFARE</PrereqTech>
 			<BonusType>BONUS_AMMUNITION</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_HORSE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_HORSE</BonusType>
+				<BonusType>BONUS_FIREARMS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>860</iCost>
 			<iBaseUpkeep>1</iBaseUpkeep>
 			<iMoves>2</iMoves>
@@ -15048,18 +14981,10 @@
 			</PrereqAndBuildings>
 			<PrereqTech>TECH_STEAM_POWER</PrereqTech>
 			<BonusType>BONUS_ELEPHANTS</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+			</PrereqAndBonuses>
 			<iCost>600</iCost>
 			<iBaseUpkeep>1</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -15576,18 +15501,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_CAMEL</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+			</PrereqAndBonuses>
 			<iCost>525</iCost>
 			<iBaseUpkeep>1</iBaseUpkeep>
 			<iMoves>2</iMoves>
@@ -16838,18 +16755,9 @@
 			</UnitAIs>
 			<PrereqTech>TECH_ANDROIDS</PrereqTech>
 			<BonusType>BONUS_TANKS</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TANKS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_SERVICE_BOTS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_SERVICE_BOTS</BonusType>
+			</PrereqAndBonuses>
 			<PrereqBonuses>
 				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
 				<BonusType>BONUS_BIOFUEL</BonusType>
@@ -23489,18 +23397,9 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_FIREARMS</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+			</PrereqAndBonuses>
 			<iCost>3200</iCost>
 			<iAdvancedStartCost>550</iAdvancedStartCost>
 			<iBaseUpkeep>11</iBaseUpkeep>
@@ -23608,18 +23507,9 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_FIREARMS</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+			</PrereqAndBonuses>
 			<iCost>3600</iCost>
 			<iAdvancedStartCost>550</iAdvancedStartCost>
 			<iBaseUpkeep>11</iBaseUpkeep>
@@ -23727,18 +23617,9 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_FIREARMS</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+			</PrereqAndBonuses>
 			<iCost>3700</iCost>
 			<iAdvancedStartCost>550</iAdvancedStartCost>
 			<iBaseUpkeep>11</iBaseUpkeep>
@@ -23847,18 +23728,9 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_FIREARMS</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+			</PrereqAndBonuses>
 			<iCost>3900</iCost>
 			<iAdvancedStartCost>800</iAdvancedStartCost>
 			<iBaseUpkeep>11</iBaseUpkeep>
@@ -23966,18 +23838,9 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_FIREARMS</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+			</PrereqAndBonuses>
 			<iCost>4700</iCost>
 			<iAdvancedStartCost>550</iAdvancedStartCost>
 			<iBaseUpkeep>11</iBaseUpkeep>
@@ -24085,18 +23948,9 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_FIREARMS</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+			</PrereqAndBonuses>
 			<iCost>5500</iCost>
 			<iAdvancedStartCost>1200</iAdvancedStartCost>
 			<iBaseUpkeep>11</iBaseUpkeep>
@@ -27757,30 +27611,13 @@
 				<BuildingType>BUILDING_POLICE_STATION</BuildingType>
 				<BuildingType>BUILDING_POLICE_PRECINCT</BuildingType>
 			</PrereqOrBuildings>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AUTOMOBILES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TIRES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PETROLEUM_PRODUCTS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+				<BonusType>BONUS_AUTOMOBILES</BonusType>
+				<BonusType>BONUS_TIRES</BonusType>
+				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
+			</PrereqAndBonuses>
 			<UnitUpgrades>
 				<UnitType>UNIT_POLICE_MECH</UnitType>
 			</UnitUpgrades>
@@ -27924,30 +27761,13 @@
 				<BuildingType>BUILDING_POLICE_STATION</BuildingType>
 				<BuildingType>BUILDING_POLICE_PRECINCT</BuildingType>
 			</PrereqOrBuildings>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AUTOMOBILES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TIRES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PETROLEUM_PRODUCTS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+				<BonusType>BONUS_AUTOMOBILES</BonusType>
+				<BonusType>BONUS_TIRES</BonusType>
+				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
+			</PrereqAndBonuses>
 			<UnitUpgrades>
 				<UnitType>UNIT_SWAT_TEAM</UnitType>
 			</UnitUpgrades>
@@ -28062,30 +27882,13 @@
 			<bNoCapture>1</bNoCapture>
 			<bPassage>1</bPassage>
 			<PrereqTech>TECH_VERTICAL_FLIGHT</PrereqTech>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_HELICOPTERS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PETROLEUM_PRODUCTS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_RADIOS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_HELICOPTERS</BonusType>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
+				<BonusType>BONUS_RADIOS</BonusType>
+			</PrereqAndBonuses>
 			<PrereqOrBuildings>
 				<BuildingType>BUILDING_POLICE_STATION</BuildingType>
 				<BuildingType>BUILDING_POLICE_PRECINCT</BuildingType>
@@ -28219,38 +28022,15 @@
 				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
 				<BonusType>BONUS_BIOFUEL</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AUTOMOBILES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TIRES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PERSONAL_ELECTRONICS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_KEVLAR</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_RADIOS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+				<BonusType>BONUS_AUTOMOBILES</BonusType>
+				<BonusType>BONUS_TIRES</BonusType>
+				<BonusType>BONUS_PERSONAL_ELECTRONICS</BonusType>
+				<BonusType>BONUS_KEVLAR</BonusType>
+				<BonusType>BONUS_RADIOS</BonusType>
+			</PrereqAndBonuses>
 			<PrereqAndBuildings>
 				<BuildingType>BUILDING_POLICE_PRECINCT</BuildingType>
 			</PrereqAndBuildings>
@@ -28550,22 +28330,11 @@
 				<BonusType>BONUS_LEVITATION_GENERATORS</BonusType>
 				<BonusType>BONUS_ANTI_GRAVITY_FIELD_GENERATORS</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_SUPERSTRONG_ALLOYS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_ORGANIC_COMPUTERS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NANOTUBES</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_SUPERSTRONG_ALLOYS</BonusType>
+				<BonusType>BONUS_ORGANIC_COMPUTERS</BonusType>
+				<BonusType>BONUS_NANOTUBES</BonusType>
+			</PrereqAndBonuses>
 			<PrereqAndBuildings>
 				<BuildingType>BUILDING_POLICE_PRECINCT</BuildingType>
 			</PrereqAndBuildings>
@@ -30360,26 +30129,12 @@
 				<BuildingType>BUILDING_MOB_STOREFRONT</BuildingType>
 			</PrereqAndBuildings>
 			<BonusType>BONUS_AUTOMOBILES</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TIRES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PETROLEUM_PRODUCTS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_TIRES</BonusType>
+				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
+			</PrereqAndBonuses>
 			<UnitUpgrades>
 				<UnitType>UNIT_ROBBER</UnitType>
 			</UnitUpgrades>
@@ -30532,26 +30287,12 @@
 			<PrereqTech>TECH_CONSUMERISM</PrereqTech>
 			<ObsoleteTech>TECH_COMPREHENSIVE_CYBERNETICS</ObsoleteTech>
 			<BonusType>BONUS_AUTOMOBILES</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TIRES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PETROLEUM_PRODUCTS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_TIRES</BonusType>
+				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
+			</PrereqAndBonuses>
 			<PrereqAndBuildings>
 				<BuildingType>BUILDING_PAWN_SHOP</BuildingType>
 			</PrereqAndBuildings>
@@ -30733,26 +30474,12 @@
 			<PrereqTech>TECH_MASS_MEDIA</PrereqTech>
 			<ObsoleteTech>TECH_COMPREHENSIVE_CYBERNETICS</ObsoleteTech>
 			<BonusType>BONUS_AUTOMOBILES</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TIRES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PETROLEUM_PRODUCTS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_TIRES</BonusType>
+				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
+			</PrereqAndBonuses>
 			<PrereqAndBuildings>
 				<BuildingType>BUILDING_MOTORCYCLE_CLUB</BuildingType>
 			</PrereqAndBuildings>
@@ -30939,26 +30666,12 @@
 			<PrereqTech>TECH_URBAN_CULTURE</PrereqTech>
 			<ObsoleteTech>TECH_COMPREHENSIVE_CYBERNETICS</ObsoleteTech>
 			<BonusType>BONUS_AUTOMOBILES</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TIRES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PETROLEUM_PRODUCTS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_TIRES</BonusType>
+				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
+			</PrereqAndBonuses>
 			<PrereqOrBuildings>
 				<BuildingType>BUILDING_METH_LAB</BuildingType>
 				<BuildingType>BUILDING_MATERIALS_CONGLOMERATE</BuildingType>
@@ -39655,18 +39368,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_PARTS</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TOOLS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_TOOLS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>760</iCost>
 			<iHurryCostModifier>25</iHurryCostModifier>
 			<iBaseUpkeep>6</iBaseUpkeep>
@@ -39752,26 +39457,12 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_FIREARMS</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AUTOMOBILES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TIRES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PETROLEUM_PRODUCTS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TOOLS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AUTOMOBILES</BonusType>
+				<BonusType>BONUS_TIRES</BonusType>
+				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
+				<BonusType>BONUS_TOOLS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>811</iCost>
 			<iHurryCostModifier>25</iHurryCostModifier>
 			<iBaseUpkeep>7</iBaseUpkeep>
@@ -39858,18 +39549,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_PARTS</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TOOLS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_TOOLS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>980</iCost>
 			<iHurryCostModifier>25</iHurryCostModifier>
 			<iBaseUpkeep>7</iBaseUpkeep>
@@ -39961,26 +39644,12 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_FIREARMS</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AUTOMOBILES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TIRES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PETROLEUM_PRODUCTS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PARTS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AUTOMOBILES</BonusType>
+				<BonusType>BONUS_TIRES</BonusType>
+				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
+				<BonusType>BONUS_PARTS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>961</iCost>
 			<iHurryCostModifier>25</iHurryCostModifier>
 			<iBaseUpkeep>8</iBaseUpkeep>
@@ -40067,18 +39736,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_PARTS</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TOOLS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_TOOLS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1020</iCost>
 			<iHurryCostModifier>25</iHurryCostModifier>
 			<iBaseUpkeep>8</iBaseUpkeep>
@@ -40262,22 +39923,11 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_FIREARMS</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_HELICOPTERS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PETROLEUM_PRODUCTS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PERSONAL_ELECTRONICS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_HELICOPTERS</BonusType>
+				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
+				<BonusType>BONUS_PERSONAL_ELECTRONICS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1654</iCost>
 			<iHurryCostModifier>25</iHurryCostModifier>
 			<iBaseUpkeep>9</iBaseUpkeep>
@@ -40367,26 +40017,12 @@
 				<BonusType>BONUS_DISKETTES</BonusType>
 				<BonusType>BONUS_FLASH_MEMORY_DEVICES</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TOOLS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PARTS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_TOOLS</BonusType>
+				<BonusType>BONUS_COMPUTERS</BonusType>
+				<BonusType>BONUS_PARTS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1180</iCost>
 			<iHurryCostModifier>25</iHurryCostModifier>
 			<iBaseUpkeep>9</iBaseUpkeep>
@@ -40469,18 +40105,10 @@
 				<BonusType>BONUS_DISKETTES</BonusType>
 				<BonusType>BONUS_FLASH_MEMORY_DEVICES</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_MICROCHIPS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_MICROCHIPS</BonusType>
+				<BonusType>BONUS_FIREARMS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1540</iCost>
 			<iHurryCostModifier>25</iHurryCostModifier>
 			<iBaseUpkeep>9</iBaseUpkeep>
@@ -40591,22 +40219,11 @@
 				<BonusType>BONUS_REPLICATORS</BonusType>
 				<BonusType>BONUS_BIOFUEL</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_HELICOPTERS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PERSONAL_ELECTRONICS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_HELICOPTERS</BonusType>
+				<BonusType>BONUS_PERSONAL_ELECTRONICS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>4315</iCost>
 			<iHurryCostModifier>25</iHurryCostModifier>
 			<iBaseUpkeep>11</iBaseUpkeep>
@@ -40815,30 +40432,13 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_NANOGENERATORS</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NANOACTUATORS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_GRAPHENE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NANOTUBES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NOVUS_CHEMICALS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_CYBERNETIC_CHLOROPLASTS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_NANOACTUATORS</BonusType>
+				<BonusType>BONUS_GRAPHENE</BonusType>
+				<BonusType>BONUS_NANOTUBES</BonusType>
+				<BonusType>BONUS_NOVUS_CHEMICALS</BonusType>
+				<BonusType>BONUS_CYBERNETIC_CHLOROPLASTS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>5750</iCost>
 			<iHurryCostModifier>25</iHurryCostModifier>
 			<iBaseUpkeep>17</iBaseUpkeep>
@@ -40969,30 +40569,13 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_NANOGENERATORS</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NANOACTUATORS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_GRAPHENE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NANOTUBES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NOVUS_CHEMICALS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_CYBERNETIC_CHLOROPLASTS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_NANOACTUATORS</BonusType>
+				<BonusType>BONUS_GRAPHENE</BonusType>
+				<BonusType>BONUS_NANOTUBES</BonusType>
+				<BonusType>BONUS_NOVUS_CHEMICALS</BonusType>
+				<BonusType>BONUS_CYBERNETIC_CHLOROPLASTS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>6500</iCost>
 			<iHurryCostModifier>25</iHurryCostModifier>
 			<iBaseUpkeep>19</iBaseUpkeep>
@@ -41752,22 +41335,11 @@
 			</UnitAIs>
 			<PrereqTech>TECH_MOTORIZED_TRANSPORTATION</PrereqTech>
 			<BonusType>BONUS_PHARMACEUTICALS</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AUTOMOBILES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TIRES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PETROLEUM_PRODUCTS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AUTOMOBILES</BonusType>
+				<BonusType>BONUS_TIRES</BonusType>
+				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
+			</PrereqAndBonuses>
 			<PrereqOrBuildings>
 				<BuildingType>BUILDING_HOSPITAL</BuildingType>
 				<BuildingType>BUILDING_HEALTHCARE_MEGACOMPLEX</BuildingType>
@@ -41876,22 +41448,11 @@
 			</UnitAIs>
 			<PrereqTech>TECH_LOGISTICS</PrereqTech>
 			<BonusType>BONUS_PHARMACEUTICALS</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AUTOMOBILES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TIRES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PETROLEUM_PRODUCTS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AUTOMOBILES</BonusType>
+				<BonusType>BONUS_TIRES</BonusType>
+				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
+			</PrereqAndBonuses>
 			<PrereqOrBuildings>
 				<BuildingType>BUILDING_HOSPITAL</BuildingType>
 				<BuildingType>BUILDING_HEALTHCARE_MEGACOMPLEX</BuildingType>
@@ -42010,18 +41571,10 @@
 				<BuildingType>BUILDING_HOSPITAL</BuildingType>
 				<BuildingType>BUILDING_HEALTHCARE_MEGACOMPLEX</BuildingType>
 			</PrereqOrBuildings>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PETROLEUM_PRODUCTS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
+			</PrereqAndBonuses>
 			<UnitUpgrades>
 				<UnitType>UNIT_MODERN_MEDIVAC</UnitType>
 			</UnitUpgrades>
@@ -42247,18 +41800,10 @@
 			</UnitAIs>
 			<PrereqTech>TECH_NANO_ARCHITECTURE</PrereqTech>
 			<BonusType>BONUS_PHARMACEUTICALS</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BIOPOLYMERS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PERSONAL_ELECTRONICS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_BIOPOLYMERS</BonusType>
+				<BonusType>BONUS_PERSONAL_ELECTRONICS</BonusType>
+			</PrereqAndBonuses>
 			<PrereqOrBuildings>
 				<BuildingType>BUILDING_MEGATOWER_MEDICAL_LEVEL</BuildingType>
 				<BuildingType>BUILDING_HEALTHCARE_MEGACOMPLEX</BuildingType>
@@ -42381,42 +41926,16 @@
 				<BuildingType>BUILDING_MEGATOWER_MEDICAL_LEVEL</BuildingType>
 				<BuildingType>BUILDING_HEALTHCARE_MEGACOMPLEX</BuildingType>
 			</PrereqOrBuildings>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BIOFUEL</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FLASH_MEMORY_DEVICES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_IMMUNITY_DRUGS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_MEDICAL_TRICORDERS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_STIM_PACKS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_SHOCKWAVE_ENGINES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_SMART_MEDICINE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_HYPOSPRAYS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_BIOFUEL</BonusType>
+				<BonusType>BONUS_FLASH_MEMORY_DEVICES</BonusType>
+				<BonusType>BONUS_IMMUNITY_DRUGS</BonusType>
+				<BonusType>BONUS_MEDICAL_TRICORDERS</BonusType>
+				<BonusType>BONUS_STIM_PACKS</BonusType>
+				<BonusType>BONUS_SHOCKWAVE_ENGINES</BonusType>
+				<BonusType>BONUS_SMART_MEDICINE</BonusType>
+				<BonusType>BONUS_HYPOSPRAYS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>3900</iCost>
 			<iHurryCostModifier>25</iHurryCostModifier>
 			<iBaseUpkeep>14</iBaseUpkeep>

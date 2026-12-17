@@ -375,6 +375,7 @@ CvUnitInfo::~CvUnitInfo()
 	SAFE_DELETE(m_pExprTrainCondition);
 
 	GC.removeDelayedResolutionVector(m_piPrereqOrBonuses);
+	GC.removeDelayedResolutionVector(m_piPrereqAndBonuses);
 	GC.removeDelayedResolutionVector(m_piPrereqOrVicinityBonuses);
 
 	foreach_(const CvOutcomeMission* outcomeMission, m_aOutcomeMissions)
@@ -1282,6 +1283,11 @@ const std::vector<TechTypes>& CvUnitInfo::getPrereqAndTechs() const
 const std::vector<BonusTypes>& CvUnitInfo::getPrereqOrBonuses() const
 {
 	return m_piPrereqOrBonuses;
+}
+
+const std::vector<BonusTypes>& CvUnitInfo::getPrereqAndBonuses() const
+{
+	return m_piPrereqAndBonuses;
 }
 
 int CvUnitInfo::getFlavorValue(int i) const
@@ -3695,6 +3701,7 @@ void CvUnitInfo::getCheckSum(uint32_t& iSum) const
 
 	CheckSumC(iSum, m_piPrereqAndTechs);
 	CheckSumC(iSum, m_piPrereqOrBonuses);
+	CheckSumC(iSum, m_piPrereqAndBonuses);
 	CheckSumI(iSum, GC.getNumFlavorTypes(), m_piFlavorValue);
 	CheckSumI(iSum, GC.getNumTerrainInfos(), m_piTerrainAttackModifier);
 	CheckSumI(iSum, GC.getNumTerrainInfos(), m_piTerrainDefenseModifier);
@@ -4228,6 +4235,7 @@ bool CvUnitInfo::read(CvXMLLoadUtility* pXML)
 	m_iPrereqAndBonus = pXML->GetInfoClass(szTextVal);
 
 	pXML->SetOptionalVector(&m_piPrereqOrBonuses, L"PrereqBonuses");
+	pXML->SetOptionalVector(&m_piPrereqAndBonuses, L"PrereqAndBonuses");
 
 	pXML->SetVariableListTagPair(&m_piFlavorValue, L"Flavors", GC.getNumFlavorTypes());
 
@@ -5315,6 +5323,7 @@ void CvUnitInfo::copyNonDefaults(CvUnitInfo* pClassInfo)
 	GC.copyNonDefaultDelayedResolutionVector(m_aiUnitUpgrades, pClassInfo->m_aiUnitUpgrades);
 	CvXMLLoadUtility::CopyNonDefaultsFromVector(m_piPrereqAndTechs, pClassInfo->m_piPrereqAndTechs);
 	CvXMLLoadUtility::CopyNonDefaultsFromVector(m_piPrereqOrBonuses, pClassInfo->m_piPrereqOrBonuses);
+	CvXMLLoadUtility::CopyNonDefaultsFromVector(m_piPrereqAndBonuses, pClassInfo->m_piPrereqAndBonuses);
 
 	if ( m_iDCMBombRange == iDefault ) m_iDCMBombRange = pClassInfo->getDCMBombRange();
 	if ( m_iDCMBombAccuracy == iDefault ) m_iDCMBombAccuracy = pClassInfo->getDCMBombAccuracy();

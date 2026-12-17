@@ -12868,6 +12868,21 @@ bool CvPlot::canTrain(UnitTypes eUnit, bool bTestVisible) const
 			}
 		}
 
+		foreach_(const BonusTypes ePrereqAndBonus, kUnit.getPrereqAndBonuses())
+		{
+			if (NULL == pCity)
+			{
+				if (!isPlotGroupConnectedBonus(getOwner(), ePrereqAndBonus))
+				{
+					return false;
+				}
+			}
+			else if (!pCity->hasBonus(ePrereqAndBonus))
+			{
+				return false;
+			}
+		}
+
 		bool bValid = true;
 		foreach_(const BonusTypes ePrereqBonus, kUnit.getPrereqOrBonuses())
 		{

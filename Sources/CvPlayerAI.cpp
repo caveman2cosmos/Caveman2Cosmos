@@ -9398,7 +9398,8 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 
 						int iTempValue = iBonusORVal + kLoopUnit.getBonusProductionModifier(eBonus) / 10;
 
-						if (kLoopUnit.getPrereqAndBonus() == eBonus)
+						if (kLoopUnit.getPrereqAndBonus() == eBonus
+						|| algo::any_of_equal(kLoopUnit.getPrereqAndBonuses(), eBonus))
 						{
 							iTempValue += 50;
 						}
@@ -9535,6 +9536,19 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 									bCanConstructAnyway = false;
 								}
 								else if (!hasBonus((BonusTypes)kLoopBuilding.getPrereqAndBonus()))
+								{
+									bCanConstructAnyway = false;
+								}
+							}
+
+							foreach_(const BonusTypes ePrereqAndBonus, kLoopBuilding.getPrereqAndBonuses())
+							{
+								if (ePrereqAndBonus == eBonus)
+								{
+									bCouldConstruct = true;
+									bCanConstructAnyway = false;
+								}
+								else if (!hasBonus(ePrereqAndBonus))
 								{
 									bCanConstructAnyway = false;
 								}
@@ -9967,7 +9981,8 @@ DenialTypes CvPlayerAI::AI_bonusTrade(BonusTypes eBonus, PlayerTypes ePlayer) co
 		const int iI = eUnit;
 		const CvUnitInfo& unit = GC.getUnitInfo((UnitTypes)iI);
 		if (unit.getPrereqAndBonus() != eBonus
-		&& !algo::any_of_equal(unit.getPrereqOrBonuses(), eBonus)) continue;
+		&& !algo::any_of_equal(unit.getPrereqOrBonuses(), eBonus)
+		&& !algo::any_of_equal(unit.getPrereqAndBonuses(), eBonus)) continue;
 		if (!GC.getGame().canEverTrain((UnitTypes)iI)
 		|| pCapitalCity->allUpgradesAvailable((UnitTypes)iI) != NO_UNIT)
 		{
@@ -9975,7 +9990,8 @@ DenialTypes CvPlayerAI::AI_bonusTrade(BonusTypes eBonus, PlayerTypes ePlayer) co
 		}
 
 		if (GC.getUnitInfo((UnitTypes)iI).getPrereqAndBonus() == eBonus
-		|| algo::any_of_equal(GC.getUnitInfo((UnitTypes)iI).getPrereqOrBonuses(), eBonus))
+		|| algo::any_of_equal(GC.getUnitInfo((UnitTypes)iI).getPrereqOrBonuses(), eBonus)
+		|| algo::any_of_equal(GC.getUnitInfo((UnitTypes)iI).getPrereqAndBonuses(), eBonus))
 		{
 			bStrategic = true;
 			break;
@@ -9988,7 +10004,8 @@ DenialTypes CvPlayerAI::AI_bonusTrade(BonusTypes eBonus, PlayerTypes ePlayer) co
 		{
 			const CvBuildingInfo& building = GC.getBuildingInfo((BuildingTypes)iI);
 			if (building.getPrereqAndBonus() != eBonus
-			&& !algo::any_of_equal(building.getPrereqOrBonuses(), eBonus)) continue;
+			&& !algo::any_of_equal(building.getPrereqOrBonuses(), eBonus)
+			&& !algo::any_of_equal(building.getPrereqAndBonuses(), eBonus)) continue;
 			if (GET_TEAM(getTeam()).isObsoleteBuilding((BuildingTypes)iI)
 			|| !GC.getGame().canEverConstruct((BuildingTypes)iI))
 			{
@@ -9996,7 +10013,8 @@ DenialTypes CvPlayerAI::AI_bonusTrade(BonusTypes eBonus, PlayerTypes ePlayer) co
 			}
 
 			if (GC.getBuildingInfo((BuildingTypes)iI).getPrereqAndBonus() == eBonus
-			|| algo::any_of_equal(GC.getBuildingInfo((BuildingTypes)iI).getPrereqOrBonuses(), eBonus))
+			|| algo::any_of_equal(GC.getBuildingInfo((BuildingTypes)iI).getPrereqOrBonuses(), eBonus)
+			|| algo::any_of_equal(GC.getBuildingInfo((BuildingTypes)iI).getPrereqAndBonuses(), eBonus))
 			{
 				bStrategic = true;
 				break;
@@ -27789,7 +27807,8 @@ int CvPlayerAI::AI_militaryBonusVal(BonusTypes eBonus)
 	{
 		if (canTrain((UnitTypes)iI))
 		{
-			if (GC.getUnitInfo((UnitTypes)iI).getPrereqAndBonus() == eBonus)
+			if (GC.getUnitInfo((UnitTypes)iI).getPrereqAndBonus() == eBonus
+			|| algo::any_of_equal(GC.getUnitInfo((UnitTypes)iI).getPrereqAndBonuses(), eBonus))
 			{
 				iValue += 1000;
 			}

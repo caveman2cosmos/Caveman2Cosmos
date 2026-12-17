@@ -2159,6 +2159,7 @@ public:
 	void setCanAnimalIgnores();
 
 	const std::vector<BonusTypes>& getPrereqOrBonuses() const;
+	const std::vector<BonusTypes>& getPrereqAndBonuses() const;
 	const std::vector<BonusTypes>& getPrereqOrVicinityBonuses() const;
 	const std::vector<TechTypes>& getPrereqAndTechs() const;
 	const std::vector<HeritageTypes>& getPrereqAndHeritage() const { return m_prereqAndHeritage; }
@@ -2467,6 +2468,7 @@ private:
 
 	std::vector<TechTypes> m_piPrereqAndTechs;
 	std::vector<BonusTypes> m_piPrereqOrBonuses;
+	std::vector<BonusTypes> m_piPrereqAndBonuses;
 	int* m_piFlavorValue;
 	int* m_piTerrainAttackModifier;
 	int* m_piTerrainDefenseModifier;

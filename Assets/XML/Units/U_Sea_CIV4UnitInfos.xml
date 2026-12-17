@@ -13226,26 +13226,12 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_STEEL_WARES</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_GLASSWARE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COPPER_WIRES</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+				<BonusType>BONUS_FIREARMS</BonusType>
+				<BonusType>BONUS_GLASSWARE</BonusType>
+				<BonusType>BONUS_COPPER_WIRES</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1200</iCost>
 			<iMinAreaSize>10</iMinAreaSize>
 			<iBaseUpkeep>5</iBaseUpkeep>

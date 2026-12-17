@@ -452,18 +452,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_ALUMINUM_WARES</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_MICROCHIPS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_MICROCHIPS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1060</iCost>
 			<iBaseUpkeep>4</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -556,18 +548,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_AMMUNITION</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_ALUMINUM_WARES</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_ALUMINUM_WARES</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1500</iCost>
 			<iBaseUpkeep>5</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -653,22 +637,11 @@
 			</UnitAIs>
 			<PrereqTech>TECH_STEALTH</PrereqTech>
 			<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_ALUMINUM_WARES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_ALUMINUM_WARES</BonusType>
+				<BonusType>BONUS_COMPUTERS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1650</iCost>
 			<iBaseUpkeep>11</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -772,18 +745,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_AMMUNITION</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_COMPUTERS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>3000</iCost>
 			<iBaseUpkeep>16</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -883,18 +848,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_AMMUNITION</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_COMPUTERS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>4000</iCost>
 			<iBaseUpkeep>21</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -1162,18 +1119,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_ALUMINUM_WARES</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_COMPUTERS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1850</iCost>
 			<iBaseUpkeep>7</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -1266,22 +1215,11 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_AMMUNITION</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_ALUMINUM_WARES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_ALUMINUM_WARES</BonusType>
+				<BonusType>BONUS_COMPUTERS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>2120</iCost>
 			<iBaseUpkeep>9</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -1376,18 +1314,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_ALUMINUM_WARES</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_COMPUTERS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>2406</iCost>
 			<iBaseUpkeep>6</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -1487,18 +1417,10 @@
 			</UnitAIs>
 			<PrereqTech>TECH_ORBITAL_FLIGHT</PrereqTech>
 			<BonusType>BONUS_ALUMINUM_WARES</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_COMPUTERS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>4900</iCost>
 			<iBaseUpkeep>16</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -1704,18 +1626,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_AMMUNITION</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_ALUMINUM_WARES</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_ALUMINUM_WARES</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1700</iCost>
 			<iBaseUpkeep>5</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -1921,18 +1835,10 @@
 			</UnitAIs>
 			<PrereqTech>TECH_NAVAL_FLIGHT</PrereqTech>
 			<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_ALUMINUM_WARES</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_ALUMINUM_WARES</BonusType>
+			</PrereqAndBonuses>
 			<iCost>900</iCost>
 			<iBaseUpkeep>1</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -2158,18 +2064,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_ALUMINUM_WARES</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_MICROCHIPS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_MICROCHIPS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1150</iCost>
 			<iBaseUpkeep>3</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -2281,18 +2179,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_ALUMINUM_WARES</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_AMMUNITION</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1500</iCost>
 			<iBaseUpkeep>3</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -2398,18 +2288,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_ALUMINUM_WARES</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_COMPUTERS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1700</iCost>
 			<iBaseUpkeep>4</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -2518,18 +2400,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_ALUMINUM_WARES</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_MICROCHIPS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_MICROCHIPS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1150</iCost>
 			<iBaseUpkeep>4</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -2616,22 +2490,11 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_AMMUNITION</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_ALUMINUM_WARES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_ALUMINUM_WARES</BonusType>
+				<BonusType>BONUS_COMPUTERS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1600</iCost>
 			<iBaseUpkeep>5</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -2719,18 +2582,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_ALUMINUM_WARES</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_COMPUTERS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1894</iCost>
 			<iBaseUpkeep>11</iBaseUpkeep>
 			<iMoves>1</iMoves>
@@ -2903,18 +2758,10 @@
 			<PrereqBonuses>
 				<BonusType>BONUS_ALUMINUM_WARES</BonusType>
 			</PrereqBonuses>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AIRCRAFT</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_MICROCHIPS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_AIRCRAFT</BonusType>
+				<BonusType>BONUS_MICROCHIPS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>1140</iCost>
 			<iBaseUpkeep>6</iBaseUpkeep>
 			<iMoves>1</iMoves>

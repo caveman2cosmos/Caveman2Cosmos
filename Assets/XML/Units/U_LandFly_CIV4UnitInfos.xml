@@ -857,18 +857,10 @@
 			</UnitAIs>
 			<PrereqTech>TECH_ANDROIDS</PrereqTech>
 			<BonusType>BONUS_HELICOPTERS</BonusType>
-			<TrainCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PETROLEUM_PRODUCTS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_SERVICE_BOTS</ID>
-					</Has>
-				</And>
-			</TrainCondition>
+			<PrereqAndBonuses>
+				<BonusType>BONUS_PETROLEUM_PRODUCTS</BonusType>
+				<BonusType>BONUS_SERVICE_BOTS</BonusType>
+			</PrereqAndBonuses>
 			<iCost>4300</iCost>
 			<iBaseUpkeep>6</iBaseUpkeep>
 			<iMoves>6</iMoves>

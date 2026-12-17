@@ -2039,6 +2039,15 @@ bool CvTeam::isUnitBonusEnabledByTech(const CvUnitInfo& unit, const bool bNoWorl
 			return false;
 		}
 	}
+	foreach_(const BonusTypes ePrereqAndBonus, unit.getPrereqAndBonuses())
+	{
+		if (!isHasTech((TechTypes)GC.getBonusInfo(ePrereqAndBonus).getTechCityTrade())
+		|| bNoWorldBonuses
+		&& GC.getBonusInfo(ePrereqAndBonus).getBonusClassType() == GC.getInfoTypeForString("BONUSCLASS_CULTURE"))
+		{
+			return false;
+		}
+	}
 	bool bMet = true;
 	foreach_(const BonusTypes ePrereqBonus, unit.getPrereqOrBonuses())
 	{

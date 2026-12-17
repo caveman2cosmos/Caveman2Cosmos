@@ -2817,6 +2817,18 @@ bool CvCity::canConstructInternal(BuildingTypes eBuilding, bool bContinue, bool 
 			return false;
 		}
 
+		foreach_(const BonusTypes ePrereqAndBonus, kBuilding.getPrereqAndBonuses())
+		{
+			if (!hasBonus(ePrereqAndBonus))
+			{
+				if (probabilityEverConstructable != NULL)
+				{
+					*probabilityEverConstructable = 50;
+				}
+				return false;
+			}
+		}
+
 		const CorporationTypes foundsCorp = (CorporationTypes)kBuilding.getFoundsCorporation();
 
 		if (foundsCorp != NO_CORPORATION && !bAffliction)
@@ -21160,6 +21172,22 @@ void CvCity::checkBuildings(bool bAlertOwner)
 				{
 					bNeedsBonus = true;
 					bHasBonus = hasBonus((BonusTypes)kBuilding.getPrereqAndBonus());
+				}
+				if (!bNeedsBonus || bHasBonus)
+				{
+					if (!kBuilding.getPrereqAndBonuses().empty())
+					{
+						bNeedsBonus = true;
+						bHasBonus = true;
+						foreach_(const BonusTypes ePrereqAndBonus, kBuilding.getPrereqAndBonuses())
+						{
+							if (!hasBonus(ePrereqAndBonus))
+							{
+								bHasBonus = false;
+								break;
+							}
+						}
+					}
 				}
 				if (!bNeedsBonus || bHasBonus)
 				{

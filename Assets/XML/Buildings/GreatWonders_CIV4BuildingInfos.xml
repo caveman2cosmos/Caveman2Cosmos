@@ -5038,18 +5038,10 @@
 					<iFlavor>8</iFlavor>
 				</Flavor>
 			</Flavors>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FURNITURE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PRIME_TIMBER</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_FURNITURE</Bonus>
+				<Bonus>BONUS_PRIME_TIMBER</Bonus>
+			</PrereqAndBonuses>
 			<PropertyManipulators>
 				<PropertySource>
 					<PropertySourceType>PROPERTYSOURCE_CONSTANT</PropertySourceType>
@@ -14673,18 +14665,10 @@
 				<Bonus>BONUS_CEMENT</Bonus>
 				<Bonus>BONUS_MARBLE</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FURNITURE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_SCULPTURES</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_FURNITURE</Bonus>
+				<Bonus>BONUS_SCULPTURES</Bonus>
+			</PrereqAndBonuses>
 			<iCost>1404</iCost>
 			<CostSizeModifier>BUILDINGCOSTSIZE_HUGE</CostSizeModifier>
 			<CostCountModifier>BUILDINGCOSTCOUNT_ONE</CostCountModifier>
@@ -16040,22 +16024,11 @@
 			<fVisibilityPriority>1</fVisibilityPriority>
 			<PrereqTech>TECH_ROMANTICISM</PrereqTech>
 			<iPrereqPopulation>3</iPrereqPopulation>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BRICKS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FURNITURE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_GLASSWARE</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_BRICKS</Bonus>
+				<Bonus>BONUS_FURNITURE</Bonus>
+				<Bonus>BONUS_GLASSWARE</Bonus>
+			</PrereqAndBonuses>
 			<ObsoleteTech>TECH_MEGASTRUCTURE_ENGINEERING</ObsoleteTech>
 			<iCost>3780</iCost>
 			<CostSizeModifier>BUILDINGCOSTSIZE_HUGE</CostSizeModifier>
@@ -18503,18 +18476,10 @@
 					<iFlavor>10</iFlavor>
 				</Flavor>
 			</Flavors>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FURNITURE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PRIME_TIMBER</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_FURNITURE</Bonus>
+				<Bonus>BONUS_PRIME_TIMBER</Bonus>
+			</PrereqAndBonuses>
 			<PropertyManipulators>
 				<PropertySource>
 					<PropertySourceType>PROPERTYSOURCE_CONSTANT</PropertySourceType>

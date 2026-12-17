@@ -3356,6 +3356,10 @@ void cvInternalGlobals::doPostLoadCaching()
 				{
 					bRelated = true;
 				}
+				else if (algo::any_of_equal(kBuilding.getPrereqAndBonuses(), eBonus))
+				{
+					bRelated = true;
+				}
 				else if (kBuilding.getBonusProductionModifier(eBonus) != 0)
 				{
 					bRelated = true;
@@ -3477,6 +3481,7 @@ const std::vector<UnitTypes>& cvInternalGlobals::getBonusAssociatedUnits(BonusTy
 				// Production-only and negative modifiers also affect bonus valuation.
 				if (unit.getPrereqAndBonus() == eRelatedBonus
 				|| algo::any_of_equal(unit.getPrereqOrBonuses(), eRelatedBonus)
+				|| algo::any_of_equal(unit.getPrereqAndBonuses(), eRelatedBonus)
 				|| unit.getBonusProductionModifier(eRelatedBonus) != 0)
 				{
 					m_bonusAssociatedUnits[iBonus].push_back(eUnit);

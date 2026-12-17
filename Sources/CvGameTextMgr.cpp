@@ -21002,6 +21002,15 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szBuffer, UnitTypes eUnit, bool
 					}
 				}
 
+				foreach_(const BonusTypes ePrereqAndBonus, unitInfo.getPrereqAndBonuses())
+				{
+					if (!pCity || !pCity->hasBonus(ePrereqAndBonus))
+					{
+						szBuffer.append(NEWLINE);
+						szBuffer.append(gDLL->getText("TXT_KEY_UNITHELP_REQUIRES_STRING", GC.getBonusInfo(ePrereqAndBonus).getTextKeyWide()));
+					}
+				}
+
 				bFirst = true;
 
 				foreach_(const BonusTypes ePrereqBonus, unitInfo.getPrereqOrBonuses())
@@ -24787,6 +24796,15 @@ void CvGameTextMgr::buildBuildingRequiresString(CvWStringBuffer& szBuffer, Build
 			{
 				szBuffer.append(NEWLINE);
 				szBuffer.append(gDLL->getText("TXT_KEY_UNITHELP_REQUIRES_STRING", GC.getBonusInfo((BonusTypes)kBuilding.getPrereqAndBonus()).getTextKeyWide()));
+			}
+
+			foreach_(const BonusTypes ePrereqAndBonus, kBuilding.getPrereqAndBonuses())
+			{
+				if (!pCity || !pCity->hasBonus(ePrereqAndBonus))
+				{
+					szBuffer.append(NEWLINE);
+					szBuffer.append(gDLL->getText("TXT_KEY_UNITHELP_REQUIRES_STRING", GC.getBonusInfo(ePrereqAndBonus).getTextKeyWide()));
+				}
 			}
 			szBonusList.clear();
 

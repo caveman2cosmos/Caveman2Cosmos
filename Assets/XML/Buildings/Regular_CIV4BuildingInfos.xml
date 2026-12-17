@@ -2873,18 +2873,10 @@
 			<PrereqBonuses>
 				<Bonus>BONUS_NANOTUBES</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FURNITURE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_FURNITURE</Bonus>
+				<Bonus>BONUS_COMPUTERS</Bonus>
+			</PrereqAndBonuses>
 			<iHappiness>4</iHappiness>
 			<CommerceChanges>
 				<iCommerce>5</iCommerce>
@@ -7062,18 +7054,10 @@
 			<PrereqTech>TECH_LEVITATION</PrereqTech>
 			<bPrereqPower>1</bPrereqPower>
 			<Bonus>BONUS_SHOCKWAVE_ENGINES</Bonus>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_SUPERSTRONG_ALLOYS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NOVUS_CHEMICALS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_SUPERSTRONG_ALLOYS</Bonus>
+				<Bonus>BONUS_NOVUS_CHEMICALS</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_FACTORY</BuildingType>
 				<BuildingType>BUILDING_ARTIFICIAL_INTELLIGENCE_CORE</BuildingType>
@@ -7146,22 +7130,11 @@
 			<PrereqTech>TECH_LEVITATION</PrereqTech>
 			<bPrereqPower>1</bPrereqPower>
 			<Bonus>BONUS_AUTOMOBILES</Bonus>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_LEVITATION_GENERATORS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_SUPERSTRONG_ALLOYS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NOVUS_CHEMICALS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_LEVITATION_GENERATORS</Bonus>
+				<Bonus>BONUS_SUPERSTRONG_ALLOYS</Bonus>
+				<Bonus>BONUS_NOVUS_CHEMICALS</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_SHOPPING_DISTRICT</BuildingType>
 				<BuildingType>BUILDING_EXOCORTEX_NETWORKS</BuildingType>
@@ -11858,22 +11831,11 @@
 			<ObsoleteTech>TECH_LEVITATION</ObsoleteTech>
 			<ObsoletesToBuilding>BUILDING_SHOCKWAVE_VEHICLE_DEALERSHIP</ObsoletesToBuilding>
 			<bPrereqPower>1</bPrereqPower>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AUTOMOBILES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_HYDROGEN</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FLASH_MEMORY_DEVICES</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_AUTOMOBILES</Bonus>
+				<Bonus>BONUS_HYDROGEN</Bonus>
+				<Bonus>BONUS_FLASH_MEMORY_DEVICES</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_SHOPPING_DISTRICT</BuildingType>
 				<BuildingType>BUILDING_GESTURE_RECOGNITION_SOFTWARE</BuildingType>
@@ -12262,22 +12224,11 @@
 				<PrereqTech>TECH_MOLECULAR_BIOLOGY</PrereqTech>
 			</TechTypes>
 			<bPrereqPower>1</bPrereqPower>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_ENZYMES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_CHEMICALS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_ENZYMES</Bonus>
+				<Bonus>BONUS_CHEMICALS</Bonus>
+				<Bonus>BONUS_COMPUTERS</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_VACCINE_LAB</BuildingType>
 				<BuildingType>BUILDING_NUCLEIC_ACID_LAB</BuildingType>
@@ -12611,18 +12562,10 @@
 					<iFlavor>10</iFlavor>
 				</Flavor>
 			</Flavors>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BRICKS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FURNITURE</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_BRICKS</Bonus>
+				<Bonus>BONUS_FURNITURE</Bonus>
+			</PrereqAndBonuses>
 			<PropertyManipulators>
 				<PropertySource>
 					<PropertySourceType>PROPERTYSOURCE_CONSTANT</PropertySourceType>
@@ -15556,18 +15499,10 @@
 				<Bonus>BONUS_BRICKS</Bonus>
 				<Bonus>BONUS_CEMENT</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIBERGLASS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_COMPUTERS</Bonus>
+				<Bonus>BONUS_FIBERGLASS</Bonus>
+			</PrereqAndBonuses>
 			<iCost>3385</iCost>
 			<CostSizeModifier>BUILDINGCOSTSIZE_MEDIUM</CostSizeModifier>
 			<CostCountModifier>BUILDINGCOSTCOUNT_FEW</CostCountModifier>
@@ -18095,18 +18030,10 @@
 			<PrereqBonuses>
 				<Bonus>BONUS_SHOES</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FURNITURE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PLASTIC</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_FURNITURE</Bonus>
+				<Bonus>BONUS_PLASTIC</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_SHOPPING_DISTRICT</BuildingType>
 			</PrereqInCityBuildings>
@@ -26836,22 +26763,11 @@
 			<PrereqTech>TECH_ACCELERATED_GERMINATION</PrereqTech>
 			<bPrereqPower>1</bPrereqPower>
 			<Bonus>BONUS_NOVUS_CHEMICALS</Bonus>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_GEODE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NANOGENERATORS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_ORGANIC_PHOTONIC_CELLS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_GEODE</Bonus>
+				<Bonus>BONUS_NANOGENERATORS</Bonus>
+				<Bonus>BONUS_ORGANIC_PHOTONIC_CELLS</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_WATER_TREATMENT_PLANT</BuildingType>
 				<BuildingType>BUILDING_FARMSCRAPER_III</BuildingType>
@@ -27583,18 +27499,10 @@
 				<Bonus>BONUS_SCROLLS</Bonus>
 				<Bonus>BONUS_TABLETS</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BRICKS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FURNITURE</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_BRICKS</Bonus>
+				<Bonus>BONUS_FURNITURE</Bonus>
+			</PrereqAndBonuses>
 			<PrereqReligion>RELIGION_CHRISTIANITY</PrereqReligion>
 			<ReligionType>RELIGION_CHRISTIANITY</ReligionType>
 			<iCost>310</iCost>
@@ -27658,22 +27566,11 @@
 				<Bonus>BONUS_SCROLLS</Bonus>
 				<Bonus>BONUS_TABLETS</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BRICKS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FURNITURE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_GLASSWARE</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_BRICKS</Bonus>
+				<Bonus>BONUS_FURNITURE</Bonus>
+				<Bonus>BONUS_GLASSWARE</Bonus>
+			</PrereqAndBonuses>
 			<PrereqReligion>RELIGION_CHRISTIANITY</PrereqReligion>
 			<ReligionType>RELIGION_CHRISTIANITY</ReligionType>
 			<iCost>310</iCost>
@@ -31896,18 +31793,10 @@
 				<Bonus>BONUS_SCROLLS</Bonus>
 				<Bonus>BONUS_TABLETS</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FURNITURE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PRIME_TIMBER</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_FURNITURE</Bonus>
+				<Bonus>BONUS_PRIME_TIMBER</Bonus>
+			</PrereqAndBonuses>
 			<PrereqReligion>RELIGION_CONFUCIANISM</PrereqReligion>
 			<ReligionType>RELIGION_CONFUCIANISM</ReligionType>
 			<iCost>252</iCost>
@@ -35768,18 +35657,10 @@
 			<PrereqTech>TECH_CYBERIMMUNOLOGY</PrereqTech>
 			<bPrereqPower>1</bPrereqPower>
 			<Bonus>BONUS_NOVUS_CHEMICALS</Bonus>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NANOBOTS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_METAMATERIALS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_NANOBOTS</Bonus>
+				<Bonus>BONUS_METAMATERIALS</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_VIROTHERAPY_CLINIC</BuildingType>
 				<BuildingType>BUILDING_NEUROTRANSMITTER_MANIPULATOR_LAB</BuildingType>
@@ -35916,22 +35797,11 @@
 			<ObsoletesToBuilding>BUILDING_PICOTECH_COMPLEX</ObsoletesToBuilding>
 			<bPrereqPower>1</bPrereqPower>
 			<Bonus>BONUS_NANOBOTS</Bonus>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_SUPERSTRONG_ALLOYS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NOVUS_CHEMICALS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BIOPOLYMERS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_SUPERSTRONG_ALLOYS</Bonus>
+				<Bonus>BONUS_NOVUS_CHEMICALS</Bonus>
+				<Bonus>BONUS_BIOPOLYMERS</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_FACTORY</BuildingType>
 				<BuildingType>BUILDING_SOMATOSENSORY_MANIPULATOR_LAB</BuildingType>
@@ -37091,22 +36961,11 @@
 				<PrereqTech>TECH_UBIQUITOUS_COMPUTING</PrereqTech>
 			</TechTypes>
 			<bPrereqPower>1</bPrereqPower>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_LIQUID_METAL</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PLASMA_GENERATORS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_MICROGENERATORS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_LIQUID_METAL</Bonus>
+				<Bonus>BONUS_PLASMA_GENERATORS</Bonus>
+				<Bonus>BONUS_MICROGENERATORS</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_EPSILON_ASSEMBLER</BuildingType>
 				<BuildingType>BUILDING_FACIAL_RECOGNITION_SOFTWARE</BuildingType>
@@ -43426,26 +43285,12 @@
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_MANUFACTURING_DISTRICT</BuildingType>
 			</PrereqInCityBuildings>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PLASTIC</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COPPER_WARES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_MICROCHIPS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_RARE_EARTH_MINERALS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_PLASTIC</Bonus>
+				<Bonus>BONUS_COPPER_WARES</Bonus>
+				<Bonus>BONUS_MICROCHIPS</Bonus>
+				<Bonus>BONUS_RARE_EARTH_MINERALS</Bonus>
+			</PrereqAndBonuses>
 			<ExtraFreeBonuses>
 				<ExtraFreeBonus>
 					<FreeBonus>BONUS_BLENDER</FreeBonus>
@@ -52489,22 +52334,11 @@
 			</MapCategoryTypes>
 			<PrereqTech>TECH_ARTIFICIAL_PHOTOSYNTHESIS</PrereqTech>
 			<bPrereqPower>1</bPrereqPower>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_SUPERSTRONG_ALLOYS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NOVUS_CHEMICALS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_CYBERNETIC_CHLOROPLASTS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_SUPERSTRONG_ALLOYS</Bonus>
+				<Bonus>BONUS_NOVUS_CHEMICALS</Bonus>
+				<Bonus>BONUS_CYBERNETIC_CHLOROPLASTS</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_DELTA_ASSEMBLER</BuildingType>
 				<BuildingType>BUILDING_ARTIFICIAL_INTELLIGENCE_CORE</BuildingType>
@@ -61858,22 +61692,11 @@
 			</ReplacementBuildings>
 			<ObsoletesToBuilding>BUILDING_NANOTECH_COMPLEX</ObsoletesToBuilding>
 			<bPrereqPower>1</bPrereqPower>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_GEMSTONE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_MANGANESE</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_COMPUTERS</Bonus>
+				<Bonus>BONUS_GEMSTONE</Bonus>
+				<Bonus>BONUS_MANGANESE</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_FACTORY</BuildingType>
 			</PrereqInCityBuildings>
@@ -67200,18 +67023,10 @@
 				<Bonus>BONUS_SCROLLS</Bonus>
 				<Bonus>BONUS_TABLETS</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BRICKS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FURNITURE</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_BRICKS</Bonus>
+				<Bonus>BONUS_FURNITURE</Bonus>
+			</PrereqAndBonuses>
 			<PrereqReligion>RELIGION_ISLAM</PrereqReligion>
 			<ReligionType>RELIGION_ISLAM</ReligionType>
 			<iCost>320</iCost>
@@ -67275,18 +67090,10 @@
 				<Bonus>BONUS_SCROLLS</Bonus>
 				<Bonus>BONUS_TABLETS</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BRICKS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FURNITURE</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_BRICKS</Bonus>
+				<Bonus>BONUS_FURNITURE</Bonus>
+			</PrereqAndBonuses>
 			<PrereqReligion>RELIGION_ISLAM</PrereqReligion>
 			<ReligionType>RELIGION_ISLAM</ReligionType>
 			<iCost>320</iCost>
@@ -68388,18 +68195,10 @@
 				<Bonus>BONUS_SCROLLS</Bonus>
 				<Bonus>BONUS_TABLETS</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BRICKS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FURNITURE</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_BRICKS</Bonus>
+				<Bonus>BONUS_FURNITURE</Bonus>
+			</PrereqAndBonuses>
 			<PrereqReligion>RELIGION_JUDAISM</PrereqReligion>
 			<ReligionType>RELIGION_JUDAISM</ReligionType>
 			<iCost>216</iCost>
@@ -68464,18 +68263,10 @@
 				<Bonus>BONUS_SCROLLS</Bonus>
 				<Bonus>BONUS_TABLETS</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BRICKS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FURNITURE</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_BRICKS</Bonus>
+				<Bonus>BONUS_FURNITURE</Bonus>
+			</PrereqAndBonuses>
 			<PrereqReligion>RELIGION_JUDAISM</PrereqReligion>
 			<ReligionType>RELIGION_JUDAISM</ReligionType>
 			<iCost>200</iCost>
@@ -72040,18 +71831,10 @@
 			<ObsoletesToBuilding>BUILDING_PICOTECH_COMPLEX</ObsoletesToBuilding>
 			<bPrereqPower>1</bPrereqPower>
 			<Bonus>BONUS_GRAPHENE</Bonus>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_METAMATERIALS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_ORGANIC_PHOTONIC_CELLS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_METAMATERIALS</Bonus>
+				<Bonus>BONUS_ORGANIC_PHOTONIC_CELLS</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_BIOINFORMATICS_LAB</BuildingType>
 			</PrereqInCityBuildings>
@@ -73161,18 +72944,10 @@
 			<PrereqBonuses>
 				<Bonus>BONUS_FURNITURE</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BRICKS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TERRACOTTA</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_BRICKS</Bonus>
+				<Bonus>BONUS_TERRACOTTA</Bonus>
+			</PrereqAndBonuses>
 			<iHappiness>1</iHappiness>
 			<YieldChanges>
 				<iYield>0</iYield>
@@ -73378,18 +73153,10 @@
 				<Bonus>BONUS_STRAW</Bonus>
 				<Bonus>BONUS_GRASS</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BARRELS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BRICKS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_BARRELS</Bonus>
+				<Bonus>BONUS_BRICKS</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_FACTORY</BuildingType>
 			</PrereqInCityBuildings>
@@ -73440,18 +73207,10 @@
 				<Bonus>BONUS_STRAW</Bonus>
 				<Bonus>BONUS_GRASS</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BARRELS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BRICKS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_BARRELS</Bonus>
+				<Bonus>BONUS_BRICKS</Bonus>
+			</PrereqAndBonuses>
 			<PrereqOrBuildings>
 				<BuildingType>BUILDING_BARTER_POST</BuildingType>
 				<BuildingType>BUILDING_TRADING_POST</BuildingType>
@@ -76547,22 +76306,11 @@
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_HOSPITAL</BuildingType>
 			</PrereqInCityBuildings>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PHARMACEUTICALS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AUTOMOBILES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PETROLEUM_PRODUCTS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_PHARMACEUTICALS</Bonus>
+				<Bonus>BONUS_AUTOMOBILES</Bonus>
+				<Bonus>BONUS_PETROLEUM_PRODUCTS</Bonus>
+			</PrereqAndBonuses>
 			<iCost>1280</iCost>
 			<CostSizeModifier>BUILDINGCOSTSIZE_BIG</CostSizeModifier>
 			<CostCountModifier>BUILDINGCOSTCOUNT_FEW</CostCountModifier>
@@ -77576,22 +77324,11 @@
 			</ReplacementBuildings>
 			<bPrereqPower>1</bPrereqPower>
 			<Bonus>BONUS_METAMATERIALS</Bonus>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PHARMACEUTICALS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BIOPOLYMERS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PERSONAL_ELECTRONICS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_PHARMACEUTICALS</Bonus>
+				<Bonus>BONUS_BIOPOLYMERS</Bonus>
+				<Bonus>BONUS_PERSONAL_ELECTRONICS</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_MEGATOWER</BuildingType>
 				<BuildingType>BUILDING_HOSPITAL</BuildingType>
@@ -79769,26 +79506,12 @@
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_MANUFACTURING_DISTRICT</BuildingType>
 			</PrereqInCityBuildings>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PLASTIC</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_STEEL_WARES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TITANIUM_WARES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_COMPUTERS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_PLASTIC</Bonus>
+				<Bonus>BONUS_STEEL_WARES</Bonus>
+				<Bonus>BONUS_TITANIUM_WARES</Bonus>
+				<Bonus>BONUS_COMPUTERS</Bonus>
+			</PrereqAndBonuses>
 			<ExtraFreeBonuses>
 				<ExtraFreeBonus>
 					<FreeBonus>BONUS_AIRCRAFT</FreeBonus>
@@ -84584,18 +84307,10 @@
 			<ObsoletesToBuilding>BUILDING_NANOTECH_COMPLEX</ObsoletesToBuilding>
 			<bPrereqPower>1</bPrereqPower>
 			<Bonus>BONUS_MICROGENERATORS</Bonus>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_LIQUID_METAL</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NANOTUBES</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_LIQUID_METAL</Bonus>
+				<Bonus>BONUS_NANOTUBES</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_FACTORY</BuildingType>
 				<BuildingType>BUILDING_ADVANCED_QUALITY_CONTROL</BuildingType>
@@ -88958,22 +88673,11 @@
 			<ObsoletesToBuilding>BUILDING_PICOTECH_COMPLEX</ObsoletesToBuilding>
 			<bPrereqPower>1</bPrereqPower>
 			<Bonus>BONUS_SHOCKWAVE_ENGINES</Bonus>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_LIQUID_METAL</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NANOTUBES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_CHEMICALS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_LIQUID_METAL</Bonus>
+				<Bonus>BONUS_NANOTUBES</Bonus>
+				<Bonus>BONUS_CHEMICALS</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_INDUSTRIAL_PARK</BuildingType>
 				<BuildingType>BUILDING_EVOLUTIONARY_ALGORITHMS</BuildingType>
@@ -91756,18 +91460,10 @@
 			<ObsoletesToBuilding>BUILDING_CHEMICALS_DISTRICT</ObsoletesToBuilding>
 			<bPrereqPower>1</bPrereqPower>
 			<Bonus>BONUS_GLASSWARE</Bonus>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_BIOPOLYMERS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_ENZYMES</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_BIOPOLYMERS</Bonus>
+				<Bonus>BONUS_ENZYMES</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_FACTORY</BuildingType>
 				<BuildingType>BUILDING_BIOINFORMATICS_LAB</BuildingType>
@@ -98120,30 +97816,13 @@
 			<PrereqBonuses>
 				<Bonus>BONUS_AMMUNITION</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AUTOMOBILES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TIRES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PERSONAL_ELECTRONICS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_KEVLAR</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_RADIOS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_AUTOMOBILES</Bonus>
+				<Bonus>BONUS_TIRES</Bonus>
+				<Bonus>BONUS_PERSONAL_ELECTRONICS</Bonus>
+				<Bonus>BONUS_KEVLAR</Bonus>
+				<Bonus>BONUS_RADIOS</Bonus>
+			</PrereqAndBonuses>
 			<iRevIdxLocal>-5</iRevIdxLocal>
 			<iCost>1845</iCost>
 			<CostSizeModifier>BUILDINGCOSTSIZE_BIG</CostSizeModifier>
@@ -98208,18 +97887,10 @@
 				<Bonus>BONUS_BRICKS</Bonus>
 				<Bonus>BONUS_CEMENT</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FIREARMS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_AMMUNITION</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_FIREARMS</Bonus>
+				<Bonus>BONUS_AMMUNITION</Bonus>
+			</PrereqAndBonuses>
 			<iCost>800</iCost>
 			<iRevIdxLocal>-5</iRevIdxLocal>
 			<CostSizeModifier>BUILDINGCOSTSIZE_BIG</CostSizeModifier>
@@ -111216,18 +110887,10 @@
 			<ObsoletesToBuilding>BUILDING_NANOTECH_COMPLEX</ObsoletesToBuilding>
 			<bPrereqPower>1</bPrereqPower>
 			<Bonus>BONUS_PLASMA_GENERATORS</Bonus>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_METAMATERIALS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_LIQUID_METAL</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_METAMATERIALS</Bonus>
+				<Bonus>BONUS_LIQUID_METAL</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_FACTORY</BuildingType>
 				<BuildingType>BUILDING_ADVANCED_QUALITY_CONTROL</BuildingType>
@@ -111293,22 +110956,11 @@
 			<ObsoletesToBuilding>BUILDING_ANTIGRAV_VEHICLE_DEALERSHIP</ObsoletesToBuilding>
 			<bPrereqPower>1</bPrereqPower>
 			<Bonus>BONUS_AUTOMOBILES</Bonus>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_GRAPHENE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_SHOCKWAVE_ENGINES</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_ORGANIC_PHOTONIC_CELLS</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_GRAPHENE</Bonus>
+				<Bonus>BONUS_SHOCKWAVE_ENGINES</Bonus>
+				<Bonus>BONUS_ORGANIC_PHOTONIC_CELLS</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_SHOPPING_DISTRICT</BuildingType>
 				<BuildingType>BUILDING_ADVANCED_QUALITY_CONTROL</BuildingType>
@@ -119770,22 +119422,11 @@
 			<ObsoletesToBuilding>BUILDING_PICOTECH_COMPLEX</ObsoletesToBuilding>
 			<bPrereqPower>1</bPrereqPower>
 			<Bonus>BONUS_SHOCKWAVE_ENGINES</Bonus>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_METAMATERIALS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_NOVUS_CHEMICALS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_TITANIUM_WARES</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_METAMATERIALS</Bonus>
+				<Bonus>BONUS_NOVUS_CHEMICALS</Bonus>
+				<Bonus>BONUS_TITANIUM_WARES</Bonus>
+			</PrereqAndBonuses>
 			<PrereqInCityBuildings>
 				<BuildingType>BUILDING_EVOLUTIONARY_ALGORITHMS</BuildingType>
 			</PrereqInCityBuildings>
@@ -121391,18 +121032,10 @@
 				<Bonus>BONUS_SCROLLS</Bonus>
 				<Bonus>BONUS_TABLETS</Bonus>
 			</PrereqBonuses>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_FURNITURE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PRIME_TIMBER</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_FURNITURE</Bonus>
+				<Bonus>BONUS_PRIME_TIMBER</Bonus>
+			</PrereqAndBonuses>
 			<PrereqReligion>RELIGION_TAOISM</PrereqReligion>
 			<ReligionType>RELIGION_TAOISM</ReligionType>
 			<iCost>261</iCost>
@@ -127183,22 +126816,11 @@
 				<BuildingType>BUILDING_MANUFACTURING_DISTRICT</BuildingType>
 			</ReplacementBuildings>
 			<ObsoletesToBuilding>BUILDING_MANUFACTURING_DISTRICT</ObsoletesToBuilding>
-			<ConstructCondition>
-				<And>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PARTS</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_DYE</ID>
-					</Has>
-					<Has>
-						<GOMType>GOM_BONUS</GOMType>
-						<ID>BONUS_PAPER</ID>
-					</Has>
-				</And>
-			</ConstructCondition>
+			<PrereqAndBonuses>
+				<Bonus>BONUS_PARTS</Bonus>
+				<Bonus>BONUS_DYE</Bonus>
+				<Bonus>BONUS_PAPER</Bonus>
+			</PrereqAndBonuses>
 			<PrereqOrBuildings>
 				<BuildingType>BUILDING_FACTORY</BuildingType>
 				<BuildingType>BUILDING_TRADING_POST</BuildingType>
