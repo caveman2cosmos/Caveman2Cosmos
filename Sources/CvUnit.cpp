@@ -2735,7 +2735,7 @@ void CvUnit::resolveCombat(CvUnit* pDefender, CvPlot* pPlot, CvBattleDefinition&
 				{
 					if (WithdrawalRollResult < AdjustedAttWithdrawal)
 					{
-						flankingStrikeCombat(pPlot, iAttackerStrength, iAttackerFirepower, iAttackerKillOdds, iDefenderDamage, pDefender);
+						flankingStrikeCombat(pPlot, iAttackerStrength, iAttackerFirepower, pDefender);
 						bAttackerWithdrawn = true;
 
 						if (!bDynamicXP)
@@ -3143,7 +3143,7 @@ void CvUnit::resolveCombat(CvUnit* pDefender, CvPlot* pPlot, CvBattleDefinition&
 			else
 			{
 				//TB Note: Place again in the successful withdrawal segment if its not already there.  This may need debugging as well based on reports.
-				flankingStrikeCombat(pPlot, iAttackerStrength, iAttackerFirepower, iAttackerKillOdds, iDefenderDamage, pDefender);
+				flankingStrikeCombat(pPlot, iAttackerStrength, iAttackerFirepower, pDefender);
 
 				if (!bDynamicXP)
 				{
@@ -25251,7 +25251,7 @@ void CvUnit::rBombardCombat(const CvPlot* pPlot, CvUnit* pFirstUnit)
 }
 
 
-void CvUnit::flankingStrikeCombat(const CvPlot* pPlot, int iAttackerStrength, int iAttackerFirepower, int iDefenderOdds, int iDefenderDamage, CvUnit* pSkipUnit)
+void CvUnit::flankingStrikeCombat(const CvPlot* pPlot, int iAttackerStrength, int iAttackerFirepower, CvUnit* pSkipUnit)
 {
 	PROFILE_EXTRA_FUNC();
 	if (pSkipUnit && pPlot->isCity(true, pSkipUnit->getTeam()))
@@ -25283,9 +25283,9 @@ void CvUnit::flankingStrikeCombat(const CvPlot* pPlot, int iAttackerStrength, in
 				int iFlankedDefenderDamage;
 				getDefenderCombatValues(*pLoopUnit, pPlot, iAttackerStrength, iAttackerFirepower, iFlankedDefenderOdds, iFlankedDefenderStrength, iAttackerDamage, iFlankedDefenderDamage, NULL, pLoopUnit);
 
-				if (GC.getGame().getSorenRandNum(GC.getCOMBAT_DIE_SIDES(), "Flanking Combat") >= iDefenderOdds)
+				if (GC.getGame().getSorenRandNum(GC.getCOMBAT_DIE_SIDES(), "Flanking Combat") >= iFlankedDefenderOdds)
 				{
-					const int iUnitDamage = std::max(pLoopUnit->getDamage(), pLoopUnit->getDamage() + iFlankingStrength * iDefenderDamage / 100);
+					const int iUnitDamage = std::max(pLoopUnit->getDamage(), pLoopUnit->getDamage() + iFlankingStrength * iFlankedDefenderDamage / 100);
 
 					if (pLoopUnit->getDamage() != iUnitDamage)
 					{
