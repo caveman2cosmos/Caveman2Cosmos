@@ -660,6 +660,11 @@ void CvGameObjectPlayer::foreachManipulator(ManipCallbackFn func) const
 	func(GC.getHandicapInfo(m_pPlayer->getHandicapType()).getPropertyManipulators());
 }
 
+void CvGameObjectCity::updateUnitPresenceBuildings() const
+{
+	m_pCity->updateUnitPresenceBuildings();
+}
+
 void CvGameObjectCity::foreachManipulator(ManipCallbackFn func) const
 {
 	PROFILE_EXTRA_FUNC();

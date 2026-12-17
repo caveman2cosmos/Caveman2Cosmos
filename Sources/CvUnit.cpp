@@ -1674,7 +1674,7 @@ void CvUnit::killUnconditional(bool bDelay, PlayerTypes ePlayer, bool bMessaged)
 		if (bDelay)
 		{
 			m_bDeathDelay = true;
-			if (plot()) plot()->invalidateStackSupport();
+			if (plot()) plot()->invalidateStackSupport(this);
 			return;
 		}
 		{
@@ -1721,7 +1721,7 @@ void CvUnit::killUnconditional(bool bDelay, PlayerTypes ePlayer, bool bMessaged)
 		}
 		finishMoves();
 		m_iDamage = getMaxHP(); // Toffer - Makes isDead() True
-		if (plot()) plot()->invalidateStackSupport();
+		if (plot()) plot()->invalidateStackSupport(this);
 
 		// XXX this is NOT a hack, without it, the game crashes.
 		if (!isUsingDummyEntities() && isInViewport())
@@ -16498,7 +16498,7 @@ void CvUnit::setDamage(int iNewValue, PlayerTypes ePlayer, bool bNotifyEntity, U
 	else
 	{
 		m_iDamage = range(iNewValue, 0, getMaxHP());
-		if ((iOldValue >= getMaxHP()) != (getDamage() >= getMaxHP()) && plot()) plot()->invalidateStackSupport();
+		if ((iOldValue >= getMaxHP()) != (getDamage() >= getMaxHP()) && plot()) plot()->invalidateStackSupport(this);
 
 		if (iOldValue != getDamage())
 		{
@@ -19830,7 +19830,7 @@ void CvUnit::setTransportUnit(CvUnit* pTransportUnit, bool bSuppressMoveConsumpt
 
 	}
 
-	if (plot()) plot()->invalidateStackSupport();
+	if (plot()) plot()->invalidateStackSupport((pOldTransportUnit == NULL) != (pTransportUnit == NULL) ? this : NULL);
 }
 
 

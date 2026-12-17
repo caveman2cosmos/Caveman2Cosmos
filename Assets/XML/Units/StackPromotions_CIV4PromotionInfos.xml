@@ -2504,5 +2504,61 @@
             </UnitCombats>
             <Button>Art/Interface/Buttons/Promotions/StackSupport/HunterAid3.dds</Button>
         </PromotionInfo>
+        <PromotionInfo>
+            <Type>PROMOTION_STACK_ALPHA_MALE</Type>
+            <iStackSupportKind>1</iStackSupportKind>
+            <iStackSupportProfile>32</iStackSupportProfile>
+            <iStackSupportFamily>32</iStackSupportFamily>
+            <iStackSupportTier>1</iStackSupportTier>
+            <iStackSupportWeight>10</iStackSupportWeight>
+            <StackSupportDomain>DOMAIN_LAND</StackSupportDomain>
+            <StackSupportRecipients>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+            </StackSupportRecipients>
+            <StackSupportProviderUnits>UNIT_ALPHA_MALE</StackSupportProviderUnits>
+            <Description>TXT_KEY_PROMOTION_STACK_ALPHA_MALE</Description>
+            <Help>TXT_KEY_PROMOTION_STACK_ALPHA_MALE_HELP</Help>
+            <iCombatPercent>10</iCombatPercent>
+            <UnitCombats>
+                <UnitCombat>
+                    <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+                    <bUnitCombat>1</bUnitCombat>
+                </UnitCombat>
+            </UnitCombats>
+            <Button>Art/Interface/Buttons/Promotions/StackSupport/AlphaMaleSupport.dds</Button>
+        </PromotionInfo>
+        <PromotionInfo>
+            <Type>PROMOTION_STACK_ALPHA_FEMALE</Type>
+            <iStackSupportKind>1</iStackSupportKind>
+            <iStackSupportProfile>33</iStackSupportProfile>
+            <iStackSupportFamily>33</iStackSupportFamily>
+            <iStackSupportTier>1</iStackSupportTier>
+            <iStackSupportWeight>10</iStackSupportWeight>
+            <StackSupportDomain>DOMAIN_LAND</StackSupportDomain>
+            <StackSupportRecipients>
+                <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+                <UnitCombatType>UNITCOMBAT_HUNTER</UnitCombatType>
+                <UnitCombatType>UNITCOMBAT_EXPLORER</UnitCombatType>
+            </StackSupportRecipients>
+            <StackSupportProviderUnits>UNIT_ALPHA_FEMALE</StackSupportProviderUnits>
+            <Description>TXT_KEY_PROMOTION_STACK_ALPHA_FEMALE</Description>
+            <Help>TXT_KEY_PROMOTION_STACK_ALPHA_FEMALE_HELP</Help>
+            <iFriendlyHealChange>10</iFriendlyHealChange>
+            <UnitCombats>
+                <UnitCombat>
+                    <UnitCombatType>UNITCOMBAT_COMBATANT</UnitCombatType>
+                    <bUnitCombat>1</bUnitCombat>
+                </UnitCombat>
+                <UnitCombat>
+                    <UnitCombatType>UNITCOMBAT_HUNTER</UnitCombatType>
+                    <bUnitCombat>1</bUnitCombat>
+                </UnitCombat>
+                <UnitCombat>
+                    <UnitCombatType>UNITCOMBAT_EXPLORER</UnitCombatType>
+                    <bUnitCombat>1</bUnitCombat>
+                </UnitCombat>
+            </UnitCombats>
+            <Button>Art/Interface/Buttons/Promotions/StackSupport/AlphaFemaleSupport.dds</Button>
+        </PromotionInfo>
     </PromotionInfos>
 </Civ4PromotionInfos>

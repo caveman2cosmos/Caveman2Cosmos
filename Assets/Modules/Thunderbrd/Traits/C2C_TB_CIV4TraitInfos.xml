@@ -74163,11 +74163,13 @@
 					</UnitCombatTypes>
 				</FreePromotionUnitCombatType>
 			</FreePromotionUnitCombatTypes>
+			<UnitProductionModifierTypes>
+				<UnitProductionModifierType>
+					<UnitType>UNIT_ALPHA_FEMALE</UnitType>
+					<iUnitProductionModifier>25</iUnitProductionModifier>
+				</UnitProductionModifierType>
+			</UnitProductionModifierTypes>
 			<BuildingProductionModifierTypes>
-				<BuildingProductionModifierType>
-					<BuildingType>BUILDING_ALPHA_FEMALE</BuildingType>
-					<iBuildingProductionModifier>25</iBuildingProductionModifier>
-				</BuildingProductionModifierType>
 				<BuildingProductionModifierType>
 					<BuildingType>BUILDING_CHILDCARE_HUT</BuildingType>
 					<iBuildingProductionModifier>25</iBuildingProductionModifier>
@@ -74892,11 +74894,13 @@
 					</UnitCombatTypes>
 				</FreePromotionUnitCombatType>
 			</FreePromotionUnitCombatTypes>
+			<UnitProductionModifierTypes>
+				<UnitProductionModifierType>
+					<UnitType>UNIT_ALPHA_FEMALE</UnitType>
+					<iUnitProductionModifier>25</iUnitProductionModifier>
+				</UnitProductionModifierType>
+			</UnitProductionModifierTypes>
 			<BuildingProductionModifierTypes>
-				<BuildingProductionModifierType>
-					<BuildingType>BUILDING_ALPHA_FEMALE</BuildingType>
-					<iBuildingProductionModifier>25</iBuildingProductionModifier>
-				</BuildingProductionModifierType>
 				<BuildingProductionModifierType>
 					<BuildingType>BUILDING_CHILDCARE_HUT</BuildingType>
 					<iBuildingProductionModifier>25</iBuildingProductionModifier>
@@ -75986,11 +75990,13 @@
 					</UnitCombatTypes>
 				</FreePromotionUnitCombatType>
 			</FreePromotionUnitCombatTypes>
+			<UnitProductionModifierTypes>
+				<UnitProductionModifierType>
+					<UnitType>UNIT_ALPHA_FEMALE</UnitType>
+					<iUnitProductionModifier>-25</iUnitProductionModifier>
+				</UnitProductionModifierType>
+			</UnitProductionModifierTypes>
 			<BuildingProductionModifierTypes>
-				<BuildingProductionModifierType>
-					<BuildingType>BUILDING_ALPHA_FEMALE</BuildingType>
-					<iBuildingProductionModifier>-25</iBuildingProductionModifier>
-				</BuildingProductionModifierType>
 				<BuildingProductionModifierType>
 					<BuildingType>BUILDING_CHILDCARE_HUT</BuildingType>
 					<iBuildingProductionModifier>-25</iBuildingProductionModifier>
@@ -76750,11 +76756,13 @@
 					</UnitCombatTypes>
 				</FreePromotionUnitCombatType>
 			</FreePromotionUnitCombatTypes>
+			<UnitProductionModifierTypes>
+				<UnitProductionModifierType>
+					<UnitType>UNIT_ALPHA_FEMALE</UnitType>
+					<iUnitProductionModifier>-25</iUnitProductionModifier>
+				</UnitProductionModifierType>
+			</UnitProductionModifierTypes>
 			<BuildingProductionModifierTypes>
-				<BuildingProductionModifierType>
-					<BuildingType>BUILDING_ALPHA_FEMALE</BuildingType>
-					<iBuildingProductionModifier>-25</iBuildingProductionModifier>
-				</BuildingProductionModifierType>
 				<BuildingProductionModifierType>
 					<BuildingType>BUILDING_CHILDCARE_HUT</BuildingType>
 					<iBuildingProductionModifier>-25</iBuildingProductionModifier>

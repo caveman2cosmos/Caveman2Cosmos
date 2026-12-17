@@ -1518,6 +1518,32 @@ void CvCity::updateNativePromotionBuildings()
 	}
 }
 
+void CvCity::updateUnitPresenceBuildings()
+{
+	const std::vector<BuildingTypes>& types = GC.getUnitPresenceBuildings();
+	if (types.empty()) return;
+	std::vector<bool> unitPresent(types.size(), false);
+	size_t missing = types.size();
+	foreach_(const CvUnit* unit, plot()->units())
+	{
+		const std::vector<int>& indices = GC.getUnitPresenceBuildingIndices(unit->getUnitType());
+		if (indices.empty() || unitPresent[indices.front()]) continue;
+		if (unit->getOwner() != getOwner() || unit->isCargo() || unit->isDead()
+			|| unit->isDelayedDeath() || unit->isTempUnit()) continue;
+		foreach_(const int index, indices) { unitPresent[index] = true; --missing; }
+		if (missing == 0) break;
+	}
+	for (size_t i = 0; i < types.size(); ++i)
+	{
+		const BuildingTypes type = types[i];
+		const CvBuildingInfo& info = GC.getBuildingInfo(type);
+		const bool present = unitPresent[i] && isMapCategory(*plot(), info) && !GET_TEAM(getTeam()).isObsoleteBuilding(type)
+			&& (!info.isRequiresActiveCivics() || GET_PLAYER(getOwner()).hasValidCivics(type))
+			&& (!info.getConstructCondition() || info.getConstructCondition()->evaluate(getGameObject()));
+		if (hasBuilding(type) != present) changeHasBuilding(type, present);
+	}
+}
+
 void CvCity::doAutobuild()
 {
 	updateNativePromotionBuildings();
@@ -1531,7 +1557,7 @@ void CvCity::doAutobuild()
 	for (int iI = GC.getNumBuildingInfos() - 1; iI > -1; iI--)
 	{
 		const CvBuildingInfo& kBuilding = GC.getBuildingInfo((BuildingTypes)iI);
-		if (kBuilding.isAutoBuild() && !isNativePromotionBuilding(kBuilding))
+		if (kBuilding.isAutoBuild() && !kBuilding.isAutoBuildOnUnitPresence() && !isNativePromotionBuilding(kBuilding))
 		{
 			if (!hasBuilding((BuildingTypes)iI))
 			{

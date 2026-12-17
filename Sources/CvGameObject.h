@@ -169,6 +169,7 @@ class CvGameObjectCity : public CvGameObject
 {
 public:
 	explicit CvGameObjectCity(CvCity* pCity);
+	void updateUnitPresenceBuildings() const;
 	virtual GameObjectTypes getGameObjectType() const;
 	virtual CvProperties* getProperties() const;
 	virtual const CvProperties* getPropertiesConst() const;
