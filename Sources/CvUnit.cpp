@@ -32711,6 +32711,18 @@ bool CvUnit::canKeepPromotion(PromotionTypes ePromotion, bool bAssertFree, bool 
 		promo.isForOffset()
 	);
 
+	// NotOnUnitCombatTypes (eg. UNITCOMBAT_PACIFIST) is otherwise only enforced by
+	// canAcquirePromotion(), which doStarsign() does not call - without this, units
+	// could keep a random starsign that makes no sense for them (eg. an attack-chance
+	// promotion on a unit that can't attack).
+	for (int iI = 0; iI < promo.getNumDisqualifiedUnitCombatTypes(); iI++)
+	{
+		if (isHasUnitCombat((UnitCombatTypes)promo.getDisqualifiedUnitCombatType(iI)))
+		{
+			return false;
+		}
+	}
+
 	if (promo.isRBombardPrereq() && !canRBombard(true))
 	{
 		if (bMessageOnFalse)

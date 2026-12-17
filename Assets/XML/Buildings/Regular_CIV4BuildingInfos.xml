@@ -54401,7 +54401,7 @@
 			</CommerceChanges>
 			<YieldChanges>
 				<iYield>0</iYield>
-				<iYield>80</iYield>
+				<iYield>65</iYield>
 			</YieldChanges>
 			<YieldModifiers>
 				<iYield>0</iYield>
@@ -101206,7 +101206,7 @@
 				<MapCategoryType>MAPCATEGORY_EARTH</MapCategoryType>
 			</MapCategoryTypes>
 			<PrereqTech>TECH_ZERO_POINT_ENERGY</PrereqTech>
-			<iCost>17055</iCost>
+			<iCost>11550</iCost>
 			<CostSizeModifier>BUILDINGCOSTSIZE_MEDIUM</CostSizeModifier>
 			<CostCountModifier>BUILDINGCOSTCOUNT_FEW</CostCountModifier>
 			<CostMaterialsModifier>BUILDINGCOSTMATERIALS_NORMAL</CostMaterialsModifier>
@@ -101220,7 +101220,7 @@
 			</YieldChanges>
 			<YieldModifiers>
 				<iYield>0</iYield>
-				<iYield>60</iYield>
+				<iYield>55</iYield>
 			</YieldModifiers>
 			<SpecialistCounts>
 				<SpecialistCount>
