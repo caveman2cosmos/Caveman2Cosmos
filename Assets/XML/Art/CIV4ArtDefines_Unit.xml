@@ -34026,7 +34026,7 @@
 			<Button>Art/Interface/Buttons/Units/Warlords/gcw.dds</Button>
 			<fScale>0.44</fScale>
 			<fInterfaceScale>1.0</fInterfaceScale>
-			<NIF>Art/Units/African_Sparth/warlord_captain/zuluwarlordmedieval.niff</NIF>
+			<NIF>Art/Units/African_Sparth/warlord_captain/zuluwarlordmedieval.nif</NIF>
 			<KFM>Art/Units/Warlord_Ancient/Warlord_Ancient.kfm</KFM>
 			<SHADERNIF>Art/Units/African_Sparth/warlord_captain/zuluwarlordmedieval.nif</SHADERNIF>
 			<ShadowDef>
@@ -34116,7 +34116,7 @@
 			<Button>Art/Interface/Buttons/Units/sparth/warlord_captain.dds</Button>
 			<fScale>0.44</fScale>
 			<fInterfaceScale>1.0</fInterfaceScale>
-			<NIF>Art/Units/African_Sparth/warlord_captain/zuluwarlordmedieval.niff</NIF>
+			<NIF>Art/Units/African_Sparth/warlord_captain/zuluwarlordmedieval.nif</NIF>
 			<KFM>Art/Units/Warlord_Ancient/Warlord_Ancient.kfm</KFM>
 			<SHADERNIF>Art/Units/African_Sparth/warlord_captain/zuluwarlordmedieval.nif</SHADERNIF>
 			<ShadowDef>
