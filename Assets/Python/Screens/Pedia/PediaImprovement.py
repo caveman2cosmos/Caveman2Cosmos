@@ -299,19 +299,19 @@ class PediaImprovement:
 			n += 1
 
 		if CvTheImproveInfo.isRequiresFlatlands():
-			aList0.append(["ToolTip|TxtTT|TXT_KEY_IMPROVEMENTHELP_ONLY_BUILD_FLATLANDS1", "Art/Interface/Buttons/BaseTerrain/Grassland.dds"])
+			aList0.append(["ToolTip|TxtTT|TXT_KEY_IMPROVEMENTHELP_ONLY_BUILD_FLATLANDS", "Art/Interface/Buttons/BaseTerrain/Grassland.dds"])
 
 		if CvTheImproveInfo.isRequiresRiverSide():
-			aList0.append(["ToolTip|TxtTT|TXT_KEY_IMPROVEMENTHELP_REQUIRES_RIVER1", "Art/Interface/Buttons/WorldBuilder/River_Placement.dds"])
+			aList0.append(["ToolTip|TxtTT|TXT_KEY_IMPROVEMENTHELP_REQUIRES_RIVER", "Art/Interface/Buttons/WorldBuilder/River_Placement.dds"])
 
 		if CvTheImproveInfo.isRequiresFeature():
 			aList0.append(["ToolTip|TxtTT|Any_plot_feature1", "Art/bug/questionmark.dds"])
 
 		if CvTheImproveInfo.isRequiresIrrigation():
-			aList0.append(["ToolTip|TxtTT|TXT_KEY_IMPROVEMENTHELP_REQUIRES_IRRIGATION1", "Art/Interface/Buttons/Buildings/Irrigation.dds"])
+			aList0.append(["ToolTip|TxtTT|TXT_KEY_IMPROVEMENTHELP_REQUIRES_IRRIGATION", "Art/Interface/Buttons/Buildings/Irrigation.dds"])
 
 		if CvTheImproveInfo.isNoFreshWater():
-			aList0.append(["ToolTip|TxtTT|TXT_KEY_IMPROVEMENTHELP_NO_BUILD_FRESH_WATER1", "Art/bug/questionmark.dds"])
+			aList0.append(["ToolTip|TxtTT|TXT_KEY_IMPROVEMENTHELP_NO_BUILD_FRESH_WATER", "Art/bug/questionmark.dds"])
 
 		szChild = PF + "TERRAIN"
 		for i in range(nTerrains):
