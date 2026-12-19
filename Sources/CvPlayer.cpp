@@ -904,6 +904,7 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 	m_bPbemNewTurn = false;
 	m_bExtendedGame = false;
 	m_bFoundedFirstCity = false;
+	m_bEverFoundedCity = false;
 	m_bStrike = false;
 	//TB Nukefix
 	m_bNukesValid = false;
@@ -12804,11 +12805,25 @@ bool CvPlayer::isFoundedFirstCity() const
 }
 
 
+// Unlike isFoundedFirstCity(), this never goes back to false once a city has been
+// founded - distinguishes a civ that's genuinely pre-founding (Nomad Band that
+// hasn't settled yet) from one that founded cities and later collapsed to 0.
+bool CvPlayer::isEverFoundedCity() const
+{
+	return m_bEverFoundedCity;
+}
+
+
 void CvPlayer::setFoundedFirstCity(bool bNewValue)
 {
 	if (isFoundedFirstCity() != bNewValue)
 	{
 		m_bFoundedFirstCity = bNewValue;
+
+		if (bNewValue)
+		{
+			m_bEverFoundedCity = true;
+		}
 
 		if (getID() == GC.getGame().getActivePlayer())
 		{
@@ -13669,7 +13684,12 @@ bool CvPlayer::isCommerceFlexible(CommerceTypes eIndex) const
 {
 	FASSERT_BOUNDS(0, NUM_COMMERCE_TYPES, eIndex);
 
-	if (!isFoundedFirstCity() || eIndex == COMMERCE_ESPIONAGE && 0 == GET_TEAM(getTeam()).getHasMetCivCount(true))
+	// The Nomadic Start bypass is only for a civ that hasn't founded its first city yet,
+	// not for one that founded cities and later collapsed back to 0 - that civ must stay
+	// locked out like any other city-less player (isFoundedFirstCity() alone can't tell
+	// the two apart since disband()/setAlive() reset it whenever a civ hits 0 cities).
+	const bool bPreFoundingNomad = GC.getGame().isOption(GAMEOPTION_NOMADIC_START) && !isEverFoundedCity();
+	if ((!isFoundedFirstCity() && !bPreFoundingNomad) || eIndex == COMMERCE_ESPIONAGE && 0 == GET_TEAM(getTeam()).getHasMetCivCount(true))
 	{
 		return false;
 	}
@@ -19161,6 +19181,13 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		WRAPPER_READ(wrapper, "CvPlayer", &m_bPbemNewTurn);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_bExtendedGame);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_bFoundedFirstCity);
+		WRAPPER_READ(wrapper, "CvPlayer", &m_bEverFoundedCity);
+		// Saves predating m_bEverFoundedCity leave it at its false default; a civ
+		// that currently has an active city obviously founded one before.
+		if (m_bFoundedFirstCity)
+		{
+			m_bEverFoundedCity = true;
+		}
 		WRAPPER_READ(wrapper, "CvPlayer", &m_bStrike);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_bNukesValid);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_bDisableHuman); // AI_AUTO_PLAY - 07/09/08 - jdog5000
@@ -20563,6 +20590,7 @@ void CvPlayer::write(FDataStreamBase* pStream)
 
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_bExtendedGame);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_bFoundedFirstCity);
+		WRAPPER_WRITE(wrapper, "CvPlayer", m_bEverFoundedCity);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_bStrike);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_bNukesValid);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_bDisableHuman); // AI_AUTO_PLAY - 07/09/08 - jdog5000

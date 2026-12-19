@@ -326,4 +326,212 @@
 		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_COOKING_PIT_MESSAGE</Tag>
 		<English>Our %s1 has established a Cooking Pit</English>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_AXES</Tag>
+		<English>Craft Axes</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_AXES_HELP</Tag>
+		<English>Spends Material to craft Axes, giving the Band a lasting combat bonus.</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_AXES</Tag>
+		<English>Axes crafted</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_AXES_MESSAGE</Tag>
+		<English>Our %s1 has crafted a set of Axes</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_CLUBS</Tag>
+		<English>Craft Clubs</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_CLUBS_HELP</Tag>
+		<English>Spends Material to craft Clubs, giving the Band a lasting combat bonus.</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_CLUBS</Tag>
+		<English>Clubs crafted</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_CLUBS_MESSAGE</Tag>
+		<English>Our %s1 has crafted a set of Clubs</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_CLUBS_WITH_STONE</Tag>
+		<English>Craft Clubs with Stone</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_CLUBS_WITH_STONE_HELP</Tag>
+		<English>Spends Material and Hunt to bind stone heads onto the Band's Clubs, improving their combat bonus further. Requires Clubs.</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_CLUBS_WITH_STONE</Tag>
+		<English>Clubs with Stone crafted</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_CLUBS_WITH_STONE_MESSAGE</Tag>
+		<English>Our %s1 has bound stone heads onto their Clubs</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_STONE_MACE</Tag>
+		<English>Craft Stone Mace</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_STONE_MACE_HELP</Tag>
+		<English>Spends Material to craft a Stone Mace, giving the Band a lasting combat bonus. Requires Clubs.</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_STONE_MACE</Tag>
+		<English>Stone Mace crafted</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_STONE_MACE_MESSAGE</Tag>
+		<English>Our %s1 has crafted a Stone Mace</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_SPEAR_WOOD</Tag>
+		<English>Craft Wood Spear</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_SPEAR_WOOD_HELP</Tag>
+		<English>Spends Material to craft a Wood Spear, giving the Band a lasting defense bonus on Hills.</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_SPEAR_WOOD</Tag>
+		<English>Wood Spear crafted</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_SPEAR_WOOD_MESSAGE</Tag>
+		<English>Our %s1 has crafted a Wood Spear</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_SPEAR_HARDENED_WOOD</Tag>
+		<English>Craft Hardened Wood Spear</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_SPEAR_HARDENED_WOOD_HELP</Tag>
+		<English>Spends Material to heat-treat the Band's Spear, improving its defense bonus on Hills further. Requires a Wood Spear.</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_SPEAR_HARDENED_WOOD</Tag>
+		<English>Hardened Wood Spear crafted</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_SPEAR_HARDENED_WOOD_MESSAGE</Tag>
+		<English>Our %s1 has hardened their Spear</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_SPEAR_STONE</Tag>
+		<English>Craft Stone Spear</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_SPEAR_STONE_HELP</Tag>
+		<English>Spends Material to tip the Band's Spear with Stone, improving its defense bonus on Hills further. Requires a Hardened Wood Spear; mutually exclusive with an Obsidian tip.</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_SPEAR_STONE</Tag>
+		<English>Stone Spear crafted</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_SPEAR_STONE_MESSAGE</Tag>
+		<English>Our %s1 has tipped their Spear with Stone</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_SPEAR_OBSIDIAN</Tag>
+		<English>Craft Obsidian Spear</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_SPEAR_OBSIDIAN_HELP</Tag>
+		<English>Spends Material to tip the Band's Spear with Obsidian, improving its defense bonus on Hills further. Requires a Hardened Wood Spear; mutually exclusive with a Stone tip.</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_SPEAR_OBSIDIAN</Tag>
+		<English>Obsidian Spear crafted</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_SPEAR_OBSIDIAN_MESSAGE</Tag>
+		<English>Our %s1 has tipped their Spear with Obsidian</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_FIRE_STICK</Tag>
+		<English>Craft Fire Stick</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_FIRE_STICK_HELP</Tag>
+		<English>Spends Material to craft a Fire Stick for the Band.</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_FIRE_STICK</Tag>
+		<English>Fire Stick crafted</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_FIRE_STICK_MESSAGE</Tag>
+		<English>Our %s1 has crafted a Fire Stick</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_BURINS</Tag>
+		<English>Craft Burins</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_BURINS_HELP</Tag>
+		<English>Spends Material to craft Burins for the Band.</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_BURINS</Tag>
+		<English>Burins crafted</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_BURINS_MESSAGE</Tag>
+		<English>Our %s1 has crafted a set of Burins</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_AWLS</Tag>
+		<English>Craft Awls</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_AWLS_HELP</Tag>
+		<English>Spends Material to craft Awls for the Band.</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_AWLS</Tag>
+		<English>Awls crafted</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_AWLS_MESSAGE</Tag>
+		<English>Our %s1 has crafted a set of Awls</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_SCRAPER</Tag>
+		<English>Craft Scraper</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_SCRAPER_HELP</Tag>
+		<English>Spends Material and Hunt to craft a Scraper for the Band.</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_SCRAPER</Tag>
+		<English>Scraper crafted</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_SCRAPER_MESSAGE</Tag>
+		<English>Our %s1 has crafted a Scraper</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_DILLY_BAG</Tag>
+		<English>Craft Dilly Bag</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISSION_NOMAD_BUILD_DILLY_BAG_HELP</Tag>
+		<English>Spends Material and Fruit to craft a Dilly Bag for the Band.</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_DILLY_BAG</Tag>
+		<English>Dilly Bag crafted</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_BUILD_DILLY_BAG_MESSAGE</Tag>
+		<English>Our %s1 has crafted a Dilly Bag</English>
+	</TEXT>
 </Civ4GameText>

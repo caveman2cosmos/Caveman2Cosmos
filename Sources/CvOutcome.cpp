@@ -1084,6 +1084,10 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 		aiCommerce[COMMERCE_CULTURE] += aiYield[YIELD_COMMERCE] * kPlayer.getCommercePercent(COMMERCE_CULTURE);
 	}
 
+	// Gold value of city-scoped rewards (production/food/culture/GPP/happiness/population) when no city
+	// exists to receive them - flat 1:1, same rate the commerce->gold conversion below already uses.
+	int iNoCityGoldBonus = 0;
+
 	if (aiYield[YIELD_PRODUCTION] || aiYield[YIELD_FOOD] || aiCommerce[COMMERCE_CULTURE] || m_iGPP || (bUnitToCity && m_eUnitType > NO_UNIT) || m_iHappinessTimer || m_iPopulationBoost || m_iReduceAnarchyLength)
 	{
 		CvCity* pCity = GC.getMap().findCity(kUnit.getX(), kUnit.getY(), kUnit.getOwner(), NO_TEAM, true, bToCoastalCity);
@@ -1184,6 +1188,39 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 			szBuffer.append(" ");
 			szBuffer.append(pCity->getName());
 		}
+		else
+		{
+			// No city exists anywhere (e.g. Nomadic Start) to receive these rewards.
+			if (bUnitToCity && m_eUnitType > NO_UNIT)
+			{
+				// Spawn the reward unit at the hunter's own location instead of silently discarding it.
+				CvUnit* pUnit = kPlayer.initUnit(m_eUnitType, kUnit.getX(), kUnit.getY(), GC.getUnitInfo(m_eUnitType).getDefaultUnitAIType(), NO_DIRECTION, GC.getGame().getSorenRandNum(10000, "AI Unit Birthmark"));
+
+				if (pUnit)
+				{
+					if (pUnit->AI_getUnitAIType() == UNITAI_SUBDUED_ANIMAL && (kUnit.AI_getUnitAIType() == UNITAI_HUNTER || kUnit.getGroup()->getAutomateType() == AUTOMATE_HUNT))
+					{
+						pUnit->joinGroup(kUnit.getGroup());
+					}
+					pUnit->finishMoves();
+				}
+				else FErrorMsg("pUnit is expected to be assigned a valid unit object");
+
+				if (!bFirst)
+				{
+					szBuffer.append(L", ");
+				}
+				else bFirst = false;
+
+				szBuffer.append(GC.getUnitInfo(m_eUnitType).getDescription());
+			}
+
+			// Production/food/culture/GPP/happiness/population boost have no meaning without a city -
+			// convert them to gold rather than dropping them (m_iReduceAnarchyLength is city-occupation-
+			// specific and still has no cityless equivalent, so it stays unapplied).
+			iNoCityGoldBonus = aiYield[YIELD_PRODUCTION] + aiYield[YIELD_FOOD] + aiCommerce[COMMERCE_CULTURE]
+				+ m_iGPP + m_iHappinessTimer + m_iPopulationBoost;
+		}
 	}
 
 	int iGoldTimes100 = 0;
@@ -1200,6 +1237,7 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 	iGoldTimes100 += aiCommerce[COMMERCE_GOLD] * 100;
 	iResearchTimes100 += aiCommerce[COMMERCE_RESEARCH] * 100;
 	iEspionageTimes100 += aiCommerce[COMMERCE_ESPIONAGE] * 100;
+	iGoldTimes100 += iNoCityGoldBonus * 100;
 
 	if (iGoldTimes100)
 	{

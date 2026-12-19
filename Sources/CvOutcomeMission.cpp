@@ -95,6 +95,19 @@ bool CvOutcomeMission::isPossible(const CvUnit* pUnit, bool bTestVisible) const
 			"MISSION_NOMAD_BUILD_DRUM_CIRCLE",
 			"MISSION_NOMAD_BUILD_RITUAL_SITE",
 			"MISSION_NOMAD_BUILD_COOKING_PIT",
+			"MISSION_NOMAD_BUILD_AXES",
+			"MISSION_NOMAD_BUILD_CLUBS",
+			"MISSION_NOMAD_BUILD_CLUBS_WITH_STONE",
+			"MISSION_NOMAD_BUILD_STONE_MACE",
+			"MISSION_NOMAD_BUILD_SPEAR_WOOD",
+			"MISSION_NOMAD_BUILD_SPEAR_HARDENED_WOOD",
+			"MISSION_NOMAD_BUILD_SPEAR_STONE",
+			"MISSION_NOMAD_BUILD_SPEAR_OBSIDIAN",
+			"MISSION_NOMAD_BUILD_FIRE_STICK",
+			"MISSION_NOMAD_BUILD_BURINS",
+			"MISSION_NOMAD_BUILD_AWLS",
+			"MISSION_NOMAD_BUILD_SCRAPER",
+			"MISSION_NOMAD_BUILD_DILLY_BAG",
 		};
 		static std::vector<MissionTypes> aeNomadMissions;
 		if (aeNomadMissions.empty())
@@ -154,7 +167,7 @@ bool CvOutcomeMission::isPossible(const CvUnit* pUnit, bool bTestVisible) const
 				return false;
 			}
 
-			if (! (*(pPayer->getProperties()) > m_PropertyCost ))
+			if (! (*(pPayer->getProperties()) >= m_PropertyCost ))
 			{
 				return false;
 			}

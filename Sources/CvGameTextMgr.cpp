@@ -691,6 +691,11 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, 
 
 	if (!bOneLine)
 	{
+		// Always show gathered-resource totals (e.g. Nomad Band's Fruit/Hunt/Material/Lore)
+		// prominently - previously only shown deep in the Alt-gated civil-display section,
+		// easy to miss entirely without holding a modifier key.
+		pUnit->getPropertiesConst()->buildDisplayString(szString);
+
 		if (bShift)
 		{
 			// Handle Counter
@@ -2888,7 +2893,6 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, 
 #endif // STRENGTH_IN_NUMBERS
 
 			//Property Manipulators
-			pUnit->getPropertiesConst()->buildDisplayString(szString);
 			pUnit->getUnitInfo().getPropertyManipulators()->buildDisplayString(szString);
 			for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
 			{

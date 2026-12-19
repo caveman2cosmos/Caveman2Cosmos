@@ -107,8 +107,10 @@ void insertReplaceOutcomesRecursive(std::set<OutcomeTypes>& aeReplacedOutcomes, 
 	PROFILE_EXTRA_FUNC();
 	foreach_(const OutcomeTypes eReplOutcome, GC.getOutcomeInfo(eOutcome).getReplaceOutcomes())
 	{
-		aeReplacedOutcomes.insert(eReplOutcome);
-		insertReplaceOutcomesRecursive(aeReplacedOutcomes, eReplOutcome);
+		if (aeReplacedOutcomes.insert(eReplOutcome).second)
+		{
+			insertReplaceOutcomesRecursive(aeReplacedOutcomes, eReplOutcome);
+		}
 	}
 }
 

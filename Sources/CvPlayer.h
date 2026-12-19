@@ -850,6 +850,7 @@ public:
 	void makeExtendedGame();
 
 	bool isFoundedFirstCity() const;
+	bool isEverFoundedCity() const;
 	void setFoundedFirstCity(bool bNewValue);
 
 	bool isStrike() const;
@@ -1907,6 +1908,7 @@ protected:
 	bool m_bPbemNewTurn;
 	bool m_bExtendedGame;
 	bool m_bFoundedFirstCity;
+	bool m_bEverFoundedCity;
 	bool m_bStrike;
 	//TB Nukefix
 	bool m_bNukesValid;

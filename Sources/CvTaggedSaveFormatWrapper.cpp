@@ -1406,6 +1406,13 @@ int CvTaggedSaveFormatWrapper::getNewClassEnumValue(RemappedClassType classType,
 		}
 		return -1;
 	}
+	if (oldValue < 0 || oldValue >= getNumClassEnumValues(classType))
+	{
+		// Legacy (untagged) saves carry no mapping table, so a reordered/removed class
+		// can't be translated - but refuse an index outside the current build's range
+		// rather than letting it through to be used as a raw array subscript.
+		return -1;
+	}
 	return oldValue;
 }
 
@@ -3388,7 +3395,12 @@ void CvTaggedSaveFormatWrapper::ReadClassEnum(const char* name, RemappedClassTyp
 	}
 	else
 	{
-		m_stream->Read(value);
+		// Legacy (untagged) format: no mapping table was saved, so translate what we can
+		// and let getNewClassEnumValue's range check catch an index the current build
+		// can't account for, rather than storing it straight into *value as a raw subscript.
+		int legacy;
+		m_stream->Read(&legacy);
+		*value = legacy == -1 ? -1 : getNewClassEnumValue(classType, legacy, allowMissing);
 	}
 }
 
@@ -3422,7 +3434,11 @@ void CvTaggedSaveFormatWrapper::ReadClassEnum(const char* name, RemappedClassTyp
 	}
 	else
 	{
-		m_stream->Read(value);
+		// See the int* overload above: route the legacy raw value through the same
+		// bounds-checked translation instead of trusting it as a raw subscript.
+		int16_t legacy;
+		m_stream->Read(&legacy);
+		*value = legacy == -1 ? -1 : (int16_t)getNewClassEnumValue(classType, legacy, allowMissing);
 	}
 }
 
@@ -3448,13 +3464,19 @@ void CvTaggedSaveFormatWrapper::ReadClassArray(const char* name, RemappedClassTy
 			m_stream->Read(sizeof(RemappedClassType), (uint8_t*)&entry.classType);
 			m_stream->Read(&entry.numInts);
 
+			std::vector<EnumInfo>& mapVector = m_enumMaps[classType];
+
+			if (entry.numInts < 0 || entry.numInts > (int)mapVector.size())
+			{
+				//	Incompatible save - numInts must index within the known enum map for this class
+				HandleIncompatibleSave(CvString::format("Save format is not compatible (%s)", name).c_str());
+			}
+
 			bst::scoped_array<int> arrayBuffer(new int[entry.numInts]);
 
 			FAssert (classType == entry.classType);
 
 			m_stream->Read(entry.numInts, &arrayBuffer[0]);
-
-			std::vector<EnumInfo>& mapVector = m_enumMaps[classType];
 
 			for (int i = 0; i < entry.numInts; i++)
 			{
@@ -3688,11 +3710,17 @@ void CvTaggedSaveFormatWrapper::ReadClassArrayOfClassEnum(const char* name, Rema
 
 			FAssert ( indexClassType == entry.classType && valueClassType == entry.valueClassType );
 
+			std::vector<EnumInfo>& mapVector = m_enumMaps[indexClassType];
+
+			if (entry.numValues < 0 || entry.numValues > (int)mapVector.size())
+			{
+				//	Incompatible save - numValues must index within the known enum map for this class
+				HandleIncompatibleSave(CvString::format("Save format is not compatible (%s)", name).c_str());
+			}
+
 			bst::scoped_array<int> arrayBuffer(new int[entry.numValues]);
 
 			m_stream->Read(entry.numValues, arrayBuffer.get());
-
-			std::vector<EnumInfo>& mapVector = m_enumMaps[indexClassType];
 
 			for(int i = 0; i < entry.numValues; i++)
 			{
@@ -4396,7 +4424,13 @@ CvTaggedSaveFormatWrapper::close()
 {
 	if ( m_inUse )
 	{
-		// Show once, combined, rather than one popup per removed asset (issue #1163).
+		// Log once, combined, rather than one entry per warning (issue #1163).
+		// Used to be a blocking ::MessageBoxW(NULL, ...): with no parent window, in Civ4's
+		// fullscreen exclusive mode that dialog renders behind the DirectX surface - invisible,
+		// but still blocking the main thread on an OK click nobody can give. Harmless "benign
+		// version skew" mismatches (the common case whenever content changes between a save's
+		// creation and reload) now fire this on nearly every load, making it look exactly like
+		// an infinite freeze. Logging instead keeps the diagnostic value without the hang.
 		if (!m_warnings.empty())
 		{
 			CvWString combined;
@@ -4408,7 +4442,7 @@ CvTaggedSaveFormatWrapper::close()
 				}
 				combined += warning;
 			}
-			::MessageBoxW(NULL, combined.c_str(), L"Save Compatibility Warning", MB_OK | MB_ICONWARNING);
+			logging::logMsgW("SaveCompatibilityWarnings.log", L"%s", combined.c_str());
 		}
 
 		reset(false);

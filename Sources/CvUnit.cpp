@@ -2969,7 +2969,6 @@ void CvUnit::resolveCombat(CvUnit* pDefender, CvPlot* pPlot, CvBattleDefinition&
 							iAppliedDefenderDamage = std::min(iAppliedDefenderDamage, std::max(0, iDefenderCombatLimit - pDefender->getDamage()));
 						}
 						m_combatResult.bDefenderInjured = true;
-						pDefender->changeDamage(iDefenderDamage, getOwner());
 						pDefender->changeDamage(iAppliedDefenderDamage, getOwner());
 					}
 				}
@@ -25126,7 +25125,7 @@ void CvUnit::rBombardCombat(const CvPlot* pPlot, CvUnit* pFirstUnit)
 		{
 			const UnitCombatTypes eType = static_cast<UnitCombatTypes>(iI);
 
-			if (pBestUnit->isHasUnitCombat(eType) && pBestUnit->getUnitInfo().getUnitCombatCollateralImmune(eType))
+			if (/*pBestUnit->*/isHasUnitCombat(eType) && pBestUnit->getUnitInfo().getUnitCombatCollateralImmune(eType))
 			{
 				isCollateralImmune = true;
 				break;

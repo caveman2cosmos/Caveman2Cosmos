@@ -520,6 +520,7 @@ protected:
 	void AI_animalMove();
 	bool AI_SettleFirstCity();
 	void AI_settleMove();
+	void AI_nomadMove();
 	int AI_minSettlerDefense() const;
 	bool IsAbroad();
 	int GetNumberOfUnitsInGroup();

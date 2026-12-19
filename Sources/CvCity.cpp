@@ -1891,6 +1891,12 @@ void CvCity::verifyWorkingPlots()
 
 void CvCity::clearWorkingOverride(int iIndex)
 {
+	FASSERT_BOUNDS(0, NUM_CITY_PLOTS_4, iIndex);
+	if (iIndex < 0 || iIndex >= NUM_CITY_PLOTS_4)
+	{
+		return;
+	}
+
 	CvPlot* pPlot = getCityIndexPlot(iIndex);
 
 	if (pPlot != NULL)
@@ -14575,6 +14581,10 @@ void CvCity::changeEspionageDefenseModifier(int iChange)
 bool CvCity::isWorkingPlot(int iIndex) const
 {
 	FASSERT_BOUNDS(0, NUM_CITY_PLOTS_4, iIndex);
+	if (iIndex < 0 || iIndex >= NUM_CITY_PLOTS_4)
+	{
+		return false;
+	}
 
 	return (m_bPlotWorkingMasked ? 0 : m_pabWorkingPlot[iIndex]);
 }
@@ -14633,6 +14643,10 @@ void CvCity::processWorkingPlot(int iPlot, int iChange, bool yieldsOnly)
 void CvCity::setWorkingPlot(int iIndex, bool bNewValue)
 {
 	FASSERT_BOUNDS(0, NUM_CITY_PLOTS_4, iIndex);
+	if (iIndex < 0 || iIndex >= NUM_CITY_PLOTS_4)
+	{
+		return;
+	}
 
 	if (isWorkingPlot(iIndex) != bNewValue)
 	{

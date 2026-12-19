@@ -2006,6 +2006,15 @@ void CvUnitAI::AI_settleMove()
 		return;
 	}
 
+	// Nomad Band can't found until Sedentary Lifestyle is researched (canFound() itself
+	// doesn't know this - only canStartMission() enforces it, which would otherwise just
+	// silently reject MISSION_FOUND every turn while this unit sits idle).
+	if (GC.getGame().isOption(GAMEOPTION_NOMADIC_START) && !GET_TEAM(getTeam()).isHasTech(GC.getTECH_SEDENTARY_LIFESTYLE()))
+	{
+		AI_nomadMove();
+		return;
+	}
+
 	if (GET_PLAYER(getOwner()).getNumCities() == 0 && AI_SettleFirstCity())
 	{
 		return;
@@ -2257,6 +2266,87 @@ void CvUnitAI::AI_settleMove()
 	});
 	getGroup()->pushMission(MISSION_SKIP);
 	return;
+}
+
+
+// Toffer - Nomad Band has no city and must sustain itself purely through its own
+// Action/Outcome missions (defend/research/recon/camps/tools) until it can found.
+// Priority: stay safe > keep a defender up > push research (the only way out of
+// this phase) > scout further > whatever camp/tool action is affordable > otherwise
+// walk toward the best known city site so we're ready the moment we can settle.
+void CvUnitAI::AI_nomadMove()
+{
+	PROFILE_FUNC();
+
+	if (AI_selectStatus(true))
+	{
+		return;
+	}
+
+	const int iDanger = GET_PLAYER(getOwner()).AI_getPlotDanger(plot(), 3);
+	if (iDanger > 0)
+	{
+		if (!getGroup()->canDefend() && (plot()->getOwner() == getOwner() || iDanger > 2)
+		|| GET_PLAYER(getOwner()).AI_getVisiblePlotDanger(plot(), 2, false, getGroup(), 70))
+		{
+			if (!getGroup()->canDefend() && AI_retreatToCity() || AI_safety())
+			{
+				return;
+			}
+			getGroup()->pushMission(MISSION_SKIP);
+			return;
+		}
+	}
+
+	const CvUnitInfo& kUnitInfo = getUnitInfo();
+
+	static const MissionTypes eMissionDefender = (MissionTypes)GC.getInfoTypeForString("MISSION_NOMAD_DEFENDER", true);
+	static const MissionTypes eMissionResearch = (MissionTypes)GC.getInfoTypeForString("MISSION_NOMAD_RESEARCH", true);
+	static const MissionTypes eMissionRecon = (MissionTypes)GC.getInfoTypeForString("MISSION_NOMAD_RECON", true);
+	static const MissionTypes aePriorityMissions[] = { eMissionDefender, eMissionResearch, eMissionRecon };
+
+	for (size_t i = 0; i < sizeof(aePriorityMissions) / sizeof(aePriorityMissions[0]); i++)
+	{
+		const MissionTypes eMission = aePriorityMissions[i];
+		if (eMission == NO_MISSION)
+		{
+			continue;
+		}
+		const CvOutcomeMission* pOutcomeMission = kUnitInfo.getOutcomeMissionByMission(eMission);
+		if (pOutcomeMission && pOutcomeMission->isPossible(this))
+		{
+			getGroup()->pushMission(eMission);
+			return;
+		}
+	}
+
+	// Nothing urgent - opportunistically use whatever camp/tool action we can afford,
+	// in XML-declaration order (camps are declared before tool-crafting).
+	for (int iI = 0; iI < kUnitInfo.getNumActionOutcomes(); iI++)
+	{
+		const CvOutcomeMission* pOutcomeMission = kUnitInfo.getOutcomeMission(iI);
+		if (pOutcomeMission && pOutcomeMission->isPossible(this))
+		{
+			getGroup()->pushMission(pOutcomeMission->getMission());
+			return;
+		}
+	}
+
+	// Nothing to do this turn - wander toward the best known city site so we're
+	// already in position (and still gathering via our PropertyPropagators) once
+	// Sedentary Lifestyle is researched and we can actually settle.
+	if (GET_PLAYER(getOwner()).AI_getNumCitySites() > 0)
+	{
+		CvPlot* pBestSite = GET_PLAYER(getOwner()).AI_getCitySite(0);
+
+		if (pBestSite && pBestSite != plot() && generatePath(pBestSite, MOVE_SAFE_TERRITORY, true))
+		{
+			getGroup()->pushMission(MISSION_MOVE_TO, pBestSite->getX(), pBestSite->getY(), MOVE_SAFE_TERRITORY, false, false, MISSIONAI_FOUND, pBestSite);
+			return;
+		}
+	}
+
+	getGroup()->pushMission(MISSION_SKIP);
 }
 
 

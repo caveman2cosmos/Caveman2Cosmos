@@ -4413,6 +4413,7 @@ TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bIgnoreCost, bool bAs
 					LOG_BBAI_PLAYER(2, ("  Player %d (%S) continues toward tech %S, start tech NONE", getID(), getCivilizationDescription(0), GC.getTechInfo(m_eBestResearchTarget).getDescription()));
 				}
 			}
+			delete path;
 			return eFirstTech;
 		}
 	}
@@ -17384,7 +17385,9 @@ void CvPlayerAI::AI_doMilitary()
 	{
 		const short iSafePercent = AI_safeFunding();
 		int64_t iNetIncome = getCommerceRate(COMMERCE_GOLD) + std::max(0, getGoldPerTurn());
-		int64_t iNetExpenses;
+		// getProfitMargin() leaves this unset when isAnarchy() is true (it returns early),
+		// but the while condition below reads it unconditionally - give it a defined value.
+		int64_t iNetExpenses = 0;
 
 		for (int iPass = 0; iPass < 4; iPass++)
 		{
@@ -17442,7 +17445,9 @@ void CvPlayerAI::AI_doCommerce()
 
 		// If we can finish the current research without spending a third of our gold, lower gold target by a third.
 		const int iGoldRate = calculateGoldRate();
-		if (iGoldRate < 0 && getGold() / 3 >= getResearchTurnsLeft(eCurrentResearch, true) * iGoldRate)
+		// iGoldRate is negative here, so the true cost to finish is turnsLeft * -iGoldRate (a positive
+		// amount) - comparing against the raw negative product made this always look affordable.
+		if (iGoldRate < 0 && getGold() / 3 >= getResearchTurnsLeft(eCurrentResearch, true) * -iGoldRate)
 		{
 			iGoldTarget *= 2;
 			iGoldTarget /= 3;
