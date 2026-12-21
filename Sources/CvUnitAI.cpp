@@ -29663,6 +29663,15 @@ void CvUnitAI::AI_flushValueCache()
 
 //	Assess the value of a unit without the context of any specific battle/scenario
 //	This is its max strength, modified by promotions
+// Weight each class by five times its share of all classes. Keep the
+// fraction until the final signed adjustment, even with more than 500 classes.
+static int applyClassModifier(int value, int percent, int classes)
+{
+	const int64_t divisor = 20LL * classes; // 100 * classes / 5
+	const int64_t delta = (int64_t)value * percent;
+	return value + (int)((delta + (delta < 0 ? -divisor : divisor) / 2) / divisor);
+}
+
 int	CvUnitAI::AI_genericUnitValueTimes100(UnitValueFlags eFlags) const
 {
 	PROFILE_FUNC();
@@ -29689,18 +29698,11 @@ int	CvUnitAI::AI_genericUnitValueTimes100(UnitValueFlags eFlags) const
 				//	Unit combat modifiers
 				for (int iJ = 0; iJ < GC.getNumUnitCombatInfos(); iJ++)
 				{
-					if (kPromotion.getUnitCombatModifierPercent((UnitCombatTypes)iJ) != 0)
+					const int modifier = kPromotion.getUnitCombatModifierPercent((UnitCombatTypes)iJ);
+					if (modifier != 0)
 					{
-						//	Future - make this adaptive to the area's known enemy units
-						//	Note - the scaling factor of 5 (implicit in the 500) is because
-						//	although there are actually 40 or so unit combat types only a small
-						//	fraction are in wide use or appear in promotions in practice.  Once this
-						//	is normalized for actual occurance of units that fudge factor won't be needed
-						int	iUnitCombatWeight = 500 / GC.getNumUnitCombatInfos();
-
-						iResult = (iResult * (100 + (iUnitCombatWeight * kPromotion.getUnitCombatModifierPercent((UnitCombatTypes)iJ)) / 100)) / 100;
-
-						bPromotionHasAccountedValue |= (kPromotion.getUnitCombatModifierPercent((UnitCombatTypes)iJ) > 0);
+						iResult = applyClassModifier(iResult, modifier, GC.getNumUnitCombatInfos());
+						bPromotionHasAccountedValue |= modifier > 0;
 					}
 				}
 
