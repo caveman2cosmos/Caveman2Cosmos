@@ -11327,7 +11327,10 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 
 					//modified AI_calculateTotalBombard(DOMAIN_LAND) code
 					int iTotalBombard = 0;
-					int iThisBombard = kUnitInfo.getBombardRate();
+					// Only the candidate contributes to its own bombard strength.
+					const int iThisBombard = kUnitInfo.getBombardRate()
+						+ std::max(0, kUnitInfo.getBreakdownChance() * kUnitInfo.getBreakdownDamage() / 10)
+						+ std::max(0, kUnitInfo.getBombRate());
 					int iSiegeUnits = 0;
 					int iSiegeImmune = 0;
 					int iTotalSiegeMaxUnits = 0;
@@ -11349,14 +11352,12 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 							}
 							if (iBreakdown > 0)
 							{
-								iThisBombard += iBreakdown;
 								iTotalBombard += ((iBreakdown * iUnitCount * ((GC.getUnitInfo(eLoopUnit).isIgnoreNoEntryLevel()) ? 4 : 2)) / 2);
 							}
 
 							int iBombRate = GC.getUnitInfo(eLoopUnit).getBombRate();
 							if (iBombRate > 0)
 							{
-								iThisBombard += iBombRate;
 								iTotalBombard += iBombRate * iUnitCount;
 							}
 
@@ -11366,7 +11367,8 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 								iTotalSiegeMaxUnits += iCollateralDamageMaxUnits * iUnitCount;
 								iSiegeUnits += iUnitCount;
 							}
-							else if (GC.getUnitInfo(eLoopUnit).getUnitCombatCollateralImmune((UnitCombatTypes)kUnitInfo.getUnitCombatType()))
+							else if (kUnitInfo.getUnitCombatType() != NO_UNITCOMBAT
+							&& GC.getUnitInfo(eLoopUnit).getUnitCombatCollateralImmune((UnitCombatTypes)kUnitInfo.getUnitCombatType()))
 							{
 								iSiegeImmune += iUnitCount;
 							}
