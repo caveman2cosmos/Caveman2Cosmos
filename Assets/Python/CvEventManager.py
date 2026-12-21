@@ -14,6 +14,7 @@ import CvScreensInterface
 import CvAdvisorUtils
 import DebugUtils
 import SdToolKit as SDTK
+import ResearchAutoBalance
 
 import WBPlayerScreen
 import WBPlotScreen
@@ -800,6 +801,7 @@ class CvEventManager:
 		# The turn is not really handed over to the next player before after onEndPlayerTurn has been called.
 		iGameTurn, iPlayer = argsList
 		CyPlayer = GC.getPlayer(iPlayer)
+		ResearchAutoBalance.doTurn(iPlayer)
 		aWonderTuple = self.aWonderTuple
 		# Self-heal: onTechAcquired only purges a wonder's cached entry when it
 		# personally fires for the wonder's owner with the matching obsolete tech.

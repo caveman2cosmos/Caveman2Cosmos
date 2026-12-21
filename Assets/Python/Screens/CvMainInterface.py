@@ -23,6 +23,8 @@ import ReminderEventManager # Reminders
 import GPUtil # Great Person Bar
 import RawYields # Raw Yields
 import StackBarUtil
+import BugCore
+import BugOptions
 
 CITYTAB_ADMIN = 0
 CITYTAB_UNIT = 1
@@ -957,6 +959,12 @@ class CvMainInterface:
 		screen.addCheckBoxGFC(aBtn, "", "", x, y, dx, dx, eWidGen, -1, -1, eBtnLabel)
 		screen.setStyle(aBtn, "Button_HUDBtnRank_Style")
 		aMinimapBtnList.append(aBtn)
+
+		# Keep Research Balanced: toggles ResearchAutoBalance.doTurn() auto-tuning
+		# the Research slider each turn. Shown/positioned next to the Research
+		# commerce row by updatePercentButtons(), not here.
+		screen.addCheckBoxGFC("ResearchAutoBalance", "", "", 192, 50, 24, 24, eWidGen, -1, -1, eBtnLabel)
+		screen.setStyle("ResearchAutoBalance", "Button_HUDBtnRank_Style")
 
 		x -= dx
 		aBtn = "Grid"
@@ -5065,6 +5073,7 @@ class CvMainInterface:
 		for i in xrange(CommerceTypes.NUM_COMMERCE_TYPES):
 			screen.hide("ComPercent|Inc%d" % i)
 			screen.hide("ComPercent|Dec%d" % i)
+		screen.hide("ResearchAutoBalance")
 		# Evaluate display
 		bCityScreen = self.bCityScreen
 		if not bCityScreen or (self.InCity.iPlayer == self.iPlayer) or self.bDebugMode:
@@ -5087,6 +5096,9 @@ class CvMainInterface:
 						screen.setButtonGFC(szBut, "", "", x1, y, iSize, iSize, eWidGen, 1, 1, eAddBtn)
 						szBut = "ComPercent|Dec" + str(iType)
 						screen.setButtonGFC(szBut, "", "", x2, y, iSize, iSize, eWidGen, 1, 1, eSubBtn)
+						if iType == CommerceTypes.COMMERCE_RESEARCH:
+							screen.show("ResearchAutoBalance")
+							screen.setState("ResearchAutoBalance", BugCore.game.ResearchAutoBalance.isEnabled())
 						y += iSize - 2
 					elif bCityScreen:
 						y += iSize - 2
@@ -5741,6 +5753,9 @@ class CvMainInterface:
 				elif TYPE == "BareMap":
 					self.updateTooltip(screen, TRNSLTR.getText("TXT_KEY_HUD_BUTTON_TOGGLE_BARE_MAP", ()))
 
+			elif NAME == "ResearchAutoBalance":
+				self.updateTooltip(screen, "Keep Research Balanced: each turn, automatically pushes the Research slider as high as it will go while keeping your projected Gold income at or above zero, so you don't have to re-tune it by hand.")
+
 			elif NAME == "AdvBtn":
 				advisorTip = self.advisorButtonTip[ID]
 				szTxt = "<color=102,229,255>" + advisorTip[0] + "  <color=144,255,72>&#60" + advisorTip[1] + "&#62</color>"
@@ -6118,6 +6133,13 @@ class CvMainInterface:
 					iChange = -iChange
 
 				CyMessageControl().sendModNetMessage(999, self.iPlayer, ID, iChange, 0)
+				return 1
+
+			elif BASE == "ResearchAutoBalance":
+				bNewState = not BugCore.game.ResearchAutoBalance.isEnabled()
+				BugCore.game.ResearchAutoBalance.setEnabled(bNewState)
+				BugOptions.g_options.write()
+				screen.setState("ResearchAutoBalance", bNewState)
 				return 1
 
 			elif BASE == "CS":

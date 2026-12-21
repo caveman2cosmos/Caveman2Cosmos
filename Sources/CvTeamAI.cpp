@@ -3800,7 +3800,7 @@ void CvTeamAI::AI_doCounter()
 				{
 					AI_changeAtWarCounter(((TeamTypes)iI), 1);
 				}
-				else
+				else if (isHasMet((TeamTypes)iI))
 				{
 					AI_changeAtPeaceCounter(((TeamTypes)iI), 1);
 				}
