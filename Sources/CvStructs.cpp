@@ -16,6 +16,7 @@
 
 #include "CvCityAI.h"
 #include "CvGameCoreDLL.h"
+#include "CvUnit.h"
 #include "CvGlobals.h"
 #include "CvMap.h"
 #include "CvPlot.h"
