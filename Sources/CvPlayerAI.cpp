@@ -1,6 +1,7 @@
 // playerAI.cpp
 
 #include "CvGameCoreDLL.h"
+#include "CvHeritageInfo.h"
 #include "PeacekeepingMissions.h"
 #include <limits.h>
 #include "TerritoryIncursions.h"
