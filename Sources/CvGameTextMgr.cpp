@@ -33075,6 +33075,20 @@ void CvGameTextMgr::buildCityBillboardIconString( CvWStringBuffer& szBuffer, CvC
 			szBuffer.append(CvWString::format(L"%c", gDLL->getSymbolID(UNHEALTHY_CHAR)));
 		}
 
+		CvWString szPropertyWarnings;
+		if (pCity->getPropertiesConst()->getValueByProperty(GC.getPROPERTY_CRIME()) >= GC.getDefineINT("CITY_BANNER_CRIME_WARNING_THRESHOLD"))
+		{
+			szPropertyWarnings += L" !C";
+		}
+		if (pCity->getPropertiesConst()->getValueByProperty(GC.getPROPERTY_DISEASE()) >= GC.getDefineINT("CITY_BANNER_DISEASE_WARNING_THRESHOLD"))
+		{
+			szPropertyWarnings += L" !D";
+		}
+		if (!szPropertyWarnings.empty())
+		{
+			szBuffer.append(CvWString::format(SETCOLR L"%s" ENDCOLR, TEXT_COLOR("COLOR_YELLOW"), szPropertyWarnings.GetCString()));
+		}
+
 		if (gDLL->getGraphicOption(GRAPHICOPTION_CITY_DETAIL))
 		{
 			if (GET_PLAYER(pCity->getOwner()).getNumCities() > 2)
