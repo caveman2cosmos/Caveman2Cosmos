@@ -4116,6 +4116,7 @@
 			<Type>BUILD_COTTAGE_KILL</Type>
 			<Description>TXT_KEY_BUILD_COTTAGE_KILL</Description>
 			<PrereqTech>TECH_CARPENTRY</PrereqTech>
+			<ObsoleteTech>TECH_MASONRY</ObsoleteTech>
 			<iTime>401</iTime>
 			<iCost>60</iCost>
 			<bKill>1</bKill>
@@ -4167,7 +4168,7 @@
 			<Type>BUILD_COTTAGE</Type>
 			<Description>TXT_KEY_BUILD_COTTAGE</Description>
 			<PrereqTech>TECH_SEDENTARY_LIFESTYLE</PrereqTech>
-			<ObsoleteTech>TECH_MEDIEVAL_LIFESTYLE</ObsoleteTech>
+			<ObsoleteTech>TECH_MASONRY</ObsoleteTech>
 			<iTime>400</iTime>
 			<iCost>60</iCost>
 			<bKill>0</bKill>
