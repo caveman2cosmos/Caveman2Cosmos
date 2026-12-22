@@ -2,6 +2,8 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "ViewportUnitCycle.h"
+#include <algorithm>
 #include "TerritoryIncursions.h"
 #include "PeacekeepingMissions.h"
 #include "CvBuildingInfo.h"
@@ -912,6 +914,70 @@ void CvGame::cycleCities(bool bForward, bool bAdd) const
 		}
 		else GC.getCurrentViewport()->bringIntoView(pSelectCity->getX(), pSelectCity->getY(), NULL, true, gDLL->getInterfaceIFace()->isCityScreenUp(), true, bAdd);
 	}
+}
+
+
+namespace ViewportUnitCycle
+{
+	Round& state()
+	{
+		static Round round;
+		return round;
+	}
+}
+
+void CvGame::cycleViewportSelectionGroups() const
+{
+	CvViewport* viewport = GC.getCurrentViewport();
+	if (viewport->hasPendingAction() || viewport->isSelectionInhibitted()) return;
+	CvPlayer& player = GET_PLAYER(getActivePlayer());
+	if (player.hasIdleCity() && player.isForcedCityCycle())
+	{
+		player.setForcedCityCycle(false);
+		return;
+	}
+	CvUnit* previous = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
+	const int current = previous && previous->getOwner() == getActivePlayer() ? previous->getGroupID() : -1;
+	std::vector<ViewportUnitCycle::Candidate> candidates;
+	size_t afterCurrent = 0;
+	for (CLLNode<int>* node = player.headGroupCycleNode(); node; node = player.nextGroupCycleNode(node))
+	{
+		CvSelectionGroup* group = player.getSelectionGroup(node->m_data);
+		if (!group) continue;
+		if (group->readyToSelect())
+		{
+			candidates.push_back(ViewportUnitCycle::Candidate(group->getID(),
+				viewport->isInViewport(group->getX(), group->getY())));
+		}
+		if (group->getID() == current) afterCurrent = candidates.size();
+	}
+	if (candidates.empty())
+	{
+		cycleSelectionGroups();
+		return;
+	}
+	if (afterCurrent < candidates.size()) std::rotate(candidates.begin(), candidates.begin() + afterCurrent, candidates.end());
+	bool wrapped;
+	const int id = ViewportUnitCycle::state().choose(getActivePlayer(), GC.getGame().getGameTurn(), GC.getMap().getType(), current, candidates, wrapped);
+	CvSelectionGroup* next = player.getSelectionGroup(id);
+	if (wrapped && player.hasAutoUnit()) CvMessageControl::getInstance().sendAutoMoves();
+	if (!next) return;
+	// Keep the local-first order. Only the chosen group needs HUD clearance.
+	int left, bottom;
+	viewport->getMapOffset(left, bottom);
+	const auto& map = GC.getMap();
+	const int margin = GC.getVIEWPORT_FOCUS_BORDER();
+	if (!viewport->isInViewport(next->getX(), next->getY())
+		|| ViewportUnitCycle::needsRecenter(next->getX(), left, viewport->getGridWidth(), map.getGridWidth(), map.isWrapX(), margin)
+		|| ViewportUnitCycle::needsRecenter(next->getY(), bottom, viewport->getGridHeight(), map.getGridHeight(), map.isWrapY(), margin))
+	{
+		viewport->bringIntoView(next->getX(), next->getY(), next->getHeadUnit(), true);
+		return;
+	}
+	gDLL->getInterfaceIFace()->selectUnit(next->getHeadUnit(), true);
+	if (previous != gDLL->getInterfaceIFace()->getHeadSelectedUnit()
+		|| (previous && previous->getGroup()->readyToSelect()))
+		gDLL->getInterfaceIFace()->lookAtSelectionPlot();
 }
 
 
@@ -1881,7 +1947,8 @@ void CvGame::doControl(ControlTypes eControl)
 		{
 			GC.getCurrentViewport()->stopMinimapBrowsing();
 			const CvUnit* prevUnit = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
-			cycleSelectionGroups();
+			if (eControl == CONTROL_CYCLEUNIT_ALT && GC.viewportsEnabled()) cycleViewportSelectionGroups();
+			else cycleSelectionGroups();
 			if (prevUnit && prevUnit == gDLL->getInterfaceIFace()->getHeadSelectedUnit() && prevUnit->getGroup()->getActivityType() != ACTIVITY_AWAKE)
 			{
 				gDLL->getInterfaceIFace()->clearSelectionList();

@@ -6,6 +6,7 @@
 
 #include "CvGameCoreDLL.h"
 #include "BackgroundAutoSave.inl"
+#include "ViewportUnitCycle.h"
 #include "PeacekeepingMissions.h"
 #include <sstream>
 #include "DoctrinePromotions.h"
@@ -869,6 +870,7 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 	StackPromotions::reset();
 	PeacekeepingMissions::reset();
 	CyMap::resetViewportMinimap();
+	ViewportUnitCycle::state().reset();
 	PROFILE_EXTRA_FUNC();
 	CvPlotPaging::ResetPaging();
 
