@@ -1568,13 +1568,15 @@ bool CvUnitAI::AI_bestCityBuild(const CvCity* pCity, CvPlot** ppBestPlot, BuildT
 	CvPlot* pBestPlot = NULL;
 	int iBestValue = 0;
 
+	const CvPlot* pRejectedPlot = NULL;
 	for (int iPass = 0; iPass < 2; iPass++)
 	{
 		for (int iI = 0; iI < pCity->getNumCityPlots(); iI++)
 		{
 			CvPlot* pLoopPlot = plotCity(pCity->getX(), pCity->getY(), iI);
 
-			if (pLoopPlot != NULL && pLoopPlot->getWorkingCity() == pCity && AI_plotValid(pLoopPlot) && pLoopPlot != pIgnorePlot
+			if (pLoopPlot != NULL && pLoopPlot != pRejectedPlot && pLoopPlot != pIgnorePlot
+				&& pLoopPlot->getWorkingCity() == pCity && AI_plotValid(pLoopPlot)
 				&& (!bSafeAutomation || pLoopPlot->getImprovementType() == NO_IMPROVEMENT || pLoopPlot->getImprovementType() == eRuins))
 			{
 				int iValue = pCity->AI_getBestBuildValue(iI);
@@ -1594,9 +1596,9 @@ bool CvUnitAI::AI_bestCityBuild(const CvCity* pCity, CvPlot** ppBestPlot, BuildT
 						eBestBuild = eBuild;
 						continue;
 					}
-					// Second pass
+					// Score the route to the current candidate.
 					int iPathTurns;
-					if (!pBestPlot->isVisibleEnemyUnit(this) && generatePath(pBestPlot, isHuman() ? 0 : MOVE_WITH_CAUTION, true, &iPathTurns))
+					if (!pLoopPlot->isVisibleEnemyUnit(this) && generatePath(pLoopPlot, isHuman() ? 0 : MOVE_WITH_CAUTION, true, &iPathTurns))
 					{
 						// XXX take advantage of range (warning... this could lead to some units doing nothing...)
 						int iMaxWorkers = 1;
@@ -1652,6 +1654,8 @@ bool CvUnitAI::AI_bestCityBuild(const CvCity* pCity, CvPlot** ppBestPlot, BuildT
 					break; // Good to go.
 				}
 			}
+			pRejectedPlot = pBestPlot;
+			pBestPlot = NULL;
 			eBestBuild = NO_BUILD;
 			iBestValue = 0;
 		}
