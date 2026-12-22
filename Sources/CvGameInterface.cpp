@@ -965,7 +965,7 @@ void CvGame::cycleViewportSelectionGroups() const
 	// Keep the local-first order. Only the chosen group needs HUD clearance.
 	int left, bottom;
 	viewport->getMapOffset(left, bottom);
-	const auto& map = GC.getMap();
+	const CvMap& map = GC.getMap();
 	const int margin = GC.getVIEWPORT_FOCUS_BORDER();
 	if (!viewport->isInViewport(next->getX(), next->getY())
 		|| ViewportUnitCycle::needsRecenter(next->getX(), left, viewport->getGridWidth(), map.getGridWidth(), map.isWrapX(), margin)
