@@ -321,7 +321,8 @@ python::str CyMap::getViewportMinimapColors(int team) const
 	for (int index = 0; index < count; ++index)
 	{
 		const CvPlot& plot = *m_pMap->plotByIndex(index);
-		int color = black;
+		// Revealed space can also be black. Keep unexplored plots distinct for minimap scaling.
+		int color = unknownMinimapColor;
 		uint16_t& known = memory.colors[index];
 		if (!plot.isRevealed(activeTeam, false))
 		{

@@ -32,7 +32,7 @@ void CyMapPythonInterface()
 		.def("hasPendingMinimapNavigation", &CyMap::hasPendingMinimapNavigation, "bool ()")
 		.def("getViewportMinimapView", &CyMap::getViewportMinimapView, "tuple () - viewport bounds and camera plot")
 		.def("getMinimapCameraBounds", &CyMap::getMinimapCameraBounds, "tuple () - visible terrain bounds in world plots; sample during gameUpdate")
-		.def("getViewportMinimapColors", &CyMap::getViewportMinimapColors, "str (int team) - little-endian 16-bit colors; bit 0x8000 dims fogged water by 50 percent")
+		.def("getViewportMinimapColors", &CyMap::getViewportMinimapColors, "str (int team) - little-endian 16-bit colors; 0xffff is unexplored, bit 0x8000 dims fogged water by 50 percent")
 		.def("setViewportActionState", &CyMap::setViewportActionState)
 		.def("isMidSwitch", &CyMap::isMidSwitch)
 
