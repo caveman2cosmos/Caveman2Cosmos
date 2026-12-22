@@ -554,11 +554,12 @@ void CvGame::updateColoredPlots()
 			{
 				foreach_(const CvPlot* plotX, pPlot->rect(iMaxAirRange, iMaxAirRange))
 				{
-					if (plotDistance(pHeadSelectedUnit->getX(), pHeadSelectedUnit->getY(), plotX->getX(), plotX->getY()) <= iMaxAirRange)
+					if (plotX->isInViewport()
+					&& plotDistance(pHeadSelectedUnit->getX(), pHeadSelectedUnit->getY(), plotX->getX(), plotX->getY()) <= iMaxAirRange)
 					{
 						NiColorA color(GC.getColorInfo(GC.getCOLOR_YELLOW()).getColor()); color.a = 0.5f;
 
-						gDLL->getEngineIFace()->fillAreaBorderPlot(plotX->getX(), plotX->getY(), color, AREA_BORDER_LAYER_RANGED);
+						gDLL->getEngineIFace()->fillAreaBorderPlot(plotX->getViewportX(), plotX->getViewportY(), color, AREA_BORDER_LAYER_RANGED);
 					}
 				}
 			}
