@@ -7188,6 +7188,7 @@ int CvPlayerAI::AI_getTraitAttitude(PlayerTypes ePlayer) const
 			if (GC.getTraitInfo(eTrait).getAttitudeModifier() < 0 && kPlayer.hasTrait(eTrait) && GET_PLAYER(getID()).hasTrait(eTrait))
 			{
 				iAttitude *= -1;
+				break;
 			}
 		}
 	}
