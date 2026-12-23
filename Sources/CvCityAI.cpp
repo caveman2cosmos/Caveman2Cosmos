@@ -620,7 +620,11 @@ int CvCityAI::AI_specialistValue(SpecialistTypes eSpecialist, bool bAvoidGrowth,
 			if (iProgress > 0)
 			{
 				int iThreshold = GET_PLAYER(getOwner()).greatPeopleThresholdNonMilitary();
-				iTempValue += ((iGreatPeopleRate * (isHuman() ? 1 : 4) * iGPPValue * iProgress * iProgress) / (iThreshold * iThreshold));
+				// Marathon/Eternity speeds can push iProgress and iThreshold high enough
+				// that squaring them overflows a 32-bit int, so do the math in 64-bit.
+				const int64_t iNumerator = (int64_t)iGreatPeopleRate * (isHuman() ? 1 : 4) * iGPPValue * iProgress * iProgress;
+				const int64_t iDenominator = (int64_t)iThreshold * iThreshold;
+				iTempValue += static_cast<int>(iNumerator / iDenominator);
 			}
 		}
 
@@ -6322,16 +6326,7 @@ int CvCityAI::AI_buildingValueThresholdOriginalUncached(BuildingTypes eBuilding,
 						const int iOriginalCost = kOwner.getProductionNeeded(eLoopBuilding);
 						int iPlayerMod = kOwner.getBuildingCostModifier(eLoopBuilding);
 
-						int iNewCost = 0;
-						// Reverse old modifier
-						if (iPlayerMod < 0)
-						{
-							iNewCost = iOriginalCost * (-1 * iPlayerMod + 100) / 100;
-						}
-						else if (iPlayerMod > 0)
-						{
-							iNewCost = iOriginalCost * 100 / (100 + iPlayerMod);
-						}
+						int iNewCost = iOriginalCost;
 						iPlayerMod += modifier.second;
 						// Apply new modifier
 						if (iPlayerMod < 0)
@@ -12299,7 +12294,28 @@ int CvCityAI::AI_getMilitaryProductionRateRank() const
 
 	foreach_(const CvCity * pLoopCity, GET_PLAYER(getOwner()).cities())
 	{
-		const int iLoopRate = pLoopCity->getPopulation() + pLoopCity->getYieldRate(YIELD_PRODUCTION) - pLoopCity->getYieldRate(YIELD_COMMERCE);
+		int iLoopRate = pLoopCity->getPopulation() + pLoopCity->getYieldRate(YIELD_PRODUCTION) - pLoopCity->getYieldRate(YIELD_COMMERCE);
+
+		for (int iJ = 0; iJ < NUM_DOMAIN_TYPES; iJ++)
+		{
+			if ((DomainTypes)iJ != DOMAIN_SEA)
+			{
+				iLoopRate += pLoopCity->getDomainProductionModifier((DomainTypes)iJ) / 10;
+				iLoopRate += pLoopCity->getDomainFreeExperience((DomainTypes)iJ);
+			}
+		}
+		iLoopRate += pLoopCity->getProductionModifier() / 10;
+		iLoopRate += pLoopCity->getFreeExperience();
+
+		for (int iJ = 0; iJ < GC.getNumUnitCombatInfos(); iJ++)
+		{
+			if (GC.getUnitCombatInfo((UnitCombatTypes)iJ).isForMilitary())
+			{
+				iLoopRate += pLoopCity->getUnitCombatProductionModifier((UnitCombatTypes)iJ) / 10;
+				iLoopRate += pLoopCity->getUnitCombatFreeExperience((UnitCombatTypes)iJ);
+			}
+		}
+
 		if (iLoopRate > iRate || (iLoopRate == iRate && pLoopCity->getID() < getID()))
 		{
 			iRank++;
@@ -12350,7 +12366,23 @@ int CvCityAI::AI_getNavalMilitaryProductionRateRank() const
 
 	foreach_(const CvCity * pLoopCity, GET_PLAYER(getOwner()).cities())
 	{
-		const int iLoopRate = pLoopCity->getPopulation() + pLoopCity->getYieldRate(YIELD_PRODUCTION) - pLoopCity->getYieldRate(YIELD_COMMERCE);
+		int iLoopRate = pLoopCity->getPopulation() + pLoopCity->getYieldRate(YIELD_PRODUCTION) - pLoopCity->getYieldRate(YIELD_COMMERCE);
+
+		iLoopRate += pLoopCity->getDomainProductionModifier(DOMAIN_SEA) / 10;
+		iLoopRate += pLoopCity->getDomainFreeExperience(DOMAIN_SEA);
+
+		iLoopRate += pLoopCity->getProductionModifier() / 10;
+		iLoopRate += pLoopCity->getFreeExperience();
+
+		for (int iJ = 0; iJ < GC.getNumUnitCombatInfos(); iJ++)
+		{
+			if (GC.getUnitCombatInfo((UnitCombatTypes)iJ).isForNavalMilitary())
+			{
+				iLoopRate += pLoopCity->getUnitCombatProductionModifier((UnitCombatTypes)iJ) / 10;
+				iLoopRate += pLoopCity->getUnitCombatFreeExperience((UnitCombatTypes)iJ);
+			}
+		}
+
 		if (iLoopRate > iRate || (iLoopRate == iRate && pLoopCity->getID() < getID()))
 		{
 			iRank++;
@@ -13998,16 +14030,7 @@ void CvCityAI::CalculateAllBuildingValues(int iFocusFlags)
 						const int iOriginalCost = kOwner.getProductionNeeded(eLoopBuilding);
 						int iPlayerMod = kOwner.getBuildingCostModifier(eLoopBuilding);
 
-						int iNewCost = 0;
-						// Reverse old modifier
-						if (iPlayerMod < 0)
-						{
-							iNewCost = iOriginalCost * (-1 * iPlayerMod + 100) / 100;
-						}
-						else if (iPlayerMod > 0)
-						{
-							iNewCost = iOriginalCost * 100 / (100 + iPlayerMod);
-						}
+						int iNewCost = iOriginalCost;
 						iPlayerMod += modifier.second;
 						// Apply new modifier
 						if (iPlayerMod < 0)
@@ -14840,7 +14863,6 @@ bool CvCityAI::AI_choosePropertyControlBuildingAndUnit(int iTriggerPercentOfProp
 				int iCurrentChange = getPropertiesConst()->getChangeByProperty(eProperty);
 				int iOperationRangeMin = GC.getPropertyInfo(eProperty).getOperationalRangeMin();
 				int iOperationRangeMax = GC.getPropertyInfo(eProperty).getOperationalRangeMax();
-				int iCurrentPercent = ((iCurrentValue - iOperationRangeMin) * 100) / (iOperationRangeMax - iOperationRangeMin);
 
 				int iEval = getPropertyNeed(eProperty);
 				const int iRawNeed = iEval; // unscaled need, kept for the turns-to-goal estimate below
@@ -14912,7 +14934,7 @@ bool CvCityAI::AI_choosePropertyControlBuildingAndUnit(int iTriggerPercentOfProp
 					criteria.m_eProperty = eProperty;
 					criteria.m_bPropertyBeneficial = true;
 
-					int iTotalProperty = player.AI_getTotalProperty(pProperty);
+					int iTotalProperty = player.AI_getTotalProperty(eProperty);
 					if (iTotalProperty < MIN_PROPERTY_TOTAL_TO_DEAL_WITH)
 					logAiEvaluations(3, "City %S, step %d %%, worried about property %S : value(%d) change(%d). But Global Property is so low (%d), it's not a priority.", getName().GetCString(), iTriggerPercentOfPropertyOpRange, szProperty.GetCString(), iCurrentValue, iCurrentChange, iTotalProperty);
 
@@ -15069,6 +15091,11 @@ bool CvCityAI::AI_chooseHealerUnit(int iMinNeeded)
 			{
 				if (iCount > iBestUnitCombatValue)
 				{
+					// The old best drops down to second place instead of being lost.
+					iSecondBestUnitCombatValue = iBestUnitCombatValue;
+					eSecondBestUnitCombat = eBestUnitCombat;
+					eSecondBestDomain = eBestDomain;
+
 					iBestUnitCombatValue = iCount;
 					eBestUnitCombat = eUnitCombat;
 					if (iCountLand >= iCountSea)
@@ -15080,7 +15107,7 @@ bool CvCityAI::AI_chooseHealerUnit(int iMinNeeded)
 						eBestDomain = DOMAIN_SEA;
 					}
 				}
-				if ((iCount > iSecondBestUnitCombatValue) && iCount < iBestUnitCombatValue)
+				else if (iCount > iSecondBestUnitCombatValue)
 				{
 					iSecondBestUnitCombatValue = iCount;
 					eSecondBestUnitCombat = eUnitCombat;
