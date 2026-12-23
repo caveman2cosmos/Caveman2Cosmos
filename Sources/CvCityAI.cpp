@@ -8466,7 +8466,7 @@ void CvCityAI::AI_doDraft()
 		// Large cities want a little spare happiness
 		const int iHappyDiff = GC.getCONSCRIPT_POP_ANGER() + (getPopulation() - iConscriptPop) / 6;
 
-		if (bLandWar && 0 == angryPopulation(iHappyDiff))
+		if ((bLandWar || bDanger) && 0 == angryPopulation(iHappyDiff))
 		{
 			bool bWait = true;
 
