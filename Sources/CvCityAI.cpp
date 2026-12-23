@@ -6283,7 +6283,7 @@ int CvCityAI::AI_buildingValueThresholdOriginalUncached(BuildingTypes eBuilding,
 						if (iModifier > -100)
 						{
 							const int iOriginalCost = getHurryCost(eLoopBuilding);
-							const int iNewCost = (iOriginalCost * (100 / (100 + iModifier)));
+							const int iNewCost = (iOriginalCost * 100 / (100 + iModifier));
 							iValue += (iOriginalCost - iNewCost) / 10;
 						}
 						else
@@ -6304,7 +6304,7 @@ int CvCityAI::AI_buildingValueThresholdOriginalUncached(BuildingTypes eBuilding,
 						{
 							const int iCount = count_if(kOwner.cities(), !CvCity::fn::hasBuilding(eLoopBuilding));
 							const int iOriginalCost = getHurryCost(eLoopBuilding);
-							const int iNewCost = (iOriginalCost * (100 / (100 + iModifier)));
+							const int iNewCost = (iOriginalCost * 100 / (100 + iModifier));
 							iValue += ((iOriginalCost - iNewCost) * iCount) / 10;
 						}
 						else
@@ -13944,7 +13944,7 @@ void CvCityAI::CalculateAllBuildingValues(int iFocusFlags)
 						if (iModifier > -100)
 						{
 							const int iOriginalCost = getHurryCost(eLoopBuilding);
-							const int iNewCost = (iOriginalCost * (100 / (100 + iModifier)));
+							const int iNewCost = (iOriginalCost * 100 / (100 + iModifier));
 							iValue += (iOriginalCost - iNewCost) / 10;
 						}
 						else
@@ -13965,7 +13965,7 @@ void CvCityAI::CalculateAllBuildingValues(int iFocusFlags)
 						if (iModifier > -100)
 						{
 							const int iCount = count_if(kOwner.cities(), !CvCity::fn::hasBuilding(eLoopBuilding));
-							const int iNewCost = (iOriginalCost * (100 / (100 + iModifier)));
+							const int iNewCost = (iOriginalCost * 100 / (100 + iModifier));
 							iValue += ((iOriginalCost - iNewCost) * iCount) / 10;
 						}
 						else
