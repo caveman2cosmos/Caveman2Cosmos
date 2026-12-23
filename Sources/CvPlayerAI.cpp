@@ -15221,7 +15221,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 					iTempValueFromBuildingOnlyHealthy = (iTempValue * iGoodFromBuildingOnlyHealthy) / (iCivicsBuildingOnlyHealthyCountThen * iGoodTotal);
 					iGoodFromRest -= iGoodFromBuildingOnlyHealthy;
 				}
-				iTempValueFromRest = (iTempValue * iGood) / iGoodTotal;
+				iTempValueFromRest = (iTempValue * iGoodFromRest) / iGoodTotal;
 
 				iTempValue = iTempValueFromNoUnhealthyPopulation + iTempValueFromBuildingOnlyHealthy + iTempValueFromRest;
 
