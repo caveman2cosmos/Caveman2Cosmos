@@ -10331,7 +10331,8 @@ int CvPlayerAI::AI_stopTradingTradeVal(TeamTypes eTradeTeam, PlayerTypes ePlayer
 	{
 		if (kLoopDeal.isCancelable(getID()) && !kLoopDeal.isPeaceDeal())
 		{
-			if (GET_PLAYER(kLoopDeal.getFirstPlayer()).getTeam() == GET_PLAYER(ePlayer).getTeam())
+			if (GET_PLAYER(kLoopDeal.getFirstPlayer()).getTeam() == GET_PLAYER(ePlayer).getTeam()
+			&& GET_PLAYER(kLoopDeal.getSecondPlayer()).getTeam() == eTradeTeam)
 			{
 				if (kLoopDeal.getLengthSecondTrades() > 0)
 				{
@@ -10339,7 +10340,8 @@ int CvPlayerAI::AI_stopTradingTradeVal(TeamTypes eTradeTeam, PlayerTypes ePlayer
 				}
 			}
 
-			if (GET_PLAYER(kLoopDeal.getSecondPlayer()).getTeam() == GET_PLAYER(ePlayer).getTeam())
+			if (GET_PLAYER(kLoopDeal.getSecondPlayer()).getTeam() == GET_PLAYER(ePlayer).getTeam()
+			&& GET_PLAYER(kLoopDeal.getFirstPlayer()).getTeam() == eTradeTeam)
 			{
 				if (kLoopDeal.getLengthFirstTrades() > 0)
 				{
