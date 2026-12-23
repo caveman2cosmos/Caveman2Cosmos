@@ -2929,6 +2929,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 					iHealth += GC.getFeatureInfo(eFeature).getHealthPercent();
 
 					iSpecialFoodPlus += std::max(0, aiYield[YIELD_FOOD] - GC.getFOOD_CONSUMPTION_PER_POPULATION());
+					iSpecialFoodMinus += std::max(0, GC.getFOOD_CONSUMPTION_PER_POPULATION() - aiYield[YIELD_FOOD]);
 				}
 
 				if (eBonus != NO_BONUS
