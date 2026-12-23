@@ -7341,7 +7341,7 @@ int CvPlayerAI::AI_getCloseBordersAttitude(PlayerTypes ePlayer) const
 			iPercent += 40;
 		}
 
-		if (AI_isDoStrategy(AI_VICTORY_CONQUEST3))
+		if (AI_isDoVictoryStrategy(AI_VICTORY_CONQUEST3))
 		{
 			iPercent = std::min(120, (3 * iPercent) / 2);
 		}
@@ -23909,7 +23909,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 				}
 				else if (kVictory.getCityCulture() > 0)
 				{
-					if (m_iStrategyHash & AI_VICTORY_CULTURE1)
+					if (AI_isDoVictoryStrategy(AI_VICTORY_CULTURE1))
 					{
 						iAchieveVictories++;
 					}
