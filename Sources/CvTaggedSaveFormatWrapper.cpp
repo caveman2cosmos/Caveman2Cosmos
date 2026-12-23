@@ -4,6 +4,8 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "BackgroundAutoSave.h"
+#include "AutoSaveUnitCombat.h"
 #include "CvBonusInfo.h"
 #include "CvBuildingInfo.h"
 #include "CvGlobals.h"
@@ -1447,6 +1449,33 @@ CvTaggedSaveFormatWrapper::WriteEndObject()
 	m_nestingDepth--;
 
 	WriteObjectDelimiter(NULL, dummy, dummy, false);
+}
+
+// Only the tagged, owner-thread background snapshot may contain sparse frames.
+AutoSaveUnitCombat::Metadata* CvTaggedSaveFormatWrapper::GetUnitCombatCapture(int rows)
+{
+    return m_useTaggedFormat ? BackgroundAutoSave::unitCombatCapture(m_stream,usageSeq,rows) : NULL;
+}
+
+void CvTaggedSaveFormatWrapper::InitUnitCombatCapture(AutoSaveUnitCombat::Metadata& metadata,int rows)
+{
+    // The first unit used the legacy loop, including its interleaved dictionary
+    // introductions. Retrieve those exact per-save IDs, not hardcoded IDs.
+    const char* names[AutoSaveUnitCombat::FIELDS]={
+        "CvUnit::healUnitCombatTypeVolume","CvUnit::healUnitCombatTypeAdjacentVolume",
+        "CvUnit::trapImmunityUnitCombatCount","CvUnit::targetUnitCombatCount",
+        "CvUnit::extraTrapDisableUnitCombatType","CvUnit::extraTrapAvoidanceUnitCombatType",
+        "CvUnit::extraTrapTriggerUnitCombatType"};
+    for(unsigned i=0;i<AutoSaveUnitCombat::FIELDS;++i){
+        int hint=0,seq=-1;
+        metadata.ids[i]=getId(names[i],hint,seq,SAVE_VALUE_TYPE_INT,true);
+    }
+    metadata.rows=rows;
+}
+
+void CvTaggedSaveFormatWrapper::WriteUnitCombatFrame(const uint8_t* data,int bytes)
+{
+    m_stream->Write(bytes,data);
 }
 
 //	The following methods must be used for entities that correspond to class enums
