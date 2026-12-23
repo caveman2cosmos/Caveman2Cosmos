@@ -9748,7 +9748,8 @@ PROFILE_EXTRA_FUNC();
 			entry->bRemove == bRemove &&
 			entry->bIgnoreFood == bIgnoreFood &&
 			entry->bIgnoreGrowth == bIgnoreGrowth &&
-			entry->bIgnoreStarvation == bIgnoreStarvation)
+			entry->bIgnoreStarvation == bIgnoreStarvation &&
+			entry->bWorkerOptimization == bWorkerOptimization)
 		{
 			entry->iLastUseCount = ++yieldValueCache.currentUseCounter;
 			yieldValueCacheHits++;
