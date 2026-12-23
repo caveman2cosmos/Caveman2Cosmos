@@ -14660,7 +14660,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 				//we aren't friends
 				else
 				{//if we aren't gearing up for a war yet...
-					if (pTeam.AI_getWarPlan((TeamTypes)iI) != NO_WARPLAN)
+					if (pTeam.AI_getWarPlan(GET_PLAYER((PlayerTypes)iI).getTeam()) != NO_WARPLAN)
 					{//Then we would welcome some diplomatic improvements
 						iPlayerValue += iAttitudeChange * 3;
 						iPlayerValue /= 2;
