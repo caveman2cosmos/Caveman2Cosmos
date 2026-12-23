@@ -27849,8 +27849,7 @@ int CvPlayerAI::AI_militaryBonusVal(BonusTypes eBonus)
 			}
 			if (bFound)
 			{
-				iValue += 300;
-				iValue /= std::max(1, iHasOrBonusCount);
+				iValue += 300 / std::max(1, iHasOrBonusCount);
 			}
 		}
 	}
