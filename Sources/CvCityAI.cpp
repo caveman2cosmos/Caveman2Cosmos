@@ -2589,7 +2589,7 @@ void CvCityAI::AI_chooseProduction()
 					{
 						return;
 					}
-					bChooseWorker = !bChooseWorker;
+					bChooseWorker = true;
 				}
 			}
 		}
