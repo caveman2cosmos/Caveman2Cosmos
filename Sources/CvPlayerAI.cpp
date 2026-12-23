@@ -26711,6 +26711,11 @@ void CvPlayerAI::AI_invalidateAttitudeCache()
 
 void CvPlayerAI::AI_changeAttitudeCache(const PlayerTypes ePlayer, const int iChange)
 {
+	// Nothing valid to adjust; leave it invalid so it gets fully recomputed next read.
+	if (m_aiAttitudeCache[ePlayer] == MAX_INT)
+	{
+		return;
+	}
 	if (m_aiAttitudeCache[ePlayer] == 100 && iChange < 0
 	|| m_aiAttitudeCache[ePlayer] == -100 && iChange > 0)
 	{
