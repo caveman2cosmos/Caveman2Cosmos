@@ -779,16 +779,10 @@
     <ClInclude Include="CvDLLEntityIFaceBase.h">
       <Filter>Source\Infrastructure\DLLInterface</Filter>
     </ClInclude>
-    <ClInclude Include="CvDLLEventReporterIFaceBase.h">
-      <Filter>Source\Infrastructure\DLLInterface</Filter>
-    </ClInclude>
     <ClInclude Include="CvDLLFAStarIFaceBase.h">
       <Filter>Source\Infrastructure\DLLInterface</Filter>
     </ClInclude>
     <ClInclude Include="CvDLLFlagEntityIFaceBase.h">
-      <Filter>Source\Infrastructure\DLLInterface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDLLIniParserIFaceBase.h">
       <Filter>Source\Infrastructure\DLLInterface</Filter>
     </ClInclude>
     <ClInclude Include="CvDLLInterfaceIFaceBase.h">
@@ -813,9 +807,6 @@
       <Filter>Source\Infrastructure\DLLInterface</Filter>
     </ClInclude>
     <ClInclude Include="CvDLLWidgetData.h">
-      <Filter>Source\Infrastructure\DLLInterface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDLLXMLIFaceBase.h">
       <Filter>Source\Infrastructure\DLLInterface</Filter>
     </ClInclude>
     <ClInclude Include="CvGameCoreDLLUndefNew.h">
@@ -1333,9 +1324,6 @@
     <None Include="cpp.hint" />
     <None Include="CvGameCoreDLL.def" />
     <None Include=".editorconfig" />
-    <None Include="interfaceDirtyBits.inl">
-      <Filter>Source\Globals</Filter>
-    </None>
     <None Include="FVariableSystem.inl">
       <Filter>Source\Tools</Filter>
     </None>

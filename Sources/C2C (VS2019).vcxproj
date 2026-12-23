@@ -450,10 +450,8 @@
     <ClInclude Include="CvDLLEngineIFaceBase.h" />
     <ClInclude Include="CvDLLEntity.h" />
     <ClInclude Include="CvDLLEntityIFaceBase.h" />
-    <ClInclude Include="CvDLLEventReporterIFaceBase.h" />
     <ClInclude Include="CvDLLFAStarIFaceBase.h" />
     <ClInclude Include="CvDLLFlagEntityIFaceBase.h" />
-    <ClInclude Include="CvDLLIniParserIFaceBase.h" />
     <ClInclude Include="CvDLLInterfaceIFaceBase.h" />
     <ClInclude Include="CvDLLPlotBuilderIFaceBase.h" />
     <ClInclude Include="CvDllPythonEvents.h" />
@@ -462,7 +460,6 @@
     <ClInclude Include="CvDllTranslator.h" />
     <ClInclude Include="CvDLLUtilityIFaceBase.h" />
     <ClInclude Include="CvDLLWidgetData.h" />
-    <ClInclude Include="CvDLLXMLIFaceBase.h" />
     <ClInclude Include="CvImprovementInfo.h" />
     <ClInclude Include="CvHeritageInfo.h" />
     <ClInclude Include="index_iterator_base.h" />
@@ -582,7 +579,6 @@
     <None Include="CvGameCoreDLL.def" />
     <None Include="fbuild.bff" />
     <None Include="FVariableSystem.inl" />
-    <None Include="interfaceDirtyBits.inl" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="CvGameCoreDLL.rc" />
