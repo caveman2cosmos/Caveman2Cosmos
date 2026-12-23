@@ -26,7 +26,7 @@ void CvTeamAI::initStatics()
 {
 	PROFILE_EXTRA_FUNC();
 	m_aTeams = new CvTeamAI[MAX_TEAMS];
-	for (int iI = 0; iI < MAX_PLAYERS; iI++)
+	for (int iI = 0; iI < MAX_TEAMS; iI++)
 	{
 		m_aTeams[iI].m_eID = ((TeamTypes)iI);
 	}
