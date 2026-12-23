@@ -5268,7 +5268,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 							}
 							if (iCityRadiusBonusCount > 1)
 							{
-								iTempValue *= 3 + iCityRadiusBonusCount - getNumCities();
+								iBonusValue *= 3 + iCityRadiusBonusCount - getNumCities();
 							}
 							iBonusValue /= kImprovement.isWaterImprovement() ? 4 : 3; // water resources are worthless
 
