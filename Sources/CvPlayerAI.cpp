@@ -15119,7 +15119,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 				if (kCivic.getCivicOptionType() == iI)
 					continue;
 				CivicTypes eOtherCivic = ((paeSelectedCivics == NULL) ? getCivics((CivicOptionTypes)iI) : paeSelectedCivics[iI]);
-				if (eOtherCivic != NULL && eOtherCivic != NO_CIVIC)
+				if (eOtherCivic != NO_CIVIC)
 				{
 					//iGood = 0; iBad = 0; iBadBuilding = 0;
 					//int iTempHealth = pLoopCity->getAdditionalHealthByCivic(eOtherCivic, iGood, iBad, iBadBuilding, false, iExtraPop, /* bCivicOptionVacuum */ true, iIgnoreNoUnhealthyPopulationCount, iIgnoreBuildingOnlyHealthyCount);
