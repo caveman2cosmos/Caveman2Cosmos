@@ -5861,7 +5861,7 @@ int CvCityAI::AI_buildingValueThresholdOriginalUncached(BuildingTypes eBuilding,
 					if (iI != GC.getDEFAULT_SPECIALIST())
 					{
 						const bool bUnlimited = (kOwner.isSpecialistValid((SpecialistTypes)iI));
-						const int iRunnable = (getMaxSpecialistCount((SpecialistTypes)iI) > 0);
+						const int iRunnable = getMaxSpecialistCount((SpecialistTypes)iI);
 
 						if (bUnlimited || iRunnable > 0)
 						{
@@ -13555,7 +13555,7 @@ void CvCityAI::CalculateAllBuildingValues(int iFocusFlags)
 					if (iI != GC.getDEFAULT_SPECIALIST())
 					{
 						const bool bUnlimited = kOwner.isSpecialistValid((SpecialistTypes)iI);
-						const int iRunnable = (getMaxSpecialistCount((SpecialistTypes)iI) > 0);
+						const int iRunnable = getMaxSpecialistCount((SpecialistTypes)iI);
 
 						if (bUnlimited || (iRunnable > 0))
 						{
