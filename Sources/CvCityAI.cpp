@@ -8490,6 +8490,17 @@ void CvCityAI::AI_doDraft()
 				}
 			}
 
+			if (bWait && bLandWar)
+			{
+				// General war-time drafting: same idle-population signal turtle strategy
+				// uses, but a stricter bar - non-turtle civs shouldn't draft just because
+				// a single tile/specialist is underused, only when it's clearly wasted.
+				if (AI_countWorkedPoorTiles() + std::max(0, visiblePopulation() - AI_countGoodSpecialists(true)) >= 2)
+				{
+					bWait = false;
+				}
+			}
+
 			if (!bWait)
 			{
 				LOG_CITY_BLOCK(2, {
