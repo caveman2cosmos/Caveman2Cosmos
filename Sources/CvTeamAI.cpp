@@ -155,7 +155,7 @@ void CvTeamAI::AI_reset(bool bConstructor)
 void CvTeamAI::AI_doTurnPre()
 {
 	PROFILE_EXTRA_FUNC();
-	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
+	for (int iI = 0; iI < MAX_TEAMS; iI++)
 	{
 		m_endWarValueCache[iI] = -1;
 	}
