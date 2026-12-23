@@ -4519,7 +4519,7 @@ bool CvCityAI::AI_scoreBuildingsFromListThreshold(std::vector<ScoredBuilding>& s
 
 				// If the building also gives a free building then factor that in as well
 				const BuildingTypes eFreeBuilding = buildingInfo.getFreeBuilding();
-				if (eFreeBuilding != NO_BUILDING && eFreeBuilding != NO_BUILDING)
+				if (eFreeBuilding != NO_BUILDING)
 				{
 					// Add value of the free building taking into account our focus, and scale it by the number of cities that don't
 					// yet have the building.
@@ -4960,7 +4960,7 @@ int CvCityAI::AI_buildingValueThreshold(BuildingTypes eBuilding, int iFocusFlags
 	{
 		PROFILE("AI_buildingValueThreshold.CacheMiss");
 
-		return AI_buildingValueThresholdOriginal(eBuilding, iFocusFlags, iThreshold);
+		return AI_buildingValueThresholdOriginal(eBuilding, iFocusFlags, iThreshold, bMaximizeFlaggedValue);
 	}
 	// We only pre-calculate and cache values for buildings this city can build.
 	// Only trigger a change in cache from iFocusFlags != 0 which happens at the start of building search to choose construction.
@@ -7180,7 +7180,7 @@ int CvCityAI::AI_neededHappinessDefenders() const
 	int iResult = 0;
 	if (GET_PLAYER(getOwner()).getHappyPerMilitaryUnit() > 0)
 	{
-		int iCurrent = plot()->plotCount(PUF_isMilitaryHappiness, -1, -1, NULL, getOwner(), NO_TEAM);
+		int iCurrent = plot()->plotCount(PUF_isMilitaryHappiness, -1, -1, NULL, getOwner(), NO_TEAM, PUF_isCityAIType);
 		int iHappiness = happyLevel() - unhappyLevel(0);
 		int iBaseHappiness = iHappiness - GET_PLAYER(getOwner()).getHappyPerMilitaryUnit() * iCurrent;
 
@@ -10841,7 +10841,10 @@ int CvCityAI::AI_calculateCulturePressure(bool bGreatWork) const
 
 				if (iTempValue > 80 && pLoopPlot->getOwner() == getOwner())
 				{
-					// Captured territory special case
+					// Captured territory special case. Clamp first: this dampening curve is only
+					// meant to stay non-negative for inputs up to 100; above that (100 - iTempValue)
+					// goes negative and flips the whole result's sign.
+					iTempValue = std::min(iTempValue, 100);
 					iTempValue *= 100 - iTempValue;
 					iTempValue /= 100;
 				}
@@ -11380,7 +11383,7 @@ int CvCityAI::AI_countNumBonuses(BonusTypes eBonus, bool bIncludeOurs, bool bInc
 	int iCount = 0;
 	foreach_(const CvPlot * pLoopPlot, plots())
 	{
-		if (pLoopPlot->area() == area() || (bWater && pLoopPlot->isWater()))
+		if ((bLand && pLoopPlot->area() == area()) || (bWater && pLoopPlot->isWater()))
 		{
 			const BonusTypes eLoopBonus = pLoopPlot->getBonusType(getTeam());
 			if (eLoopBonus != NO_BONUS)
