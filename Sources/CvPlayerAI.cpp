@@ -3823,7 +3823,7 @@ bool CvPlayerAI::AI_getAnyPlotDanger(const CvPlot* pPlot, int iRange, bool bTest
 				pPlot->setActivePlayerHasDangerCache(true, bTestMoves);
 			}
 		}
-		else if (iRange < pPlot->getActivePlayerSafeRangeCache(bTestMoves))
+		else if (iRange > pPlot->getActivePlayerSafeRangeCache(bTestMoves))
 		{
 			pPlot->setActivePlayerSafeRangeCache(iRange, bTestMoves);
 		}
@@ -3887,21 +3887,9 @@ int CvPlayerAI::AI_getPlotDangerInternal(const CvPlot* pPlot, int iRange, bool b
 		iCount += (1 + iBorderDanger) / 2;
 	}
 
-	if (isTurnActive() && !PeacekeepingMissions::theatre(pPlot->getTeam(), getTeam())
-        && !GC.getGame().isMPOption(MPOPTION_SIMULTANEOUS_TURNS))
-	{
-		if (iCount > 0)
-		{
-			if (iRange <= DANGER_RANGE)
-			{
-				pPlot->setActivePlayerHasDangerCache(true, bTestMoves);
-			}
-		}
-		else if (iRange < pPlot->getActivePlayerSafeRangeCache(bTestMoves))
-		{
-			pPlot->setActivePlayerSafeRangeCache(iRange, bTestMoves);
-		}
-	}
+	// The numeric result can be negative (friendly defenders outweighing nearby
+	// enemies). It neither reads nor populates the boolean safety cache, since
+	// a non-positive count doesn't mean the range is actually free of threats.
 	return iCount;
 }
 
