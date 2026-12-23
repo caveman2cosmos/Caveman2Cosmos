@@ -26731,7 +26731,7 @@ CvCity* CvPlayerAI::getInquisitionRevoltCity(const CvUnit* pUnit, const bool bNo
 
 	CvCity* pBestCity = NULL;
 	const CvPlot* pUnitPlot = pUnit->plot();
-	int iBestRevoltIndex = 100;
+	int iBestRevoltIndex = iRevIndexThreshold;
 
 	foreach_(CvCity * pLoopCity, cities())
 	{
@@ -26768,7 +26768,7 @@ CvCity* CvPlayerAI::getTeamInquisitionRevoltCity(const CvUnit* pUnit, const bool
 
 	CvCity* pBestCity = NULL;
 	const CvPlot* pUnitPlot = pUnit->plot();
-	int iBestRevoltIndex = 100;
+	int iBestRevoltIndex = iRevIndexThreshold;
 
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
