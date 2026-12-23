@@ -14235,7 +14235,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 
 	if (kCivic.getTaxRateUnhappiness() != 0)
 	{
-		int iNewAnger = (getCommercePercent(COMMERCE_GOLD) * getTaxRateUnhappiness() / 100);
+		int iNewAnger = (getCommercePercent(COMMERCE_GOLD) * kCivic.getTaxRateUnhappiness() / 100);
 
 		iTempValue = (12 * getNumCities() * AI_getHappinessWeight(-iNewAnger, 0)) / 100;
 		if (gPlayerLogLevel > 2 && iTempValue != 0)
