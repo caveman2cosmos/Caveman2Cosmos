@@ -11732,7 +11732,10 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 					iValue += iPropertyValue * 10 + iCombatValue;
 				}
 				//	For now the AI cannot cope with bad property values on anything but hunter or pillage units
-				else iValue = 0;
+				else if (iPropertyValue < 0)
+				{
+					iValue = 0;
+				}
 
 				break;
 			}
