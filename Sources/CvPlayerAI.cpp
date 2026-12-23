@@ -16641,7 +16641,7 @@ int CvPlayerAI::AI_espionageVal(PlayerTypes eTargetPlayer, EspionageMissionTypes
 					iScale = 1000;
 				}
 
-				int iCultureAmount = GC.getEspionageMissionInfo(eMission).getCityInsertCultureAmountFactor() * pPlot->getCulture(getID());
+				int iCultureAmount = GC.getEspionageMissionInfo(eMission).getCityInsertCultureAmountFactor() * iPlotCulture;
 				iCultureAmount /= 100;
 				iCultureAmount *= iScale;
 				if (pCity->calculateCulturePercent(getID()) > 40)
