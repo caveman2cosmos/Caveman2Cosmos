@@ -11424,7 +11424,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 						}
 						else
 						{
-							iTempBombardValue *= iGoalTotalBombard;
+							iTempBombardValue = iBombardValue * iGoalTotalBombard;
 							iTempBombardValue /= std::min(2 * iGoalTotalBombard, 2 * iTotalBombard - iGoalTotalBombard);
 						}
 
