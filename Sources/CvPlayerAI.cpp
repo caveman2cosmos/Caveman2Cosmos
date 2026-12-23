@@ -23159,7 +23159,12 @@ int CvPlayerAI::AI_getStrategyRand(int iShift) const
 		m_iStrategyRand = GC.getGame().getSorenRandNum((1 << (iBits + 1)) - 1, "AI Strategy Rand");
 	}
 
-	return (m_iStrategyRand << iShift) + (m_iStrategyRand >> (iBits - iShift));
+	// Rotate using unsigned arithmetic so a set high bit can't land on the sign
+	// bit and turn this "random" value negative, then mask back to the same
+	// range it was generated in.
+	const unsigned int uMask = (1u << (iBits + 1)) - 1;
+	const unsigned int uStrategyRand = static_cast<unsigned int>(m_iStrategyRand);
+	return static_cast<int>(((uStrategyRand << iShift) + (uStrategyRand >> (iBits - iShift))) & uMask);
 }
 
 bool CvPlayerAI::AI_isDoStrategy(int iStrategy) const
