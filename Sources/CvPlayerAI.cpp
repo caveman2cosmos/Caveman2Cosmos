@@ -27575,7 +27575,10 @@ int CvPlayerAI::AI_secretaryGeneralTradeVal(VoteSourceTypes eVoteSource, PlayerT
 					}
 				}
 			}
-			aiVotes[eBestTeam] += teamI.getVotes(NO_VOTE, eVoteSource);
+			if (eBestTeam != NO_TEAM)
+			{
+				aiVotes[eBestTeam] += teamI.getVotes(NO_VOTE, eVoteSource);
+			}
 		}
 	}
 
