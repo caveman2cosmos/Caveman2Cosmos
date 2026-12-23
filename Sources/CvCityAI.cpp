@@ -9090,7 +9090,7 @@ bool CvCityAI::AI_bestSpreadUnit(bool bMissionary, bool bExecutive, int iBaseCha
 						for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
 						{
 							const CvUnitInfo& kUnitInfo = GC.getUnitInfo((UnitTypes)iI);
-							if (kUnitInfo.getCorporationSpreads(eCorporation) > 0 && canTrain((UnitTypes)iI))
+							if (kUnitInfo.getCorporationSpreads(eCorporation) > 0 && kUnitInfo.getProductionCost() > 0 && canTrain((UnitTypes)iI))
 							{
 								int iValue = iCorporationValue / kUnitInfo.getProductionCost();
 								int iTotalCount = 0;
