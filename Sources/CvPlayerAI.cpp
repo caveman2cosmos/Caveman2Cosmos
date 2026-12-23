@@ -22440,7 +22440,7 @@ int CvPlayerAI::AI_getCultureVictoryStage() const
 	return 1;
 }
 
-int CvPlayerAI::AI_getSpaceVictoryStage() const
+int CvPlayerAI::AI_getSpaceVictoryStage(bool bWasSpace3) const
 {
 	PROFILE_EXTRA_FUNC();
 	int iValue;
@@ -22552,7 +22552,7 @@ int CvPlayerAI::AI_getSpaceVictoryStage() const
 			return 3;
 		}
 
-		if (GET_TEAM(getTeam()).getBestKnownTechScorePercent() > (m_iVictoryStrategyHash & AI_VICTORY_SPACE3 ? 80 : 85))
+		if (GET_TEAM(getTeam()).getBestKnownTechScorePercent() > (bWasSpace3 ? 80 : 85))
 		{
 			return 3;
 		}
@@ -22995,6 +22995,8 @@ int CvPlayerAI::AI_getVictoryStrategyHash() const
 		return m_iVictoryStrategyHash;
 	}
 
+	const bool bWasSpace3 = (m_iVictoryStrategyHash & AI_VICTORY_SPACE3) != 0;
+
 	m_iVictoryStrategyHash = AI_DEFAULT_VICTORY_STRATEGY;
 	m_iVictoryStrategyHashCacheTurn = GC.getGame().getGameTurn();
 
@@ -23007,7 +23009,7 @@ int CvPlayerAI::AI_getVictoryStrategyHash() const
 	bool bStartedOtherLevel4 = false;
 
 	// Space victory
-	int iVictoryStage = AI_getSpaceVictoryStage();
+	int iVictoryStage = AI_getSpaceVictoryStage(bWasSpace3);
 
 	if (iVictoryStage >= 1)
 	{

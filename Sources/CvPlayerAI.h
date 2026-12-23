@@ -441,7 +441,7 @@ public:
 	virtual void AI_launch(VictoryTypes eVictory);
 
 	int AI_getCultureVictoryStage() const;
-	int AI_getSpaceVictoryStage() const;
+	int AI_getSpaceVictoryStage(bool bWasSpace3) const;
 	int AI_getConquestVictoryStage() const;
 	int AI_getDominationVictoryStage() const;
 	int AI_getDiplomacyVictoryStage() const;
