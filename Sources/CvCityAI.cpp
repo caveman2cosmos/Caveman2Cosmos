@@ -15490,14 +15490,14 @@ const {
 
 	const CvPlayerAI& kOwner = GET_PLAYER(getOwner());
 	int iValue = 0;
+	if (iFoodDifference > 0)
+	{
+		iValue += kBuilding.getFoodKept() / 2;
+	}
 	for (int iI = 0; iI < NUM_YIELD_TYPES; iI++)
 	{
 		int iYieldValue = 0;
 
-		if (iFoodDifference > 0)
-		{
-			iValue += kBuilding.getFoodKept() / 2;
-		}
 		iValue += AI_buildingYieldValue((YieldTypes)iI, eBuilding, kBuilding, bForeignTrade, aiFreeSpecialistYield[iI]);
 		{
 			int iGlobalYieldModValue = 0;
