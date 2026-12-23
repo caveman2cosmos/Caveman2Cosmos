@@ -4542,7 +4542,7 @@ int CvTeamAI::AI_getTechMonopolyValue(TechTypes eTech, TeamTypes eTeam) const
 	PROFILE_EXTRA_FUNC();
 	int iValue = 0;
 
-	const bool bWarPlan = getAnyWarPlanCount(eTeam) > 0;
+	const bool bWarPlan = AI_getWarPlan(eTeam) != NO_WARPLAN;
 
 	for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
 	{
