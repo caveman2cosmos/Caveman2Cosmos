@@ -14202,7 +14202,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 		//Negative city defense would be really bad in a war, avoid at all costs
 		else if (kCivic.getExtraCityDefense() < 0)
 		{
-			iTempValue -= (kCivic.getExtraCityDefense() * 4);
+			iTempValue += (kCivic.getExtraCityDefense() * 4);
 		}
 		if (gPlayerLogLevel > 2 && iTempValue != 0)
 		{
