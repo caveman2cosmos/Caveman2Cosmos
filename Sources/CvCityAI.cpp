@@ -14666,11 +14666,15 @@ int CvCityAI::getPropertySourceValue(PropertyTypes eProperty, int iSourceValue) 
 	int iValue = kProperty.getAIWeight() * (iWouldBeNormalizedValue - iCurrentNormalizedValue); // value is scaled up by 10 000 at this point.
 
 	// Increase value as we move towards the nasty end of the range (cautious approach)
-	int nastiness; // Toffer - Range from zero to iOperationalRange
+	// iCurrentNormalizedValue/iWouldBeNormalizedValue are on the same 0-10000 normalized
+	// scale used above, not the raw iOperationalRange, so nastiness and the final scaling
+	// below must use that same 10000 constant to stay consistent.
+	const int iNormalizedScale = 10000;
+	int nastiness; // Toffer - Range from zero to iNormalizedScale
 
 	if (kProperty.getAIWeight() > 0)
 	{
-		nastiness = iOperationalRange - std::min(iCurrentNormalizedValue, iWouldBeNormalizedValue);
+		nastiness = iNormalizedScale - std::min(iCurrentNormalizedValue, iWouldBeNormalizedValue);
 	}
 	else
 	{
@@ -14678,7 +14682,7 @@ int CvCityAI::getPropertySourceValue(PropertyTypes eProperty, int iSourceValue) 
 	}
 
 	// Toffer, if 0 nastiness, halve value, if max nastiness double value
-	iValue = (iValue * (iOperationalRange/2 + nastiness) / iOperationalRange) / 100; // value is scaled up by 100 at this point.
+	iValue = (iValue * (iNormalizedScale/2 + nastiness) / iNormalizedScale) / 100; // value is scaled up by 100 at this point.
 
 	switch (kProperty.getAIScaleType())
 	{
