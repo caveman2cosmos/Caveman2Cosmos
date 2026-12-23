@@ -11110,7 +11110,7 @@ int CvCityAI::AI_countGoodTiles(bool bHealthy, bool bUnworkedOnly, int iThreshol
 	{
 		if (plotX->getWorkingCity() == this
 		&& (!bUnworkedOnly || !plotX->isBeingWorked())
-		&& AI_getPlotMagicValue(plotX, bHealthy) > iThreshold)
+		&& AI_getPlotMagicValue(plotX, bHealthy, bWorkerOptimization) > iThreshold)
 		{
 			iCount++;
 		}
