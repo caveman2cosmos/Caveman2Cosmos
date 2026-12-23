@@ -14487,6 +14487,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 											iTempValue));
 									}
 								}
+								iValue += iTempValue;
 							}
 						}
 					}
