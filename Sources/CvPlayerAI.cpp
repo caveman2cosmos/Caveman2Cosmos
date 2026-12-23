@@ -12790,11 +12790,11 @@ int CvPlayerAI::AI_executiveValue(const CvArea* pArea, CorporationTypes eCorpora
 		{
 			if (NULL == pArea)
 			{
-				iOurCitiesHave += kTeam.getHasCorporationCount(eCorporation);
+				iOurCitiesHave += kTeam.getHasCorporationCount((CorporationTypes)iCorp);
 			}
 			else
 			{
-				iOurCitiesHave += pArea->countHasCorporation(eCorporation, getID());
+				iOurCitiesHave += pArea->countHasCorporation((CorporationTypes)iCorp, getID());
 			}
 		}
 	}
