@@ -15580,7 +15580,6 @@ const {
 	{
 		directYieldValue *= -1;
 	}
-	int iValue = directYieldValue;
 
 	// Koshling - modify direct production value if the base yield rate for this city (for production)
 	//	is low in relation to the amount this would add
@@ -15596,7 +15595,7 @@ const {
 		//	3) Same building when production >= 24 - no boost
 		directYieldValue += (directYieldValue * iBoost) / 50;
 	}
-	return iValue + directYieldValue;
+	return directYieldValue;
 }
 
 
