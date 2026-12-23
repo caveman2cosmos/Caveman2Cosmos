@@ -14187,12 +14187,12 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 		//negative values are good, positive ones, bad
 		if (kCivic.getDistantUnitSupportCostModifier() < 0)
 		{
-			iTempValue = (-kCivic.getDistantUnitSupportCostModifier() * 2);
+			iTempValue += (-kCivic.getDistantUnitSupportCostModifier() * 2);
 		}
 		//if we are going to war soon, we can't afford high costs
 		else if (kCivic.getDistantUnitSupportCostModifier() > 0)
 		{
-			iTempValue = (-kCivic.getDistantUnitSupportCostModifier() * 3);
+			iTempValue += (-kCivic.getDistantUnitSupportCostModifier() * 3);
 		}
 		//City defense is good, especially during wars
 		if (kCivic.getExtraCityDefense() > 0)
