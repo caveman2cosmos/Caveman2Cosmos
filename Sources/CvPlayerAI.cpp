@@ -9135,7 +9135,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 					CvUnit* pUnit = getUnit(pNode->m_data.m_iData);
 					if (pUnit)
 					{
-						const int iWeight = AI_militaryUnitTradeVal(pUnit);
+						const int iWeight = GET_PLAYER(ePlayer).AI_militaryUnitTradeVal(pUnit);
 						if (iWeight > 0 && iHumanDealWeight >= iAIDealWeight + iWeight)
 						{
 							iAIDealWeight += iWeight;
