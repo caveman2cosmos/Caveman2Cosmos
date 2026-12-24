@@ -11773,11 +11773,11 @@ bool CvUnit::promote(PromotionTypes ePromotion, int iLeaderUnitId)
 		else
 		{
 			changeLevel(1);
-			changeDamage(-(getDamage() / 2));
-			int iDmgChange = (-(getDamage() / 2));
+			const int iDmgChange = -(getDamage() / 2);
+			changeDamage(iDmgChange);
 			if (getColdDamage() > 0)
 			{
-				if (iDmgChange > getColdDamage())
+				if (-iDmgChange > getColdDamage())
 				{
 					setColdDamage(0);
 				}
