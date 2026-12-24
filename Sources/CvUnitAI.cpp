@@ -5446,6 +5446,11 @@ void CvUnitAI::AI_cityDefenseMove()
 	// Super Forts end
 
 
+	if (AI_guardCityAirlift())
+	{
+		return;
+	}
+
 	//TB: bolster national defenses please
 	if (AI_guardCityMinDefender(true))
 	{
@@ -5495,11 +5500,6 @@ void CvUnitAI::AI_cityDefenseMove()
 		{
 			return;
 		}
-	}
-
-	if (AI_guardCityAirlift())
-	{
-		return;
 	}
 
 	if (AI_guardCity(false, true, 1))
