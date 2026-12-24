@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Empire Production mod: texts (BUG options tab "Empire Production") -->
+<Civ4GameText xmlns="http://www.firaxis.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.firaxis.com ../Schema/Civ4Gametext.xsd">
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_EMPIREPRODUCTION__ENABLED_TEXT</Tag>
+		<English>Enable Empire Production</English>
+		<German>Empire Production einschalten</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_EMPIREPRODUCTION__ENABLED_HOVER</Tag>
+		<English>One screen for the production of every city (Ctrl+P): idle cities and what is new, buildings, wonders and units for many cities at once. A local setting, not saved with the game. Off: no turn-start scan or message, no button, Ctrl+P only says that it is off.</English>
+		<German>Ein Bildschirm für die Produktion aller Städte (Strg+P): untätige Städte und was neu ist, Gebäude, Wunder und Einheiten für viele Städte auf einmal. Eine lokale Einstellung, wird nicht mit dem Spiel gespeichert. Aus: keine Prüfung und Meldung zu Rundenbeginn, kein Knopf, Strg+P meldet nur, dass es aus ist.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_EMPIREPRODUCTION__TURNMESSAGE_TEXT</Tag>
+		<English>Turn-start message</English>
+		<German>Meldung zu Rundenbeginn</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_EMPIREPRODUCTION__TURNMESSAGE_HOVER</Tag>
+		<English>At the start of each turn: how many cities are on a process or have an empty queue, and how many of them can build something new since the last turn.</English>
+		<German>Zu Beginn jeder Runde: wie viele Städte einen Prozess laufen haben oder eine leere Bauliste, und wie viele davon seit der letzten Runde etwas Neues bauen können.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_EMPIREPRODUCTION__PROPERTYPREVIEW_TEXT</Tag>
+		<English>Building rows: property changes per turn (~)</English>
+		<German>Gebäudezeilen: Eigenschaftsänderungen pro Runde (~)</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_EMPIREPRODUCTION__PROPERTYPREVIEW_HOVER</Tag>
+		<English>The building rows on the left show the property changes per turn (crime, pollution, education, ...) the building would bring, worked out in the first city of the row and marked with ~. Off: only the fixed property values from the building's info. The target cities on the right always show the values of each city.</English>
+		<German>Die Gebäudezeilen links zeigen die Eigenschaftsänderungen pro Runde (Kriminalität, Verschmutzung, Bildung, ...), die das Gebäude bringen würde, berechnet in der ersten Stadt der Zeile und mit ~ markiert. Aus: nur die festen Eigenschaftswerte aus den Gebäudedaten. Die Zielstädte rechts zeigen immer die Werte jeder einzelnen Stadt.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_EMPIREPRODUCTION__DETAILEDLOG_TEXT</Tag>
+		<English>Log to EmpireProduction.log</English>
+		<German>Protokoll in EmpireProduction.log</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_EMPIREPRODUCTION__DETAILEDLOG_HOVER</Tag>
+		<English>Writes EmpireProduction.log in the mod folder: every turn-start scan, every opening of the screen with its timings, every order sent with the queue before and the queue expected, and the queue the game reports afterwards (MISMATCH and STRANDED lines where they differ), plus Python errors with their traceback. The previous game's log is kept as EmpireProduction.prev.log.</English>
+		<German>Schreibt EmpireProduction.log in den Mod-Ordner: jede Prüfung zu Rundenbeginn, jedes Öffnen des Bildschirms mit seinen Zeiten, jeden gesendeten Auftrag mit der Bauliste davor und der erwarteten, und die Bauliste, die das Spiel danach meldet (MISMATCH- und STRANDED-Zeilen, wo sie abweichen), dazu Python-Fehler mit ihrem Traceback. Das Protokoll des vorigen Spiels bleibt als EmpireProduction.prev.log erhalten.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EMPIRE_PRODUCTION_CHAIN_DROPPED</Tag>
+		<English>%s1 removed from the queue of %s2: %s3 is no longer queued in front of it.</English>
+		<German>%s1 aus der Bauliste von %s2 entfernt: %s3 steht nicht mehr davor in der Bauliste.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_EMPIREPRODUCTION__CONFIRMORDERS_TEXT</Tag>
+		<English>Confirm orders above</English>
+		<German>Aufträge bestätigen ab</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_EMPIREPRODUCTION__CONFIRMORDERS_HOVER</Tag>
+		<English>Sending, removing or placing more orders than this at once (the order buttons, Remove from queues, the Units view) needs a second click on the same button. 0 = always confirm, 10000 = never.</English>
+		<German>Mehr Aufträge als dieser Wert auf einmal zu senden, zu entfernen oder zu verteilen (die Auftragsknöpfe, Aus Baulisten entfernen, die Einheitenansicht) braucht einen zweiten Klick auf denselben Knopf. 0 = immer bestätigen, 10000 = nie.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_EMPIREPRODUCTION__CONFIRMCITIES_TEXT</Tag>
+		<English>Confirm cities above</English>
+		<German>Städte bestätigen ab</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_EMPIREPRODUCTION__CONFIRMCITIES_HOVER</Tag>
+		<English>Setting a process for, or applying the optimizer's plans to, more cities than this at once needs a second click on the same icon or link. 0 = always confirm, 10000 = never.</English>
+		<German>Einen Prozess für mehr Städte als diesen Wert auf einmal zu setzen oder die Pläne des Optimierers auf so viele anzuwenden, braucht einen zweiten Klick auf dasselbe Symbol oder denselben Link. 0 = immer bestätigen, 10000 = nie.</German>
+	</TEXT>
+</Civ4GameText>

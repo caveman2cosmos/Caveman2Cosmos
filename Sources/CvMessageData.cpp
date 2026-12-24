@@ -615,7 +615,11 @@ void CvNetModNetMessage::Execute()
 		return;
 	}
 	GC.getGame().logNetMsgData("Executing CvNetModNetMessage message with payload [%d, %d, %d, %d, %d]\n", m_iData1, m_iData2, m_iData3, m_iData4, m_iData5);
-	CvEventReporter::getInstance().reportModNetMessage(m_iData1, m_iData2, m_iData3, m_iData4, m_iData5);
+	// Job Queue mod: its messages are applied in the DLL and not passed on to Python
+	if (!CvJobQueue::executeNetMessage(m_iData1, m_iData2, m_iData3, m_iData4, m_iData5))
+	{
+		CvEventReporter::getInstance().reportModNetMessage(m_iData1, m_iData2, m_iData3, m_iData4, m_iData5);
+	}
 	GC.getGame().logNetMsgData("Executed CvNetModNetMessage message with payload [%d, %d, %d, %d, %d]\n", m_iData1, m_iData2, m_iData3, m_iData4, m_iData5);
 }
 

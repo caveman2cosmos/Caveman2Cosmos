@@ -1,0 +1,344 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Job Queue mod: texts -->
+<Civ4GameText xmlns="http://www.firaxis.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.firaxis.com ../Schema/Civ4Gametext.xsd">
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_JOB_QUEUE</Tag>
+		<English>Job Queue</English>
+		<German>Auftragsliste</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_JOB_QUEUE_HELP</Tag>
+		<English>Paint worker jobs on the map (Ctrl+J) and let automated workers work them off by priority. Off: no painter, no map overlay and no "Work the Job Queue" automation; jobs already painted are kept and come back when it is switched on again. In single player it can also be switched in the BUG options (Job Queue tab).</English>
+		<German>Arbeiteraufträge auf die Karte malen (Strg+J) und von automatisierten Arbeitern nach Priorität abarbeiten lassen. Aus: kein Malwerkzeug, keine Kartenüberlagerung und keine Automatisierung "Auftragsliste abarbeiten"; schon gemalte Aufträge bleiben erhalten und kehren beim Wiedereinschalten zurück. Im Einzelspieler auch in den BUG-Optionen (Reiter Job Queue) umschaltbar.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_ACTION_AUTOMATE_JOBQUEUE</Tag>
+		<English>Work the Job Queue</English>
+		<German>Auftragsliste abarbeiten</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_ACTION_AUTOMATE_JOBQUEUE_HELP</Tag>
+		<English>The unit works off the jobs you painted on the map (Ctrl+J): lowest priority number first (1 = highest), then the nearest job it can build. With nothing to do it waits. It never builds buildings on its own; a job that consumes the unit is done only because you queued it.</English>
+		<German>Die Einheit arbeitet die auf der Karte gemalten Aufträge ab (Strg+J): zuerst die niedrigste Prioritätszahl (1 = höchste), dann den nächsten Auftrag, den sie bauen kann. Ohne Auftrag wartet sie. Sie errichtet nie von sich aus Gebäude; ein Auftrag, der die Einheit verbraucht, wird nur ausgeführt, weil du ihn geplant hast.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_ACTION_AUTOMATE_JOBQUEUE_SPLIT</Tag>
+		<English>Split, then Work the Job Queue</English>
+		<German>Aufteilen, dann Auftragsliste abarbeiten</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_ACTION_AUTOMATE_JOBQUEUE_SPLIT_HELP</Tag>
+		<English>Splits the group into single units; every worker among them then works the Job Queue on its own. Other units (an escort) stay where they are, unautomated.</English>
+		<German>Teilt die Gruppe in einzelne Einheiten auf; jeder Arbeiter darunter arbeitet dann die Auftragsliste für sich ab. Andere Einheiten (eine Eskorte) bleiben stehen, ohne Automatisierung.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__ENABLED_TEXT</Tag>
+		<English>Enable the Job Queue</English>
+		<German>Auftragsliste einschalten</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__ENABLED_HOVER</Tag>
+		<English>A game option, saved with the game. Off: no painter, no overlay and no queue automation; painted jobs are kept and come back when it is switched on again. In multiplayer it is set at game setup.</English>
+		<German>Eine Spieloption, wird mit dem Spiel gespeichert. Aus: kein Planer, kein Overlay und keine Automatisierung über die Auftragsliste; gemalte Aufträge bleiben erhalten und kehren beim Einschalten zurück. Im Mehrspieler wird sie beim Spielstart festgelegt.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_JOBQUEUE_FEATURE_OFF</Tag>
+		<English>The Job Queue is off. Switch it on in the BUG options, tab Job Queue.</English>
+		<German>Die Auftragsliste ist aus. Einschalten in den BUG-Optionen, Reiter Job Queue.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__OVERLAYVISIBLE_TEXT</Tag>
+		<English>Show job overlay</English>
+		<German>Auftrags-Overlay anzeigen</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__OVERLAYVISIBLE_HOVER</Tag>
+		<English>Outlines every tile with a queued job: green improvement, brown route, cyan feature, red = cannot be built now. Ctrl+Shift+J toggles it. Always shown while the painter is open.</English>
+		<German>Umrandet jedes Feld mit geplantem Auftrag: grün Modernisierung, braun Straße, türkis Geländemerkmal, rot = derzeit nicht baubar. Strg+Umschalt+J schaltet es um. Bei geöffnetem Maler immer sichtbar.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__OVERLAYBRIGHTNESS_TEXT</Tag>
+		<English>Overlay brightness</English>
+		<German>Overlay-Helligkeit</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__OVERLAYBRIGHTNESS_HOVER</Tag>
+		<English>Opacity of the job outlines in percent.</English>
+		<German>Deckkraft der Auftragsumrandungen in Prozent.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__DEFAULTPRIORITY_TEXT</Tag>
+		<English>Default priority</English>
+		<German>Standard-Priorität</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__DEFAULTPRIORITY_HOVER</Tag>
+		<English>Priority the painter starts with (1 = highest, 9 = lowest). Workers take the lowest number first, then the nearest job.</English>
+		<German>Priorität, mit der der Maler startet (1 = höchste, 9 = niedrigste). Arbeiter nehmen zuerst die niedrigste Zahl, dann den nächsten Auftrag.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__FILLCONFIRM_TEXT</Tag>
+		<English>Confirm fills above</English>
+		<German>Füllen bestätigen ab</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__FILLCONFIRM_HOVER</Tag>
+		<English>A flood fill that would queue more tiles than this needs a second click on the same tile. 0 = always confirm, 2000 = never (2000 is the cap per fill).</English>
+		<German>Eine Flächenfüllung mit mehr Feldern als diesem Wert braucht einen zweiten Klick auf dasselbe Feld. 0 = immer bestätigen, 2000 = nie (2000 ist die Obergrenze pro Füllung).</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__NOUNITBUILDS_TEXT</Tag>
+		<English>Builds no unit of yours can do</English>
+		<German>Bauaufträge ohne passende Einheit</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__NOUNITBUILDS_HOVER</Tag>
+		<English>Builds that none of your units has in its build list (e.g. a camp only Gatherers can build). Show them marked (no unit) - still queueable for later - or hide them from the palette.</English>
+		<German>Bauaufträge, die keine deiner Einheiten in ihrer Bauliste hat (z. B. ein Lager, das nur Sammler bauen). Markiert anzeigen (keine Einheit) - weiter planbar - oder in der Palette ausblenden.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__WORKERSPERJOB_TEXT</Tag>
+		<English>Max. workers per job</English>
+		<German>Max. Arbeiter pro Auftrag</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__WORKERSPERJOB_HOVER</Tag>
+		<English>The most units that work one job at the same time. 1 = no helpers.</English>
+		<German>Höchstens so viele Einheiten arbeiten gleichzeitig an einem Auftrag. 1 = keine Helfer.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__DETAILEDLOG_TEXT</Tag>
+		<English>Log to JobQueue.log</English>
+		<German>Protokoll in JobQueue.log</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__DETAILEDLOG_HOVER</Tag>
+		<English>Writes the dispatcher's decisions (every job it checks, every worker, a timing line per turn) to JobQueue.log in the mod folder; the previous game's log is kept as JobQueue.prev.log.</English>
+		<German>Schreibt die Entscheidungen des Verteilers (jeden geprüften Kandidaten, jeden Arbeiter, eine Leistungszeile pro Runde) in JobQueue.log im Mod-Ordner; das Protokoll des vorigen Spiels bleibt als JobQueue.prev.log erhalten. Aus: es wird nichts geschrieben.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__DEBUGTAB_TEXT</Tag>
+		<English>Debug tab in the painter</English>
+		<German>Debug-Reiter im Planer</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__DEBUGTAB_HOVER</Tag>
+		<English>Shows the Debug tab in the painter (Ctrl+J): jobs nobody could reach, a full path search per job, the reach regions per worker type. Off: the tab is hidden; the dispatcher works the same.</English>
+		<German>Zeigt den Debug-Reiter im Planer (Strg+J): Aufträge, die niemand erreicht hat, eine volle Wegsuche je Auftrag, die Erreichbarkeitsregionen je Arbeitertyp. Aus: der Reiter ist ausgeblendet; der Verteiler arbeitet gleich.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK1_TEXT</Tag>
+		<English>Tie-breaker 1</English>
+		<German>Gleichstand-Regel 1</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK1_HOVER</Tag>
+		<English>Among jobs of the same priority, those that win tie-breaker 1 go first, on a tie those that win tie-breaker 2, and so on. New resource: gives a resource you have none of. Connects: the road links an unconnected resource or improvement to your network. Tile worked now: a city works it. In a city radius: inside one of your cities' radius. Yield gain: the largest total yield change. Older first: painted earlier. Near a city: closer to your nearest city, which spreads the work over your cities (also decides any tie left after the last slot).</English>
+		<German>Unter Aufträgen gleicher Priorität kommen die zuerst, die Regel 1 gewinnen, bei Gleichstand die nach Regel 2 und so weiter. Neue Ressource: liefert eine Ressource, die du noch nicht hast. Verbindet: die Straße bindet eine unverbundene Ressource oder Modernisierung an dein Netz an. Feld wird bewirtschaftet: eine Stadt bearbeitet es. Im Stadtradius: im Radius einer deiner Städte. Ertragsgewinn: die größte Summe der Ertragsänderungen. Ältere zuerst: früher geplant. Nahe einer Stadt: näher an deiner nächsten Stadt, das verteilt die Arbeit auf deine Städte (entscheidet auch jeden Gleichstand nach der letzten Regel).</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK2_TEXT</Tag>
+		<English>Tie-breaker 2</English>
+		<German>Gleichstand-Regel 2</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK2_HOVER</Tag>
+		<English>Among jobs of the same priority, those that win tie-breaker 1 go first, on a tie those that win tie-breaker 2, and so on. New resource: gives a resource you have none of. Connects: the road links an unconnected resource or improvement to your network. Tile worked now: a city works it. In a city radius: inside one of your cities' radius. Yield gain: the largest total yield change. Older first: painted earlier. Near a city: closer to your nearest city, which spreads the work over your cities (also decides any tie left after the last slot).</English>
+		<German>Unter Aufträgen gleicher Priorität kommen die zuerst, die Regel 1 gewinnen, bei Gleichstand die nach Regel 2 und so weiter. Neue Ressource: liefert eine Ressource, die du noch nicht hast. Verbindet: die Straße bindet eine unverbundene Ressource oder Modernisierung an dein Netz an. Feld wird bewirtschaftet: eine Stadt bearbeitet es. Im Stadtradius: im Radius einer deiner Städte. Ertragsgewinn: die größte Summe der Ertragsänderungen. Ältere zuerst: früher geplant. Nahe einer Stadt: näher an deiner nächsten Stadt, das verteilt die Arbeit auf deine Städte (entscheidet auch jeden Gleichstand nach der letzten Regel).</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK3_TEXT</Tag>
+		<English>Tie-breaker 3</English>
+		<German>Gleichstand-Regel 3</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK3_HOVER</Tag>
+		<English>Among jobs of the same priority, those that win tie-breaker 1 go first, on a tie those that win tie-breaker 2, and so on. New resource: gives a resource you have none of. Connects: the road links an unconnected resource or improvement to your network. Tile worked now: a city works it. In a city radius: inside one of your cities' radius. Yield gain: the largest total yield change. Older first: painted earlier. Near a city: closer to your nearest city, which spreads the work over your cities (also decides any tie left after the last slot).</English>
+		<German>Unter Aufträgen gleicher Priorität kommen die zuerst, die Regel 1 gewinnen, bei Gleichstand die nach Regel 2 und so weiter. Neue Ressource: liefert eine Ressource, die du noch nicht hast. Verbindet: die Straße bindet eine unverbundene Ressource oder Modernisierung an dein Netz an. Feld wird bewirtschaftet: eine Stadt bearbeitet es. Im Stadtradius: im Radius einer deiner Städte. Ertragsgewinn: die größte Summe der Ertragsänderungen. Ältere zuerst: früher geplant. Nahe einer Stadt: näher an deiner nächsten Stadt, das verteilt die Arbeit auf deine Städte (entscheidet auch jeden Gleichstand nach der letzten Regel).</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK4_TEXT</Tag>
+		<English>Tie-breaker 4</English>
+		<German>Gleichstand-Regel 4</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK4_HOVER</Tag>
+		<English>Among jobs of the same priority, those that win tie-breaker 1 go first, on a tie those that win tie-breaker 2, and so on. New resource: gives a resource you have none of. Connects: the road links an unconnected resource or improvement to your network. Tile worked now: a city works it. In a city radius: inside one of your cities' radius. Yield gain: the largest total yield change. Older first: painted earlier. Near a city: closer to your nearest city, which spreads the work over your cities (also decides any tie left after the last slot).</English>
+		<German>Unter Aufträgen gleicher Priorität kommen die zuerst, die Regel 1 gewinnen, bei Gleichstand die nach Regel 2 und so weiter. Neue Ressource: liefert eine Ressource, die du noch nicht hast. Verbindet: die Straße bindet eine unverbundene Ressource oder Modernisierung an dein Netz an. Feld wird bewirtschaftet: eine Stadt bearbeitet es. Im Stadtradius: im Radius einer deiner Städte. Ertragsgewinn: die größte Summe der Ertragsänderungen. Ältere zuerst: früher geplant. Nahe einer Stadt: näher an deiner nächsten Stadt, das verteilt die Arbeit auf deine Städte (entscheidet auch jeden Gleichstand nach der letzten Regel).</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK5_TEXT</Tag>
+		<English>Tie-breaker 5</English>
+		<German>Gleichstand-Regel 5</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK5_HOVER</Tag>
+		<English>Among jobs of the same priority, those that win tie-breaker 1 go first, on a tie those that win tie-breaker 2, and so on. New resource: gives a resource you have none of. Connects: the road links an unconnected resource or improvement to your network. Tile worked now: a city works it. In a city radius: inside one of your cities' radius. Yield gain: the largest total yield change. Older first: painted earlier. Near a city: closer to your nearest city, which spreads the work over your cities (also decides any tie left after the last slot).</English>
+		<German>Unter Aufträgen gleicher Priorität kommen die zuerst, die Regel 1 gewinnen, bei Gleichstand die nach Regel 2 und so weiter. Neue Ressource: liefert eine Ressource, die du noch nicht hast. Verbindet: die Straße bindet eine unverbundene Ressource oder Modernisierung an dein Netz an. Feld wird bewirtschaftet: eine Stadt bearbeitet es. Im Stadtradius: im Radius einer deiner Städte. Ertragsgewinn: die größte Summe der Ertragsänderungen. Ältere zuerst: früher geplant. Nahe einer Stadt: näher an deiner nächsten Stadt, das verteilt die Arbeit auf deine Städte (entscheidet auch jeden Gleichstand nach der letzten Regel).</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK6_TEXT</Tag>
+		<English>Tie-breaker 6</English>
+		<German>Gleichstand-Regel 6</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK6_HOVER</Tag>
+		<English>Among jobs of the same priority, those that win tie-breaker 1 go first, on a tie those that win tie-breaker 2, and so on. New resource: gives a resource you have none of. Connects: the road links an unconnected resource or improvement to your network. Tile worked now: a city works it. In a city radius: inside one of your cities' radius. Yield gain: the largest total yield change. Older first: painted earlier. Near a city: closer to your nearest city, which spreads the work over your cities (also decides any tie left after the last slot).</English>
+		<German>Unter Aufträgen gleicher Priorität kommen die zuerst, die Regel 1 gewinnen, bei Gleichstand die nach Regel 2 und so weiter. Neue Ressource: liefert eine Ressource, die du noch nicht hast. Verbindet: die Straße bindet eine unverbundene Ressource oder Modernisierung an dein Netz an. Feld wird bewirtschaftet: eine Stadt bearbeitet es. Im Stadtradius: im Radius einer deiner Städte. Ertragsgewinn: die größte Summe der Ertragsänderungen. Ältere zuerst: früher geplant. Nahe einer Stadt: näher an deiner nächsten Stadt, das verteilt die Arbeit auf deine Städte (entscheidet auch jeden Gleichstand nach der letzten Regel).</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK7_TEXT</Tag>
+		<English>Tie-breaker 7</English>
+		<German>Gleichstand-Regel 7</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK7_HOVER</Tag>
+		<English>Among jobs of the same priority, those that win tie-breaker 1 go first, on a tie those that win tie-breaker 2, and so on. New resource: gives a resource you have none of. Connects: the road links an unconnected resource or improvement to your network. Tile worked now: a city works it. In a city radius: inside one of your cities' radius. Yield gain: the largest total yield change. Older first: painted earlier. Near a city: closer to your nearest city, which spreads the work over your cities (also decides any tie left after the last slot).</English>
+		<German>Unter Aufträgen gleicher Priorität kommen die zuerst, die Regel 1 gewinnen, bei Gleichstand die nach Regel 2 und so weiter. Neue Ressource: liefert eine Ressource, die du noch nicht hast. Verbindet: die Straße bindet eine unverbundene Ressource oder Modernisierung an dein Netz an. Feld wird bewirtschaftet: eine Stadt bearbeitet es. Im Stadtradius: im Radius einer deiner Städte. Ertragsgewinn: die größte Summe der Ertragsänderungen. Ältere zuerst: früher geplant. Nahe einer Stadt: näher an deiner nächsten Stadt, das verteilt die Arbeit auf deine Städte (entscheidet auch jeden Gleichstand nach der letzten Regel).</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK8_TEXT</Tag>
+		<English>Tie-breaker 8</English>
+		<German>Gleichstand-Regel 8</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK8_HOVER</Tag>
+		<English>Among jobs of the same priority, those that win tie-breaker 1 go first, on a tie those that win tie-breaker 2, and so on. New resource: gives a resource you have none of. Connects: the road links an unconnected resource or improvement to your network. Tile worked now: a city works it. In a city radius: inside one of your cities' radius. Yield gain: the largest total yield change. Older first: painted earlier. Near a city: closer to your nearest city, which spreads the work over your cities (also decides any tie left after the last slot).</English>
+		<German>Unter Aufträgen gleicher Priorität kommen die zuerst, die Regel 1 gewinnen, bei Gleichstand die nach Regel 2 und so weiter. Neue Ressource: liefert eine Ressource, die du noch nicht hast. Verbindet: die Straße bindet eine unverbundene Ressource oder Modernisierung an dein Netz an. Feld wird bewirtschaftet: eine Stadt bearbeitet es. Im Stadtradius: im Radius einer deiner Städte. Ertragsgewinn: die größte Summe der Ertragsänderungen. Ältere zuerst: früher geplant. Nahe einer Stadt: näher an deiner nächsten Stadt, das verteilt die Arbeit auf deine Städte (entscheidet auch jeden Gleichstand nach der letzten Regel).</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__NOUNITBUILDS_LIST</Tag>
+		<English>Show, marked|Hide</English>
+		<German>Markiert anzeigen|Ausblenden</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK1_LIST</Tag>
+		<English>Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city</English>
+		<German>Aus|Neue Ressource|Verbindet eine Ressource|Verbindet eine Modernisierung|Feld wird bewirtschaftet|Im Stadtradius|Ertragsgewinn|Ältere zuerst|Nahe einer Stadt</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK2_LIST</Tag>
+		<English>Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city</English>
+		<German>Aus|Neue Ressource|Verbindet eine Ressource|Verbindet eine Modernisierung|Feld wird bewirtschaftet|Im Stadtradius|Ertragsgewinn|Ältere zuerst|Nahe einer Stadt</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK3_LIST</Tag>
+		<English>Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city</English>
+		<German>Aus|Neue Ressource|Verbindet eine Ressource|Verbindet eine Modernisierung|Feld wird bewirtschaftet|Im Stadtradius|Ertragsgewinn|Ältere zuerst|Nahe einer Stadt</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK4_LIST</Tag>
+		<English>Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city</English>
+		<German>Aus|Neue Ressource|Verbindet eine Ressource|Verbindet eine Modernisierung|Feld wird bewirtschaftet|Im Stadtradius|Ertragsgewinn|Ältere zuerst|Nahe einer Stadt</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK5_LIST</Tag>
+		<English>Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city</English>
+		<German>Aus|Neue Ressource|Verbindet eine Ressource|Verbindet eine Modernisierung|Feld wird bewirtschaftet|Im Stadtradius|Ertragsgewinn|Ältere zuerst|Nahe einer Stadt</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK6_LIST</Tag>
+		<English>Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city</English>
+		<German>Aus|Neue Ressource|Verbindet eine Ressource|Verbindet eine Modernisierung|Feld wird bewirtschaftet|Im Stadtradius|Ertragsgewinn|Ältere zuerst|Nahe einer Stadt</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK7_LIST</Tag>
+		<English>Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city</English>
+		<German>Aus|Neue Ressource|Verbindet eine Ressource|Verbindet eine Modernisierung|Feld wird bewirtschaftet|Im Stadtradius|Ertragsgewinn|Ältere zuerst|Nahe einer Stadt</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__TIEBREAK8_LIST</Tag>
+		<English>Off|New resource|Connects a resource|Connects an improvement|Tile worked now|In a city radius|Yield gain|Older first|Near a city</English>
+		<German>Aus|Neue Ressource|Verbindet eine Ressource|Verbindet eine Modernisierung|Feld wird bewirtschaftet|Im Stadtradius|Ertragsgewinn|Ältere zuerst|Nahe einer Stadt</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__DISPATCHMODE_TEXT</Tag>
+		<English>Dispatch mode</English>
+		<German>Verteilung</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__DISPATCHMODE_HOVER</Tag>
+		<English>Breadth first: every job gets one worker before any job gets a second. Fill first: each job gets up to "Max. workers per job" before the next job gets any. Jobs go in dispatch order: priority, then the tie-breakers.</English>
+		<German>Breite zuerst: jeder Auftrag bekommt einen Arbeiter, bevor einer einen zweiten bekommt. Auffüllen zuerst: jeder Auftrag bekommt bis zu "Max. Arbeiter pro Auftrag", bevor der nächste einen bekommt. Reihenfolge: Priorität, dann die Gleichstand-Regeln.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__DISPATCHMODE_LIST</Tag>
+		<English>Breadth first|Fill first</English>
+		<German>Breite zuerst|Auffüllen zuerst</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__HELPERTARGET_TEXT</Tag>
+		<English>Extra workers go to</English>
+		<German>Zusätzliche Arbeiter zum</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__HELPERTARGET_HOVER</Tag>
+		<English>Breadth first only: where the workers left over after every job got one go. Nearest job: the closest started job with room. Most urgent job: the started job with room that comes first in dispatch order.</English>
+		<German>Nur bei Breite zuerst: wohin die Arbeiter gehen, die übrig sind, wenn jeder Auftrag einen hat. Nächster Auftrag: der nächstgelegene begonnene Auftrag mit Platz. Dringendster Auftrag: der begonnene Auftrag mit Platz, der in der Reihenfolge zuerst kommt.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__HELPERTARGET_LIST</Tag>
+		<English>Nearest job|Most urgent job</English>
+		<German>Nächsten Auftrag|Dringendsten Auftrag</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__HELPERMAXTURNS_TEXT</Tag>
+		<English>Extra workers travel at most</English>
+		<German>Zusätzliche Arbeiter reisen höchstens</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__HELPERMAXTURNS_HOVER</Tag>
+		<English>An extra worker (any but a job's first) does not travel further than this to join a job; it stays free for other work. A job's first worker has no limit.</English>
+		<German>Ein zusätzlicher Arbeiter (jeder außer dem ersten eines Auftrags) reist nicht weiter als das zu einem Auftrag; er bleibt für andere Arbeit frei. Der erste Arbeiter eines Auftrags hat keine Grenze.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__HELPERMAXTURNS_LIST</Tag>
+		<English>No limit|2 turns|5 turns|10 turns</English>
+		<German>Keine Grenze|2 Runden|5 Runden|10 Runden</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__PULLHELPERS_TEXT</Tag>
+		<English>Pull helpers to more urgent jobs</English>
+		<German>Helfer zu dringenderen Aufträgen abziehen</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__PULLHELPERS_HOVER</Tag>
+		<English>A job that finds no free worker may take one from a job of lower priority (a higher number; tie-breakers never pull): the nearest group that can do it, within the travel limit. A job keeps its last group unless the option below allows it.</English>
+		<German>Ein Auftrag ohne freien Arbeiter darf einen von einem Auftrag niedrigerer Priorität abziehen (höhere Zahl; Gleichstand-Regeln ziehen nie ab): die nächste Gruppe, die ihn bauen kann, innerhalb der Reisegrenze. Die letzte Gruppe eines Auftrags bleibt, außer die Option darunter erlaubt es.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__PULLHELPERS_LIST</Tag>
+		<English>Off|On</English>
+		<German>Aus|An</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__PULLLASTWORKER_TEXT</Tag>
+		<English>WARNING - also pull a job's last worker</English>
+		<German>WARNUNG - auch den letzten Arbeiter abziehen</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__PULLLASTWORKER_HOVER</Tag>
+		<English>Yes: a started job can lose all its workers to more urgent jobs and stand unattended, for many turns if urgent jobs keep coming. Its build progress stays on the tile. Never (recommended): only jobs with two or more worker groups give one up.</English>
+		<German>Ja: ein begonnener Auftrag kann alle Arbeiter an dringendere Aufträge verlieren und liegen bleiben, viele Runden lang, wenn immer neue dringende Aufträge kommen. Der Baufortschritt bleibt auf dem Feld. Nie (empfohlen): nur Aufträge mit zwei oder mehr Arbeitergruppen geben eine ab.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__PULLLASTWORKER_LIST</Tag>
+		<English>Never (recommended)|Yes - started jobs may be left unattended</English>
+		<German>Nie (empfohlen)|Ja - begonnene Aufträge können liegen bleiben</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__OVERFLOWWORKERS_TEXT</Tag>
+		<English>Workers left over when every job is full</English>
+		<German>Übrige Arbeiter, wenn jeder Auftrag voll ist</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__OVERFLOWWORKERS_HOVER</Tag>
+		<English>When every job they can work is full. Wait idle: they wait in a city. Join a job anyway: they join the started job with the fewest workers (nearest or most urgent, as "Extra workers go to" says; within the travel limit). A new job without a free worker takes them back, whatever its priority.</English>
+		<German>Wenn jeder Auftrag, den sie bauen können, voll ist. Untätig warten: sie warten in einer Stadt. Trotzdem helfen: sie gehen zum begonnenen Auftrag mit den wenigsten Arbeitern (nächster oder dringendster, wie bei "Zusätzliche Arbeiter zum"; innerhalb der Reisegrenze). Ein neuer Auftrag ohne freien Arbeiter holt sie zurück, egal welche Priorität er hat.</German>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_JOBQUEUE__OVERFLOWWORKERS_LIST</Tag>
+		<English>Wait idle|Join a job anyway</English>
+		<German>Untätig warten|Trotzdem helfen</German>
+	</TEXT>
+</Civ4GameText>

@@ -1,11 +1,18 @@
 #include "CvGameCoreDLL.h"
+#include "CvGameAI.h"
 #include "CvGlobals.h"
+#include "CvJobQueue.h"
 #include "CvMessageControl.h"
 #include "CyMessageControl.h"
 
 void CyMessageControl::sendPushOrder(int iCityID, int eOrder, int iData, bool bAlt, bool bShift, bool bCtrl)
 {
 	CvMessageControl::getInstance().sendPushOrder(iCityID, (OrderTypes) eOrder, iData, bAlt, bShift, bCtrl);
+}
+
+void CyMessageControl::sendPopOrder(int iCityID, int iNum)
+{
+	CvMessageControl::getInstance().sendPopOrder(iCityID, iNum);
 }
 
 void CyMessageControl::sendDoTask(int iCity, int eTask, int iData1, int iData2, bool bOption, bool bAlt, bool bShift, bool bCtrl)
@@ -48,6 +55,42 @@ void CyMessageControl::sendAdvancedStartAction(int /*AdvancedStartActionTypes*/ 
 void CyMessageControl::sendModNetMessage(int iData1, int iData2, int iData3, int iData4, int iData5)
 {
 	CvMessageControl::getInstance().sendModNetMessage(iData1, iData2, iData3, iData4, iData5);
+}
+
+// Job Queue mod
+void CyMessageControl::sendJobAdd(int iX, int iY, int eBuild, int iPriority)
+{
+	CvJobQueue::sendAdd(GC.getGame().getActivePlayer(), iX, iY, (BuildTypes)eBuild, (JobPriorityTypes)iPriority);
+}
+
+void CyMessageControl::sendJobRemove(int iX, int iY, int iSlot)
+{
+	CvJobQueue::sendRemove(GC.getGame().getActivePlayer(), iX, iY, (JobSlotTypes)iSlot);
+}
+
+void CyMessageControl::sendJobClear()
+{
+	CvJobQueue::sendClear(GC.getGame().getActivePlayer());
+}
+
+void CyMessageControl::sendJobFill(int iMode, int iX, int iY, int eBuild, int iPriority)
+{
+	CvJobQueue::sendFill(GC.getGame().getActivePlayer(), (JobFillModes)(iMode & 0xF), iX, iY, (BuildTypes)eBuild, (JobPriorityTypes)iPriority, iMode >> 4);
+}
+
+void CyMessageControl::sendJobAutomate(int iUnitID)
+{
+	CvJobQueue::sendAutomate(GC.getGame().getActivePlayer(), iUnitID);
+}
+
+void CyMessageControl::sendJobDispatchIdle()
+{
+	CvJobQueue::sendDispatchIdle(GC.getGame().getActivePlayer());
+}
+
+void CyMessageControl::sendJobSetting(int iSetting, int iValue)
+{
+	CvJobQueue::sendSetting(GC.getGame().getActivePlayer(), (JobSettingTypes)iSetting, iValue);
 }
 
 //

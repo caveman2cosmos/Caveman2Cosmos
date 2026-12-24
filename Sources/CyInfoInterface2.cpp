@@ -103,6 +103,8 @@ void CyInfoPythonInterface2()
 		.def("getTechPrereq", &CvBuildInfo::getTechPrereq, "int ()")
 		.def("getImprovement", &CvBuildInfo::getImprovement, "int ()")
 		.def("getRoute", &CvBuildInfo::getRoute, "int ()")
+		.def("getTerrainChange", &CvBuildInfo::getTerrainChange, "int ()")
+		.def("getFeatureChange", &CvBuildInfo::getFeatureChange, "int ()")
 		.def("getMissionType", &CvBuildInfo::getMissionType, "int ()")
 
 		.def("isKill", &CvBuildInfo::isKill, "bool ()")

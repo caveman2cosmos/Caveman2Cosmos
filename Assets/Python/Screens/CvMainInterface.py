@@ -241,6 +241,7 @@ class CvMainInterface:
 			self.artPathOverlayAutoCity			= afm.getInterfaceArtInfo("OVERLAY_ACTION_AUTO_CITY").getPath()
 			self.artPathOverlayAutoNetwork		= afm.getInterfaceArtInfo("OVERLAY_ACTION_AUTO_NETWORK").getPath()
 			self.artPathOverlayAutoReligion		= afm.getInterfaceArtInfo("OVERLAY_ACTION_AUTO_RELIGION").getPath()
+			self.artPathOverlayAutoJobQueue		= afm.getInterfaceArtInfo("OVERLAY_ACTION_AUTO_JOBQUEUE").getPath()
 			self.artPathOverlayBuild			= afm.getInterfaceArtInfo("OVERLAY_ACTION_BUILD").getPath()
 			self.artPathOverlayGoTo				= afm.getInterfaceArtInfo("OVERLAY_ACTION_GOTO").getPath()
 			self.artPathOverlayActionFortify	= afm.getInterfaceArtInfo("OVERLAY_ACTION_FORTIFY").getPath()
@@ -917,6 +918,16 @@ class CvMainInterface:
 		screen.setStyle(btn, "Button_HUDSmall_Style")
 		screen.hide(btn)
 
+		# Empire Production mod: the production of every city (Ctrl+P). Shown only while the feature is on; the buttons
+		# after it move into its place when it is hidden (placeEmpireProdButton).
+		btn = "EmpireProdBtn0"
+		artPath = CyArtFileMgr().getInterfaceArtInfo("INTERFACE_EMPIRE_PRODUCTION_BUTTON").getPath()
+		x += dx
+		self.empireProdBtnPos = (x, y, dx)
+		screen.setImageButton(btn, artPath, x, y, iSize, iSize, eWidGen, -1, -1)
+		screen.setStyle(btn, "Button_HUDSmall_Style")
+		screen.hide(btn)
+
 		btn = "OptionsBtnBUG0"
 		artPathButtonOptionBUG = CyArtFileMgr().getInterfaceArtInfo("BUG_OPTIONS_SCREEN_BUTTON").getPath()
 		x += dx
@@ -1574,6 +1585,18 @@ class CvMainInterface:
 			screen.hide("CivilizationFlag")
 			screen.hide("CivilizationFlag0")
 
+	def placeEmpireProdButton(self, screen, bShow):
+		"""Empire Production mod: shows or hides its button; the buttons after it in the row close the gap."""
+		(x, y, dx) = self.empireProdBtnPos
+		if bShow:
+			screen.show("EmpireProdBtn0")
+			x += dx
+		else:
+			screen.hide("EmpireProdBtn0")
+		for btn in ("OptionsBtnBUG0", "ParallelMapsBtn", "DebugBtn0"):
+			screen.moveItem(btn, x, y, 0)
+			x += dx
+
 	def evalIFT(self, screen, IFT, bCityScreen, CyPlayerAct):
 
 		print IFT
@@ -1628,6 +1651,7 @@ class CvMainInterface:
 				screen.hide("FoVSliderText")
 				screen.hide("FoVSlider")
 				screen.hide("BuildListBtn0")
+				screen.hide("EmpireProdBtn0")
 				screen.hide("ParallelMapsBtn")
 			else:
 				screen.show("InterfaceTopLeft")
@@ -1657,6 +1681,8 @@ class CvMainInterface:
 					screen.hide("FoVSliderText")
 					screen.hide("FoVSlider")
 				screen.show("BuildListBtn0")
+				import EmpireProduction
+				self.placeEmpireProdButton(screen, EmpireProduction.isOn()) # Empire Production mod
 				if GC.getNumMapsInitialized() > 1:
 					screen.show("ParallelMapsBtn")
 
@@ -1693,6 +1719,7 @@ class CvMainInterface:
 			screen.hide("FoVSliderText")
 			screen.hide("FoVSlider")
 			screen.hide("BuildListBtn0")
+			screen.hide("EmpireProdBtn0")
 			screen.hide("ParallelMapsBtn")
 
 		elif IFT in (InterfaceVisibility.INTERFACE_HIDE_ALL, InterfaceVisibility.INTERFACE_MINIMAP_ONLY):
@@ -1743,6 +1770,7 @@ class CvMainInterface:
 			screen.hide("FoVSliderText")
 			screen.hide("FoVSlider")
 			screen.hide("BuildListBtn0")
+			screen.hide("EmpireProdBtn0")
 			screen.hide("ParallelMapsBtn")
 			screen.hide("ResearchBar")
 			screen.hide("ResearchBarDC")
@@ -1788,6 +1816,7 @@ class CvMainInterface:
 			screen.hide("OptionsBtnBUG0")
 			screen.hide("DebugBtn0")
 			screen.hide("BuildListBtn0")
+			screen.hide("EmpireProdBtn0")
 			screen.hide("ParallelMapsBtn")
 			if MainOpt.isShowFieldOfView():
 				screen.show("FoVSliderText")
@@ -1953,6 +1982,9 @@ class CvMainInterface:
 					# is unit automated spread religion (only missionary units)
 					elif eType == AutomateTypes.AUTOMATE_RELIGION:
 						szActivity = self.artPathOverlayAutoReligion
+					# is unit on the job queue (Job Queue mod; only worker units)
+					elif eType == AutomateTypes.AUTOMATE_JOBQUEUE:
+						szActivity = self.artPathOverlayAutoJobQueue
 					# has unit a mission
 					elif CyUnit.getGroup().getLengthMissionQueue() > 0:
 						eType = CyUnit.getGroup().getMissionType(0)
@@ -5785,6 +5817,9 @@ class CvMainInterface:
 			elif NAME == "BuildListBtn":
 				self.updateTooltip(screen, TRNSLTR.getText("TXT_KEY_MISC_BUILD_LIST_SCREEN_HOVER", ()))
 
+			elif NAME == "EmpireProdBtn":
+				self.updateTooltip(screen, u"<color=101,229,255>Empire Production  <color=144,255,72>&#60Ctrl+P&#62")
+
 			elif NAME == "ParallelMapsBtn":
 				self.updateTooltip(screen, TRNSLTR.getText("TXT_KEY_PARALLEL_MAPS_SCREEN_HOVER", ()))
 
@@ -6209,6 +6244,10 @@ class CvMainInterface:
 
 			elif NAME == "BuildListBtn":
 				UP.showBuildListScreen()
+
+			elif NAME == "EmpireProdBtn":
+				import CvScreensInterface
+				CvScreensInterface.toggleEmpireProductionScreen()
 
 			elif NAME == "ParallelMapsBtn":
 				UP.showParallelMapsScreen()

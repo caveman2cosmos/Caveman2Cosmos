@@ -422,6 +422,18 @@ bool CvUnitAI::AI_update()
 			}
 			break;
 		}
+		case AUTOMATE_JOBQUEUE:
+		{
+			// Job Queue mod. Switching the option off releases these groups (CvJobQueue::onOptionChanged);
+			// this only catches a group that kept the automation anyway.
+			if (!CvJobQueue::isEnabled())
+			{
+				getGroup()->setAutomateType(NO_AUTOMATE);
+				break;
+			}
+			AI_jobQueueMove();
+			break;
+		}
 		case AUTOMATE_HERD:
 		{
 			if (AI_getUnitAIType() == UNITAI_SUBDUED_ANIMAL)

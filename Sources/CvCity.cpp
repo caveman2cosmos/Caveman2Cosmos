@@ -3270,6 +3270,205 @@ bool CvCity::isProductionProcess() const
 }
 
 
+// Empire Production: a building whose only missing requirements are prerequisite buildings that stand in
+// "before" (the buildings queued in front of it) counts as constructable: they will be built first. The checks are the
+// ones canConstructInternal skips for bIgnoreBuildings, with the buildings in "before" counting as built.
+bool CvCity::canConstructAfter(BuildingTypes eBuilding, bool bContinue, const std::vector<BuildingTypes>& before) const
+{
+	if (eBuilding == NO_BUILDING || before.empty()
+	|| !canConstructInternal(eBuilding, bContinue, false, false, false, NO_BUILDING, true, NO_TECH, NULL, false, false))
+	{
+		return false;
+	}
+	const CvBuildingInfo& kBuilding = GC.getBuildingInfo(eBuilding);
+	const CvTeam& team = GET_TEAM(getTeam());
+	for (int iI = 0; iI < kBuilding.getNumPrereqInCityBuildings(); iI++)
+	{
+		const BuildingTypes ePrereq = static_cast<BuildingTypes>(kBuilding.getPrereqInCityBuilding(iI));
+		if (!team.isObsoleteBuilding(ePrereq) && !isActiveBuilding(ePrereq)
+		&& std::find(before.begin(), before.end(), ePrereq) == before.end())
+		{
+			return false;
+		}
+	}
+	for (int iI = 0; iI < kBuilding.getNumPrereqNotInCityBuildings(); ++iI)
+	{
+		const BuildingTypes eExcluded = static_cast<BuildingTypes>(kBuilding.getPrereqNotInCityBuilding(iI));
+		if (hasBuilding(eExcluded) || std::find(before.begin(), before.end(), eExcluded) != before.end())
+		{
+			return false;
+		}
+	}
+	bool bRequires = false;
+	bool bValid = false;
+	for (int iI = 0; iI < kBuilding.getNumPrereqOrBuilding(); ++iI)
+	{
+		const BuildingTypes ePrereq = static_cast<BuildingTypes>(kBuilding.getPrereqOrBuilding(iI));
+		if (!team.isObsoleteBuilding(ePrereq))
+		{
+			bRequires = true;
+			if (isActiveBuilding(ePrereq) || std::find(before.begin(), before.end(), ePrereq) != before.end())
+			{
+				bValid = true;
+				break;
+			}
+		}
+	}
+	if (bRequires && !bValid)
+	{
+		return false;
+	}
+	return !kBuilding.isPrereqPower() || isPower();
+}
+
+// Empire Production: the prerequisite building eBuilding lacks when that is all it lacks - one neither built nor
+// in "before" (an "or" prerequisite: its first) - else NO_BUILDING (something else stands in the way, or nothing).
+BuildingTypes CvCity::getMissingChainPrereq(BuildingTypes eBuilding, const std::vector<BuildingTypes>& before) const
+{
+	if (!canConstructInternal(eBuilding, true, false, false, false, NO_BUILDING, true, NO_TECH, NULL, false, false))
+	{
+		return NO_BUILDING;
+	}
+	const CvBuildingInfo& kBuilding = GC.getBuildingInfo(eBuilding);
+	const CvTeam& team = GET_TEAM(getTeam());
+	for (int iI = 0; iI < kBuilding.getNumPrereqInCityBuildings(); iI++)
+	{
+		const BuildingTypes ePrereq = static_cast<BuildingTypes>(kBuilding.getPrereqInCityBuilding(iI));
+		if (!team.isObsoleteBuilding(ePrereq) && !isActiveBuilding(ePrereq)
+		&& std::find(before.begin(), before.end(), ePrereq) == before.end())
+		{
+			return ePrereq;
+		}
+	}
+	BuildingTypes eFirst = NO_BUILDING;
+	for (int iI = 0; iI < kBuilding.getNumPrereqOrBuilding(); ++iI)
+	{
+		const BuildingTypes ePrereq = static_cast<BuildingTypes>(kBuilding.getPrereqOrBuilding(iI));
+		if (!team.isObsoleteBuilding(ePrereq))
+		{
+			if (isActiveBuilding(ePrereq) || std::find(before.begin(), before.end(), ePrereq) != before.end())
+			{
+				return NO_BUILDING;
+			}
+			if (eFirst == NO_BUILDING)
+			{
+				eFirst = ePrereq;
+			}
+		}
+	}
+	return eFirst;
+}
+
+// Empire Production: the buildings of the construct orders in front of queue position iBeforePos (-1: all).
+void CvCity::getQueuedBuildings(int iBeforePos, std::vector<BuildingTypes>& buildings) const
+{
+	const int iEnd = (iBeforePos < 0) ? (int)m_orderQueue.size() : std::min(iBeforePos, (int)m_orderQueue.size());
+	for (int iI = 0; iI < iEnd; iI++)
+	{
+		if (m_orderQueue[iI].eOrderType == ORDER_CONSTRUCT)
+		{
+			buildings.push_back(m_orderQueue[iI].getBuildingType());
+		}
+	}
+}
+
+// Empire Production: the buildings to append to the queue, in order, so that eBuilding can be built: its missing
+// prerequisite buildings first (for an "or" prerequisite the cheapest that works), eBuilding last. Buildings already
+// built or queued are left out. False (and an empty chain) if anything else stands in the way or eBuilding is queued.
+// bIgnoreQueue ("add to front"): queued prerequisites count as missing - they move to the front with the chain.
+bool CvCity::getBuildingChain(BuildingTypes eBuilding, std::vector<BuildingTypes>& chain, bool bIgnoreQueue) const
+{
+	chain.clear();
+	if (eBuilding == NO_BUILDING || getFirstBuildingOrder(eBuilding) != -1
+	|| !canConstructInternal(eBuilding, false, false, false, false, NO_BUILDING, true, NO_TECH, NULL, false, false))
+	{
+		return false;
+	}
+	std::vector<BuildingTypes> queued;
+	if (!bIgnoreQueue)
+	{
+		getQueuedBuildings(-1, queued);
+	}
+	if (!addBuildingChainLink(eBuilding, queued, chain, 0, bIgnoreQueue))
+	{
+		chain.clear();
+		return false;
+	}
+	return true;
+}
+
+bool CvCity::addBuildingChainLink(BuildingTypes eBuilding, const std::vector<BuildingTypes>& queued, std::vector<BuildingTypes>& chain, int iDepth, bool bIgnoreQueue) const
+{
+	if (isActiveBuilding(eBuilding)
+	|| std::find(queued.begin(), queued.end(), eBuilding) != queued.end()
+	|| std::find(chain.begin(), chain.end(), eBuilding) != chain.end())
+	{
+		return true;
+	}
+	if (iDepth > 24)
+	{
+		return false;
+	}
+	const CvBuildingInfo& kBuilding = GC.getBuildingInfo(eBuilding);
+	const CvTeam& team = GET_TEAM(getTeam());
+	for (int iI = 0; iI < kBuilding.getNumPrereqInCityBuildings(); iI++)
+	{
+		const BuildingTypes ePrereq = static_cast<BuildingTypes>(kBuilding.getPrereqInCityBuilding(iI));
+		if (!team.isObsoleteBuilding(ePrereq) && !addBuildingChainLink(ePrereq, queued, chain, iDepth + 1, bIgnoreQueue))
+		{
+			return false;
+		}
+	}
+	std::vector< std::pair<int, BuildingTypes> > options;
+	bool bValid = true;
+	for (int iI = 0; iI < kBuilding.getNumPrereqOrBuilding(); ++iI)
+	{
+		const BuildingTypes ePrereq = static_cast<BuildingTypes>(kBuilding.getPrereqOrBuilding(iI));
+		if (!team.isObsoleteBuilding(ePrereq))
+		{
+			if (isActiveBuilding(ePrereq) || std::find(queued.begin(), queued.end(), ePrereq) != queued.end()
+			|| std::find(chain.begin(), chain.end(), ePrereq) != chain.end())
+			{
+				options.clear();
+				bValid = true;
+				break;
+			}
+			bValid = false;
+			options.push_back(std::make_pair(getProductionNeeded(ePrereq), ePrereq));
+		}
+	}
+	if (!bValid)
+	{
+		std::sort(options.begin(), options.end());
+		for (size_t iI = 0; iI < options.size() && !bValid; iI++)
+		{
+			const size_t iSize = chain.size();
+			bValid = addBuildingChainLink(options[iI].second, queued, chain, iDepth + 1, bIgnoreQueue);
+			if (!bValid)
+			{
+				chain.resize(iSize);
+			}
+		}
+		if (!bValid)
+		{
+			return false;
+		}
+	}
+	// a queued link moved to the front is already counted among the buildings being made (bContinue)
+	const bool bMoved = bIgnoreQueue && getFirstBuildingOrder(eBuilding) != -1;
+	if (!canConstruct(eBuilding, bMoved))
+	{
+		std::vector<BuildingTypes> before(queued);
+		before.insert(before.end(), chain.begin(), chain.end());
+		if (!canConstructAfter(eBuilding, bMoved, before))
+		{
+			return false;
+		}
+	}
+	chain.push_back(eBuilding);
+	return true;
+}
+
 bool CvCity::canContinueProduction(const OrderData& order) const
 {
 	switch (order.eOrderType)
@@ -15962,7 +16161,26 @@ void CvCity::pushOrder(OrderTypes eOrder, int iData1, int iData2, bool bSave, bo
 		case ORDER_CONSTRUCT:
 		{
 			const BuildingTypes buildingType = static_cast<BuildingTypes>(iData1);
-			if (canConstruct(buildingType) || bForce)
+			// Empire Production: appended behind its prerequisite buildings. Only a real append counts the queue:
+			// into an empty queue, or one headed by a process, an appended order goes in at the front (see below).
+			bool bAfterChain = false;
+			if (!bForce && !canConstruct(buildingType))
+			{
+				if (bAppend && !m_orderQueue.empty() && m_orderQueue.begin()->eOrderType != ORDER_MAINTAIN)
+				{
+					std::vector<BuildingTypes> queued;
+					getQueuedBuildings(-1, queued);
+					bAfterChain = canConstructAfter(buildingType, false, queued);
+				}
+				else if (bIsHuman)
+				{
+					// "Add to front": in at the front its prerequisites can only follow, pushed after it, in front
+					// of it. Taken when only prerequisite buildings are missing; doCheckProduction keeps it only if they
+					// stand in front of it by the turn's check, which comes before any production goes to it.
+					bAfterChain = canConstructInternal(buildingType, false, false, false, false, NO_BUILDING, true, NO_TECH, NULL, false, false);
+				}
+			}
+			if (canConstruct(buildingType) || bForce || bAfterChain)
 			{
 				order = OrderData::createBuildingOrder(buildingType, bSave);
 
@@ -16896,12 +17114,37 @@ bool CvCity::doCheckProduction()
 	}
 	bool bOK = true;
 
-	for (int iI = getOrderQueueLength() - 1; iI >= 0; iI--)
+	// Empire Production: front to back, so that a building whose prerequisite was dropped is checked against the
+	// queue without it - one cancelled prerequisite takes the whole chain behind it (back to front, the later links
+	// passed while their own prerequisites were still there, and the city went on with a building it lacks one for).
+	for (int iI = 0; iI < getOrderQueueLength(); iI++)
 	{
-		if (!canContinueProduction(getOrderAt(iI)))
+		const OrderData order = getOrderAt(iI);
+		if (!canContinueProduction(order))
 		{
+			// Empire Production: a building queued behind its prerequisite buildings stays
+			if (order.eOrderType == ORDER_CONSTRUCT)
+			{
+				std::vector<BuildingTypes> before;
+				getQueuedBuildings(iI, before);
+				if (canConstructAfter(order.getBuildingType(), true, before))
+				{
+					continue;
+				}
+				// a chained building whose prerequisite was cancelled (or moved behind it) leaves with a message
+				const BuildingTypes eMissing = getMissingChainPrereq(order.getBuildingType(), before);
+				if (eMissing != NO_BUILDING)
+				{
+					const CvBuildingInfo& kBuilding = GC.getBuildingInfo(order.getBuildingType());
+					AddDLLMessage(getOwner(), false, GC.getEVENT_MESSAGE_TIME(),
+						gDLL->getText("TXT_KEY_EMPIRE_PRODUCTION_CHAIN_DROPPED", kBuilding.getDescription(), getNameKey(),
+							GC.getBuildingInfo(eMissing).getDescription()),
+						NULL, MESSAGE_TYPE_MINOR_EVENT, kBuilding.getButton(), GC.getCOLOR_WARNING_TEXT(), getX(), getY(), true, true);
+				}
+			}
 			popOrder(iI, false, true);
 			bOK = false;
+			iI--;		// the next order moved into this place
 		}
 	}
 	return bOK;

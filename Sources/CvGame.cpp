@@ -5048,6 +5048,8 @@ void CvGame::setOption(GameOptionTypes eIndex, bool bEnabled)
 	GC.getInitCore().setOption(eIndex, bEnabled);
 	if (changed && isFinalInitialized() && eIndex == GAMEOPTION_COMBAT_MILITARY_DOCTRINES && bEnabled)
 		DoctrinePromotions::processOwned(true);
+	if (changed && isFinalInitialized() && eIndex == GAMEOPTION_JOB_QUEUE)
+		CvJobQueue::onOptionChanged(bEnabled); // Job Queue mod
 }
 
 
@@ -7255,13 +7257,25 @@ void CvGame::updateMoves()
 		{
 			PROFILE("CvGame::updateMoves.Human");
 
+			// Job Queue mod: groups switched to the queue mid-turn, or idle ones the player sent asking
+			// again, act now instead of at the next automation pass.
+			if (CvJobQueue::isEnabled() && player.getJobQueue().hasPending() && !player.hasBusyUnit())
+			{
+				player.getJobQueue().updatePending(player.getID());
+			}
+
+			// Job Queue mod: the three timers below, for the "perf ... turn" line of JobQueue.log
 			if (isAutoMoves)
 			{
 				if (player.hasReadyUnautomatedUnit(false))
 				{
+					const CvJobQueueTimer kTimer(JOB_PERF_AUTO_UNITS);
 					player.AI_unitUpdate();
 				}
-				algo::for_each(player.groups(), CvSelectionGroup::fn::autoMission());
+				{
+					const CvJobQueueTimer kTimer(JOB_PERF_END_MOVES);
+					algo::for_each(player.groups(), CvSelectionGroup::fn::autoMission());
+				}
 
 				if (!player.hasBusyUnit())
 				{
@@ -7272,6 +7286,7 @@ void CvGame::updateMoves()
 			{
 				if (!player.hasReadyUnautomatedUnit(false))
 				{
+					const CvJobQueueTimer kTimer(JOB_PERF_AUTO_UNITS);
 					player.AI_unitUpdate();
 				}
 				// Uncomment if UI interaction tracking is needed
