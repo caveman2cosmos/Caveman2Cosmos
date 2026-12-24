@@ -17918,22 +17918,18 @@ static bool isThreateningAttacker(const CvUnit* unit, const CvUnit* enemy, const
 		&& (!enemy->isAnimal() || enemy->canAnimalIgnoresBorders() || target->getOwner() == NO_PLAYER);
 }
 
-bool CvUnitAI::getThreateningUnit(const CvPlot* pPlot, CvUnit*& pThreateningUnit, const CvPlot* pAttackPlot, int& iIndex, bool bReturnWorstOfMultiple) const
+bool CvUnitAI::getThreateningUnit(const CvPlot* pPlot, CvUnit*& pThreateningUnit, const CvPlot* pAttackPlot, CvPlot::unit_iterator& next, bool bReturnWorstOfMultiple) const
 {
 	PROFILE_EXTRA_FUNC();
 	int iOdds = 0;
 	int iWorstOdds = 0;
-	int iI = 0;
 
 	pThreateningUnit = NULL;
 
-	if (bReturnWorstOfMultiple && iIndex != 0)
+	while (next != pPlot->endUnits())
 	{
-		return false;
-	}
-
-	foreach_(CvUnit * pLoopUnit, pPlot->units())
-	{
+		CvUnit* pLoopUnit = *next;
+		++next;
 		if (isThreateningAttacker(this, pLoopUnit, pAttackPlot))
 		{
 			if (bReturnWorstOfMultiple)
@@ -17951,19 +17947,12 @@ bool CvUnitAI::getThreateningUnit(const CvPlot* pPlot, CvUnit*& pThreateningUnit
 				{
 					iWorstOdds = iOdds;
 					pThreateningUnit = pLoopUnit;
-
-					iIndex++;
 				}
 			}
 			else
 			{
-				if (iI++ == iIndex)
-				{
-					iIndex++;
-
-					pThreateningUnit = pLoopUnit;
-					return true;
-				}
+				pThreateningUnit = pLoopUnit;
+				return true;
 			}
 		}
 	}
@@ -17981,7 +17970,6 @@ bool CvUnitAI::exposedToDanger(const CvPlot* pPlot, int acceptableOdds, bool bCo
 		//	units and just assume that any more than 1 is a no-no
 		CvUnit* threateningUnit = NULL;
 		int iOurOdds = 100;
-		int iIndex;
 
 		int iOurValue = 0;
 		int iEnemyTotalValueExpectedLoss = 0;
@@ -17991,8 +17979,6 @@ bool CvUnitAI::exposedToDanger(const CvPlot* pPlot, int acceptableOdds, bool bCo
 		//	attack into it if we are capable of so doing
 		if (pPlot != plot() && pPlot->isVisibleEnemyUnit(this))
 		{
-			iIndex = 0;
-
 			//	Evaluate based on our best attacker
 			int dummy;
 			pOurAttacker = getGroup()->AI_getBestGroupAttacker(pPlot, true, dummy);
@@ -18004,7 +17990,8 @@ bool CvUnitAI::exposedToDanger(const CvPlot* pPlot, int acceptableOdds, bool bCo
 			}
 			iOurValue += pOurAttacker->AI_genericUnitValueTimes100(UNITVALUE_FLAGS_DEFENSIVE | UNITVALUE_FLAGS_OFFENSIVE);
 
-			while (getThreateningUnit(pPlot, threateningUnit, pPlot, iIndex, bConsiderOnlyWorstThreat))
+			CvPlot::unit_iterator next = pPlot->beginUnits();
+			while (getThreateningUnit(pPlot, threateningUnit, pPlot, next, bConsiderOnlyWorstThreat))
 			{
 				int iOdds = ((CvUnitAI*)pOurAttacker)->AI_attackOddsAtPlot(pPlot, threateningUnit);
 
@@ -18076,9 +18063,8 @@ bool CvUnitAI::exposedToDanger(const CvPlot* pPlot, int acceptableOdds, bool bCo
 				{
 					CvUnit* pUnit;
 
-					iIndex = 0;
-
-					while (getThreateningUnit(pAdjacentPlot, pUnit, pPlot, iIndex, bConsiderOnlyWorstThreat))
+					CvPlot::unit_iterator next = pAdjacentPlot->beginUnits();
+					while (getThreateningUnit(pAdjacentPlot, pUnit, pPlot, next, bConsiderOnlyWorstThreat))
 					{
 						FAssert(pUnit != NULL);
 
