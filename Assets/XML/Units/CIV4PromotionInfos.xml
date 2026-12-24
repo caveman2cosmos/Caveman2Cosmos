@@ -4751,6 +4751,7 @@
 			<iLinePriority>4</iLinePriority>
 			<iCityDefense>30</iCityDefense>
             <iAttackCombatModifierChange>-20</iAttackCombatModifierChange>
+            <iFortRepelChange>3</iFortRepelChange>
             <iUpkeepModifier>-20</iUpkeepModifier>
 			<iCollateralDamageProtection>20</iCollateralDamageProtection>
 			<NotOnUnitCombatTypes>

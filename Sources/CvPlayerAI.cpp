@@ -29929,7 +29929,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 			||	eUnitAI == UNITAI_RESERVE)
 			{
 				iExtra = kUnit.getFortRepel() + (pUnit ? pUnit->getExtraFortRepel() * 2 : 0);
-				iValue += iTemp * (100 + iExtra) / 110;
+				iValue += iTemp * (100 + iExtra) / 100;
 			}
 			else
 			{

@@ -34337,6 +34337,7 @@ int CvUnit::repelVSOpponentProbTotal(const CvUnit* pOpponent) const
 	const CvCity* pCity = plot()->getPlotCity();
 
 	int iBase = repelTotal();
+	iBase += fortifyRepelModifier();
 
 	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->m_unitCombatKeyedInfo.begin(), end = pOpponent->m_unitCombatKeyedInfo.end(); it != end; ++it)
 	{
