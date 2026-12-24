@@ -26640,7 +26640,7 @@ int CvUnitAI::AI_pillageValue(const CvPlot* pPlot, int iBonusValueThreshold) con
 			iValue += iBonusValue * 4;
 		}
 
-		foreach_(const CvPlot * pAdjacentPlot, plot()->adjacent() | filtered(CvPlot::fn::getTeam() == pPlot->getTeam()))
+		foreach_(const CvPlot * pAdjacentPlot, pPlot->adjacent() | filtered(CvPlot::fn::getTeam() == pPlot->getTeam()))
 		{
 			if (pAdjacentPlot->isCity())
 			{
