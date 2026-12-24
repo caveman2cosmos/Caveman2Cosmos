@@ -3753,8 +3753,8 @@ bool CvPlayerAI::AI_getAnyPlotDanger(const CvPlot* pPlot, int iRange, bool bTest
 			}
 		}
 	}
-	// Exclude cities and defended plots from the hostile border proximity check.
-	const bool bCheckBorder = !bResult && !bDefendedPlot && !pPlot->isCity();
+	// Exclude cities, forts, and defended plots from the hostile border proximity check.
+	const bool bCheckBorder = !bResult && !bDefendedPlot && !bCityOrFort;
 
 	if (bCheckBorder && iRange >= 2 && pPlot->getBorderDangerCache(eTeam))
 	{
