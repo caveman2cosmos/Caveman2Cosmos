@@ -28378,10 +28378,6 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 			}
 			else iTemp += 2;
 		}
-		if (iMoves > 1)
-		{
-			iTemp *= 100;
-		}
 		iValue += iTemp;
 	}
 
