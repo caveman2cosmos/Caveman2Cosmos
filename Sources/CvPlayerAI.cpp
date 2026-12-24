@@ -7007,8 +7007,6 @@ int CvPlayerAI::AI_getAttitudeVal(PlayerTypes ePlayer, bool bForced) const
 
 	iAttitude += GC.getHandicapInfo(GET_PLAYER(ePlayer).getHandicapType()).getAttitudeChange();
 
-	iAttitude += GET_PLAYER(ePlayer).getAIAttitudeModifier();
-
 	if (!GET_PLAYER(ePlayer).isHumanPlayer())
 	{
 		iAttitude += (4 - abs(AI_getPeaceWeight() - GET_PLAYER(ePlayer).AI_getPeaceWeight()));
