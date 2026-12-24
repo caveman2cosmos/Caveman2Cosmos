@@ -24,7 +24,7 @@ class CvArmy;
  */
 struct MissionTargetInfo
 {
-	MissionTargetInfo() : iCount(0), iClosest(0), iVolume(0) {}
+	MissionTargetInfo() : iCount(0), iClosest(MAX_INT), iVolume(0) {}
 
 	int	iCount;		//	Num units targeting the mission target
 	int iClosest;	//	How close is the closest
