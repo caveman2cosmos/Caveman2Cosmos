@@ -24178,7 +24178,7 @@ bool CvUnitAI::AI_pickup(UnitAITypes eUnitAI, bool bCountProduction, int iMaxPat
 					}
 					else
 					{
-						bConsider = pLoopCity->AI_isDefended(GET_PLAYER(getOwner()).strengthOfBestUnitAI(DOMAIN_LAND, UNITAI_CITY_DEFENSE));
+						bConsider = pLoopCity->AI_isDefended(-GET_PLAYER(getOwner()).strengthOfBestUnitAI(DOMAIN_LAND, UNITAI_CITY_DEFENSE));
 					}
 				}
 				else if (AI_getUnitAIType() == UNITAI_SETTLER_SEA)
