@@ -27621,8 +27621,6 @@ bool CvUnitAI::AI_RbombardUnit(int iRange, int iHighestOddsThreshold, int iMinSt
 
 	PROFILE_FUNC();
 
-	int iPrelimValue;
-
 	if (!GC.isDCM_RANGE_BOMBARD())
 	{
 		return false;
@@ -27643,6 +27641,7 @@ bool CvUnitAI::AI_RbombardUnit(int iRange, int iHighestOddsThreshold, int iMinSt
 				{
 					if (pLoopPlot->getNumVisiblePotentialEnemyDefenders(this) >= iMinStack)
 					{
+						int iPrelimValue = 0;
 						for (int iPlayer = 0; iPlayer < MAX_PLAYERS; iPlayer++)
 						{
 							const TeamTypes eEnemyTeam = GET_PLAYER((PlayerTypes)iPlayer).getTeam();
