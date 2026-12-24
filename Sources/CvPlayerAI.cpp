@@ -36286,7 +36286,7 @@ void CvPlayerAI::AI_formArmies()
 				break;
 
 			CvArmy* pArmy = NULL;
-			if (m_armies.getCount() == 0 || bArmyGrouped)
+			if (m_armies.getCount() == 0 || !bArmyGrouped)
 			{
 				if (m_armies.getCurrentID() == 8192) //Cavltix - if not init
 				{
