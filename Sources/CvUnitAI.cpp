@@ -13259,8 +13259,8 @@ bool CvUnitAI::AI_guardBonus(int iMinValue)
 						//	Can this possibly beat the best we already have?
 						iValue *= 1000;
 
-						//	Path length from a plot to itself (empirically) returns 1, hence the '3' rather than '2'
-						if (iValue / 3 > iBestValue)
+						//	Path length from a plot to itself (empirically) returns 1, hence '2' rather than '1'
+						if (iValue / 2 > iBestValue)
 						{
 							PROFILE("AI_guardBonus.TestPath");
 
