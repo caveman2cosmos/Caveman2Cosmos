@@ -28204,7 +28204,7 @@ bool CvUnitAI::AI_hurryFood()
 				const int iTurnsLeft = cityX->getFoodTurnsLeft() - iPathTurns;
 
 				// Worth actually going
-				if (iTurnsLeft > (1 + GC.getGame().getGameSpeedType()) * 2 / 3 && iTurnsLeft > iBestValue)
+				if (iTurnsLeft > (1 + GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getSpeedPercent()) * 2 / 3 && iTurnsLeft > iBestValue)
 				{
 					iBestValue = iTurnsLeft;
 					pBestPlot = cityX->plot();
