@@ -2721,9 +2721,9 @@ void CvUnit::resolveCombat(CvUnit* pDefender, CvPlot* pPlot, CvBattleDefinition&
 		}
 		bool bNeitherRanged = (!pDefender->isRanged() && !isRanged());
 		bool bDefenderRangedbutOutofFS = (pDefender->isRanged() && pDefender->getCombatFirstStrikes() < 1);
-		bool bDefenderNotRanged = (pDefender->isRanged());
-		bool bAttackerRangedbutOutofFS = (pDefender->isRanged() && pDefender->getCombatFirstStrikes() < 1);
-		bool bAttackerNotRanged = (isRanged());
+		bool bDefenderNotRanged = (!pDefender->isRanged());
+		bool bAttackerRangedbutOutofFS = (isRanged() && getCombatFirstStrikes() < 1);
+		bool bAttackerNotRanged = (!isRanged());
 		if (bNeitherRanged ||
 			((bDefenderRangedbutOutofFS || bDefenderNotRanged) &&
 			(bAttackerRangedbutOutofFS || bAttackerNotRanged)))
@@ -3035,7 +3035,7 @@ void CvUnit::resolveCombat(CvUnit* pDefender, CvPlot* pPlot, CvBattleDefinition&
 							}
 							else if ((KnockbackRollResult < iAttackerKnockback) && (KnockbackRollResult > AdjustedKnockback))
 							{
-								if ((pDefender->getDamage() + iDefenderDamage) < getMaxHP())
+								if ((pDefender->getDamage() + iDefenderDamage) < pDefender->getMaxHP())
 								{
 									m_combatResult.bDefenderRefusedtoYieldSustain = true;
 								}
