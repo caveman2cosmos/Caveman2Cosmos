@@ -2543,13 +2543,13 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_START_AS_BARBARIANS_CONTACT</Tag>
-		<English>%s1_Name[NEWLINE]Diplomacy becomes possible once both civilizations have discovered Cultural Identity.</English>
-		<French>%s1_Name[NEWLINE]La diplomatie devient possible lorsque les deux civilisations ont découvert l'Identité culturelle.</French>
-		<German>%s1_Name[NEWLINE]Diplomatie ist möglich, sobald beide Zivilisationen die kulturelle Identität entdeckt haben.</German>
-		<Italian>%s1_Name[NEWLINE]La diplomazia diventa possibile quando entrambe le civiltà hanno scoperto l'Identità culturale.</Italian>
-		<Spanish>%s1_Name[NEWLINE]La diplomacia será posible cuando ambas civilizaciones descubran la Identidad cultural.</Spanish>
-		<Polish>%s1_Name[NEWLINE]Dyplomacja stanie si&#234; mo&#191;liwa, gdy obie cywilizacje odkryj&#185; To&#191;samo&#156;&#230; Kulturow&#185;.</Polish>
-		<Russian>%s1_Name[NEWLINE]Дипломатия станет доступна, когда обе цивилизации откроют культурную идентичность.</Russian>
+		<English>%s1_Name[NEWLINE]Diplomacy becomes possible once both civilizations have discovered %s2_Tech.</English>
+		<French>%s1_Name[NEWLINE]La diplomatie devient possible lorsque les deux civilisations ont découvert %s2_Tech.</French>
+		<German>%s1_Name[NEWLINE]Diplomatie ist möglich, sobald beide Zivilisationen %s2_Tech entdeckt haben.</German>
+		<Italian>%s1_Name[NEWLINE]La diplomazia diventa possibile quando entrambe le civiltà hanno scoperto %s2_Tech.</Italian>
+		<Spanish>%s1_Name[NEWLINE]La diplomacia será posible cuando ambas civilizaciones descubran %s2_Tech.</Spanish>
+		<Polish>%s1_Name[NEWLINE]Dyplomacja stanie si&#234; mo&#191;liwa, gdy obie cywilizacje odkryj&#185; %s2_Tech.</Polish>
+		<Russian>%s1_Name[NEWLINE]Дипломатия станет доступна, когда обе цивилизации откроют %s2_Tech.</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_START_AS_BARBARIANS_MAJOR</Tag>

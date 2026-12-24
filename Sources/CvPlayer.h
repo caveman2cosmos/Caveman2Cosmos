@@ -185,13 +185,15 @@ public:
 
 	DllExport const wchar_t* getNameKey() const;
 	DllExport const wchar_t* getCivilizationDescription(uint uiForm = 0) const;
+	CvWString getCivilizationDescription(uint uiForm, bool bForDisplay) const;
 	const wchar_t* getCivilizationDescriptionKey() const;
 	const wchar_t* getCivilizationShortDescription(uint uiForm = 0) const;
+	CvWString getCivilizationShortDescription(uint uiForm, bool bForDisplay) const;
 	const wchar_t* getCivilizationShortDescriptionKey() const;
 	const wchar_t* getCivilizationAdjective(uint uiForm = 0) const;
 	const wchar_t* getCivilizationAdjectiveKey() const;
 	bool usesBarbarianAppearance() const;
-	CvWString getDisplayedCivName(bool bShort = false) const;
+	void setUnitFlagsDirty() const;
 	CvWString getAssignedFlagDecal() const;
 	bool isAssignedWhiteFlag() const;
 	DllExport CvWString getFlagDecal() const;

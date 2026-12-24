@@ -185,9 +185,9 @@ std::wstring CyPlayer::getNameKey() const
 	return m_pPlayer->getNameKey();
 }
 
-std::wstring CyPlayer::getCivilizationDescription(int iForm) const
+std::wstring CyPlayer::getCivilizationDescription(int iForm, bool bForDisplay) const
 {
-	return m_pPlayer->getCivilizationDescription((uint)iForm);
+	return m_pPlayer->getCivilizationDescription((uint)iForm, bForDisplay);
 }
 
 void CyPlayer::setCivName(const std::wstring szNewDesc, const std::wstring szNewShort, const std::wstring szNewAdj)
@@ -200,9 +200,9 @@ std::wstring CyPlayer::getCivilizationDescriptionKey() const
 	return m_pPlayer->getCivilizationDescriptionKey();
 }
 
-std::wstring CyPlayer::getCivilizationShortDescription(int iForm) const
+std::wstring CyPlayer::getCivilizationShortDescription(int iForm, bool bForDisplay) const
 {
-	return m_pPlayer->getCivilizationShortDescription((uint)iForm);
+	return m_pPlayer->getCivilizationShortDescription((uint)iForm, bForDisplay);
 }
 
 std::wstring CyPlayer::getCivilizationShortDescriptionKey() const
@@ -218,6 +218,11 @@ std::wstring CyPlayer::getCivilizationAdjective(int iForm) const
 std::wstring CyPlayer::getCivilizationAdjectiveKey() const
 {
 	return m_pPlayer->getCivilizationAdjectiveKey();
+}
+
+bool CyPlayer::usesBarbarianAppearance() const
+{
+	return m_pPlayer->usesBarbarianAppearance();
 }
 
 std::wstring CyPlayer::getFlagDecal() const

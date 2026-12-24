@@ -130,6 +130,7 @@ CvPlot::CvPlot()
 	m_pRiverSymbol = NULL;
 	m_pFlagSymbol = NULL;
 	m_pFlagSymbolOffset = NULL;
+	m_bBarbarianFlag = m_bBarbarianFlagOffset = false;
 	m_pCenterUnit = NULL;
 	m_bInhibitCenterUnitCalculation = false;
 	// Toffer - These doesn't recalculate, perhaps they should?
@@ -472,6 +473,24 @@ void CvPlot::hideNonRequiredGraphics()
 	hideGraphics(toHide);
 }
 
+// The engine pools flags by player and can reuse a skull after a hotseat
+// switch or promotion. Retire temporary flags instead of returning them to it.
+static void destroyUnitFlag(CvFlagEntity*& flag, bool barbarianFlag)
+{
+	if (!flag) return;
+	if (barbarianFlag)
+	{
+		CvEntity* entity = (CvEntity*)flag;
+		gDLL->getEntityIFace()->removeEntity(entity);
+		gDLL->getEntityIFace()->destroyEntity(entity);
+	}
+	else
+	{
+		gDLL->getFlagEntityIFace()->destroy(flag);
+	}
+	flag = NULL;
+}
+
 void CvPlot::hideGraphics(ECvPlotGraphics::type toHide /*= ECvPlotGraphics::ALL*/)
 {
 	m_visibleGraphics = m_visibleGraphics & ~toHide;
@@ -504,10 +523,8 @@ void CvPlot::hideGraphics(ECvPlotGraphics::type toHide /*= ECvPlotGraphics::ALL*
 	{
 		updateCenterUnit();
 		m_pCenterUnit = NULL;
-		gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbol);
-		gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbolOffset);
-		m_pFlagSymbol = NULL;
-		m_pFlagSymbolOffset = NULL;
+		destroyUnitFlag(m_pFlagSymbol, m_bBarbarianFlag);
+		destroyUnitFlag(m_pFlagSymbolOffset, m_bBarbarianFlagOffset);
 	}
 	if (toHide & ECvPlotGraphics::CITY)
 	{
@@ -10644,11 +10661,11 @@ void CvPlot::updateFlagSymbol()
 	//destroy old flags
 	if (ePlayer == NO_PLAYER)
 	{
-		gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbol);
+		destroyUnitFlag(m_pFlagSymbol, m_bBarbarianFlag);
 	}
 	if (ePlayerOffset == NO_PLAYER)
 	{
-		gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbolOffset);
+		destroyUnitFlag(m_pFlagSymbolOffset, m_bBarbarianFlagOffset);
 	}
 
 	//create and/or update unit's flag
@@ -10657,9 +10674,10 @@ void CvPlot::updateFlagSymbol()
 		CvFlagEntity* newFlagEntity = createUnitFlag(ePlayer);
 		if (m_pFlagSymbol)
 		{
-			gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbol);
+			destroyUnitFlag(m_pFlagSymbol, m_bBarbarianFlag);
 		}
 		m_pFlagSymbol = newFlagEntity;
+		m_bBarbarianFlag = GET_PLAYER(ePlayer).usesBarbarianAppearance();
 
 		if (newFlagEntity)
 		{
@@ -10671,13 +10689,14 @@ void CvPlot::updateFlagSymbol()
 	//create and/or update offset flag
 	if (ePlayerOffset != NO_PLAYER)
 	{
-		if (!m_pFlagSymbolOffset || gDLL->getFlagEntityIFace()->getPlayer(m_pFlagSymbolOffset) != ePlayerOffset)
+		if (!m_pFlagSymbolOffset || m_bBarbarianFlagOffset || gDLL->getFlagEntityIFace()->getPlayer(m_pFlagSymbolOffset) != ePlayerOffset)
 		{
 			if (m_pFlagSymbolOffset)
 			{
-				gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbolOffset);
+				destroyUnitFlag(m_pFlagSymbolOffset, m_bBarbarianFlagOffset);
 			}
 			m_pFlagSymbolOffset = createUnitFlag(ePlayerOffset);
+			m_bBarbarianFlagOffset = GET_PLAYER(ePlayerOffset).usesBarbarianAppearance();
 			if (m_pFlagSymbolOffset)
 			{
 				gDLL->getFlagEntityIFace()->setPlot(m_pFlagSymbolOffset, this, true);

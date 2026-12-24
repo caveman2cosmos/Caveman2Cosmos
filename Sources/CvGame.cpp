@@ -4662,6 +4662,12 @@ void CvGame::setActivePlayer(PlayerTypes eNewValue, bool bForceHotSeat)
 
 		if (GC.IsGraphicsInitialized())
 		{
+			// Only the active player's barbarian flags use the national color.
+			if (eOldActivePlayer != NO_PLAYER && GET_PLAYER(eOldActivePlayer).usesBarbarianAppearance())
+				GET_PLAYER(eOldActivePlayer).setUnitFlagsDirty();
+			if (eNewValue != NO_PLAYER && GET_PLAYER(eNewValue).usesBarbarianAppearance())
+				GET_PLAYER(eNewValue).setUnitFlagsDirty();
+
 			GC.getCurrentViewport()->stopMinimapBrowsing();
 #ifdef ENABLE_FOGWAR_DECAY
 			GC.getMap().InitFogDecay(true);

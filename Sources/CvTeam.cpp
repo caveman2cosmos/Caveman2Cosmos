@@ -3005,11 +3005,14 @@ void CvTeam::setIsMinorCiv(bool bNewValue)
 		}
 
 		// Convert all team members
+		const bool refreshAppearance = GC.IsGraphicsInitialized() && GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS);
 		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 		{
-			if (GET_PLAYER((PlayerTypes)iI).getTeam() == eTeam)
+			const CvPlayer& player = GET_PLAYER((PlayerTypes)iI);
+			if (player.getTeam() == eTeam)
 			{
 				GC.getInitCore().setMinorNationCiv((PlayerTypes)iI, bNewValue);
+				if (refreshAppearance && player.isAlive()) player.setUnitFlagsDirty();
 			}
 		}
 
@@ -3107,17 +3110,8 @@ void CvTeam::setIsMinorCiv(bool bNewValue)
 			}
 		}
 		// Update graphics to reflect changes
-		if (GC.IsGraphicsInitialized() && GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS))
+		if (refreshAppearance)
 		{
-			for (int i = 0; i < MAX_PC_PLAYERS; ++i)
-			{
-				CvPlayer& player = GET_PLAYER((PlayerTypes)i);
-				if (!player.isAliveAndTeam(eTeam)) continue;
-				foreach_(CvUnit* unit, player.units())
-				{
-					if (unit->plot()) unit->plot()->setFlagDirty(true);
-				}
-			}
 			if (getNumCities() > 0) GC.getMap().updateMinimapColor();
 			gDLL->getEngineIFace()->SetDirty(CultureBorders_DIRTY_BIT, true);
 			gDLL->getEngineIFace()->SetDirty(MinimapTexture_DIRTY_BIT, true);

@@ -3435,6 +3435,14 @@ const wchar_t* CvPlayer::getCivilizationDescription(uint uiForm) const
 }
 
 
+// Keep the original one-argument getters for the EXE, the editor and saved names.
+CvWString CvPlayer::getCivilizationDescription(uint uiForm, bool bForDisplay) const
+{
+	if (bForDisplay && usesBarbarianAppearance())
+		return getCivilizationShortDescription(uiForm, true);
+	return getCivilizationDescription(uiForm);
+}
+
 void CvPlayer::setCivName(std::wstring szNewDesc, std::wstring szNewShort, std::wstring szNewAdj)
 {
 	m_szCivDesc = szNewDesc;
@@ -3502,6 +3510,14 @@ const wchar_t* CvPlayer::getCivilizationShortDescription(uint uiForm) const
 	}
 }
 
+
+CvWString CvPlayer::getCivilizationShortDescription(uint uiForm, bool bForDisplay) const
+{
+	const wchar_t* name = getCivilizationShortDescription(uiForm);
+	if (bForDisplay && usesBarbarianAppearance())
+		return gDLL->getText("TXT_KEY_START_AS_BARBARIANS_NAME", name);
+	return name;
+}
 
 const wchar_t* CvPlayer::getCivilizationShortDescriptionKey() const
 {
@@ -3589,15 +3605,17 @@ bool CvPlayer::usesBarbarianAppearance() const
 		&& GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS);
 }
 
-CvWString CvPlayer::getDisplayedCivName(bool bShort) const
+void CvPlayer::setUnitFlagsDirty() const
 {
-	if (usesBarbarianAppearance())
-		return gDLL->getText("TXT_KEY_START_AS_BARBARIANS_NAME", getCivilizationShortDescription());
-	return bShort ? getCivilizationShortDescription() : getCivilizationDescription();
+	foreach_(const CvUnit* unit, units())
+	{
+		CvPlot* plot = unit->plot();
+		if (plot) plot->setFlagDirty(true);
+	}
 }
 
 // The engine asks for the current appearance. Keep scenario data and color
-// allocation tied to the original civilization throughout the minor period.
+// allocation tied to the original civilization while the barbarian appearance is active.
 CvWString CvPlayer::getFlagDecal() const
 {
 	return usesBarbarianAppearance() ? GET_PLAYER(BARBARIAN_PLAYER).getAssignedFlagDecal() : getAssignedFlagDecal();
@@ -13201,34 +13219,34 @@ PlayerColorTypes CvPlayer::getAssignedColor() const
 }
 
 
-int CvPlayer::getPlayerTextColorR() const
+static const NiColorA& playerTextColor(const CvPlayer& player)
 {
-	if (usesBarbarianAppearance()) return 192;
-	FAssertMsg(getPlayerColor() != NO_PLAYERCOLOR, "getPlayerColor() is not expected to be equal with NO_PLAYERCOLOR");
-	return ((int)(GC.getColorInfo((ColorTypes) GC.getPlayerColorInfo(getPlayerColor()).getTextColorType()).getColor().r * 255));
+	if (player.usesBarbarianAppearance())
+		return GC.getColorInfo((ColorTypes)GC.getInfoTypeForString("COLOR_LIGHT_GREY")).getColor();
+
+	const PlayerColorTypes color = player.getAssignedColor();
+	FAssert(color != NO_PLAYERCOLOR);
+	return GC.getColorInfo((ColorTypes)GC.getPlayerColorInfo(color).getTextColorType()).getColor();
 }
 
+int CvPlayer::getPlayerTextColorR() const
+{
+	return (int)(playerTextColor(*this).r * 255);
+}
 
 int CvPlayer::getPlayerTextColorG() const
 {
-	if (usesBarbarianAppearance()) return 192;
-	FAssertMsg(getPlayerColor() != NO_PLAYERCOLOR, "getPlayerColor() is not expected to be equal with NO_PLAYERCOLOR");
-	return ((int)(GC.getColorInfo((ColorTypes) GC.getPlayerColorInfo(getPlayerColor()).getTextColorType()).getColor().g * 255));
+	return (int)(playerTextColor(*this).g * 255);
 }
-
 
 int CvPlayer::getPlayerTextColorB() const
 {
-	if (usesBarbarianAppearance()) return 192;
-	FAssertMsg(getPlayerColor() != NO_PLAYERCOLOR, "getPlayerColor() is not expected to be equal with NO_PLAYERCOLOR");
-	return ((int)(GC.getColorInfo((ColorTypes) GC.getPlayerColorInfo(getPlayerColor()).getTextColorType()).getColor().b * 255));
+	return (int)(playerTextColor(*this).b * 255);
 }
-
 
 int CvPlayer::getPlayerTextColorA() const
 {
-	FAssertMsg(getPlayerColor() != NO_PLAYERCOLOR, "getPlayerColor() is not expected to be equal with NO_PLAYERCOLOR");
-	return ((int)(GC.getColorInfo((ColorTypes) GC.getPlayerColorInfo(getPlayerColor()).getTextColorType()).getColor().a * 255));
+	return (int)(playerTextColor(*this).a * 255);
 }
 
 

@@ -1393,13 +1393,13 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_START_AS_BARBARIANS_HELP</Tag>
-		<English>All civilizations start as barbarians at war with everyone. Discover Cultural Identity to become a full civilization and make peace with others who have done the same.[NEWLINE](Formerly Start as Minors)</English>
-		<French>Toutes les civilisations commencent en tant que barbares, en guerre contre tous. Découvrez l’Identité culturelle pour devenir une civilisation à part entière et pouvoir faire la paix avec celles qui ont fait de même.[NEWLINE](Anciennement Civs mineures au départ)</French>
-		<German>Alle Zivilisationen beginnen als Barbaren im Krieg mit allen anderen. Erforscht die kulturelle Identität, um eine vollwertige Zivilisation zu werden und mit anderen vollwertigen Zivilisationen Frieden schließen zu können.[NEWLINE](Früher Start als unbedeutende Zivilisation)</German>
-		<Italian>Tutte le civiltà iniziano come barbari in guerra con tutti. Scopri l’Identità culturale per diventare una civiltà a pieno titolo e poter fare pace con chi ha fatto lo stesso.[NEWLINE](Prima Inizio come civiltà minore)</Italian>
-		<Spanish>Todas las civilizaciones empiezan como bárbaros en guerra con todos. Descubre la Identidad cultural para convertirte en una civilización de pleno derecho y poder firmar la paz con quienes también la hayan descubierto.[NEWLINE](Antes Empezar como civilizaciones menores)</Spanish>
-		<Polish>Wszystkie cywilizacje zaczynaj&#185; jako barbarzy&#241;cy w stanie wojny ze wszystkimi. Odkryj To&#191;samo&#156;&#230; Kulturow&#185;, aby sta&#230; si&#234; pe&#179;noprawn&#185; cywilizacj&#185; i m&#243;c zawrze&#230; pok&#243;j z innymi, kt&#243;rzy te&#191; j&#185; odkryli.[NEWLINE](Dawniej Podrz&#234;dna cywilizacja)</Polish>
-		<Russian>Все цивилизации начинают игру варварами и воюют со всеми. Откройте культурную идентичность, чтобы стать полноценной цивилизацией и получить возможность заключить мир с теми, кто уже сделал это.[NEWLINE](Ранее Начать за малую цивилизацию)</Russian>
+		<English>All civilizations start as barbarians at war with everyone. Discover %s1_Tech to become a full civilization and make peace with others who have done the same.[NEWLINE](Formerly Start as Minors)</English>
+		<French>Toutes les civilisations commencent en tant que barbares, en guerre contre tous. Découvrez %s1_Tech pour devenir une civilisation à part entière et pouvoir faire la paix avec celles qui ont fait de même.[NEWLINE](Anciennement Civs mineures au départ)</French>
+		<German>Alle Zivilisationen beginnen als Barbaren im Krieg mit allen anderen. Erforscht %s1_Tech, um eine vollwertige Zivilisation zu werden und mit anderen vollwertigen Zivilisationen Frieden schließen zu können.[NEWLINE](Früher Start als unbedeutende Zivilisation)</German>
+		<Italian>Tutte le civiltà iniziano come barbari in guerra con tutti. Scopri %s1_Tech per diventare una civiltà a pieno titolo e poter fare pace con chi ha fatto lo stesso.[NEWLINE](Prima Inizio come civiltà minore)</Italian>
+		<Spanish>Todas las civilizaciones empiezan como bárbaros en guerra con todos. Descubre %s1_Tech para convertirte en una civilización de pleno derecho y poder firmar la paz con quienes también la hayan descubierto.[NEWLINE](Antes Empezar como civilizaciones menores)</Spanish>
+		<Polish>Wszystkie cywilizacje zaczynaj&#185; jako barbarzy&#241;cy w stanie wojny ze wszystkimi. Odkryj %s1_Tech, aby sta&#230; si&#234; pe&#179;noprawn&#185; cywilizacj&#185; i m&#243;c zawrze&#230; pok&#243;j z innymi, kt&#243;rzy te&#191; j&#185; odkryli.[NEWLINE](Dawniej Podrz&#234;dna cywilizacja)</Polish>
+		<Russian>Все цивилизации начинают игру варварами и воюют со всеми. Откройте %s1_Tech, чтобы стать полноценной цивилизацией и получить возможность заключить мир с теми, кто уже сделал это.[NEWLINE](Ранее Начать за малую цивилизацию)</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_LEADER_START_NO_POSITIVE_TRAITS</Tag>
