@@ -9219,8 +9219,6 @@ bool CvUnit::pillage(const bool bAutoPillage)
 						{
 							if (isPillageMarauder())
 							{
-								player.changeGold(iPillageGold);
-								pPlot->setImprovementType(GC.getImprovementInfo(pPlot->getImprovementType()).getImprovementPillage());
 								if (isHuman())
 								{
 									AddDLLMessage(
