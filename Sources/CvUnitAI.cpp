@@ -19844,7 +19844,7 @@ bool CvUnitAI::AI_seaBombardRange(int iMaxRange)
 							if (iPathTurns == 1)
 							{
 								//Prefer to have movement remaining to Bombard + Plunder
-								iValue *= 1 + std::min(2, getPathMovementRemaining());
+								iValue *= 1 + std::min(2, (getPathMovementRemaining() + GC.getMOVE_DENOMINATOR() - 1) / GC.getMOVE_DENOMINATOR());
 							}
 
 							if (iValue > iBestValue)
