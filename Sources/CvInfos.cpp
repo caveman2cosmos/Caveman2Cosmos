@@ -2511,6 +2511,7 @@ const char* CvPromotionInfo::getSound() const
 bool CvPromotionInfo::changesMoveThroughPlots() const
 {
 	return (isAmphib() ||
+			getDefenseOnlyChange() != 0 ||
 			isCanMovePeaks() ||
 			isCanLeadThroughPeaks() ||
 			m_pbTerrainDoubleMove != NULL ||
