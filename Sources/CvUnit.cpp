@@ -7332,12 +7332,18 @@ bool CvUnit::canUnload() const
 		const TerrainTypes eTerrain = kPlot.getTerrainType();
 		if (eTerrain != NO_TERRAIN)
 		{
-			return false;
+			if (m_pUnitInfo->isTerrainImpassableType((int)eTerrain))
+			{
+				return false;
+			}
 		}
 		const FeatureTypes eFeature = kPlot.getFeatureType();
 		if (eFeature != NO_FEATURE)
 		{
-			return false;
+			if (m_pUnitInfo->isFeatureImpassableType((int)eFeature))
+			{
+				return false;
+			}
 		}
 	}
 
@@ -7539,7 +7545,12 @@ void CvUnit::airCircle(bool bStart)
 
 bool CvUnit::canHeal(const CvPlot* pPlot) const
 {
-	if (!isHurt() || isWaiting() || healTurns(pPlot) == 0)
+	if (!isHurt() || isWaiting())
+	{
+		return false;
+	}
+	const int iHealTurns = healTurns(pPlot);
+	if (iHealTurns == 0 || iHealTurns == MAX_INT)
 	{
 		return false;
 	}
