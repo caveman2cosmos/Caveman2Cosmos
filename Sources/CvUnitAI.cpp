@@ -22789,7 +22789,7 @@ bool CvUnitAI::AI_improveBonus(int iMinValue, CvPlot** ppBestPlot, BuildTypes* p
 					{
 						PROFILE("CvUnitAI::AI_improveBonus.CheckBuild");
 
-						int iBestTempBuildValue = MAX_INT;
+						int iBestTempBuildValue = 0;
 
 						for (int iJ = 0; iJ < GC.getNumBuildInfos(); iJ++)
 						{
@@ -22809,7 +22809,7 @@ bool CvUnitAI::AI_improveBonus(int iMinValue, CvPlot** ppBestPlot, BuildTypes* p
 								{
 									const int iValue = 10000 / (GC.getBuildInfo(eBuild).getTime() + 1);
 
-									if (iValue < iBestTempBuildValue)
+									if (iValue > iBestTempBuildValue)
 									{
 										iBestTempBuildValue = iValue;
 										eBestTempBuild = eBuild;
@@ -23012,14 +23012,18 @@ bool CvUnitAI::AI_improveBonus(int iMinValue, CvPlot** ppBestPlot, BuildTypes* p
 			}
 		}
 	}
-	if (iBestValue < iMinValue && NULL != ppBestPlot)
+	if (iBestValue < iMinValue)
 	{
-		FAssert(NULL != peBestBuild);
-		FAssert(NULL != piBestValue);
+		if (NULL != ppBestPlot)
+		{
+			FAssert(NULL != peBestBuild);
+			FAssert(NULL != piBestValue);
 
-		*ppBestPlot = pBestPlot;
-		*peBestBuild = eBestBuild;
-		*piBestValue = iBestResourceValue;
+			*ppBestPlot = pBestPlot;
+			*peBestBuild = eBestBuild;
+			*piBestValue = iBestResourceValue;
+		}
+		return false;
 	}
 	if (pBestPlot != NULL)
 	{
