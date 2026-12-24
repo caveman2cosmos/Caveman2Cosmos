@@ -4,6 +4,7 @@
 #include "CvGameCoreDLL.h"
 #include "CvCity.h"
 #include "CvEventReporter.h"
+#include "CvDLLInterfaceIFaceBase.h"
 #include "CvGlobals.h"
 #include "CvInitCore.h"
 #include "CvMap.h"
@@ -97,6 +98,14 @@ bool CvEventReporter::kbdEvent(int evt, int key, int iCursorX, int iCursorY)
 			//	ctrl-alt-P to run pathing test code
 			GC.getCurrentViewport()->centerOnSelection();
 			bResult = true;
+		}
+		// The EXE cancels targeting on key-down, before the viewport pans on key-up.
+		if (evt == EVT_KEYDOWN && gDLL->altKey()
+			&& (key == FInputDevice::KB_NUMPAD4 || key == FInputDevice::KB_NUMPAD6
+				|| key == FInputDevice::KB_NUMPAD8 || key == FInputDevice::KB_NUMPAD2)
+			&& gDLL->getInterfaceIFace()->getInterfaceMode() == INTERFACEMODE_AIRLIFT)
+		{
+			return true;
 		}
 		if ( gDLL->altKey() && evt ==7 && key == FInputDevice::KB_NUMPAD4 )
 		{
