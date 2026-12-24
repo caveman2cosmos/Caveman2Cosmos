@@ -16763,7 +16763,7 @@ bool CvUnitAI::AI_patrol(bool bIgnoreDanger)
 						{
 							iValue += 3000;
 						}
-						if (pAdjacentPlot->isRevealedGoody(getTeam()))
+						if (pAdjacentPlot2->isRevealedGoody(getTeam()))
 						{
 							iValue += 2000;
 						}
