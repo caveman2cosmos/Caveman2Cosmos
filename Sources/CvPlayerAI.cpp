@@ -22709,7 +22709,7 @@ int CvPlayerAI::AI_getConquestVictoryStage() const
 
 		if (iValue >= 100)
 		{
-			if (m_iStrategyHash & AI_STRATEGY_GET_BETTER_UNITS)
+			if (AI_getStrategyHash() & AI_STRATEGY_GET_BETTER_UNITS)
 			{
 				if ((getNumCities() > 3) && (4 * iOurPower > 5 * iAverageOtherPower))
 				{
