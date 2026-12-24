@@ -21292,9 +21292,14 @@ bool CvUnitAI::AI_settlerSeaTransport()
 						{
 							if (generatePath(pLoopPlot, 0, true))
 							{
-								iBestValue = iValue;
-								pBestPlot = getPathEndTurnPlot();
-								pBestFoundPlot = pLoopPlot;
+								endTurnPlot = getPathEndTurnPlot();
+
+								if (endTurnPlot == pLoopPlot || !exposedToDanger(endTurnPlot, 80))
+								{
+									iBestValue = iValue;
+									pBestPlot = endTurnPlot;
+									pBestFoundPlot = pLoopPlot;
+								}
 							}
 						}
 					}
