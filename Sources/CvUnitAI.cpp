@@ -30313,6 +30313,7 @@ bool CvUnitAI::AI_foundReligion()
 				{
 					if (!GC.getGame().isReligionFounded((ReligionTypes)iI))
 					{
+						value = 0;
 						for (iJ = 0; iJ < GC.getNumFlavorTypes(); iJ++)
 						{
 							value += std::max(1, GET_PLAYER(getOwner()).AI_getFlavorValue((FlavorTypes)iJ)) * std::max(1, GC.getReligionInfo((ReligionTypes)iI).getFlavorValue((FlavorTypes)iJ));
@@ -30343,6 +30344,7 @@ bool CvUnitAI::AI_foundReligion()
 				{
 					if (!GC.getGame().isReligionFounded((ReligionTypes)iI))
 					{
+						value = 0;
 						for (iJ = 0; iJ < GC.getNumFlavorTypes(); iJ++)
 						{
 							value += (GET_PLAYER(getOwner()).AI_getFlavorValue((FlavorTypes)iJ) + 1) * (GC.getReligionInfo((ReligionTypes)iI).getFlavorValue((FlavorTypes)iJ) + 1);
