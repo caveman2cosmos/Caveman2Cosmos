@@ -11894,6 +11894,36 @@ void CvUnitAI::AI_SeeInvisibleSeaMove()
 		}
 	}
 
+	if (plot()->isCity(true))
+	{
+		int iOurDefense = GET_TEAM(getTeam()).AI_getOurPlotStrength(plot(), 0, true, false, true);
+		int iEnemyOffense = GET_PLAYER(getOwner()).AI_getEnemyPlotStrength(plot(), 2, false, false);
+
+		if (getDamage() > 0)	// extra risk to leaving when wounded
+		{
+			iOurDefense *= 2;
+		}
+
+		if (iEnemyOffense > iOurDefense / 4 || iOurDefense == 0) //prioritize getting outta there
+		{
+			// Retreat to primary area first
+			if (AI_retreatToCity(true))
+			{
+				return;
+			}
+
+			if (AI_retreatToCity())
+			{
+				return;
+			}
+
+			if (AI_safety())
+			{
+				return;
+			}
+		}
+	}
+
 	if (AI_heal(50))
 	{
 		return;
