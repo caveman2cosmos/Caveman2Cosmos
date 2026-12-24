@@ -302,7 +302,7 @@ class CvMainInterface:
 			self.szRevWatchWarning			= obj.getText("TXT_KEY_REV_WATCH_WARNING", ())
 			self.szFieldOfView				= obj.getText("TXT_KEY_BUG_OPT_MAININTERFACE__FIELDOFVIEW_TEXT", ())
 			self.szDeadCiv					= obj.getText("TXT_KEY_BUG_DEAD_CIV", ())
-			self.szNonMajorLabel					= obj.getText("TXT_KEY_MINOR_CIV_DISPLAY", ())
+			self.szMinorCiv					= obj.getText("TXT_KEY_MINOR_CIV_DISPLAY", ())
 			self.advisorButtonTip = [
 				(obj.getText("TXT_KEY_HUD_BUTTON_ADVISOR_DOMESTIC", ()) ,		"F1"),
 				(obj.getText("TXT_KEY_HUD_BUTTON_ADVISOR_FINANCE", ()),			"F2"),
@@ -4578,7 +4578,7 @@ class CvMainInterface:
 				bShowDeadCivs		= ScoreOpt.isShowDeadCivs()
 				bShowDeadTag		= ScoreOpt.isShowDeadTag()
 				bGreyOutDeadCivs	= ScoreOpt.isGreyOutDeadCivs()
-				bShowNonMajorCivs		= ScoreOpt.isShowMinorCivs()
+				bShowMinorCivs		= ScoreOpt.isShowMinorCivs()
 				bUsePlayerName		= ScoreOpt.isUsePlayerName()
 				bShowBothNames		= ScoreOpt.isShowBothNames()
 				bShowBothNamesShort	= ScoreOpt.isShowBothNamesShort()
@@ -4616,7 +4616,7 @@ class CvMainInterface:
 				# Misc
 				iconHolyCityList = self.iconHolyCityList
 				iconReligionList = self.iconReligionList
-				szNonMajorLabel = self.szNonMajorLabel
+				szMinorCiv = self.szMinorCiv
 				if bShowDeadTag:
 					szDeadCiv = self.szDeadCiv
 
@@ -4664,8 +4664,8 @@ class CvMainInterface:
 							if not (bPlayerAlive or bShowDeadCivs):
 								j -= 1
 								continue
-							bNonMajorCiv = CyPlayer.isMinorCiv()
-							if bNonMajorCiv and not bShowNonMajorCivs:
+							bMinorCiv = CyPlayer.isMinorCiv()
+							if bMinorCiv and not bShowMinorCivs:
 								j -= 1
 								continue
 							scores.addPlayer(iPlayer, j)
@@ -4787,8 +4787,8 @@ class CvMainInterface:
 								else:
 									szTxt = u"<color=%d,%d,%d>%s</color>" %(iPlayerRed, iPlayerGreen, iPlayerBlue, szTxt)
 
-							if bNonMajorCiv and not bBarbarianAppearance:
-								szTxt += " ("  + szNonMajorLabel  + ")"
+							if bMinorCiv and not bBarbarianAppearance:
+								szTxt += " ("  + szMinorCiv  + ")"
 
 							scores.setName(szTxt + " ")
 							scores.setID(u"<color=%d,%d,%d>%d</color>" %(iPlayerRed, iPlayerGreen, iPlayerBlue, iPlayer))
