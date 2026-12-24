@@ -13095,11 +13095,6 @@ bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 						}
 					}
 				}
-
-				if (pBestPlot != NULL)
-				{
-					break;
-				}
 			}
 		}
 
