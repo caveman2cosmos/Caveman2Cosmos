@@ -1770,7 +1770,7 @@ int CvUnitAI::AI_sacrificeValue(const CvPlot* pPlot) const
 		const int AdjustedWithdrawalstep1 = withdrawalProbability();
 		const int AdjustedWithdrawalstep2 = AdjustedWithdrawalstep1 > 100 ? 100 : AdjustedWithdrawalstep1;
 		const int AdjustedWithdrawal = AdjustedWithdrawalstep2 < 0 ? 0 : AdjustedWithdrawalstep2;
-		const int timePercentage = ((100 - earlyWithdrawTotal()) > 100 ? 100 : (100 - earlyWithdrawTotal())); // InitialEarlyWithdrawPercentage
+		const int timePercentage = earlyWithdrawTotal() > 100 ? 100 : earlyWithdrawTotal(); // InitialEarlyWithdrawPercentage
 
 		//TB Combat Mods (Pursuit and Early Withdraw)
 		//first method employed - keeping simply commented out as backup
