@@ -19681,12 +19681,6 @@ void CvUnit::setCombatUnit(CvUnit* pCombatUnit, bool bAttacking, bool bQuick, bo
 		}
 		m_combatUnit = pCombatUnit->getIDInfo();
 
-		if (!bStealthAttack)
-		{
-			setCombatFirstStrikes((pCombatUnit->immuneToFirstStrikes()) ? 0 : (firstStrikes() + GC.getGame().getSorenRandNum(chanceFirstStrikes() + 1, "First Strike")));
-		}
-		else setCombatFirstStrikes(stealthStrikesTotal());
-
 		//TB Combat mod begin
 		setCombatPowerShots(powerShotsTotal());
 
