@@ -3545,7 +3545,7 @@ void CvUnitAI::AI_attackCityMove()
 					}
 				}
 			}
-			if (pLoopUnit->canHeal(pLoopUnit->plot()))
+			if (pLoopUnit->hasHealSupportRemaining())
 			{
 				iHealerCount++;
 			}
