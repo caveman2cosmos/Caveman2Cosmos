@@ -29597,7 +29597,7 @@ bool CvUnitAI::AI_protectTarget(const CvUnit* pTarget)
 	}
 	else
 	{
-		getGroup()->pushMission(MISSION_SKIP);
+		getGroup()->pushMission(MISSION_MOVE_TO, pBestPlot->getX(), pBestPlot->getY());
 		return true;
 	}
 }
