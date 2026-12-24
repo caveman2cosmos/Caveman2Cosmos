@@ -2956,7 +2956,7 @@ void CvUnitAI::AI_attackMove()
 		{
 			getGroup()->AI_separate(); // will change group
 
-			FAssert(getGroup()->getHeadUnitAI() == getGroup()->getHeadUnitAI());
+			FAssert(getGroup()->getHeadUnitAI() == AI_getUnitAIType());
 		}
 		// Should never have attack city group lead by attack unit
 		if (getGroup()->countNumUnitAIType(UNITAI_ATTACK_CITY) > 0)
@@ -17971,7 +17971,7 @@ bool CvUnitAI::getThreateningUnit(const CvPlot* pPlot, CvUnit*& pThreateningUnit
 				}
 				else
 				{
-					iOdds = pLoopUnit->AI_attackOddsAtPlot(pPlot, (CvUnitAI*)this);
+					iOdds = pLoopUnit->AI_attackOddsAtPlot(pAttackPlot, (CvUnitAI*)this);
 				}
 
 				if (iOdds > iWorstOdds)
@@ -30406,11 +30406,11 @@ bool CvUnitAI::AI_foundReligion()
 						for (iJ = 0; iJ < GC.getNumFlavorTypes(); iJ++)
 						{
 							value += (GET_PLAYER(getOwner()).AI_getFlavorValue((FlavorTypes)iJ) + 1) * (GC.getReligionInfo((ReligionTypes)iI).getFlavorValue((FlavorTypes)iJ) + 1);
-							if (value > bestValue)
-							{
-								eBestReligion = ((ReligionTypes)iI);
-								bestValue = value;
-							}
+						}
+						if (value > bestValue)
+						{
+							eBestReligion = ((ReligionTypes)iI);
+							bestValue = value;
 						}
 					}
 				}
@@ -30803,7 +30803,7 @@ bool CvUnitAI::AI_fulfillPropertyControlNeed()
 			}
 		}
 
-		score *= GC.getPropertyInfo(eProperty).getAIWeight() / 50;
+		score = score * GC.getPropertyInfo(eProperty).getAIWeight() / 50;
 		if (score >= 1)
 		{		
 			FAssert(eProperty >= 0 && eProperty < GC.getNumPropertyInfos());
