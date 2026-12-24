@@ -1393,13 +1393,13 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_UNSUPPORTED_START_AS_MINORS_HELP</Tag>
-		<English>Not recommended.[NEWLINE]All players start as Minor Civs, meaning they are at war with everyone. Your Civ will settle into a full Civ and you'll be able to conduct Diplomacy after you discover Writing.[NEWLINE]The AI performs badly in such a scenario!!</English>
-		<French>Not recommended.[NEWLINE]Tous les joueurs commencent en tant que civilisations mineures, et sont automatique en guerre contre tous les autres. Votre civilisation sortira de la barbarie et pourra conduire des actions diplomatiques après la découverte de l'écriture.[NEWLINE]The AI performs badly in such a scenario!!</French>
-		<German>Not recommended.[NEWLINE]Alle Spieler befinden sich zu Beginn des Spiels mit allen anderen Zivilisationen im permanenten Kriegszustand. Erst mit der Entdeckung der Schrift wird Diplomatie ermöglicht und die jeweilige Nation steigt zu einer vollwertigen Zivilisation auf.[NEWLINE]The AI performs badly in such a scenario!!</German>
-		<Italian>Tutti i giocatori cominciano come civiltà minori, il che significa che sono in guerra con tutti, diventeranno una vera civiltà e saranno in grado di condurre la diplomazia dopo che scopriranno la scrittura (L'IA si comporta male in uno scenario del genere)</Italian>
-		<Spanish>Not recommended.[NEWLINE]Todos los jugadores empiezan como civilizaciones menores, lo que significa que están en guerra con todos los demás. Tu civilización podrá convertirse en una civilización completa y usar la diplomacia después del descubrimiento de la escritura.[NEWLINE]The AI performs badly in such a scenario!!</Spanish>
-		<Polish>Not recommended.[NEWLINE]Wszyscy gracze rozpoczynaj&#185; jako podrz&#234;dne cywilizacje i s&#185; w stanie wojny z pozosta&#179;ymi. Twoja cywilizacja stanie si&#234; g&#179;&#243;wn&#185; cywilizacj&#185; mog&#185;c&#185; zawiera&#230; stosunki dyplomatyczne dopiero po odkryciu Pisma.[NEWLINE]The AI performs badly in such a scenario!!</Polish>
-		<Russian>Не рекомендуется.[NEWLINE]Все игроки начнут как малые цивилизации, то есть все воюют со всеми. Ваша цивилизация станет полноценной, и вы сможете вести дипломатию, только когда откроете письменность.[NEWLINE]В таких условиях ИИ работает плохо.</Russian>
+		<English>Minor civilizations are at war with everyone until they gain Cultural Identity. When both sides are full civilizations, past grievances are forgotten. Known AI rivals offer you a peace treaty. You may continue the war instead.</English>
+		<French>Les civilisations mineures sont en guerre avec tous jusqu'à l'Identité culturelle. Quand les deux nations sont majeures, les griefs sont oubliés. Les rivaux IA connus proposent la paix. Vous pouvez poursuivre la guerre.</French>
+		<German>Bis zur Kulturellen Identität herrscht Krieg mit allen. Sobald beide Seiten vollwertige Zivilisationen sind, vergessen sie alte Konflikte. Bekannte KI-Gegner bieten Frieden an. Ihr könnt den Krieg fortsetzen.</German>
+		<Italian>Le civiltà minori sono in guerra con tutti fino a Identità culturale. Quando entrambe diventano maggiori dimenticano i vecchi rancori. I rivali IA conosciuti offrono la pace. Puoi continuare la guerra.</Italian>
+		<Spanish>Las civilizaciones menores están en guerra con todos hasta obtener Identidad cultural. Cuando ambas son mayores olvidan los agravios. Los rivales conocidos de la IA ofrecen la paz. Puedes continuar la guerra.</Spanish>
+		<Polish>Do odkrycia To&#191;samo&#156;ci Kulturowej cywilizacje podrz&#234;dne s&#185; w stanie wojny ze wszystkimi. Gdy obie strony stan&#185; si&#234; pe&#179;noprawnymi cywilizacjami, zapominaj&#185; dawne urazy. Poznani rywale AI proponuj&#185; traktat pokojowy. Mo&#191;esz go przyj&#185;&#230; lub kontynuowa&#230; wojn&#234;.</Polish>
+		<Russian>Малые цивилизации воюют со всеми до открытия культурной идентичности. Когда обе стороны становятся полноценными, они забывают обиды. Знакомые соперники ИИ предлагают мир. Вы можете продолжить войну.</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_LEADER_START_NO_POSITIVE_TRAITS</Tag>

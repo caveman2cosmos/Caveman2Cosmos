@@ -137,6 +137,7 @@ public:
 	void AI_init();
 	void AI_uninit();
 	void AI_reset(bool bConstructor);
+	void AI_resetRelationsWith(PlayerTypes ePlayer, bool bPlayerReset = false);
 
 	int AI_getFlavorValue(FlavorTypes eFlavor) const;
 

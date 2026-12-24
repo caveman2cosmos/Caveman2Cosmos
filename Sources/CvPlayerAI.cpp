@@ -214,6 +214,34 @@ void CvPlayerAI::AI_uninit()
 }
 
 
+void CvPlayerAI::AI_resetRelationsWith(PlayerTypes ePlayer, bool bPlayerReset)
+{
+	m_aiSameReligionCounter[ePlayer] = 0;
+	m_aiDifferentReligionCounter[ePlayer] = 0;
+	m_aiFavoriteCivicCounter[ePlayer] = 0;
+	m_aiBonusTradeCounter[ePlayer] = 0;
+	m_aiPeacetimeTradeValue[ePlayer] = 0;
+	m_aiPeacetimeGrantValue[ePlayer] = 0;
+	m_aiGoldTradedTo[ePlayer] = 0;
+	m_aiAttitudeExtra[ePlayer] = 0;
+	m_territoryIncursions[ePlayer] = TerritoryIncursions::State();
+	m_abFirstContact[ePlayer] = false;
+	for (int iJ = 0; iJ < NUM_CONTACT_TYPES; iJ++)
+	{
+		m_aaiContactTimer[ePlayer][iJ] = 0;
+	}
+	if (ePlayer < MAX_PC_PLAYERS)
+	{
+		for (int iJ = 0; iJ < NUM_MEMORY_TYPES; iJ++)
+		{
+			m_aaiMemoryCount[ePlayer][iJ] = 0;
+		}
+	}
+	// A player reset starts at zero. Existing borders need a fresh evaluation.
+	m_aiCloseBordersAttitudeCache[ePlayer] = bPlayerReset ? 0 : MAX_INT;
+	AI_invalidateAttitudeCache(ePlayer);
+}
+
 void CvPlayerAI::AI_reset(bool bConstructor)
 {
 	PROFILE_EXTRA_FUNC();
@@ -255,53 +283,11 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 	for (int iTeam = 0; iTeam < MAX_TEAMS; ++iTeam) m_abBorderDecisionPending[iTeam] = false;
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
-		m_aiSameReligionCounter[iI] = 0;
-		m_aiDifferentReligionCounter[iI] = 0;
-		m_aiFavoriteCivicCounter[iI] = 0;
-		m_aiBonusTradeCounter[iI] = 0;
-		m_aiPeacetimeTradeValue[iI] = 0;
-		m_aiPeacetimeGrantValue[iI] = 0;
-		m_aiGoldTradedTo[iI] = 0;
-		m_aiAttitudeExtra[iI] = 0;
-		m_territoryIncursions[iI] = TerritoryIncursions::State();
-		m_abFirstContact[iI] = false;
-		for (int iJ = 0; iJ < NUM_CONTACT_TYPES; iJ++)
-		{
-			m_aaiContactTimer[iI][iJ] = 0;
-		}
-		if (iI < MAX_PC_PLAYERS)
-		{
-			for (int iJ = 0; iJ < NUM_MEMORY_TYPES; iJ++)
-			{
-				m_aaiMemoryCount[iI][iJ] = 0;
-			}
-		}
+		AI_resetRelationsWith((PlayerTypes)iI, true);
 
 		if (!bConstructor && getID() != NO_PLAYER)
 		{
-			PlayerTypes eLoopPlayer = (PlayerTypes)iI;
-			CvPlayerAI& kLoopPlayer = GET_PLAYER(eLoopPlayer);
-			kLoopPlayer.m_aiSameReligionCounter[getID()] = 0;
-			kLoopPlayer.m_aiDifferentReligionCounter[getID()] = 0;
-			kLoopPlayer.m_aiFavoriteCivicCounter[getID()] = 0;
-			kLoopPlayer.m_aiBonusTradeCounter[getID()] = 0;
-			kLoopPlayer.m_aiPeacetimeTradeValue[getID()] = 0;
-			kLoopPlayer.m_aiPeacetimeGrantValue[getID()] = 0;
-			kLoopPlayer.m_aiGoldTradedTo[getID()] = 0;
-			kLoopPlayer.m_aiAttitudeExtra[getID()] = 0;
-			kLoopPlayer.m_territoryIncursions[getID()] = TerritoryIncursions::State();
-			kLoopPlayer.m_abFirstContact[getID()] = false;
-			for (int iJ = 0; iJ < NUM_CONTACT_TYPES; iJ++)
-			{
-				kLoopPlayer.m_aaiContactTimer[getID()][iJ] = 0;
-			}
-			if (getID() < MAX_PC_PLAYERS)
-			{
-				for (int iJ = 0; iJ < NUM_MEMORY_TYPES; iJ++)
-				{
-					kLoopPlayer.m_aaiMemoryCount[getID()][iJ] = 0;
-				}
-			}
+			GET_PLAYER((PlayerTypes)iI).AI_resetRelationsWith(getID(), true);
 		}
 	}
 
@@ -375,21 +361,6 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 		m_aiUnitCombatWeights[iI] = 0;
 	}
 
-	for (int iI = 0; iI < MAX_PLAYERS; iI++)
-	{
-		m_aiCloseBordersAttitudeCache[iI] = 0;
-
-		if (!bConstructor && getID() != NO_PLAYER)
-		{
-			GET_PLAYER((PlayerTypes)iI).m_aiCloseBordersAttitudeCache[getID()] = 0;
-		}
-		m_aiAttitudeCache[iI] = MAX_INT;
-
-		if (!bConstructor && getID() != NO_PLAYER)
-		{
-			GET_PLAYER((PlayerTypes)iI).m_aiAttitudeCache[getID()] = MAX_INT;
-		}
-	}
 	m_missionTargetCache.clear();
 
 	if (!bConstructor && m_bonusClassRevealed == NULL)
@@ -942,6 +913,7 @@ void CvPlayerAI::AI_doPeace()
 		&& (GET_PLAYER((PlayerTypes)iI).isHumanPlayer() || !GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).isHuman())
 		&& GET_TEAM(getTeam()).isAtWar(GET_PLAYER((PlayerTypes)iI).getTeam())
 		&& (!GET_PLAYER((PlayerTypes)iI).isHumanPlayer() || (GET_TEAM(getTeam()).getLeaderID() == getID()))
+		&& !GET_TEAM(getTeam()).isMinorPeacePending(GET_PLAYER((PlayerTypes)iI).getTeam())
 		&& AI_getContactTimer((PlayerTypes)iI, CONTACT_PEACE_TREATY) == 0)
 		{
 			FAssertMsg(!(GET_PLAYER((PlayerTypes)iI).isNPC()), "(GET_PLAYER((PlayerTypes)iI).isNPC()) did not return false as expected");
@@ -4900,11 +4872,12 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 		{
 			iValue += 400;
 		}
+	}
 
-		if (isMinorCiv() && GC.getGame().isOption(GAMEOPTION_UNSUPPORTED_START_AS_MINORS))
-		{
-			iValue += 250 + 120 * iHasMetCount;
-		}
+	if (GC.getGame().isOption(GAMEOPTION_UNSUPPORTED_START_AS_MINORS)
+	&& isMinorCiv() && !isRebel() && eTech == GC.getInfoTypeForString("TECH_CULTURAL_IDENTITY"))
+	{
+		iValue += 250 + 120 * kTeam.getHasMetCivCount(false);
 	}
 
 	if (kTech.isDefensivePactTrading())
@@ -6998,6 +6971,11 @@ int CvPlayerAI::AI_getAttitudeVal(PlayerTypes ePlayer, bool bForced) const
 		return 100;
 	}
 
+	if (GET_TEAM(getTeam()).isStartAsMinorsPair(GET_PLAYER(ePlayer).getTeam()))
+	{
+		return 0;
+	}
+
 	if (m_aiAttitudeCache[ePlayer] != MAX_INT)
 	{
 		return m_aiAttitudeCache[ePlayer];
@@ -7107,8 +7085,7 @@ int CvPlayerAI::AI_getFirstImpressionAttitude(PlayerTypes ePlayer) const
 	CvPlayerAI& kPlayer = GET_PLAYER(ePlayer);
 	int iAttitude = GC.getHandicapInfo(kPlayer.getHandicapType()).getAttitudeChange();
 
-	//ls612: If you Start as Minors the first impression is not important
-	if (GC.getGame().isOption(GAMEOPTION_UNSUPPORTED_START_AS_MINORS))
+	if (GET_TEAM(getTeam()).isStartAsMinorsPair(kPlayer.getTeam()))
 	{
 		return 0;
 	}
@@ -7358,6 +7335,11 @@ int CvPlayerAI::AI_getCloseBordersAttitude(PlayerTypes ePlayer) const
 
 int CvPlayerAI::AI_getWarAttitude(PlayerTypes ePlayer) const
 {
+	if (GET_TEAM(getTeam()).isStartAsMinorsPair(GET_PLAYER(ePlayer).getTeam()))
+	{
+		return 0;
+	}
+
 	int iAttitude = 0;
 
 	if (atWar(getTeam(), GET_PLAYER(ePlayer).getTeam()))
@@ -13699,7 +13681,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 	{
 		LOG_BBAI_PLAYER(2, ("Civic %S GG modifier value %d", kCivic.getDescription(), iTempValue));
 	}
-	iValue += iTempValue / (bWarPlan || isMinorCiv() ? 3 : 1);
+	iValue += iTempValue / (bWarPlan || (isMinorCiv() && !pTeam.isStartingMinor()) ? 3 : 1);
 	iTempValue = -(kCivic.getDistanceMaintenanceModifier() * std::max(0, getNumCities() - 3) / 8);
 
 	if (gPlayerLogLevel > 2 && iTempValue != 0)
