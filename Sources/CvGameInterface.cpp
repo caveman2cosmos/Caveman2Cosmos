@@ -455,6 +455,32 @@ void CvGame::updateColoredPlots()
 		const PlayerTypes eOwner = pHeadSelectedUnit->getOwner();
 		const CvPlot* pPlot = pHeadSelectedUnit->plot();
 
+		if (gDLL->getInterfaceIFace()->getInterfaceMode() == INTERFACEMODE_AIRLIFT)
+		{
+			const CvViewport* viewport = GC.getCurrentViewport();
+			CvSelectionGroup* selection = gDLL->getInterfaceIFace()->getSelectionList();
+			const TeamTypes team = getActiveTeam();
+			const NiColorA yellow(GC.getColorInfo(GC.getCOLOR_YELLOW()).getColor());
+			const NiColorA grey(GC.getColorInfo(GC.getCOLOR_GREY()).getColor());
+			for (int i = viewport->numPlots() - 1; i >= 0; --i)
+			{
+				CvPlot* target = viewport->plotByIndex(i);
+				if (!target || target == pPlot || !target->isRevealed(team, false)) continue;
+
+				// Show only cities and city-like improvements known to the player.
+				const CvCity* city = target->getPlotCity();
+				if (!city || !city->isRevealed(team, false))
+				{
+					const ImprovementTypes improvement = target->getRevealedImprovementType(team, false);
+					if (improvement == NO_IMPROVEMENT || !GC.getImprovementInfo(improvement).isActsAsCity()) continue;
+				}
+				const bool available = selection->canDoInterfaceModeAt(INTERFACEMODE_AIRLIFT, target);
+				gDLL->getEngineIFace()->fillAreaBorderPlot(target->getViewportX(), target->getViewportY(),
+					available ? yellow : grey, AREA_BORDER_LAYER_RANGED);
+			}
+			return;
+		}
+
 		if (gDLL->getGraphicOption(GRAPHICOPTION_CITY_RADIUS) && gDLL->getInterfaceIFace()->canSelectionListFound())
 		{
 			for (int iI = GC.getMap().numPlots() - 1; iI > -1; iI--)
@@ -2641,6 +2667,15 @@ void CvGame::applyFlyoutMenu(const CvFlyoutMenuData& kItem)
 
 CvPlot* CvGame::getNewHighlightPlot() const
 {
+	// The EXE refreshes the cursor on mode changes, but not the range overlay.
+	static bool wasAirlifting = false;
+	const bool airlifting = gDLL->getInterfaceIFace()->getInterfaceMode() == INTERFACEMODE_AIRLIFT;
+	if (wasAirlifting != airlifting)
+	{
+		wasAirlifting = airlifting;
+		gDLL->getInterfaceIFace()->setDirty(ColoredPlots_DIRTY_BIT, true);
+	}
+
 	if (gDLL->GetWorldBuilderMode())
 	{
 		bool bOK = false;
