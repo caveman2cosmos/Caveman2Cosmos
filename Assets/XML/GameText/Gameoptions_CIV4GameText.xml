@@ -1382,24 +1382,24 @@
 		<Russian>Подразделения получат атрибуты, соответсвующие размеру, численности и боевым свойствам. (Примечание: ИИ в стадии разработки).</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_GAMEOPTION_UNSUPPORTED_START_AS_MINORS</Tag>
-		<English>Start as minor civs</English>
-		<French>Civs mineures au départ</French>
-		<German>Start als unbedeutende Zivilisation</German>
-		<Italian>Inizio come civiltà minore</Italian>
-		<Spanish>Empezar como civilizaciones menores</Spanish>
-		<Polish>Podrz&#234;dna cywilizacja</Polish>
-		<Russian>Начать за малую цивилизацию</Russian>
+		<Tag>TXT_KEY_GAMEOPTION_START_AS_BARBARIANS</Tag>
+		<English>Start as Barbarians</English>
+		<French>Départ en barbares</French>
+		<German>Als Barbaren starten</German>
+		<Italian>Inizia come barbaro</Italian>
+		<Spanish>Empezar como bárbaros</Spanish>
+		<Polish>Zacznij jako barbarzy&#241;cy</Polish>
+		<Russian>Начать за варваров</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_GAMEOPTION_UNSUPPORTED_START_AS_MINORS_HELP</Tag>
-		<English>Minor civilizations are at war with everyone until they gain Cultural Identity. When both sides are full civilizations, past grievances are forgotten. Known AI rivals offer you a peace treaty. You may continue the war instead.</English>
-		<French>Les civilisations mineures sont en guerre avec tous jusqu'à l'Identité culturelle. Quand les deux nations sont majeures, les griefs sont oubliés. Les rivaux IA connus proposent la paix. Vous pouvez poursuivre la guerre.</French>
-		<German>Bis zur Kulturellen Identität herrscht Krieg mit allen. Sobald beide Seiten vollwertige Zivilisationen sind, vergessen sie alte Konflikte. Bekannte KI-Gegner bieten Frieden an. Ihr könnt den Krieg fortsetzen.</German>
-		<Italian>Le civiltà minori sono in guerra con tutti fino a Identità culturale. Quando entrambe diventano maggiori dimenticano i vecchi rancori. I rivali IA conosciuti offrono la pace. Puoi continuare la guerra.</Italian>
-		<Spanish>Las civilizaciones menores están en guerra con todos hasta obtener Identidad cultural. Cuando ambas son mayores olvidan los agravios. Los rivales conocidos de la IA ofrecen la paz. Puedes continuar la guerra.</Spanish>
-		<Polish>Do odkrycia To&#191;samo&#156;ci Kulturowej cywilizacje podrz&#234;dne s&#185; w stanie wojny ze wszystkimi. Gdy obie strony stan&#185; si&#234; pe&#179;noprawnymi cywilizacjami, zapominaj&#185; dawne urazy. Poznani rywale AI proponuj&#185; traktat pokojowy. Mo&#191;esz go przyj&#185;&#230; lub kontynuowa&#230; wojn&#234;.</Polish>
-		<Russian>Малые цивилизации воюют со всеми до открытия культурной идентичности. Когда обе стороны становятся полноценными, они забывают обиды. Знакомые соперники ИИ предлагают мир. Вы можете продолжить войну.</Russian>
+		<Tag>TXT_KEY_GAMEOPTION_START_AS_BARBARIANS_HELP</Tag>
+		<English>All civilizations start as barbarians at war with everyone. Discover Cultural Identity to become a full civilization and make peace with others who have done the same.[NEWLINE](Formerly Start as Minors)</English>
+		<French>Toutes les civilisations commencent en tant que barbares, en guerre contre tous. Découvrez l’Identité culturelle pour devenir une civilisation à part entière et pouvoir faire la paix avec celles qui ont fait de même.[NEWLINE](Anciennement Civs mineures au départ)</French>
+		<German>Alle Zivilisationen beginnen als Barbaren im Krieg mit allen anderen. Erforscht die kulturelle Identität, um eine vollwertige Zivilisation zu werden und mit anderen vollwertigen Zivilisationen Frieden schließen zu können.[NEWLINE](Früher Start als unbedeutende Zivilisation)</German>
+		<Italian>Tutte le civiltà iniziano come barbari in guerra con tutti. Scopri l’Identità culturale per diventare una civiltà a pieno titolo e poter fare pace con chi ha fatto lo stesso.[NEWLINE](Prima Inizio come civiltà minore)</Italian>
+		<Spanish>Todas las civilizaciones empiezan como bárbaros en guerra con todos. Descubre la Identidad cultural para convertirte en una civilización de pleno derecho y poder firmar la paz con quienes también la hayan descubierto.[NEWLINE](Antes Empezar como civilizaciones menores)</Spanish>
+		<Polish>Wszystkie cywilizacje zaczynaj&#185; jako barbarzy&#241;cy w stanie wojny ze wszystkimi. Odkryj To&#191;samo&#156;&#230; Kulturow&#185;, aby sta&#230; si&#234; pe&#179;noprawn&#185; cywilizacj&#185; i m&#243;c zawrze&#230; pok&#243;j z innymi, kt&#243;rzy te&#191; j&#185; odkryli.[NEWLINE](Dawniej Podrz&#234;dna cywilizacja)</Polish>
+		<Russian>Все цивилизации начинают игру варварами и воюют со всеми. Откройте культурную идентичность, чтобы стать полноценной цивилизацией и получить возможность заключить мир с теми, кто уже сделал это.[NEWLINE](Ранее Начать за малую цивилизацию)</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_LEADER_START_NO_POSITIVE_TRAITS</Tag>

@@ -1375,7 +1375,7 @@ class CvMainInterface:
 			if IFT not in (InterfaceVisibility.INTERFACE_HIDE_ALL, InterfaceVisibility.INTERFACE_MINIMAP_ONLY, InterfaceVisibility.INTERFACE_ADVANCED_START):
 				print "addFlagWidgetGFC"
 				eWidGen = WidgetTypes.WIDGET_GENERAL
-				screen.addFlagWidgetGFC("CivilizationFlag", self.xMidR + 6, self.yBotBar + 28, 80, self.hBotBar + 40, iPlayerAct, eWidGen, 1, 2)
+				drawLocalFlag(lambda: screen.addFlagWidgetGFC("CivilizationFlag", self.xMidR + 6, self.yBotBar + 28, 80, self.hBotBar + 40, iPlayerAct, eWidGen, 1, 2))
 				screen.setImageButton("CivilizationFlag0", "", self.xMidR + 8, self.yBotBar + 32, 76, self.hBotBar - 36, eWidGen, 1, 2)
 
 			CyIF.setDirty(InterfaceDirtyBits.Flag_DIRTY_BIT, False)
@@ -4704,7 +4704,10 @@ class CvMainInterface:
 								szTxt = CyPlayer.getName()
 							else:
 								szTxt = GC.getLeaderHeadInfo(CyPlayer.getLeaderType()).getDescription()
-							if bShowBothNames:
+							bTribal = bMinorCiv and GAME.isOption(GameOptionTypes.GAMEOPTION_START_AS_BARBARIANS)
+							if bTribal:
+								szTxt = TRNSLTR.getText("TXT_KEY_START_AS_BARBARIANS_NAME", (CyPlayer.getCivilizationShortDescription(0),))
+							elif bShowBothNames:
 								szTxt += "/" + CyPlayer.getCivilizationShortDescription(0)
 							elif bShowBothNamesShort:
 								szTxt += "/" + CyPlayer.getCivilizationDescription(0)
@@ -4784,7 +4787,7 @@ class CvMainInterface:
 								else:
 									szTxt = u"<color=%d,%d,%d>%s</color>" %(iPlayerRed, iPlayerGreen, iPlayerBlue, szTxt)
 
-							if bMinorCiv:
+							if bMinorCiv and not bTribal:
 								szTxt += " ("  + szMinorCiv  + ")"
 
 							scores.setName(szTxt + " ")

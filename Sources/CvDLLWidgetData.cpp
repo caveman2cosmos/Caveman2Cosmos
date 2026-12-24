@@ -3730,7 +3730,10 @@ void CvDLLWidgetData::parseContactCivHelp(CvWidgetDataStruct &widgetDataStruct, 
 	szBuffer.append(NEWLINE);
 	if (kPlayer.isMinorCiv())
 	{
-		szBuffer.assign(gDLL->getText("TXT_KEY_REV_CONTACT_MINOR", kPlayer.getCivilizationDescription()));
+		if (kPlayer.usesBarbarianAppearance())
+			szBuffer.assign(gDLL->getText("TXT_KEY_START_AS_BARBARIANS_CONTACT", kPlayer.getDisplayedCivName().GetCString()));
+		else
+			szBuffer.assign(gDLL->getText("TXT_KEY_REV_CONTACT_MINOR", kPlayer.getCivilizationDescription()));
 		return;
 	}
 	TeamTypes eTeam = (TeamTypes) kPlayer.getTeam();

@@ -190,6 +190,10 @@ public:
 	const wchar_t* getCivilizationShortDescriptionKey() const;
 	const wchar_t* getCivilizationAdjective(uint uiForm = 0) const;
 	const wchar_t* getCivilizationAdjectiveKey() const;
+	bool usesBarbarianAppearance() const;
+	CvWString getDisplayedCivName(bool bShort = false) const;
+	CvWString getAssignedFlagDecal() const;
+	bool isAssignedWhiteFlag() const;
 	DllExport CvWString getFlagDecal() const;
 	DllExport bool isWhiteFlag() const;
 	const wchar_t* getStateReligionName(uint uiForm = 0) const;
@@ -886,6 +890,7 @@ public:
 
 	bool isDoNotBotherStatus(PlayerTypes playerID) const;
 
+	PlayerColorTypes getAssignedColor() const;
 	DllExport PlayerColorTypes getPlayerColor() const;
 	DllExport int getPlayerTextColorR() const;
 	DllExport int getPlayerTextColorG() const;

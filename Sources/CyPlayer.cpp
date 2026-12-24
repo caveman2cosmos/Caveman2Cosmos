@@ -222,12 +222,12 @@ std::wstring CyPlayer::getCivilizationAdjectiveKey() const
 
 std::wstring CyPlayer::getFlagDecal() const
 {
-	return m_pPlayer->getFlagDecal();
+	return m_pPlayer->getAssignedFlagDecal();
 }
 
 bool CyPlayer::isWhiteFlag() const
 {
-	return m_pPlayer->isWhiteFlag();
+	return m_pPlayer->isAssignedWhiteFlag();
 }
 
 std::wstring CyPlayer::getStateReligionName(int iForm) const
@@ -1124,7 +1124,7 @@ int CyPlayer::getTeam() const
 
 int /*PlayerColorTypes*/ CyPlayer::getPlayerColor() const
 {
-	return (int) m_pPlayer->getPlayerColor();
+	return (int) m_pPlayer->getAssignedColor();
 }
 
 int CyPlayer::getPlayerTextColorR() const

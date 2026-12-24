@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "FlagColorScope.h"
 #include "PeacekeepingMissions.h"
 #include "PortableGrowthMath.h"
 #include "CultureMath.h"
@@ -1663,7 +1664,7 @@ void CvPlayer::changeCiv(CivilizationTypes eNewCiv)
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
-		if (eColor == NO_PLAYERCOLOR || (GET_PLAYER((PlayerTypes)iI).getPlayerColor() == eColor && iI != getID()) )
+		if (eColor == NO_PLAYERCOLOR || (GET_PLAYER((PlayerTypes)iI).getAssignedColor() == eColor && iI != getID()) )
 		{
 			for (int iK = 0; iK < GC.getNumPlayerColorInfos(); iK++)
 			{
@@ -1673,7 +1674,7 @@ void CvPlayer::changeCiv(CivilizationTypes eNewCiv)
 
 					for (int iL = 0; iL < MAX_PC_PLAYERS; iL++)
 					{
-						if (GET_PLAYER((PlayerTypes)iL).getPlayerColor() == iK)
+						if (GET_PLAYER((PlayerTypes)iL).getAssignedColor() == iK)
 						{
 							bValid = false;
 							break;
@@ -3582,7 +3583,27 @@ const wchar_t* CvPlayer::getCivilizationAdjectiveKey() const
 }
 
 
+bool CvPlayer::usesBarbarianAppearance() const
+{
+	return getID() != NO_PLAYER && !isNPC() && isMinorCiv()
+		&& GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS);
+}
+
+CvWString CvPlayer::getDisplayedCivName(bool bShort) const
+{
+	if (usesBarbarianAppearance())
+		return gDLL->getText("TXT_KEY_START_AS_BARBARIANS_NAME", getCivilizationShortDescription());
+	return bShort ? getCivilizationShortDescription() : getCivilizationDescription();
+}
+
+// The engine asks for the current appearance. Keep scenario data and color
+// allocation tied to the original civilization throughout the minor period.
 CvWString CvPlayer::getFlagDecal() const
+{
+	return usesBarbarianAppearance() ? GET_PLAYER(BARBARIAN_PLAYER).getAssignedFlagDecal() : getAssignedFlagDecal();
+}
+
+CvWString CvPlayer::getAssignedFlagDecal() const
 {
 	if (GC.getInitCore().getFlagDecal(getID()).empty())
 	{
@@ -3595,6 +3616,11 @@ CvWString CvPlayer::getFlagDecal() const
 }
 
 bool CvPlayer::isWhiteFlag() const
+{
+	return usesBarbarianAppearance() ? GET_PLAYER(BARBARIAN_PLAYER).isAssignedWhiteFlag() : isAssignedWhiteFlag();
+}
+
+bool CvPlayer::isAssignedWhiteFlag() const
 {
 	if (GC.getInitCore().getFlagDecal(getID()).empty())
 	{
@@ -13160,7 +13186,16 @@ bool CvPlayer::isDoNotBotherStatus(PlayerTypes playerID) const
 }
 
 
+__declspec(thread) bool FlagColorScope::s_active = false;
+
 PlayerColorTypes CvPlayer::getPlayerColor() const
+{
+	if (usesBarbarianAppearance() && !(FlagColorScope::active() && getID() == GC.getGame().getActivePlayer()))
+		return GET_PLAYER(BARBARIAN_PLAYER).getAssignedColor();
+	return getAssignedColor();
+}
+
+PlayerColorTypes CvPlayer::getAssignedColor() const
 {
 	return GC.getInitCore().getColor(getID());
 }
@@ -13168,6 +13203,7 @@ PlayerColorTypes CvPlayer::getPlayerColor() const
 
 int CvPlayer::getPlayerTextColorR() const
 {
+	if (usesBarbarianAppearance()) return 192;
 	FAssertMsg(getPlayerColor() != NO_PLAYERCOLOR, "getPlayerColor() is not expected to be equal with NO_PLAYERCOLOR");
 	return ((int)(GC.getColorInfo((ColorTypes) GC.getPlayerColorInfo(getPlayerColor()).getTextColorType()).getColor().r * 255));
 }
@@ -13175,6 +13211,7 @@ int CvPlayer::getPlayerTextColorR() const
 
 int CvPlayer::getPlayerTextColorG() const
 {
+	if (usesBarbarianAppearance()) return 192;
 	FAssertMsg(getPlayerColor() != NO_PLAYERCOLOR, "getPlayerColor() is not expected to be equal with NO_PLAYERCOLOR");
 	return ((int)(GC.getColorInfo((ColorTypes) GC.getPlayerColorInfo(getPlayerColor()).getTextColorType()).getColor().g * 255));
 }
@@ -13182,6 +13219,7 @@ int CvPlayer::getPlayerTextColorG() const
 
 int CvPlayer::getPlayerTextColorB() const
 {
+	if (usesBarbarianAppearance()) return 192;
 	FAssertMsg(getPlayerColor() != NO_PLAYERCOLOR, "getPlayerColor() is not expected to be equal with NO_PLAYERCOLOR");
 	return ((int)(GC.getColorInfo((ColorTypes) GC.getPlayerColorInfo(getPlayerColor()).getTextColorType()).getColor().b * 255));
 }

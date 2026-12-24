@@ -1,4 +1,5 @@
 #include "CvGameCoreDLL.h"
+#include "FlagColorScope.h"
 #include "CvRandom.h"
 #include "CyGameCoreUtils.h"
 #include "CyCity.h"
@@ -9,10 +10,17 @@
 // Python interface for CvGameCoreUtils.h.
 //
 
+static void drawLocalFlag(const python::object& draw)
+{
+	const FlagColorScope flagColor;
+	draw();
+}
+
 void CyGameCoreUtilsPythonInterface()
 {
 	OutputDebugString("Python Extension Module - CyGameCoreUtilsPythonInterface\n");
 
+	python::def("drawLocalFlag", drawLocalFlag, "Draw the active player's flag in its assigned color.");
 	python::def("cyIntRange", cyIntRange,"int (int iNum, int iLow, int iHigh)");
 	python::def("cyFloatRange", cyFloatRange,"float (float fNum, float fLow, float fHigh)");
 	python::def("dxWrap", cyDxWrap,"int (int iDX)");

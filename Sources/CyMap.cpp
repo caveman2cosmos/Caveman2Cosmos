@@ -317,6 +317,11 @@ python::str CyMap::getViewportMinimapColors(int team) const
 	int playerFogColors[MAX_PLAYERS];
 	std::fill_n(playerColors, MAX_PLAYERS, -1);
 	std::fill_n(playerFogColors, MAX_PLAYERS, -1);
+	// Reserve unused palette slots in the private cache for last-seen minor
+	// owners. Their colors can change without seeing the plot again.
+	const int ownerBase = GC.getNumColorInfos();
+	const bool rememberMinors = GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS)
+		&& ownerBase + MAX_PC_PLAYERS <= minimapWaterFogMask;
 	std::string pixels(count * 2, '\0');
 	for (int index = 0; index < count; ++index)
 	{
@@ -372,7 +377,8 @@ python::str CyMap::getViewportMinimapColors(int team) const
 						if (ownerColor >= 0)
 						{
 							color = ownerColor;
-							fogColor = playerFogColors[owner];
+							fogColor = rememberMinors && GET_PLAYER(owner).usesBarbarianAppearance()
+								? ownerBase + owner : playerFogColors[owner];
 						}
 					}
 				}
@@ -381,6 +387,18 @@ python::str CyMap::getViewportMinimapColors(int team) const
 			if (!visible)
 			{
 				color = known;
+				if (rememberMinors && known >= ownerBase && known < ownerBase + MAX_PC_PLAYERS)
+				{
+					const PlayerTypes owner = (PlayerTypes)(known - ownerBase);
+					int& fog = playerFogColors[owner];
+					if (fog < 0)
+					{
+						const PlayerColorTypes playerColor = GET_PLAYER(owner).getPlayerColor();
+						fog = playerColor == NO_PLAYERCOLOR ? fogLand :
+							minimapFogColor(GC.getPlayerColorInfo(playerColor).getColorTypePrimary(), cityColor, fogCityColor);
+					}
+					color = fog;
+				}
 			}
 		}
 		pixels[index * 2] = static_cast<char>(color & 0xff);

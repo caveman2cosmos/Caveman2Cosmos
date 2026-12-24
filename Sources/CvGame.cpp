@@ -2281,7 +2281,7 @@ void CvGame::update()
 	CvPlotPaging::UpdatePaging();
 
 	const CvPlayerAI& playerAct = GET_PLAYER(getActivePlayer());
-	if (isOption(GAMEOPTION_UNSUPPORTED_START_AS_MINORS) && isFinalInitialized()
+	if (isOption(GAMEOPTION_START_AS_BARBARIANS) && isFinalInitialized()
 	&& playerAct.isHumanPlayer() && playerAct.isTurnActive() && !gDLL->GetWorldBuilderMode()
 	&& !gDLL->isDiplomacy() && !gDLL->getInterfaceIFace()->isPopupUp()
 	&& !gDLL->getInterfaceIFace()->isDiploOrPopupWaiting())
@@ -7658,7 +7658,7 @@ void CvGame::testVictory()
 		for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 		{
 			if (GET_TEAM((TeamTypes)iI).isAlive()
-			&& (!GET_TEAM((TeamTypes)iI).isMinorCiv() || isOption(GAMEOPTION_UNSUPPORTED_START_AS_MINORS)))
+			&& (!GET_TEAM((TeamTypes)iI).isMinorCiv() || isOption(GAMEOPTION_START_AS_BARBARIANS)))
 			{
 				const int64_t iTempScore = GET_TEAM((TeamTypes)iI).getTotalVictoryScore();
 				iTotalScore += iTempScore;
@@ -9087,7 +9087,7 @@ void CvGame::addPlayer(PlayerTypes eNewPlayer, LeaderHeadTypes eLeader, Civiliza
 		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 		{
 			// Don't invalidate color choice if it's taken by this player
-			if (eColor == NO_PLAYERCOLOR || GET_PLAYER((PlayerTypes)iI).getPlayerColor() == eColor && (PlayerTypes)iI != eNewPlayer)
+			if (eColor == NO_PLAYERCOLOR || GET_PLAYER((PlayerTypes)iI).getAssignedColor() == eColor && (PlayerTypes)iI != eNewPlayer)
 			{
 				for (int iK = 0; iK < GC.getNumPlayerColorInfos(); iK++)
 				{
@@ -9097,7 +9097,7 @@ void CvGame::addPlayer(PlayerTypes eNewPlayer, LeaderHeadTypes eLeader, Civiliza
 
 						for (int iL = 0; iL < MAX_PC_PLAYERS; iL++)
 						{
-							if (GET_PLAYER((PlayerTypes)iL).getPlayerColor() == iK)
+							if (GET_PLAYER((PlayerTypes)iL).getAssignedColor() == iK)
 							{
 								bValid = false;
 								break;

@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "FlagColorScope.h"
 #include "PeacekeepingMissions.h"
 #include "CombatDisplayQuery.h"
 #include "CultureMath.h"
@@ -10594,6 +10595,12 @@ CvFlagEntity* CvPlot::getFlagSymbolOffset() const
 	return m_pFlagSymbolOffset;
 }
 
+static CvFlagEntity* createUnitFlag(PlayerTypes ePlayer)
+{
+	const FlagColorScope flagColor;
+	return gDLL->getFlagEntityIFace()->create(ePlayer);
+}
+
 void CvPlot::updateFlagSymbol()
 {
 	PROFILE_FUNC();
@@ -10647,7 +10654,7 @@ void CvPlot::updateFlagSymbol()
 	//create and/or update unit's flag
 	if (ePlayer != NO_PLAYER)
 	{
-		CvFlagEntity* newFlagEntity = gDLL->getFlagEntityIFace()->create(ePlayer);
+		CvFlagEntity* newFlagEntity = createUnitFlag(ePlayer);
 		if (m_pFlagSymbol)
 		{
 			gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbol);
@@ -10670,7 +10677,7 @@ void CvPlot::updateFlagSymbol()
 			{
 				gDLL->getFlagEntityIFace()->destroy(m_pFlagSymbolOffset);
 			}
-			m_pFlagSymbolOffset = gDLL->getFlagEntityIFace()->create(ePlayerOffset);
+			m_pFlagSymbolOffset = createUnitFlag(ePlayerOffset);
 			if (m_pFlagSymbolOffset)
 			{
 				gDLL->getFlagEntityIFace()->setPlot(m_pFlagSymbolOffset, this, true);

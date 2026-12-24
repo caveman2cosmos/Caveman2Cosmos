@@ -346,6 +346,10 @@ bool CvXMLLoadUtility::SetPostGlobalsGlobalDefines()
 		GC.getDefinesVarSystem()->SetValue("NUKE_FEATURE", idx);
 
 
+		SetGlobalDefine("START_AS_BARBARIANS_MAJOR_TECH", szVal);
+		idx = GetInfoClass(szVal);
+		GC.getDefinesVarSystem()->SetValue("START_AS_BARBARIANS_MAJOR_TECH", idx);
+
 		SetGlobalDefine("STARSIGN_TECH_START", szVal);
 		idx = GetInfoClass(szVal);
 		GC.getDefinesVarSystem()->SetValue("STARSIGN_TECH_START", idx);
