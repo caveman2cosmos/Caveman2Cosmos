@@ -11930,6 +11930,8 @@ int CvUnit::canGiveExperience(const CvPlot* pPlot) const
 			&& pUnit->getOwner() == getOwner()
 			&& pUnit->canAcquirePromotionAny()
 			&& !pUnit->getUnitInfo().isGreatGeneral()
+			&& !pUnit->isCommander()
+			&& !pUnit->isCommodore()
 			&& !pUnit->isTrap())
 			{
 				++iNumUnits;
@@ -11956,7 +11958,8 @@ bool CvUnit::giveExperience()
 			foreach_(CvUnit* pUnit, pPlot->units())
 			{
 				if (pUnit != this && pUnit->getOwner() == getOwner() && !pUnit->isTrap()
-				&& !pUnit->isCommander() && !pUnit->isCommodore() && pUnit->canAcquirePromotionAny())
+				&& !pUnit->isCommander() && !pUnit->isCommodore() && !pUnit->getUnitInfo().isGreatGeneral()
+				&& pUnit->canAcquirePromotionAny())
 				{
 					pUnit->changeExperience(i < (iTotalExperience % iNumUnits) ? iMinExperiencePerUnit + 1 : iMinExperiencePerUnit);
 					i++;
