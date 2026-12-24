@@ -27913,7 +27913,7 @@ bool CvUnitAI::AI_claimForts(CvReachablePlotSet* pReachablePlots, int iMinValue,
 								{
 									int iValue = 1000;
 
-									foreach_(const CvPlot * pAdjacentPlot, plot()->adjacent()
+									foreach_(const CvPlot * pAdjacentPlot, pLoopPlot->adjacent()
 									| filtered(CvPlot::fn::getBonusType(getTeam()) != NO_BONUS))
 									{
 										iValue *= 2;
