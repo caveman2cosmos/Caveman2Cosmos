@@ -20601,7 +20601,7 @@ bool CvUnitAI::AI_assaultSeaTransport(bool bBarbarian)
 						else
 						{
 							// Assume non-visible city is properly defended
-							const int iDivisor = std::max(pLoopPlot->getPlotCity()->AI_neededDefenders(), (iVisibleEnemyDefenders * 3));
+							const int iDivisor = std::max(1, std::max(pLoopPlot->getPlotCity()->AI_neededDefenders(), (iVisibleEnemyDefenders * 3)));
 
 							iValue *= iCargoCount;
 							iValue /= iDivisor;
@@ -27856,7 +27856,7 @@ bool CvUnitAI::AI_RbombardNaval()
 						iValue /= 4;
 					}
 				}
-				iValue *= GC.getGame().getSorenRandNum(20, "AI Ranged Bombard Selection(Naval)");
+				iValue *= (1 + GC.getGame().getSorenRandNum(20, "AI Ranged Bombard Selection(Naval)"));
 				if (iValue > iBestValue)
 				{
 					iBestValue = iValue;
@@ -27917,7 +27917,7 @@ bool CvUnitAI::AI_FEngage()
 						iValue += (iDamage * pLoopPlot->getNumVisiblePotentialEnemyDefenders(this));
 					}
 				}
-				iValue *= GC.getGame().getSorenRandNum(5, "AI FEngage");
+				iValue *= (1 + GC.getGame().getSorenRandNum(5, "AI FEngage"));
 				if (iValue > iBestValue)
 				{
 					iBestValue = iValue;
