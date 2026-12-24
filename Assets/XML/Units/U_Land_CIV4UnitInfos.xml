@@ -33647,6 +33647,11 @@
 			<iXPValueDefense>4</iXPValueDefense>
 			<iCityAttack>15</iCityAttack>
 			<iFirstStrikes>3</iFirstStrikes>
+			<iPowerShots>3</iPowerShots>
+			<iPowerShotCombatModifier>25</iPowerShotCombatModifier>
+			<iPowerShotPunctureModifier>25</iPowerShotPunctureModifier>
+			<iPowerShotPrecisionModifier>35</iPowerShotPrecisionModifier>
+			<iPowerShotCriticalModifier>25</iPowerShotCriticalModifier>
 			<iStealthStrikes>4</iStealthStrikes>
 			<iStealthCombatModifier>90</iStealthCombatModifier>
 			<iCombatModifierPerSizeMore>20</iCombatModifierPerSizeMore>
@@ -36051,6 +36056,11 @@
 					<iProductonModifier>10</iProductonModifier>
 				</BonusProductionModifier>
 			</BonusProductionModifiers>
+			<iPowerShots>3</iPowerShots>
+			<iPowerShotCombatModifier>30</iPowerShotCombatModifier>
+			<iPowerShotPunctureModifier>30</iPowerShotPunctureModifier>
+			<iPowerShotPrecisionModifier>30</iPowerShotPrecisionModifier>
+			<iPowerShotCriticalModifier>30</iPowerShotCriticalModifier>
 			<iBombardRate>20</iBombardRate>
 			<iAsset>15</iAsset>
 			<iPower>60</iPower>

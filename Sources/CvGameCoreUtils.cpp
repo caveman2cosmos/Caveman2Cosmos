@@ -536,6 +536,27 @@ int getCombatOdds(const CvUnit* pAttacker, const CvUnit* pDefender)
 	int iDefenderStrength = pDefender->currCombatStr(pDefender->plot(), pAttacker);
 	int iDefenderFirepower = pDefender->currFirepower(pDefender->plot(), pAttacker);
 
+	// Power Shots aren't active outside of combat (getCombatPowerShots() is only
+	// set once a fight starts), so use the static potential (powerShotsTotal())
+	// the same way first strikes use firstStrikes()/chanceFirstStrikes() below
+	// rather than the live per-combat counter, to get a representative preview.
+	const int iAttackerPowerShotPrecision = pAttacker->powerShotsTotal() > 0 ? pAttacker->powerShotPrecisionModifierTotal() : 0;
+	const int iDefenderPowerShotPrecision = pDefender->powerShotsTotal() > 0 ? pDefender->powerShotPrecisionModifierTotal() : 0;
+	const int iAttackerPowerShotPuncture = pAttacker->powerShotsTotal() > 0 ? pAttacker->powerShotPunctureModifierTotal() : 0;
+	const int iDefenderPowerShotPuncture = pDefender->powerShotsTotal() > 0 ? pDefender->powerShotPunctureModifierTotal() : 0;
+	if (pAttacker->powerShotsTotal() > 0)
+	{
+		const int iAttackerPowerShotCombat = pAttacker->powerShotCombatModifierTotal();
+		iAttackerStrength += (iAttackerStrength * iAttackerPowerShotCombat) / 100;
+		iAttackerFirepower += (iAttackerFirepower * iAttackerPowerShotCombat) / 100;
+	}
+	if (pDefender->powerShotsTotal() > 0)
+	{
+		const int iDefenderPowerShotCombat = pDefender->powerShotCombatModifierTotal();
+		iDefenderStrength += (iDefenderStrength * iDefenderPowerShotCombat) / 100;
+		iDefenderFirepower += (iDefenderFirepower * iDefenderPowerShotCombat) / 100;
+	}
+
 #ifdef STRENGTH_IN_NUMBERS
 	if (GC.getGame().isOption(GAMEOPTION_COMBAT_STRENGTH_IN_NUMBERS))
 	{
@@ -559,7 +580,7 @@ int getCombatOdds(const CvUnit* pAttacker, const CvUnit* pDefender)
 			+
 			iDefenderInitialOdds
 			*
-			(pDefender->precisionVSOpponentProbTotal(pAttacker) - pAttacker->dodgeVSOpponentProbTotal(pDefender))
+			(pDefender->precisionVSOpponentProbTotal(pAttacker) + iDefenderPowerShotPrecision - pAttacker->dodgeVSOpponentProbTotal(pDefender))
 			/
 			100
 		)
@@ -572,7 +593,7 @@ int getCombatOdds(const CvUnit* pAttacker, const CvUnit* pDefender)
 			+
 			iAttackerInitialOdds
 			*
-			(pAttacker->precisionVSOpponentProbTotal(pDefender) - pDefender->dodgeVSOpponentProbTotal(pAttacker))
+			(pAttacker->precisionVSOpponentProbTotal(pDefender) + iAttackerPowerShotPrecision - pDefender->dodgeVSOpponentProbTotal(pAttacker))
 			/
 			100
 		)
@@ -612,7 +633,7 @@ int getCombatOdds(const CvUnit* pAttacker, const CvUnit* pDefender)
 				range(
 					pAttacker->armorVSOpponentProbTotal(pDefender)
 					-
-					pDefender->punctureVSOpponentProbTotal(pAttacker)
+					(pDefender->punctureVSOpponentProbTotal(pAttacker) + iDefenderPowerShotPuncture)
 					, 0
 					, 95
 				)
@@ -637,7 +658,7 @@ int getCombatOdds(const CvUnit* pAttacker, const CvUnit* pDefender)
 				range(
 					pDefender->armorVSOpponentProbTotal(pAttacker)
 					-
-					pAttacker->punctureVSOpponentProbTotal(pDefender)
+					(pAttacker->punctureVSOpponentProbTotal(pDefender) + iAttackerPowerShotPuncture)
 					, 0
 					, 95
 				)
