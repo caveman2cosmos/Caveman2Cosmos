@@ -27227,14 +27227,14 @@ bool CvUnit::airBomb4(int iX, int iY)
 	}
 
 	CvCity* pCity = pPlot->getPlotCity();
-	int iCount = algo::count_if(pPlot->units(), CvUnit::fn::getDomainType() == DOMAIN_SEA);
+	int iCount = algo::count_if(pPlot->units(), CvUnit::fn::getDomainType() == DOMAIN_SEA && CvUnit::fn::isEnemy(getTeam()));
 	iCount = (GC.getGame().getSorenRandNum(iCount, "Choose ship") + 1);
 	CLLNode<IDInfo>* pUnitNode = pPlot->headUnitNode();
 	while (iCount > 0)
 	{
 		CvUnit* pLoopUnit = ::getUnit(pUnitNode->m_data);
 		pUnitNode = pPlot->nextUnitNode(pUnitNode);
-		if (pLoopUnit->getDomainType() == DOMAIN_SEA)
+		if (pLoopUnit->getDomainType() == DOMAIN_SEA && pLoopUnit->isEnemy(getTeam()))
 		{
 			iCount--;
 			pUnit = pLoopUnit;
@@ -28064,14 +28064,14 @@ bool CvUnit::fighterEngage(int iX, int iY)
 	{
 		return true;
 	}
-	int iCount = algo::count_if(pPlot->units(), CvUnit::fn::getDomainType() == DOMAIN_AIR);
+	int iCount = algo::count_if(pPlot->units(), CvUnit::fn::getDomainType() == DOMAIN_AIR && CvUnit::fn::isEnemy(getTeam()));
 	iCount = 1 + GC.getGame().getSorenRandNum(iCount, "Choose plane");
 	CvUnit* pDefender = NULL;
 	CLLNode<IDInfo>* pUnitNode = pPlot->headUnitNode();
 	while (iCount > 0)
 	{
 		CvUnit* pLoopUnit = ::getUnit(pUnitNode->m_data);
-		if (pLoopUnit->getDomainType() == DOMAIN_AIR)
+		if (pLoopUnit->getDomainType() == DOMAIN_AIR && pLoopUnit->isEnemy(getTeam()))
 		{
 			iCount--;
 			pDefender = pLoopUnit;
