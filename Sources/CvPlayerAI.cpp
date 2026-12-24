@@ -4415,7 +4415,6 @@ TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bIgnoreCost, bool bAs
 #endif
 
 	bool beeLine = false;
-	int beeLineThreshold;
 
 	do
 	{
@@ -4485,7 +4484,6 @@ TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bIgnoreCost, bool bAs
 		{
 			LOG_BBAI_PLAYER(3, ("Non - beeline tech choice is % S with value / cost % d - checking beeline possibilities...", GC.getTechInfo(eBestTech).getDescription(), iBestValue));
 		}
-		beeLineThreshold = iBestValue;
 		beeLine = !beeLine;
 	} while (beeLine);
 
@@ -8558,15 +8556,6 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 	pOurCounter->clear();
 
 	bool bOfferingCity = false;
-	bool bReceivingCity = false;
-	for (pNode = pTheirList->head(); pNode; pNode = pTheirList->next(pNode))
-	{
-		if (pNode->m_data.m_eItemType == TRADE_CITIES)
-		{
-			bReceivingCity = true;
-			break;
-		}
-	}
 	for (pNode = pOurList->head(); pNode; pNode = pOurList->next(pNode))
 	{
 		if (pNode->m_data.m_eItemType == TRADE_CITIES)
@@ -14623,7 +14612,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 	iTempValue = 0;
 	for (int iI = 0; iI < GC.getNumFlavorTypes(); iI++)
 	{
-		iValue += AI_getFlavorValue((FlavorTypes)iI) * kCivic.getFlavorValue((FlavorTypes)iI);
+		iTempValue += AI_getFlavorValue((FlavorTypes)iI) * kCivic.getFlavorValue((FlavorTypes)iI);
 	}
 	if (gPlayerLogLevel > 2 && iTempValue != 0)
 	{
@@ -15726,7 +15715,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 		}
 		iTempSpecialistValidCount = std::max(0, iTempSpecialistValidCount);
 
-		iValue += (iTempValue / 2) / (1 + iTempSpecialistValidCount);
+		iTempSpecialistValue += (iTempValue / 2) / (1 + iTempSpecialistValidCount);
 	}
 	if (gPlayerLogLevel > 2 && iTempSpecialistValue != 0)
 	{
