@@ -47,6 +47,8 @@
 int s_iCommanderEpoch = 0;
 int s_iCommodoreEpoch = 0;
 
+static void FlushCombatStrCache(CvUnit* pMovingUnit);
+
 static CvEntity* g_dummyEntity = NULL;
 static CvUnit*	 g_dummyUnit = NULL;
 static int		 g_numEntities = 0;
@@ -1899,7 +1901,11 @@ void CvUnit::doTurn()
 	}
 	gDLL->getInterfaceIFace()->setDirty(InfoPane_DIRTY_BIT, true);
 
-	m_bRevealed = false;
+	if (m_bRevealed)
+	{
+		m_bRevealed = false;
+		FlushCombatStrCache(this);
+	}
 	if (m_bHasHNCapturePromotion && getOwner() == plot()->getOwner())
 	{
 		removeHNCapturePromotion();
@@ -13221,7 +13227,7 @@ int CvUnit::maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDet
 				//TB overflow fix
 				if (GC.getGame().isOption(GAMEOPTION_COMBAT_SIZE_MATTERS))
 				{
-					return pEntry->iResult / 100;
+					return std::max(1, pEntry->iResult / 100);
 				}
 				return pEntry->iResult;
 			}
@@ -19321,6 +19327,7 @@ void CvUnit::changeAttackCount(int iChange)
 	if (iChange != 0)
 	{
 		m_iAttackCount += iChange;
+		FlushCombatStrCache(this);
 	}
 }
 
@@ -19334,6 +19341,8 @@ void CvUnit::changeDefenseCount(int iChange)
 	if (iChange != 0)
 	{
 		m_iDefenseCount += iChange;
+		// A revealed defender loses its stealth bonus after the first defense.
+		FlushCombatStrCache(this);
 	}
 }
 //TB Combat Mods End
@@ -25995,6 +26004,7 @@ bool CvUnit::isTargetOf(const CvUnit& attacker) const
 
 bool CvUnit::isEnemy(TeamTypes eTeam, const CvPlot* pPlot, const CvUnit* pUnit) const
 {
+	if (GET_TEAM(getTeam()).isMinorPeacePending(eTeam)) return false;
 	if (pUnit && (isBarbCoExist() && pUnit->isHominid() || pUnit->isBarbCoExist() && isHominid()))
 	{
 		return false;
@@ -26005,6 +26015,7 @@ bool CvUnit::isEnemy(TeamTypes eTeam, const CvPlot* pPlot, const CvUnit* pUnit) 
 
 bool CvUnit::isPotentialEnemy(TeamTypes eTeam, const CvPlot* pPlot, const CvUnit* pUnit) const
 {
+	if (GET_TEAM(getTeam()).isMinorPeacePending(eTeam)) return false;
 	if (pUnit && (isBarbCoExist() && pUnit->isHominid() || pUnit->isBarbCoExist() && isHominid()))
 	{
 		return false;
@@ -39374,7 +39385,11 @@ void CvUnit::changeStealthDefenseCount(int iChange)
 
 void CvUnit::reveal()
 {
-	m_bRevealed = true;
+	if (!m_bRevealed)
+	{
+		m_bRevealed = true;
+		FlushCombatStrCache(this);
+	}
 }
 
 bool CvUnit::isRevealed() const

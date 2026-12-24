@@ -614,9 +614,10 @@ class CvEventManager:
 		self.GO_ONE_CITY_CHALLENGE		= GAME.isOption(GameOptionTypes.GAMEOPTION_CHALLENGE_ONE_CITY)
 
 		if bNewGame and self.GO_START_AS_MINORS:
+			iCulturalIdentity = GC.getInfoTypeForString("TECH_CULTURAL_IDENTITY")
 			for iTeam in xrange(GC.getMAX_PC_TEAMS()):
 				CyTeam = GC.getTeam(iTeam)
-				if CyTeam.isAlive() and not CyTeam.isOpenBordersTrading():
+				if CyTeam.isAlive() and not CyTeam.isHasTech(iCulturalIdentity):
 					CyTeam.setIsMinorCiv(True)
 
 		CvGameSpeedInfo = GC.getGameSpeedInfo(GAME.getGameSpeedType())
@@ -2215,14 +2216,14 @@ class CvEventManager:
 		# Start as minor civ, become major.
 		if self.GO_START_AS_MINORS:
 			CyTeam = GC.getTeam(iTeam)
-			bhasTech = CyTeam.isHasTech(GC.getInfoTypeForString("TECH_CONDUCT"))
-			if CyTeam.isMinorCiv() and (CyTeam.isOpenBordersTrading() or bhasTech):
+			if (CyTeam.isMinorCiv() and CyTeam.isHasTech(GC.getInfoTypeForString("TECH_CULTURAL_IDENTITY"))
+				and not GC.getPlayer(CyTeam.getLeaderID()).isRebel()):
 				CyTeam.setIsMinorCiv(False)
 				GC.getMap().verifyUnitValidPlot()
-				# Message
-				if iPlayer == GAME.getActivePlayer():
+				iActive = GAME.getActivePlayer()
+				if iActive >= 0 and GC.getPlayer(iActive).getTeam() == iTeam:
 					CvUtil.sendMessage(
-						TRNSLTR.getText("TXT_KEY_BARBCIV_DISCOVER_WRITING", ()), iPlayer, 16,
+						TRNSLTR.getText("TXT_KEY_START_AS_MINORS_MAJOR", ()), iActive, 16,
 						eColor = GC.getInfoTypeForString("COLOR_HIGHLIGHT_TEXT"),
 						eMsgType = InterfaceMessageTypes.MESSAGE_TYPE_MAJOR_EVENT, bForce = False
 					)

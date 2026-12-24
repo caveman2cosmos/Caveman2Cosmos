@@ -694,7 +694,6 @@
             <bDefault>0</bDefault>
             <bVisible>1</bVisible>
         </GameOptionInfo>
-        <!-- Unsupported -->
         <GameOptionInfo>
             <Type>GAMEOPTION_UNSUPPORTED_START_AS_MINORS</Type>
             <Description>TXT_KEY_GAMEOPTION_UNSUPPORTED_START_AS_MINORS</Description>
@@ -702,6 +701,7 @@
             <bDefault>0</bDefault>
             <bVisible>1</bVisible>
         </GameOptionInfo>
+        <!-- Unsupported -->
         <GameOptionInfo>
             <Type>GAMEOPTION_UNSUPPORTED_ZONE_OF_CONTROL</Type>
             <Description>TXT_KEY_GAMEOPTION_UNSUPPORTED_ZONE_OF_CONTROL</Description>

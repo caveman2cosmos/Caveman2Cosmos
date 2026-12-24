@@ -119,6 +119,11 @@ public:
 	bool isNPC() const;
 	bool isHominid() const;
 	bool isMinorCiv() const;
+	bool isStartingMinor() const;
+	bool isMinorPeacePending(TeamTypes eOther) const;
+	void offerMinorPeace(PlayerTypes eHuman) const;
+	void resolveMinorPeace(TeamTypes eOther, bool bAccept);
+	bool isStartAsMinorsPair(TeamTypes eOther) const;
 	bool isSingleCityTeam() const;
 	bool isRebel() const;
 	bool isRebelAgainst(TeamTypes eTeam) const;
@@ -498,6 +503,8 @@ public:
 	int getWinForLosingResearchModifier() const;
 
 protected:
+	void startMajorRelations(TeamTypes eOther);
+
 	TeamTypes m_eID;
 
 	bool m_bMapCentering;
@@ -545,6 +552,7 @@ protected:
 	bool* m_abLimitedBorders;
 	bool* m_abFreeTrade;
 	bool* m_abAtWar;
+	bool m_abMinorPeacePending[MAX_TEAMS];
 	bool* m_abHasMet;
 	bool* m_abPermanentWarPeace;
 	bool* m_abOpenBorders;
