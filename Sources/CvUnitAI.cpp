@@ -18226,7 +18226,7 @@ CvCity* CvUnitAI::AI_pickTargetCity(int iFlags, int iMaxPathTurns, bool bHuntBar
 						&&
 							pLoopCity->plot()->isRevealed(getTeam(), false)
 						&&
-							(getDomainType() != DOMAIN_LAND || pLoopCity->area() == area()
+							((getDomainType() != DOMAIN_LAND || pLoopCity->area() == area())
 								&&
 								AI_potentialEnemy(GET_PLAYER((PlayerTypes)iI).getTeam(), pLoopCity->plot())
 								&&
