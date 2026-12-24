@@ -20930,7 +20930,6 @@ bool CvCity::isValidTerrainForBuildings(BuildingTypes eBuilding) const
 
 	bool bRequiresOrFeature = false;
 	bool bHasValidFeature = false;
-	// Feature checks require owned tile unless strict vicinity off; then, neutral OK too
 	for (int iI = 0; iI < GC.getNumFeatureInfos(); iI++)
 	{
 		if (kBuilding.isPrereqOrFeature(iI))
@@ -20941,12 +20940,6 @@ bool CvCity::isValidTerrainForBuildings(BuildingTypes eBuilding) const
 				if (plotX->getFeatureType() == iI)
 				{
 					if (plotX->getTeam() == getTeam())
-					{
-						bHasValidFeature = true;
-						break;
-					}
-					// Features are allowed from neutral territory with Strict Vicinity OFF
-					else if (!GC.getGame().isOption(GAMEOPTION_EXP_STRICT_VICINITY) && plotX->getTeam() == NO_TEAM)
 					{
 						bHasValidFeature = true;
 						break;

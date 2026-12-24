@@ -1660,20 +1660,6 @@
 		<Russian>Культура будет исчезать со всех клеток, а не только бесхозных. Это означает, что культурные войны зависят от примерно сотни последних ходов (с поправкой на длительность игры) создания культуры, а не от всей культуры, когда-либо произведенной городом. Клетки, лишившиеся вливания культуры, будут уходить из под контроля постепенно, а не моментально.</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_GAMEOPTION_EXP_STRICT_VICINITY</Tag>
-		<English>Expansion - Strict Vicinity</English>
-		<French>Expansion - Proximité stricte</French>
-		<Italian>Stretta vicinanza</Italian>
-		<Russian>Затрудненное получение</Russian>
-	</TEXT>
-	<TEXT>
-		<Tag>TXT_KEY_GAMEOPTION_EXP_STRICT_VICINITY_HELP</Tag>
-		<English>Buildings and Wonders that require a terrain type, feature, or improvement in city vicinity also require that tile to be Culturally owned instead of being in neutral terrain. Works best when combined with the Culture options of 1 Tile Start and/or Realistic Spread.</English>
-		<French>Les bâtiments et merveilles nécessitant un type de terrain, caractéristique ou amélioration dans la proximité de la ville requièrent également que cette case soit culturellement possédée, et non simplement neutre. Fonctionne mieux combiné avec les options Culture 1 case de départ et/ou Propagation réaliste.</French>
-		<Italian>Gli edifici e le meraviglie che richiedono un tipo di terreno, una caratteristica o un miglioramento nelle vicinanze della città richiedono anche che quella casella sia di proprietà culturale invece che su un terreno neutrale (funziona meglio se combinato con le opzioni le città iniziano con una sola casella e/o diffusione culturale realistica)</Italian>
-		<Russian>Зданиям и чудесам, которым необходимы определенные типы местности, особенности ландшафта и/или надстройки в окрестностях города, также потребуется чтобы нужные клетки были под контролем вашей культуры, а не находились на нейтральной территории. Лучше всего работает в сочетании с опциями «Города появляются с одной клеткой» и/или «Правдободобное распространение культуры».</Russian>
-	</TEXT>
-	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_UNSUPPORTED_MULTIMAPS_HELP</Tag>
 		<English>Enables multiple maps for testing.</English>
 		<French>Active plusieurs cartes pour les tests.</French>
