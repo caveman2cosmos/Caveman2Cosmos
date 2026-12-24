@@ -29943,7 +29943,7 @@ int	CvUnitAI::AI_genericUnitValueTimes100(UnitValueFlags eFlags) const
 					{
 						int		iHealWeight = 25;
 
-						iResult = (iResult * (1000 + (kPromotion.getFriendlyHealChange() * iHealWeight) / 1000)) / 1000;
+						iResult = (iResult * (1000 + (kPromotion.getFriendlyHealChange() * iHealWeight) / 10)) / 1000;
 
 						bPromotionHasAccountedValue |= (kPromotion.getFriendlyHealChange() > 0);
 					}
