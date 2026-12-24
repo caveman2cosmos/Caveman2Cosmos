@@ -5633,8 +5633,11 @@ void CvUnitAI::AI_cityDefenseMove()
 				logBBAI("Player %d Unit ID %d, %S of Type %S, at (%d, %d), Mission %S [stack size %d], Stack too Big, Splitting...", getOwner(), m_iID, StrUnitName.GetCString(), StrunitAIType.GetCString(), getX(), getY(), MissionInfos.GetCString(), getGroup()->getNumUnits());
 			});
 			doSplit();
+			return;
 		}
-		return;
+		// An oversized selection group is not proof that a Size Matters
+		// unit split is possible. With no action, use the normal skip below
+		// instead of repeating this whole decision until the 50-pass limit.
 	}
 
 	LOG_UNIT_BLOCK(4, {
@@ -16271,7 +16274,7 @@ namespace scoring {
 			ScoreResult<CvCity> bestCityScore =
 				(
 					findBestScore<CvCity, LeastScore>(
-						player.beginCities(), player.endCities(),
+						viableCities.begin(), viableCities.end(),
 						// scoring the city for inquisition attractiveness
 						bind(scoreInquisitionTarget, unit, _1),
 						// final validation is that we can actually path to the city
