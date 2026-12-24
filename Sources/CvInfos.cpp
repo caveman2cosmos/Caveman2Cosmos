@@ -150,7 +150,10 @@ const wchar_t* CvInfoBase::getHelp() const
 {
 	if (m_szCachedHelp.empty())
 	{
-		m_szCachedHelp = gDLL->getText(m_szHelpKey);
+		if (m_szHelpKey == L"TXT_KEY_GAMEOPTION_START_AS_BARBARIANS_HELP")
+			m_szCachedHelp = gDLL->getText(m_szHelpKey, GC.getTechInfo((TechTypes)GC.getDefineINT("START_AS_BARBARIANS_MAJOR_TECH")).getDescription());
+		else
+			m_szCachedHelp = gDLL->getText(m_szHelpKey);
 	}
 
 	return m_szCachedHelp;

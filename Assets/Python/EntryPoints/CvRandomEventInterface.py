@@ -1401,7 +1401,7 @@ def canTriggerGreatMediator(argsList):
 
   # Minor civ teams can't use normal war/peace diplomacy, so making peace here would
   # leave them stuck unable to ever declare war again.
-  if GAME.isOption(GameOptionTypes.GAMEOPTION_UNSUPPORTED_START_AS_MINORS):
+  if GAME.isOption(GameOptionTypes.GAMEOPTION_START_AS_BARBARIANS):
     return False
 
   if not GC.getTeam(player.getTeam()).canChangeWarPeace(destPlayer.getTeam()):

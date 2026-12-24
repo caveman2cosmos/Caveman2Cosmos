@@ -66,6 +66,7 @@ public:
 	std::wstring getCivilizationShortDescriptionKey() const;
 	std::wstring getCivilizationAdjective(int iForm) const;
 	std::wstring getCivilizationAdjectiveKey() const;
+	bool usesBarbarianAppearance() const;
 	std::wstring getFlagDecal() const;
 	bool isWhiteFlag() const;
 	std::wstring getStateReligionName(int iForm) const;

@@ -803,7 +803,7 @@ bool CvTeamAI::AI_shareWar(TeamTypes eTeam) const
 		return false;
 	}
 
-	// Only accumulate if someone actually declared war, not a left over from StartAsMinors
+	// Only accumulate if someone actually declared war, not a left over from Start as Barbarians
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
 		if (iI != getID() && iI != eTeam && isAtWar((TeamTypes)iI) && team.isAtWar((TeamTypes)iI))
@@ -2037,7 +2037,7 @@ int CvTeamAI::AI_getWarSuccessCapitulationRatio() const
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
 		if (iI != getID() && GET_TEAM((TeamTypes)iI).isAlive() && isAtWar((TeamTypes)iI)
-		&& !isStartAsMinorsPair((TeamTypes)iI))
+		&& !isStartAsBarbariansPair((TeamTypes)iI))
 		{
 			iSum += AI_getWarSuccess((TeamTypes)iI) - GET_TEAM((TeamTypes)iI).AI_getWarSuccess(getID());
 		}
@@ -2057,7 +2057,7 @@ int CvTeamAI::AI_getEnemyPowerPercent( bool bConsiderOthers ) const
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
 		if (iI != getID() && GET_TEAM((TeamTypes)iI).isAlive()
-		&& isHasMet((TeamTypes)iI) && GET_TEAM((TeamTypes)iI).isMinorCiv() && !isStartAsMinorsPair((TeamTypes)iI))
+		&& isHasMet((TeamTypes)iI) && GET_TEAM((TeamTypes)iI).isMinorCiv() && !isStartAsBarbariansPair((TeamTypes)iI))
 		{
 			iMinors++;
 		}
@@ -2067,7 +2067,7 @@ int CvTeamAI::AI_getEnemyPowerPercent( bool bConsiderOthers ) const
 	{
 		if (iI != getID() && GET_TEAM((TeamTypes)iI).isAlive() && isHasMet((TeamTypes)iI))
 		{
-			if (isStartAsMinorsPair((TeamTypes)iI)) continue;
+			if (isStartAsBarbariansPair((TeamTypes)iI)) continue;
 			if (isAtWar((TeamTypes)iI))
 			{
 				int iTempPower = 220 * GET_TEAM((TeamTypes)iI).getPower(false);
@@ -2979,7 +2979,7 @@ void CvTeamAI::AI_updateWorstEnemy()
 		const CvTeam& teamX = GET_TEAM(eTeamX);
 
 		if (teamX.isAlive() && iI != getID() && !teamX.isVassal(getID()) && isHasMet(eTeamX)
-		&& !isStartAsMinorsPair(eTeamX)
+		&& !isStartAsBarbariansPair(eTeamX)
 		&& AI_getAttitude(eTeamX) < (bRuthless ? ATTITUDE_FRIENDLY : ATTITUDE_CAUTIOUS))
 		{
 			const int iValue =
@@ -3304,7 +3304,7 @@ void CvTeamAI::AI_setWarPlan(TeamTypes eIndex, WarPlanTypes eNewValue, bool bWar
 	FASSERT_BOUNDS(0, MAX_TEAMS, eIndex);
 
 	// Forced hostility permits combat but does not imply an offensive plan.
-	if (eNewValue != NO_WARPLAN && isStartAsMinorsPair(eIndex))
+	if (eNewValue != NO_WARPLAN && isStartAsBarbariansPair(eIndex))
 	{
 		eNewValue = NO_WARPLAN;
 	}
@@ -3805,7 +3805,7 @@ void CvTeamAI::AI_doCounter()
 			if (iI != getID())
 			{
 				const TeamTypes eOther = (TeamTypes)iI;
-				if (isStartAsMinorsPair(eOther))
+				if (isStartAsBarbariansPair(eOther))
 				{
 					// Discard inherited plans and counters from older saves.
 					AI_setWarPlan(eOther, NO_WARPLAN);

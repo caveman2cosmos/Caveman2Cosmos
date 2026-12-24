@@ -2858,7 +2858,7 @@ bool CvTeam::isMinorCiv() const
 bool CvTeam::isMinorPeacePending(TeamTypes eOther) const
 {
 	return eOther != NO_TEAM && m_abMinorPeacePending[eOther]
-		&& GC.getGame().isOption(GAMEOPTION_UNSUPPORTED_START_AS_MINORS);
+		&& GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS);
 }
 
 static bool isNonRebelMinor(const CvTeam& team)
@@ -2868,13 +2868,13 @@ static bool isNonRebelMinor(const CvTeam& team)
 
 bool CvTeam::isStartingMinor() const
 {
-	return GC.getGame().isOption(GAMEOPTION_UNSUPPORTED_START_AS_MINORS)
+	return GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS)
 		&& !isNPC() && isNonRebelMinor(*this);
 }
 
-bool CvTeam::isStartAsMinorsPair(TeamTypes eOther) const
+bool CvTeam::isStartAsBarbariansPair(TeamTypes eOther) const
 {
-	return GC.getGame().isOption(GAMEOPTION_UNSUPPORTED_START_AS_MINORS)
+	return GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS)
 		&& eOther != NO_TEAM && eOther != getID() && eOther < MAX_PC_TEAMS && !isNPC()
 		&& !isRebelAgainst(eOther) && !GET_TEAM(eOther).isRebelAgainst(getID())
 		&& (m_abMinorPeacePending[eOther] || isNonRebelMinor(*this) || isNonRebelMinor(GET_TEAM(eOther)));
@@ -3005,11 +3005,14 @@ void CvTeam::setIsMinorCiv(bool bNewValue)
 		}
 
 		// Convert all team members
+		const bool refreshAppearance = GC.IsGraphicsInitialized() && GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS);
 		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 		{
-			if (GET_PLAYER((PlayerTypes)iI).getTeam() == eTeam)
+			const CvPlayer& player = GET_PLAYER((PlayerTypes)iI);
+			if (player.getTeam() == eTeam)
 			{
 				GC.getInitCore().setMinorNationCiv((PlayerTypes)iI, bNewValue);
+				if (refreshAppearance && player.isAlive()) player.setUnitFlagsDirty();
 			}
 		}
 
@@ -3107,6 +3110,13 @@ void CvTeam::setIsMinorCiv(bool bNewValue)
 			}
 		}
 		// Update graphics to reflect changes
+		if (refreshAppearance)
+		{
+			if (getNumCities() > 0) GC.getMap().updateMinimapColor();
+			gDLL->getEngineIFace()->SetDirty(CultureBorders_DIRTY_BIT, true);
+			gDLL->getEngineIFace()->SetDirty(MinimapTexture_DIRTY_BIT, true);
+			gDLL->getEngineIFace()->SetDirty(GlobeTexture_DIRTY_BIT, true);
+		}
 		gDLL->getInterfaceIFace()->setDirty(CityInfo_DIRTY_BIT, true);
 		gDLL->getInterfaceIFace()->setDirty(UnitInfo_DIRTY_BIT, true);
 		gDLL->getInterfaceIFace()->setDirty(InfoPane_DIRTY_BIT, true);
@@ -3937,7 +3947,7 @@ void CvTeam::makeHasMet(TeamTypes eIndex, bool bNewDiplo)
 		// Minors/Barbarians never get a diplo popup (they're already at war and don't negotiate),
 		// so first contact with them would otherwise pass completely silently.
 		else if (bNewDiplo && GC.getGame().isFinalInitialized() && !gDLL->GetWorldBuilderMode() && (isMinorCiv() || isNPC()) && isAtWar(eIndex)
-		&& !isStartAsMinorsPair(eIndex))
+		&& !isStartAsBarbariansPair(eIndex))
 		{
 			for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 			{
@@ -7015,7 +7025,7 @@ void CvTeam::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_VOTE_SOURCES, GC.getNumVoteSourceInfos(), m_aiForceTeamVoteEligibilityCount);
 	WRAPPER_WRITE_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_abHasMet);
 	WRAPPER_WRITE_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_abAtWar);
-	if (wrapper.isUsingTaggedFormat() && GC.getGame().isOption(GAMEOPTION_UNSUPPORTED_START_AS_MINORS))
+	if (wrapper.isUsingTaggedFormat() && GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS))
 	{
 		WRAPPER_WRITE_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_abMinorPeacePending);
 	}

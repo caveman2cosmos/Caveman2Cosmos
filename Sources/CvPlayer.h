@@ -190,6 +190,8 @@ public:
 	const wchar_t* getCivilizationShortDescriptionKey() const;
 	const wchar_t* getCivilizationAdjective(uint uiForm = 0) const;
 	const wchar_t* getCivilizationAdjectiveKey() const;
+	bool usesBarbarianAppearance() const;
+	void setUnitFlagsDirty() const;
 	DllExport CvWString getFlagDecal() const;
 	DllExport bool isWhiteFlag() const;
 	const wchar_t* getStateReligionName(uint uiForm = 0) const;
