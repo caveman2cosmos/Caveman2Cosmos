@@ -1664,7 +1664,7 @@ void CvPlayer::changeCiv(CivilizationTypes eNewCiv)
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
-		if (eColor == NO_PLAYERCOLOR || (GET_PLAYER((PlayerTypes)iI).getAssignedColor() == eColor && iI != getID()) )
+		if (eColor == NO_PLAYERCOLOR || (GET_PLAYER((PlayerTypes)iI).getPlayerColor(false) == eColor && iI != getID()) )
 		{
 			for (int iK = 0; iK < GC.getNumPlayerColorInfos(); iK++)
 			{
@@ -1674,7 +1674,7 @@ void CvPlayer::changeCiv(CivilizationTypes eNewCiv)
 
 					for (int iL = 0; iL < MAX_PC_PLAYERS; iL++)
 					{
-						if (GET_PLAYER((PlayerTypes)iL).getAssignedColor() == iK)
+						if (GET_PLAYER((PlayerTypes)iL).getPlayerColor(false) == iK)
 						{
 							bValid = false;
 							break;
@@ -13208,13 +13208,14 @@ __declspec(thread) bool FlagColorScope::s_active = false;
 
 PlayerColorTypes CvPlayer::getPlayerColor() const
 {
-	if (usesBarbarianAppearance() && !(FlagColorScope::active() && getID() == GC.getGame().getActivePlayer()))
-		return GET_PLAYER(BARBARIAN_PLAYER).getAssignedColor();
-	return getAssignedColor();
+	// The EXE calls the original parameterless getter to draw the player.
+	return getPlayerColor(true);
 }
 
-PlayerColorTypes CvPlayer::getAssignedColor() const
+PlayerColorTypes CvPlayer::getPlayerColor(bool bForDisplay) const
 {
+	if (bForDisplay && usesBarbarianAppearance() && !(FlagColorScope::active() && getID() == GC.getGame().getActivePlayer()))
+		return GC.getInitCore().getColor(BARBARIAN_PLAYER);
 	return GC.getInitCore().getColor(getID());
 }
 
@@ -13224,7 +13225,7 @@ static const NiColorA& playerTextColor(const CvPlayer& player)
 	if (player.usesBarbarianAppearance())
 		return GC.getColorInfo((ColorTypes)GC.getInfoTypeForString("COLOR_LIGHT_GREY")).getColor();
 
-	const PlayerColorTypes color = player.getAssignedColor();
+	const PlayerColorTypes color = player.getPlayerColor(false);
 	FAssert(color != NO_PLAYERCOLOR);
 	return GC.getColorInfo((ColorTypes)GC.getPlayerColorInfo(color).getTextColorType()).getColor();
 }

@@ -892,8 +892,8 @@ public:
 
 	bool isDoNotBotherStatus(PlayerTypes playerID) const;
 
-	PlayerColorTypes getAssignedColor() const;
 	DllExport PlayerColorTypes getPlayerColor() const;
+	PlayerColorTypes getPlayerColor(bool bForDisplay) const;
 	DllExport int getPlayerTextColorR() const;
 	DllExport int getPlayerTextColorG() const;
 	DllExport int getPlayerTextColorB() const;

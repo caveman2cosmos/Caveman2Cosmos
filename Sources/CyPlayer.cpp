@@ -1129,7 +1129,7 @@ int CyPlayer::getTeam() const
 
 int /*PlayerColorTypes*/ CyPlayer::getPlayerColor() const
 {
-	return (int) m_pPlayer->getAssignedColor();
+	return (int) m_pPlayer->getPlayerColor(false);
 }
 
 int CyPlayer::getPlayerTextColorR() const
