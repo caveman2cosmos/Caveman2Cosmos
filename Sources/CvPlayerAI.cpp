@@ -12288,7 +12288,6 @@ int CvPlayerAI::AI_neededHunters(const CvArea* pArea) const
 	WorldSizeTypes eWorldSize = GC.getMap().getWorldSize();
 	int iWorldSize = (int)eWorldSize;
 	int iMaxhunters = 4 + int(NB_MAX_HUNTERS * pow((iWorldSize + 1) / 6.0, 0.8));
-	return std::min(iHuntersneeded, iMaxhunters);
 	if (gPlayerLogLevel > 2)
 	{
 		int iNumUnowned = pArea->getNumUnownedTiles();
@@ -12301,7 +12300,7 @@ int CvPlayerAI::AI_neededHunters(const CvArea* pArea) const
 				getNumCities() + pArea->getNumUnownedTiles() / 64
 			);
 	}
-	return (iHuntersneeded);
+	return std::min(iHuntersneeded, iMaxhunters);
 }
 
 
