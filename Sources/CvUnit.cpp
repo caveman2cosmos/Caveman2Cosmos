@@ -5441,13 +5441,13 @@ bool CvUnit::isBetterDefenderThan(const CvUnit* pDefender, const CvUnit* pAttack
 	}
 
 	{
-		const int iAssetValue = assetValueTotal() / 100;
+		const int iAssetValue = std::max(1, assetValueTotal() / 100);
 		int iCargoAssetValue = 0;
 		std::vector<CvUnit*> aCargoUnits;
 		getCargoUnits(aCargoUnits);
 		foreach_(const CvUnit* pCargoUnit, aCargoUnits)
 		{
-			iCargoAssetValue += pCargoUnit->assetValueTotal() / 100;
+			iCargoAssetValue += std::max(1, pCargoUnit->assetValueTotal() / 100);
 		}
 		iOurDefense = iOurDefense * iAssetValue / std::max(1, iAssetValue + iCargoAssetValue);
 	}
