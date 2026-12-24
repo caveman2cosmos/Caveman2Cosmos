@@ -36330,12 +36330,17 @@ void CvPlayerAI::AI_formArmies()
 							{
 								pArmy->disband();
 								m_armies.remove(pArmy);
-								return;
+								pBestLeader = NULL;
+								continue;
 							}
 						}
 						break;
 					}
 				}
+			}
+			if (pBestLeader == NULL || pBestLeader->getHeadUnit() == NULL)
+			{
+				continue;
 			}
 			// Assign the target city
 			CvPlot* pLeaderPlot = pBestLeader->getHeadUnit()->plot();
