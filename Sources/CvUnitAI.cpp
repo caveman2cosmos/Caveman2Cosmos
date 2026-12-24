@@ -14720,7 +14720,7 @@ bool CvUnitAI::AI_spreadCorporationAirlift()
 	}
 	if (pBestPlot != NULL)
 	{
-		getGroup()->pushMission(MISSION_AIRLIFT, pBestPlot->getX(), pBestPlot->getY(), 0, false, false, MISSIONAI_SPREAD, pBestPlot);
+		getGroup()->pushMission(MISSION_AIRLIFT, pBestPlot->getX(), pBestPlot->getY(), 0, false, false, MISSIONAI_SPREAD_CORPORATION, pBestPlot);
 		return true;
 	}
 	return false;
