@@ -20394,6 +20394,18 @@ bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion, bool bIgnoreHas, boo
 	{
 		return false;
 	}
+	// A unit with no plot (e.g. cargo) can't satisfy any location-dependent prereq below -
+	// fail now rather than dereferencing a null pPlot/plot() in those checks.
+	if (pPlot == NULL
+	&& (promo.isEquipment()
+		|| promo.getNumPrereqTerrainTypes() > 0
+		|| promo.getNumPrereqFeatureTypes() > 0
+		|| promo.getNumPrereqImprovementTypes() > 0
+		|| promo.getNumPrereqLocalBuildingTypes() > 0
+		|| promo.getNumPrereqPlotBonusTypes() > 0))
+	{
+		return false;
+	}
 	//TB Combat Mods Begin
 	if (!bForFree || bForBuildUp)
 	{
@@ -22197,7 +22209,7 @@ void CvUnit::processPromotion(PromotionTypes eIndex, bool bAdding, bool bInitial
 	{
 		for (iI = 0; iI < kPromotion.getNumCureAfflictionChangeTypes(); iI++)
 		{
-			changeCureAfflictionCount(((PromotionLineTypes)kPromotion.getCureAfflictionChangeType(iI)), bAdding);
+			changeCureAfflictionCount(((PromotionLineTypes)kPromotion.getCureAfflictionChangeType(iI)), iChange);
 		}
 
 		for (iI = 0; iI < kPromotion.getNumAfflictionFortitudeChangeModifiers(); iI++)
@@ -25970,7 +25982,7 @@ int CvUnit::computeWaveSize( bool bRangedRound, int iAttackerMax, int iDefenderM
 	}
 
 	aiDesiredSize[BATTLE_UNIT_DEFENDER] = aiDesiredSize[BATTLE_UNIT_DEFENDER] <= 0 ? iDefenderMax : aiDesiredSize[BATTLE_UNIT_DEFENDER];
-	aiDesiredSize[BATTLE_UNIT_ATTACKER] = aiDesiredSize[BATTLE_UNIT_ATTACKER] <= 0 ? iDefenderMax : aiDesiredSize[BATTLE_UNIT_ATTACKER];
+	aiDesiredSize[BATTLE_UNIT_ATTACKER] = aiDesiredSize[BATTLE_UNIT_ATTACKER] <= 0 ? iAttackerMax : aiDesiredSize[BATTLE_UNIT_ATTACKER];
 	return (
 		std::min(
 			std::min(aiDesiredSize[BATTLE_UNIT_ATTACKER], iAttackerMax),
