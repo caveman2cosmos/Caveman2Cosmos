@@ -29741,7 +29741,7 @@ int	CvUnitAI::AI_genericUnitValueTimes100(UnitValueFlags eFlags) const
 
 					int iSameTileHealWeight = 75;
 
-					iResult = ((iResult * (100 + (iSameTileHealWeight * ((kPromotion.getSameTileHealChange() + iUCHeal) / 100)) / 100)));
+					iResult = (iResult * (100 + (iSameTileHealWeight * (kPromotion.getSameTileHealChange() + iUCHeal)) / 100)) / 100;
 
 					bPromotionHasAccountedValue |= ((kPromotion.getSameTileHealChange() + iUCHeal) > 0);
 				}
