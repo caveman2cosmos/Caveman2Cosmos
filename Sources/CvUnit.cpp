@@ -30297,7 +30297,7 @@ bool CvUnit::CureAffliction(PromotionLineTypes eAfflictionLine)
 			}
 		}
 	}
-	return false;
+	return true;
 }
 
 int CvUnit::getTotalCommunicableExposure(PromotionLineTypes eAfflictionLine) const
@@ -30539,7 +30539,7 @@ bool CvUnit::updateAfflictionHits(PromotionTypes ePromotionType)
 
 	iStrChange = GC.getPromotionInfo(ePromotionType).getStrAdjperTurn();
 	iCombChange = GC.getPromotionInfo(ePromotionType).getWeakenperTurn();
-	iDamageChange = (GC.getPromotionInfo(ePromotionType).getDamageperTurn() + getDamage());
+	iDamageChange = GC.getPromotionInfo(ePromotionType).getDamageperTurn();
 
 	changeExtraStrength(iStrChange);
 	changeExtraCombatPercent(iCombChange);
@@ -31100,8 +31100,8 @@ int CvUnit::getAttackerFirstFrontSupportValue(const CvPlot* aPlot, const CvPlot*
 {
 	PROFILE_FUNC();
 
-	CvUnit* pBestUnit;
-	CvUnit* pAttacker;
+	CvUnit* pBestUnit = NULL;
+	CvUnit* pAttacker = NULL;
 
 	int iBestCurrCombatStr = 0;
 	int iLowestCurrDefenderCombatStr = 0;
@@ -31150,7 +31150,7 @@ int CvUnit::getAttackerFirstFrontSupportValue(const CvPlot* aPlot, const CvPlot*
 	{
 		pBestUnit->setSupportCount(1);
 		pAttacker->setAttackerFirstFrontSupportingUnit(pBestUnit);
-		iBestFrontSupport = pBestUnit->currCombatStr(pPlot, pLoopUnit) * pBestUnit->frontSupportPercentTotal() / 100;
+		iBestFrontSupport = pBestUnit->currCombatStr(pPlot, pBestUnit) * pBestUnit->frontSupportPercentTotal() / 100;
 	}
 
 	return iBestFrontSupport;
@@ -31160,8 +31160,8 @@ int CvUnit::getAttackerSecondFrontSupportValue(const CvPlot* aPlot, const CvPlot
 {
 	PROFILE_FUNC();
 
-	CvUnit* pBestUnit;
-	CvUnit* pAttacker;
+	CvUnit* pBestUnit = NULL;
+	CvUnit* pAttacker = NULL;
 
 	int iBestCurrCombatStr = 0;
 	int iLowestCurrDefenderCombatStr = 0;
@@ -31211,7 +31211,7 @@ int CvUnit::getAttackerSecondFrontSupportValue(const CvPlot* aPlot, const CvPlot
 	{
 		pBestUnit->setSupportCount(1);
 		pAttacker->setAttackerSecondFrontSupportingUnit(pBestUnit);
-		iBestFrontSupport = pBestUnit->currCombatStr(pPlot, pLoopUnit) * pBestUnit->frontSupportPercentTotal() / 100;
+		iBestFrontSupport = pBestUnit->currCombatStr(pPlot, pBestUnit) * pBestUnit->frontSupportPercentTotal() / 100;
 	}
 
 	return iBestFrontSupport;
@@ -31221,8 +31221,8 @@ int CvUnit::getAttackerFirstShortRangeSupportValue(const CvPlot* aPlot, const Cv
 {
 	PROFILE_FUNC();
 
-	CvUnit* pBestUnit;
-	CvUnit* pAttacker;
+	CvUnit* pBestUnit = NULL;
+	CvUnit* pAttacker = NULL;
 
 	int iBestCurrCombatStr = 0;
 	int iLowestCurrDefenderCombatStr = 0;
@@ -31271,7 +31271,7 @@ int CvUnit::getAttackerFirstShortRangeSupportValue(const CvPlot* aPlot, const Cv
 	{
 		pBestUnit->setSupportCount(1);
 		pAttacker->setAttackerFirstShortRangeSupportingUnit(pBestUnit);
-		iBestShortRangeSupport = pBestUnit->currCombatStr(pPlot, pLoopUnit) * pBestUnit->shortRangeSupportPercentTotal() / 100;
+		iBestShortRangeSupport = pBestUnit->currCombatStr(pPlot, pBestUnit) * pBestUnit->shortRangeSupportPercentTotal() / 100;
 	}
 
 	return iBestShortRangeSupport;
@@ -31281,8 +31281,8 @@ int CvUnit::getAttackerSecondShortRangeSupportValue(const CvPlot* aPlot, const C
 {
 	PROFILE_FUNC();
 
-	CvUnit* pBestUnit;
-	CvUnit* pAttacker;
+	CvUnit* pBestUnit = NULL;
+	CvUnit* pAttacker = NULL;
 
 	int iBestCurrCombatStr = 0;
 	int iLowestCurrDefenderCombatStr = 0;
@@ -31332,7 +31332,7 @@ int CvUnit::getAttackerSecondShortRangeSupportValue(const CvPlot* aPlot, const C
 	{
 		pBestUnit->setSupportCount(1);
 		pAttacker->setAttackerSecondShortRangeSupportingUnit(pBestUnit);
-		iBestShortRangeSupport = pBestUnit->currCombatStr(pPlot, pLoopUnit) * pBestUnit->shortRangeSupportPercentTotal() / 100;
+		iBestShortRangeSupport = pBestUnit->currCombatStr(pPlot, pBestUnit) * pBestUnit->shortRangeSupportPercentTotal() / 100;
 	}
 
 	return iBestShortRangeSupport;
@@ -31342,8 +31342,8 @@ int CvUnit::getAttackerFirstMediumRangeSupportValue(const CvPlot* aPlot, const C
 {
 	PROFILE_FUNC();
 
-	CvUnit* pBestUnit;
-	CvUnit* pAttacker;
+	CvUnit* pBestUnit = NULL;
+	CvUnit* pAttacker = NULL;
 
 	int iBestCurrCombatStr = 0;
 	int iLowestCurrDefenderCombatStr = 0;
@@ -31393,7 +31393,7 @@ int CvUnit::getAttackerFirstMediumRangeSupportValue(const CvPlot* aPlot, const C
 	{
 		pBestUnit->setSupportCount(1);
 		pAttacker->setAttackerFirstMediumRangeSupportingUnit(pBestUnit);
-		iBestMediumRangeSupport = pBestUnit->currCombatStr(pPlot, pLoopUnit) * pBestUnit->mediumRangeSupportPercentTotal() / 100;
+		iBestMediumRangeSupport = pBestUnit->currCombatStr(pPlot, pBestUnit) * pBestUnit->mediumRangeSupportPercentTotal() / 100;
 	}
 
 	return iBestMediumRangeSupport;
@@ -31403,8 +31403,8 @@ int CvUnit::getAttackerSecondMediumRangeSupportValue(const CvPlot* aPlot, const 
 {
 	PROFILE_FUNC();
 
-	CvUnit* pBestUnit;
-	CvUnit* pAttacker;
+	CvUnit* pBestUnit = NULL;
+	CvUnit* pAttacker = NULL;
 
 	int iBestCurrCombatStr = 0;
 	int iLowestCurrDefenderCombatStr = 0;
@@ -31453,7 +31453,7 @@ int CvUnit::getAttackerSecondMediumRangeSupportValue(const CvPlot* aPlot, const 
 	{
 		pBestUnit->setSupportCount(1);
 		pAttacker->setAttackerSecondMediumRangeSupportingUnit(pBestUnit);
-		iBestMediumRangeSupport = pBestUnit->currCombatStr(pPlot, pLoopUnit) * pBestUnit->mediumRangeSupportPercentTotal() / 100;
+		iBestMediumRangeSupport = pBestUnit->currCombatStr(pPlot, pBestUnit) * pBestUnit->mediumRangeSupportPercentTotal() / 100;
 	}
 
 	return iBestMediumRangeSupport;
@@ -31463,8 +31463,8 @@ int CvUnit::getAttackerFirstLongRangeSupportValue(const CvPlot* aPlot, const CvP
 {
 	PROFILE_FUNC();
 
-	CvUnit* pBestUnit;
-	CvUnit* pAttacker;
+	CvUnit* pBestUnit = NULL;
+	CvUnit* pAttacker = NULL;
 
 	int iBestCurrCombatStr = 0;
 	int iLowestCurrDefenderCombatStr = 0;
@@ -31514,7 +31514,7 @@ int CvUnit::getAttackerFirstLongRangeSupportValue(const CvPlot* aPlot, const CvP
 	{
 		pBestUnit->setSupportCount(1);
 		pAttacker->setAttackerFirstLongRangeSupportingUnit(pBestUnit);
-		iBestLongRangeSupport = pBestUnit->currCombatStr(pPlot, pLoopUnit) * pBestUnit->longRangeSupportPercentTotal() / 100;
+		iBestLongRangeSupport = pBestUnit->currCombatStr(pPlot, pBestUnit) * pBestUnit->longRangeSupportPercentTotal() / 100;
 	}
 
 	return iBestLongRangeSupport;
@@ -31524,8 +31524,8 @@ int CvUnit::getAttackerSecondLongRangeSupportValue(const CvPlot* aPlot, const Cv
 {
 	PROFILE_FUNC();
 
-	CvUnit* pBestUnit;
-	CvUnit* pAttacker;
+	CvUnit* pBestUnit = NULL;
+	CvUnit* pAttacker = NULL;
 
 	int iBestCurrCombatStr = 0;
 	int iLowestCurrDefenderCombatStr = 0;
@@ -31573,7 +31573,7 @@ int CvUnit::getAttackerSecondLongRangeSupportValue(const CvPlot* aPlot, const Cv
 	}
 	pBestUnit->setSupportCount(1);
 	pAttacker->setAttackerSecondLongRangeSupportingUnit(pBestUnit);
-	return pBestUnit->currCombatStr(pPlot, pLoopUnit) * pBestUnit->longRangeSupportPercentTotal() / 100;
+	return pBestUnit->currCombatStr(pPlot, pBestUnit) * pBestUnit->longRangeSupportPercentTotal() / 100;
 }
 
 
@@ -31581,8 +31581,8 @@ int CvUnit::getAttackerFirstFlankSupportValue(const CvPlot* aPlot, const CvPlot*
 {
 	PROFILE_FUNC();
 
-	CvUnit* pBestUnit;
-	CvUnit* pAttacker;
+	CvUnit* pBestUnit = NULL;
+	CvUnit* pAttacker = NULL;
 
 	int iBestCurrCombatStr = 0;
 	int iLowestCurrDefenderCombatStr = 0;
@@ -31632,7 +31632,7 @@ int CvUnit::getAttackerFirstFlankSupportValue(const CvPlot* aPlot, const CvPlot*
 	{
 		pBestUnit->setSupportCount(1);
 		pAttacker->setAttackerFirstFlankSupportingUnit(pBestUnit);
-		iBestFlankSupport = pBestUnit->currCombatStr(pPlot, pLoopUnit) * pBestUnit->flankSupportPercentTotal() / 100;
+		iBestFlankSupport = pBestUnit->currCombatStr(pPlot, pBestUnit) * pBestUnit->flankSupportPercentTotal() / 100;
 	}
 
 	return iBestFlankSupport;
@@ -31642,8 +31642,8 @@ int CvUnit::getAttackerSecondFlankSupportValue(const CvPlot* aPlot, const CvPlot
 {
 	PROFILE_FUNC();
 
-	CvUnit* pBestUnit;
-	CvUnit* pAttacker;
+	CvUnit* pBestUnit = NULL;
+	CvUnit* pAttacker = NULL;
 
 	int iBestCurrCombatStr = 0;
 	int iLowestCurrDefenderCombatStr = 0;
@@ -31693,7 +31693,7 @@ int CvUnit::getAttackerSecondFlankSupportValue(const CvPlot* aPlot, const CvPlot
 	{
 		pBestUnit->setSupportCount(1);
 		pAttacker->setAttackerSecondFlankSupportingUnit(pBestUnit);
-		iBestFlankSupport = pBestUnit->currCombatStr(pPlot, pLoopUnit) * pBestUnit->flankSupportPercentTotal() / 100;
+		iBestFlankSupport = pBestUnit->currCombatStr(pPlot, pBestUnit) * pBestUnit->flankSupportPercentTotal() / 100;
 	}
 
 	return iBestFlankSupport;
@@ -32949,6 +32949,7 @@ bool CvUnit::canKeepPromotion(PromotionTypes ePromotion, bool bAssertFree, bool 
 				}
 			}
 		}
+		if (plot() != NULL)
 		{
 			const FeatureTypes eFeature = plot()->getFeatureType();
 
@@ -32996,6 +32997,7 @@ bool CvUnit::canKeepPromotion(PromotionTypes ePromotion, bool bAssertFree, bool 
 				return false;
 			}
 		}
+		if (plot() != NULL)
 		{
 			const BonusTypes eBonus = plot()->getBonusType(getTeam());
 
@@ -33042,6 +33044,7 @@ bool CvUnit::canKeepPromotion(PromotionTypes ePromotion, bool bAssertFree, bool 
 				return false;
 			}
 		}
+		if (plot() != NULL)
 		{
 			//Improvements and buildings are OR statements between all of them.
 			bValid = false;
@@ -33386,7 +33389,7 @@ bool CvUnit::canSwitchEquipment(PromotionTypes eEquipment) const
 	}
 	CvCity* pCity = plot()->getPlotCity();
 
-	if (!pCity->isFreePromotion(eEquipment))
+	if (pCity == NULL || !pCity->isFreePromotion(eEquipment))
 	{
 		return false;
 	}
@@ -33470,7 +33473,7 @@ void CvUnit::reEquip(PromotionTypes eEquipment)
 			const PromotionTypes ePromoToReplace = ((PromotionTypes)iI);
 			if (isHasPromotion(ePromoToReplace) && GC.getPromotionInfo(ePromoToReplace).getPromotionLine() == GC.getPromotionInfo(eEquipment).getPromotionLine())
 			{
-				if (GC.getPromotionInfo(ePromoToReplace).getLinePriority() == GC.getPromotionInfo(eEquipment).getLinePriority())
+				if (GC.getPromotionInfo(eEquipment).getLinePriority() >= GC.getPromotionInfo(ePromoToReplace).getLinePriority())
 				{
 					setHasPromotion(ePromoToReplace, false);
 					bReplaced = true;
@@ -34379,11 +34382,11 @@ int CvUnit::repelVSOpponentProbTotal(const CvUnit* pOpponent) const
 		if (it->second.m_bHasUnitCombat)
 		{
 			iBase += repelVSUnitCombatTotal(it->first);
-		}
 
-		if (plot()->isCity(false, getTeam()))
-		{
-			iBase += pCity->getUnitCombatRepelAgainstModifierTotal(it->first);
+			if (plot()->isCity(false, getTeam()))
+			{
+				iBase += pCity->getUnitCombatRepelAgainstModifierTotal(it->first);
+			}
 		}
 	}
 
@@ -34683,7 +34686,7 @@ void CvUnit::recover(PromotionLineTypes eAfflictionLine)
 				setHasPromotion(eAffliction, true, true, false);
 
 
-				const CvWString szBuffer = gDLL->getText("TXT_KEY_MISC_OVERCOME_IMPROVE", getNameKey(), eAfflictionHad, eAfflictionGained);
+				const CvWString szBuffer = gDLL->getText("TXT_KEY_MISC_OVERCOME_IMPROVE", getNameKey(), GC.getPromotionInfo(eAfflictionHad).getTextKeyWide(), GC.getPromotionInfo(eAfflictionGained).getTextKeyWide());
 				AddDLLMessage(getOwner(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_INFO, NULL, GC.getCOLOR_RED(), getX(), getY());
 				break;
 			}
@@ -34693,7 +34696,7 @@ void CvUnit::recover(PromotionLineTypes eAfflictionLine)
 	{
 		GET_PLAYER(getOwner()).changePlayerWideAfflictionCount(eAfflictionLine, -1);
 
-		const CvWString szBuffer = gDLL->getText("TXT_KEY_MISC_OVERCOME_COMPLETE", getNameKey(), eAfflictionHad);
+		const CvWString szBuffer = gDLL->getText("TXT_KEY_MISC_OVERCOME_COMPLETE", getNameKey(), GC.getPromotionInfo(eAfflictionHad).getTextKeyWide());
 		AddDLLMessage(getOwner(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_INFO, NULL, GC.getCOLOR_RED(), getX(), getY());
 	}
 }
@@ -39066,7 +39069,7 @@ bool CvUnit::canAmbush(const CvPlot* pPlot, bool bAssassinate) const
     // Non-wanted criminals are civilians and are protected.
     // Wanted criminals must be handled by law enforcement (arrest), not assassination.
     // Forts are excluded so assassins can still hunt criminals hiding in the wilderness.
-    if (bAssassinate && pPlot->isCity(true))
+    if (bAssassinate && pPlot->isCity(false))
     {
     	bool bHasNonCriminalTarget = false;
     	foreach_(const CvUnit* pLoopUnit, pPlot->units())
