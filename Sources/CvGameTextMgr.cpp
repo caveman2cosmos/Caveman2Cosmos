@@ -10079,6 +10079,25 @@ void CvGameTextMgr::setPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot)
 		szString.append(NEWLINE);
 		szString.append(gDLL->getText("TXT_KEY_MAP_CATEGORY_TERRAIN", GC.getMapCategoryInfo(eMapCategory).getTextKeyWide()));
 	}
+
+	// Job Queue mod: the active player's queued jobs on this plot
+	if (CvJobQueue::isEnabled() && GC.getGame().getActivePlayer() != NO_PLAYER)
+	{
+		CvJobQueueTimer kJobTimer(JOB_PERF_PLOT_HELP);
+		const CvJobQueue& kQueue = GET_PLAYER(GC.getGame().getActivePlayer()).getJobQueue();
+
+		for (int iSlot = 0; iSlot < NUM_JOB_SLOTS; iSlot++)
+		{
+			const CvJob* pJob = kQueue.getJob(pPlot->getX(), pPlot->getY(), (JobSlotTypes)iSlot);
+
+			if (pJob != NULL)
+			{
+				szString.append(NEWLINE);
+				szString.append(CvWString::format(SETCOLR L"Job: %s (priority %d)" ENDCOLR, TEXT_COLOR("COLOR_HIGHLIGHT_TEXT"),
+					GC.getBuildInfo(pJob->eBuild).getDescription(), (int)pJob->ePriority));
+			}
+		}
+	}
 }
 
 

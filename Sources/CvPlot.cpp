@@ -3093,6 +3093,13 @@ bool CvPlot::canBuildImprovement(ImprovementTypes eImprovement, TeamTypes eTeam)
 // Hmm... maybe a whole nother check that along with this one gets cached significantly?
 bool CvPlot::canHaveImprovement(ImprovementTypes eImprovement, TeamTypes eTeam, bool bPotential, bool bUpgradeCheck) const
 {
+	return canHaveImprovementAs(eImprovement, eTeam, bPotential, bUpgradeCheck, getTerrainType(), getFeatureType(), NULL);
+}
+
+// Job Queue: the body of canHaveImprovement, with the plot's terrain, feature and nature yields as parameters.
+bool CvPlot::canHaveImprovementAs(ImprovementTypes eImprovement, TeamTypes eTeam, bool bPotential, bool bUpgradeCheck,
+	TerrainTypes eTerrain, FeatureTypes eFeature, const int* aiNatureYield) const
+{
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(getTerrainType() != NO_TERRAIN, "TerrainType is not assigned a valid value");
 
@@ -3109,7 +3116,6 @@ bool CvPlot::canHaveImprovement(ImprovementTypes eImprovement, TeamTypes eTeam, 
 		return false;
 	}
 	const CvImprovementInfo& pInfo = GC.getImprovementInfo(eImprovement);
-	const FeatureTypes eFeature = getFeatureType();
 
 	// Feature forbids
 	if (eFeature != NO_FEATURE && GC.getFeatureInfo(eFeature).isNoImprovement() && !pInfo.getFeatureMakesValid(eFeature))
@@ -3214,7 +3220,7 @@ bool CvPlot::canHaveImprovement(ImprovementTypes eImprovement, TeamTypes eTeam, 
 	\*---------------*/
 	// Special desert validator
 	bool bIgnoreNatureYields = false;
-	if (pInfo.isRequiresIrrigation() && getTerrainType() == GC.getTERRAIN_DESERT()
+	if (pInfo.isRequiresIrrigation() && eTerrain == GC.getTERRAIN_DESERT()
 	&& (eTeam != NO_TEAM && GET_TEAM(eTeam).isCanFarmDesert() || getTeam() != NO_TEAM && GET_TEAM(getTeam()).isCanFarmDesert()))
 	{
 		bValid = true;
@@ -3223,7 +3229,7 @@ bool CvPlot::canHaveImprovement(ImprovementTypes eImprovement, TeamTypes eTeam, 
 	else if (!bValid)
 	{
 		// General validators
-		if(pInfo.getTerrainMakesValid(getTerrainType())
+		if(pInfo.getTerrainMakesValid(eTerrain)
 		|| pInfo.isHillsMakesValid() && isHills()
 		|| pInfo.isFreshWaterMakesValid() && isFreshWater()
 		|| pInfo.isRiverSideMakesValid() && isRiverSide())
@@ -3252,7 +3258,8 @@ bool CvPlot::canHaveImprovement(ImprovementTypes eImprovement, TeamTypes eTeam, 
 	{
 		for (int iI = 0; iI < NUM_YIELD_TYPES; ++iI)
 		{
-			if (calculateNatureYield(((YieldTypes)iI), eTeam) < pInfo.getPrereqNatureYield(iI))
+			const int iNature = (aiNatureYield != NULL) ? aiNatureYield[iI] : calculateNatureYield(((YieldTypes)iI), eTeam);
+			if (iNature < pInfo.getPrereqNatureYield(iI))
 			{
 				return false;
 			}

@@ -122,6 +122,9 @@
 		<AutomateType>AUTOMATE_SHADOW</AutomateType>
 		<!--Afforess-->
 		<AutomateType>AUTOMATE_HERD</AutomateType>
+		<!--Job Queue mod; must stay in step with CvEnums.h-->
+		<AutomateType>AUTOMATE_JOBQUEUE</AutomateType>
+		<AutomateType>AUTOMATE_JOBQUEUE_SPLIT</AutomateType>
 	</AutomateTypes>
 	<DirectionTypes>
 		<!--Changes must be reflected in CvEnums.h-->

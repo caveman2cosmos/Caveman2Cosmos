@@ -566,6 +566,7 @@ void CvInitCore::resetGame()
 	m_bNativePromotionsMissingFromSave = false;
 	m_bDoctrinePromotionsMissingFromSave = false;
 	m_bPeacekeepingMissingFromSave = false;
+	m_bJobQueueMissingFromSave = false;
 	PROFILE_EXTRA_FUNC();
 	OutputDebugString("Reseting Game: Start\n");
 
@@ -680,6 +681,7 @@ void CvInitCore::resetGame(CvInitCore * pSource, bool bClear, bool bSaveGameType
 		m_bNativePromotionsMissingFromSave = pSource->m_bNativePromotionsMissingFromSave;
 		m_bDoctrinePromotionsMissingFromSave = pSource->m_bDoctrinePromotionsMissingFromSave;
 		m_bPeacekeepingMissingFromSave = pSource->m_bPeacekeepingMissingFromSave;
+		m_bJobQueueMissingFromSave = pSource->m_bJobQueueMissingFromSave;
 		int i;
 		for (i = 0; i < GC.getNumGameOptionInfos(); ++i)
 		{
@@ -1786,6 +1788,7 @@ void CvInitCore::read(FDataStreamBase* pStream)
 	readStackPromotionsOption(wrapper);
 	readDoctrinePromotionsOption(wrapper);
 	readPeacekeepingOption(wrapper);
+	readJobQueueOption(wrapper);
 	// A saved false value is an explicit choice, not a missing option.
 	// Capture presence before onFinalInitialized closes the save wrapper.
 	m_bNativePromotionsMissingFromSave = wrapper.isUsingTaggedFormat()
@@ -2329,6 +2332,16 @@ void CvInitCore::checkPeacekeepingOption()
             m_bPeacekeepingMissingFromSave = false;
         }
     }
+}
+
+void CvInitCore::readJobQueueOption(CvTaggedSaveFormatWrapper& wrapper)
+{
+	// Job Queue mod: a save from before the option starts with it off; CvJobQueue::read turns it on when the save
+	// holds Job Queue data, i.e. was written by a build that had the feature always on.
+	m_bJobQueueMissingFromSave = wrapper.isUsingTaggedFormat()
+		&& !wrapper.hasSavedClassEnumValue(REMAPPED_CLASS_TYPE_GAMEOPTIONS, GAMEOPTION_JOB_QUEUE);
+	if (m_bJobQueueMissingFromSave)
+		setOption(GAMEOPTION_JOB_QUEUE, false);
 }
 
 void CvInitCore::readDoctrinePromotionsOption(CvTaggedSaveFormatWrapper& wrapper)
