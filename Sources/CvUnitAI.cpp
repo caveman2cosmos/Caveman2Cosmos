@@ -17912,8 +17912,12 @@ bool CvUnitAI::AI_refreshExploreRange(int iRange, bool bIncludeVisibilityRefresh
 	return false;
 }
 
-//	Determine if there is a threatening unit at the spcified plot.
-//	Return a pointer to the unit if so (NULL with a detected threat means multiple units)
+static bool isThreateningAttacker(const CvUnit* unit, const CvUnit* enemy, const CvPlot* target)
+{
+	return unit->isEnemy(enemy->getTeam(), NULL, enemy) && enemy->canAttack()
+		&& (!enemy->isAnimal() || enemy->canAnimalIgnoresBorders() || target->getOwner() == NO_PLAYER);
+}
+
 bool CvUnitAI::getThreateningUnit(const CvPlot* pPlot, CvUnit*& pThreateningUnit, const CvPlot* pAttackPlot, int& iIndex, bool bReturnWorstOfMultiple) const
 {
 	PROFILE_EXTRA_FUNC();
@@ -17930,8 +17934,7 @@ bool CvUnitAI::getThreateningUnit(const CvPlot* pPlot, CvUnit*& pThreateningUnit
 
 	foreach_(CvUnit * pLoopUnit, pPlot->units())
 	{
-		//	Don't count animals if the target plot is owned since they cannot attack there
-		if (isEnemy(pLoopUnit->getTeam(), NULL, pLoopUnit) && pLoopUnit->canAttack() && (!pLoopUnit->isAnimal() || (pLoopUnit->isAnimal() && pLoopUnit->canAnimalIgnoresBorders()) || pAttackPlot->getOwner() == NO_PLAYER))
+		if (isThreateningAttacker(this, pLoopUnit, pAttackPlot))
 		{
 			if (bReturnWorstOfMultiple)
 			{
@@ -18033,6 +18036,22 @@ bool CvUnitAI::exposedToDanger(const CvPlot* pPlot, int acceptableOdds, bool bCo
 					break;
 				}
 			}
+		}
+
+		// A group without a fighter cannot survive a detected attack. Scan each stack once.
+		if (!pOurAttacker && !canFight() && (getGroup()->getNumUnits() == 1 || !getGroup()->canFight()))
+		{
+			if (acceptableOdds <= 0) return false;
+			foreach_(const CvPlot* adjacent, pPlot->adjacent())
+			{
+				if (!AI_plotValid(adjacent)) continue;
+				foreach_(const CvUnit* enemy, adjacent->units())
+				{
+					if (isThreateningAttacker(this, enemy, pPlot) && !isInvisible(enemy->getTeam(), false))
+						return true;
+				}
+			}
+			return false;
 		}
 
 		CvUnit* pOurDefender = ((CvSelectionGroupAI*)getGroup())->AI_findBestDefender(pPlot, true);
