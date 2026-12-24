@@ -27873,16 +27873,13 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 	}
 
 	//#1 Analyze basic promotion effects
-	if (pUnit)
+	for (int iI = 0; iI < kPromotion.getNumAIWeightbyUnitCombatTypes(); iI++)
 	{
-		for (int iI = 0; iI < kPromotion.getNumAIWeightbyUnitCombatTypes(); iI++)
+		if (kPromotion.getAIWeightbyUnitCombatType(iI).iModifier != 0)
 		{
-			if (kPromotion.getAIWeightbyUnitCombatType(iI).iModifier != 0)
+			if ((pUnit && pUnit->isHasUnitCombat(kPromotion.getAIWeightbyUnitCombatType(iI).eUnitCombat)) || (kUnit.hasUnitCombat(kPromotion.getAIWeightbyUnitCombatType(iI).eUnitCombat)))
 			{
-				if ((pUnit->isHasUnitCombat(kPromotion.getAIWeightbyUnitCombatType(iI).eUnitCombat)) || (kUnit.hasUnitCombat(kPromotion.getAIWeightbyUnitCombatType(iI).eUnitCombat)))
-				{
-					iValue += kPromotion.getAIWeightbyUnitCombatType(iI).iModifier;
-				}
+				iValue += kPromotion.getAIWeightbyUnitCombatType(iI).iModifier;
 			}
 		}
 	}
