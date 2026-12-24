@@ -31426,7 +31426,7 @@ bool CvUnitAI::AI_selectStatus(bool bStack, CvUnit* pUnit)
 					}
 					//selfheal
 					iTemp = kPromotion.getSelfHealModifier();
-					iTemp *= getDamage();
+					iTemp *= pUnit->getDamage();
 					iTemp /= 10;
 					iValue += iTemp;
 				}
