@@ -1760,7 +1760,8 @@ int CvUnitAI::AI_sacrificeValue(const CvPlot* pPlot) const
 
 			if (iPossibleTargets > 0)
 			{
-				iCollateralDamageValue = collateralDamage() + std::max(0, iCollateralDamageValue - 100);
+				const int iCollateral = collateralDamage();
+				iCollateralDamageValue = iCollateral + std::max(0, iCollateral - 100);
 				iCollateralDamageValue *= iPossibleTargets;
 				iCollateralDamageValue /= 5;
 			}
