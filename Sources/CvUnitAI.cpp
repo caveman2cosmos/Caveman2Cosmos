@@ -31275,6 +31275,61 @@ bool CvUnitAI::AI_selectStatus(bool bStack, CvUnit* pUnit)
 				{
 					//conditions to add to ivalue and subtract from iValue
 
+					//Stay the Hand
+					int iTemp = kPromotion.getDefenseOnlyChange();
+					if (iTemp != 0)
+					{
+						if (eMissionAI == MISSIONAI_SPREAD ||
+							eMissionAI == MISSIONAI_SPREAD_CORPORATION ||
+							eMissionAI == MISSIONAI_CONSTRUCT ||
+							eMissionAI == MISSIONAI_HURRY ||
+							eMissionAI == MISSIONAI_GREAT_WORK ||
+							eMissionAI == MISSIONAI_FOUND ||
+							eMissionAI == MISSIONAI_BUILD ||
+							eMissionAI == MISSIONAI_ASSAULT ||
+							eMissionAI == MISSIONAI_CARRIER ||
+							eMissionAI == MISSIONAI_PICKUP ||
+							eMissionAI == MISSIONAI_INQUISITION ||
+							eMissionAI == MISSIONAI_HURRY_FOOD ||
+							eMissionAI == MISSIONAI_HEAL_SUPPORT)
+						{
+							iTemp *= 10;
+						}
+						else
+						{
+							iTemp *= -10;
+						}
+						iValue += iTemp;
+					}
+
+					//Stealth Defense
+					iTemp = kPromotion.getStealthDefenseChange();
+					if (iTemp != 0)
+					{
+						if (eUnitAI == UNITAI_SETTLE ||
+							eUnitAI == UNITAI_WORKER ||
+							eUnitAI == UNITAI_COUNTER ||
+							eUnitAI == UNITAI_CITY_COUNTER ||
+							eUnitAI == UNITAI_CITY_SPECIAL ||
+							eUnitAI == UNITAI_ESCORT_SEA ||
+							eUnitAI == UNITAI_HUNTER_ESCORT ||
+							eUnitAI == UNITAI_MISSIONARY ||
+							eUnitAI == UNITAI_PROPHET ||
+							eUnitAI == UNITAI_SCIENTIST ||
+							eUnitAI == UNITAI_GENERAL ||
+							eUnitAI == UNITAI_MERCHANT ||
+							eUnitAI == UNITAI_ENGINEER ||
+							eUnitAI == UNITAI_WORKER_SEA ||
+							eUnitAI == UNITAI_SETTLER_SEA ||
+							eUnitAI == UNITAI_MISSIONARY_SEA ||
+							eUnitAI == UNITAI_HUNTER ||
+							eUnitAI == UNITAI_GREAT_HUNTER)
+						{
+							iTemp *= 100;
+						}
+						iValue += iTemp;
+					}
+
 					//Standout
 					if (pUnit->hasInvisibleAbility())
 					{
@@ -31376,7 +31431,7 @@ bool CvUnitAI::AI_selectStatus(bool bStack, CvUnit* pUnit)
 
 					//Enhanced March
 					//Moves
-					int iTemp = kPromotion.getMovesChange();
+					iTemp = kPromotion.getMovesChange();
 					if (iTemp != 0)
 					{
 						if ((eMissionAI == MISSIONAI_SPREAD ||
