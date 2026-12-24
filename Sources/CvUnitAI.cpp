@@ -23513,15 +23513,15 @@ BuildTypes CvUnitAI::AI_betterPlotBuild(const CvPlot* pPlot, BuildTypes eBuild) 
 							const CvPlotGroup* pLoopGroup = pLoopPlot->getPlotGroup(getOwner());
 							if (pLoopGroup != NULL && pLoopGroup->getID() != -1)
 							{
-								if (pLoopGroup->getID() != iPlotGroupId)
+								if (iPlotGroupId == -1)
+								{
+									iPlotGroupId = pLoopGroup->getID();
+								}
+								else if (pLoopGroup->getID() != iPlotGroupId)
 								{
 									//This plot bridges plot groups, so route it.
 									iValue *= 4;
 									break;
-								}
-								else
-								{
-									iPlotGroupId = pLoopGroup->getID();
 								}
 							}
 						}
