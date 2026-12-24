@@ -4264,7 +4264,7 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 				//TB Combat Mod end
 			}
 
-			if (m_combatResult.pPlot && !bSamePlot)
+			else if (m_combatResult.pPlot && !bSamePlot)
 			{
 				FAssertMsg(m_combatResult.pPlot != plot(), "Can't escape back to attacker plot");
 				FAssertMsg(m_combatResult.pPlot != pDefender->plot(), "Can't escape back to own plot");
@@ -4296,7 +4296,7 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 					changeMoves(std::max(GC.getMOVE_DENOMINATOR(), pPlot->movementCost(this, plot())));
 				}
 			}
-			else if (!bStealthDefense)
+			else if (!bStealthDefense && !m_combatResult.bAttackerStampedes && !m_combatResult.bAttackerOnslaught)
 			{
 				changeMoves(std::max(GC.getMOVE_DENOMINATOR(), pPlot->movementCost(this, plot())));
 			}
