@@ -8814,21 +8814,21 @@ bool CvUnit::airBomb(int iX, int iY)
 			if (iMis2 > iMis1)
 			{
 				iMis1 = iMis2;
-				iMis0++;
+				iMis0 = 2;
 			}
 			if (iMis3 > iMis1)
 			{
 				iMis1 = iMis3;
-				iMis0++;
+				iMis0 = 3;
 			}
 			if (iMis4 > iMis1)
 			{
 				iMis1 = iMis4;
-				iMis0++;
+				iMis0 = 4;
 			}
 			if (iMis5 > iMis1)
 			{
-				iMis0++;
+				iMis0 = 5;
 			}
 			bool bNoTarget = true;
 			switch(iMis0)
@@ -9502,11 +9502,11 @@ void CvUnit::updatePlunder(int iChange, bool bUpdatePlotGroups)
 	if (bChanged)
 	{
 		gDLL->getInterfaceIFace()->setDirty(BlockadedPlots_DIRTY_BIT, true);
+	}
 
-		if (bUpdatePlotGroups)
-		{
-			CvPlot::setDeferredPlotGroupRecalculationMode(false);
-		}
+	if (bUpdatePlotGroups)
+	{
+		CvPlot::setDeferredPlotGroupRecalculationMode(false);
 	}
 }
 
