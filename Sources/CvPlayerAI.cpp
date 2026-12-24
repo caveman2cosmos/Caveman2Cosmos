@@ -29012,7 +29012,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 		if (bForBuildUp && pPlot != NULL && pUnit != NULL)
 		{
 			UnitCombatTypes eUnitCombat = pUnit->getBestHealingTypeConst();
-			if (eUnitCombat != NULL)
+			if (eUnitCombat != NO_UNITCOMBAT)
 			{
 				DomainTypes eDomain = pUnit->getDomainType();
 				int iInjured = pPlot->plotCount(PUF_isInjuredUnitCombatType, eUnitCombat, eDomain, NULL, pUnit->getOwner());
