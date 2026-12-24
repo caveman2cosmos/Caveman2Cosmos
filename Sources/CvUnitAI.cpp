@@ -1934,7 +1934,7 @@ bool CvUnitAI::AI_SettleFirstCity()
 			if (pCitySite->getArea() == getArea() || canMoveAllTerrain())
 			{
 				int iPlotValue = pCitySite->getFoundValue(getOwner());
-				if (iPlotValue > iBestValue)
+				if (iPlotValue * 100 > iBestValue)
 				{
 					//Can this unit reach the plot this turn? (getPathLastNode()->m_iData2 == 1)
 					//Will this unit still have movement points left to found the city the same turn? (getPathLastNode()->m_iData1 > 0))
