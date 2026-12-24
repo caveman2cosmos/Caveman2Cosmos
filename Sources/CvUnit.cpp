@@ -11201,12 +11201,13 @@ bool CvUnit::canBribe(const CvPlot* pPlot, bool bTestVisible) const
 		return false;
 	}
 
-	if (pPlot->plotCount(PUF_isUnitAIType, UNITAI_WORKER, -1) < 1)
+	const CvUnit* pTargetUnit = pPlot->plotCheck(PUF_isOtherTeam, getOwner(), -1, NULL, NO_PLAYER, NO_TEAM, PUF_isVisible, getOwner());
+
+	if (pTargetUnit->AI_getUnitAIType() != UNITAI_WORKER)
 	{
 		return false;
 	}
 
-	const CvUnit* pTargetUnit = pPlot->plotCheck(PUF_isOtherTeam, getOwner(), -1, NULL, NO_PLAYER, NO_TEAM, PUF_isVisible, getOwner());
 	const CvPlayer& kTarget = GET_PLAYER(pTargetUnit->getOwner());
 
 	if (kTarget.getTeam() == getTeam())
@@ -11762,6 +11763,13 @@ bool CvUnit::promote(PromotionTypes ePromotion, int iLeaderUnitId)
 			m_eLeaderUnitType = pWarlord->getUnitType();
 			reloadEntity();
 		}
+	}
+
+	if (ePromotion == NO_PROMOTION)
+	{
+		// Experience-only Warlord: the XP/naming/graphics side effects above are
+		// all this path grants - there's no actual promotion to apply or look up.
+		return true;
 	}
 
 	if (!GC.getPromotionInfo(ePromotion).isLeader())
