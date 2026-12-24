@@ -11959,8 +11959,8 @@ bool CvUnit::giveExperience()
 				&& !pUnit->isCommander() && !pUnit->isCommodore() && pUnit->canAcquirePromotionAny())
 				{
 					pUnit->changeExperience(i < (iTotalExperience % iNumUnits) ? iMinExperiencePerUnit + 1 : iMinExperiencePerUnit);
+					i++;
 				}
-				i++;
 			}
 			return true;
 		}
