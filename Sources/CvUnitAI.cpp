@@ -24049,8 +24049,9 @@ bool CvUnitAI::AI_retreatToCity(bool bPrimary, bool bAirlift, int iMaxPath)
 		&& (!bAirlift || pCity->getMaxAirlift() > 0)
 		&& !pCity->plot()->isVisibleEnemyUnit(this))
 		{
-			// If we've successfully retreated and have an escort release it for now
-			if (!canDefend() && getGroup()->canDefend())
+			// If we've successfully retreated and have an escort release it for now,
+			//	the exceptions are generals who build up multiple escorts while in cities
+			if (!canDefend() && getGroup()->canDefend() && AI_getUnitAIType() != UNITAI_GENERAL)
 			{
 				joinGroup(NULL);
 			}
@@ -24071,8 +24072,9 @@ bool CvUnitAI::AI_retreatToCity(bool bPrimary, bool bAirlift, int iMaxPath)
 
 	if (pCity && pCity->getTeam() == getTeam())
 	{
-		// If we've successfully retreated and have an escort release it for now
-		if (!canDefend() && getGroup()->canDefend())
+		// If we've successfully retreated and have an escort release it for now,
+		//	the exceptions are generals who build up multiple escorts while in cities
+		if (!canDefend() && getGroup()->canDefend() && AI_getUnitAIType() != UNITAI_GENERAL)
 		{
 			joinGroup(NULL);
 		}
