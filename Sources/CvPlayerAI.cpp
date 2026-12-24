@@ -32862,12 +32862,12 @@ int CvPlayerAI::AI_unitCombatValue(UnitCombatTypes eUnitCombat, UnitTypes eUnit,
 			}
 			else
 			{
-				iTempTemp /= 100;
+				iTempTemp = iTemp / 100;
 			}
 		}
 		else
 		{
-			iTempTemp /= 100;
+			iTempTemp = iTemp / 100;
 		}
 		iValue += iTempTemp;
 	}
