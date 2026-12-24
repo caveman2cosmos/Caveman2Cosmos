@@ -28164,7 +28164,7 @@ int CvUnit::doVictoryInfluence(CvUnit* pLoserUnit, bool bAttacking, bool bWithdr
 
 	const PlayerTypes pLoserPlayer = pLoserUnit->getOwner();
 
-	if (pLoserPlayer < 0 || pLoserPlayer > MAX_PLAYERS)
+	if (pLoserPlayer < 0 || pLoserPlayer >= MAX_PLAYERS)
 	{
 		FErrorMsg("This can maybe occur, investigate when time allows");
 		return 0; // Bad unit owner TODO find out why gets passed in
@@ -28649,7 +28649,7 @@ bool CvUnit::performInquisition()
 bool CvUnit::canTradeUnit(PlayerTypes eReceivingPlayer) const
 {
 	PROFILE_EXTRA_FUNC();
-	if (eReceivingPlayer == NO_PLAYER || eReceivingPlayer > MAX_PLAYERS)
+	if (eReceivingPlayer == NO_PLAYER || eReceivingPlayer >= MAX_PLAYERS)
 	{
 		return false;
 	}
@@ -29948,10 +29948,10 @@ void CvUnit::doDynamicXP(CvUnit* pDefender, const CvPlot* pPlot, int iAttackerIn
 					pDefender, GC.getCOMBAT_DIE_SIDES() - iAttackerWinOdds,
 					iDefenderInitialDamage,
 					iAttackerInitialDamage,
-					50 * defenseXPValue()
+					50 * attackXPValue()
 				),
 				pPlot->getOwner() == getOwner(),
-				100 * maxXPValue(this)
+				100 * maxXPValue(pDefender)
 			);
 		}
 		if (!bDefPromotion && pDefender->defenseXPValue() > 0)
