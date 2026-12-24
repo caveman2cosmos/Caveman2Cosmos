@@ -21533,10 +21533,15 @@ bool CvUnitAI::AI_specialSeaTransportMissionary()
 
 								if (iValue > iBestValue)
 								{
-									iBestValue = iValue;
-									pBestPlot = getPathEndTurnPlot();
-									pBestSpreadPlot = pLoopPlot;
-									bExecutive = false;
+									CvPlot* endTurnPlot = getPathEndTurnPlot();
+
+									if (endTurnPlot == pLoopPlot || !exposedToDanger(endTurnPlot, 80))
+									{
+										iBestValue = iValue;
+										pBestPlot = endTurnPlot;
+										pBestSpreadPlot = pLoopPlot;
+										bExecutive = false;
+									}
 								}
 							}
 						}
@@ -21565,10 +21570,15 @@ bool CvUnitAI::AI_specialSeaTransportMissionary()
 
 								if (iCorpValue > iBestValue)
 								{
-									iBestValue = iCorpValue;
-									pBestPlot = getPathEndTurnPlot();
-									pBestSpreadPlot = pLoopPlot;
-									bExecutive = true;
+									CvPlot* endTurnPlot = getPathEndTurnPlot();
+
+									if (endTurnPlot == pLoopPlot || !exposedToDanger(endTurnPlot, 80))
+									{
+										iBestValue = iCorpValue;
+										pBestPlot = endTurnPlot;
+										pBestSpreadPlot = pLoopPlot;
+										bExecutive = true;
+									}
 								}
 							}
 						}
@@ -21660,9 +21670,14 @@ bool CvUnitAI::AI_specialSeaTransportSpy()
 
 					if (iValue > iBestValue)
 					{
-						iBestValue = iValue;
-						pBestPlot = getPathEndTurnPlot();
-						pBestSpyPlot = pLoopPlot;
+						CvPlot* endTurnPlot = getPathEndTurnPlot();
+
+						if (endTurnPlot == pLoopPlot || !exposedToDanger(endTurnPlot, 80))
+						{
+							iBestValue = iValue;
+							pBestPlot = endTurnPlot;
+							pBestSpyPlot = pLoopPlot;
+						}
 					}
 				}
 			}
