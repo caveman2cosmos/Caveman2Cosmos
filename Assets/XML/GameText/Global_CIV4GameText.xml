@@ -2532,14 +2532,14 @@
 		<Russian>[ICON_BULLET]Отключает все культовые здания негосударственных религий.</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_BARBCIV_DISCOVER_WRITING</Tag>
-		<English>With your discovery of writing, you can now conduct diplomacy!</English>
-		<French>Avec l'établissement de règles de conduite, vous pouvez maintenant conduire la diplomatie avec les autres tribus!</French>
-		<German>Durch Ihre Entdeckung der Schrift können Sie nun Diplomatie betreiben!</German>
-		<Italian>Dopo la scoperta della scrittura, si possono avviare relazioni diplomatiche!</Italian>
-		<Spanish>¡Con el descubrimiento de la escritura, ahora podéis manejar la diplomacia!</Spanish>
-		<Polish>Teraz znasz ju&#191; sekret pisma i mo&#191;esz zawiera&#230; stosunki dyplomatyczne!</Polish>
-		<Russian>Ñ îòêðûòèåì ïèñüìåííîñòè, âû òåïåðü ìîæåòå çàíèìàòüñÿ äèïëîìàòèåé!</Russian>
+		<Tag>TXT_KEY_START_AS_MINORS_MAJOR</Tag>
+		<English>Your civilization can now conduct diplomacy with other full civilizations.</English>
+		<French>Votre civilisation peut désormais négocier avec les autres civilisations majeures.</French>
+		<German>Ihr könnt jetzt mit anderen vollwertigen Zivilisationen verhandeln.</German>
+		<Italian>Ora puoi condurre trattative diplomatiche con le altre civiltà maggiori.</Italian>
+		<Spanish>Ya puedes entablar relaciones diplomáticas con otras civilizaciones mayores.</Spanish>
+		<Polish>Mo&#191;esz ju&#191; prowadzi&#230; dyplomacj&#234; z innymi pe&#179;noprawnymi cywilizacjami.</Polish>
+		<Russian>Теперь вы можете вести переговоры с другими полноценными цивилизациями.</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_BARBCIV_FORM_MINOR</Tag>
@@ -32357,6 +32357,36 @@ feindliche Einheit scrollen[COLOR_REVERT][\BOLD]Anzeige der Siegchance
 	<TEXT>
 		<Tag>TXT_KEY_XML_TAGS</Tag>
 		<English>XML Tags</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_AI_DIPLOCOMMENT_MINOR_PEACE</Tag>
+		<English>Our peoples can now speak as nations. Shall we sign a peace treaty?</English>
+		<French>Nos peuples peuvent désormais négocier. Signons-nous un traité de paix ?</French>
+		<German>Unsere Völker können nun verhandeln. Schließen wir einen Friedensvertrag?</German>
+		<Italian>I nostri popoli possono ora trattare. Firmiamo la pace?</Italian>
+		<Spanish>Nuestros pueblos ya pueden negociar. ¿Firmamos la paz?</Spanish>
+		<Polish>Nasze ludy mog&#185; ju&#191; rozmawia&#230; jak r&#243;wni sobie. Czy podpiszemy traktat pokojowy?</Polish>
+		<Russian>Наши народы теперь могут вести переговоры. Заключим мирный договор?</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_USER_DIPLOCOMMENT_MINOR_WAR</Tag>
+		<English>The war continues.</English>
+		<French>La guerre continue.</French>
+		<German>Der Krieg geht weiter.</German>
+		<Italian>La guerra continua.</Italian>
+		<Spanish>La guerra continúa.</Spanish>
+		<Polish>Wojna trwa nadal.</Polish>
+		<Russian>Война продолжается.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_USER_DIPLOCOMMENT_MINOR_PEACE</Tag>
+		<English>Let us sign a peace treaty.</English>
+		<French>Signons un traité de paix.</French>
+		<German>Schließen wir einen Friedensvertrag.</German>
+		<Italian>Firmiamo un trattato di pace.</Italian>
+		<Spanish>Firmemos un tratado de paz.</Spanish>
+		<Polish>Podpiszmy traktat pokojowy.</Polish>
+		<Russian>Заключим мирный договор.</Russian>
 	</TEXT>
 </Civ4GameText>
 

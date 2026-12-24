@@ -5003,7 +5003,10 @@ bool CvPlayer::canContact(PlayerTypes ePlayer) const
 		if (!GET_TEAM(ourTeam).isHasMet(theirTeam))
 			return false;
 
-		if (::atWar(ourTeam, theirTeam) && !GET_TEAM(ourTeam).canChangeWarPeace(theirTeam))
+		// The engine checks contact eligibility before opening the mandatory
+		// peace offer, even though ordinary war/peace changes are locked.
+		if (::atWar(ourTeam, theirTeam) && !GET_TEAM(ourTeam).canChangeWarPeace(theirTeam)
+		&& !GET_TEAM(ourTeam).isMinorPeacePending(theirTeam))
 			return false;
 		}
 
@@ -5267,6 +5270,9 @@ void CvPlayer::handleDiploEvent(DiploEventTypes eDiploEvent, PlayerTypes ePlayer
 			}
 			break;
 		}
+		case DIPLOEVENT_MINOR_PEACE:
+			GET_TEAM(getTeam()).resolveMinorPeace(GET_PLAYER(ePlayer).getTeam(), iData1 != 0);
+			break;
 		case DIPLOEVENT_DO_NOT_BOTHER:
 		{
 			if (!isHumanPlayer())

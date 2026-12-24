@@ -279,7 +279,9 @@ class BarbarianCiv:
 				if iKnownRatio >= iTechFrac:
 					CyTeam.setHasTech(iTech, True, iPlayer, False, False)
 
-		CyTeam.setIsMinorCiv(True)
+		# Inherited technologies were granted before the team became minor.
+		if not GAME.isOption(GameOptionTypes.GAMEOPTION_UNSUPPORTED_START_AS_MINORS) or not CyTeam.isHasTech(GC.getInfoTypeForString("TECH_CULTURAL_IDENTITY")):
+			CyTeam.setIsMinorCiv(True)
 
 		# Units
 		iNumBarbDefenders = GC.getHandicapInfo(GAME.getHandicapType()).getBarbarianInitialDefenders()

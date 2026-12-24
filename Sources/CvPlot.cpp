@@ -1603,6 +1603,7 @@ void CvPlot::verifyUnitValidPlot()
 
 		if (unitX->atPlot(this) && !unitX->isCargo() && !unitX->isCombat()
 		&& (!isValidDomainForLocation(*unitX) || (!unitX->canEnterArea(getTeam(), area())
+			&& !GET_TEAM(unitX->getTeam()).isMinorPeacePending(getTeam())
 			&& !TerritoryIncursions::pendingBorderDecision(unitX->getTeam(), getTeam()))))
 		{
 			bAnyMoved = true;

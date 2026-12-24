@@ -2281,6 +2281,13 @@ void CvGame::update()
 	CvPlotPaging::UpdatePaging();
 
 	const CvPlayerAI& playerAct = GET_PLAYER(getActivePlayer());
+	if (isOption(GAMEOPTION_UNSUPPORTED_START_AS_MINORS) && isFinalInitialized()
+	&& playerAct.isHumanPlayer() && playerAct.isTurnActive() && !gDLL->GetWorldBuilderMode()
+	&& !gDLL->isDiplomacy() && !gDLL->getInterfaceIFace()->isPopupUp()
+	&& !gDLL->getInterfaceIFace()->isDiploOrPopupWaiting())
+	{
+		GET_TEAM(playerAct.getTeam()).offerMinorPeace(getActivePlayer());
+	}
 
 	CvViewport* const viewport = GC.getCurrentViewport();
 	const CvUnit* const selectedUnit = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
