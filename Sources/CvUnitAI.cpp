@@ -31415,7 +31415,7 @@ bool CvUnitAI::AI_selectStatus(bool bStack, CvUnit* pUnit)
 			eWorstStatus = eRemoveStatus;
 		}
 	}
-	const int iCompare = iBestValue - iWorstValue;
+	const int iCompare = iBestValue + iWorstValue;
 
 	if (iCompare < 0 && eWorstStatus != NO_PROMOTION)
 	{
