@@ -27885,8 +27885,11 @@ bool CvUnitAI::AI_FEngage()
 				if (iPotentialAttackers > 0 || pLoopPlot->isAdjacentTeam(getTeam()))
 				{
 					const CvUnit* pDefender = pLoopPlot->getBestDefender(NO_PLAYER, getOwner(), this, true);
-					const int iDamage = std::max(1, ((GC.getCOMBAT_DAMAGE() * (currFirepower(NULL, NULL) + ((currFirepower(NULL, NULL) + pDefender->currFirepower(NULL, NULL) + 1) / 2))) / (pDefender->currFirepower(pLoopPlot, this) + ((currFirepower(NULL, NULL) + pDefender->currFirepower(NULL, NULL) + 1) / 2))));
-					iValue += (iDamage * pLoopPlot->getNumVisiblePotentialEnemyDefenders(this));
+					if (pDefender != NULL)
+					{
+						const int iDamage = std::max(1, ((GC.getCOMBAT_DAMAGE() * (currFirepower(NULL, NULL) + ((currFirepower(NULL, NULL) + pDefender->currFirepower(NULL, NULL) + 1) / 2))) / (pDefender->currFirepower(pLoopPlot, this) + ((currFirepower(NULL, NULL) + pDefender->currFirepower(NULL, NULL) + 1) / 2))));
+						iValue += (iDamage * pLoopPlot->getNumVisiblePotentialEnemyDefenders(this));
+					}
 				}
 				iValue *= GC.getGame().getSorenRandNum(5, "AI FEngage");
 				if (iValue > iBestValue)
