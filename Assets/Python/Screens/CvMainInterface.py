@@ -4706,7 +4706,7 @@ class CvMainInterface:
 								szTxt = GC.getLeaderHeadInfo(CyPlayer.getLeaderType()).getDescription()
 							bBarbarianAppearance = CyPlayer.usesBarbarianAppearance()
 							if bBarbarianAppearance:
-								szTxt = CyPlayer.getCivilizationShortDescription(0, True)
+								szTxt = TRNSLTR.getText("TXT_KEY_START_AS_BARBARIANS_NAME", (CyPlayer.getCivilizationShortDescription(0),))
 							elif bShowBothNames:
 								szTxt += "/" + CyPlayer.getCivilizationShortDescription(0)
 							elif bShowBothNamesShort:

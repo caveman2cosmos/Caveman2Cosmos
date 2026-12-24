@@ -9093,7 +9093,7 @@ void CvGame::addPlayer(PlayerTypes eNewPlayer, LeaderHeadTypes eLeader, Civiliza
 		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 		{
 			// Don't invalidate color choice if it's taken by this player
-			if (eColor == NO_PLAYERCOLOR || GET_PLAYER((PlayerTypes)iI).getPlayerColor(false) == eColor && (PlayerTypes)iI != eNewPlayer)
+			if (eColor == NO_PLAYERCOLOR || GC.getInitCore().getColor((PlayerTypes)iI) == eColor && (PlayerTypes)iI != eNewPlayer)
 			{
 				for (int iK = 0; iK < GC.getNumPlayerColorInfos(); iK++)
 				{
@@ -9103,7 +9103,7 @@ void CvGame::addPlayer(PlayerTypes eNewPlayer, LeaderHeadTypes eLeader, Civiliza
 
 						for (int iL = 0; iL < MAX_PC_PLAYERS; iL++)
 						{
-							if (GET_PLAYER((PlayerTypes)iL).getPlayerColor(false) == iK)
+							if (GC.getInitCore().getColor((PlayerTypes)iL) == iK)
 							{
 								bValid = false;
 								break;

@@ -1664,7 +1664,7 @@ void CvPlayer::changeCiv(CivilizationTypes eNewCiv)
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
-		if (eColor == NO_PLAYERCOLOR || (GET_PLAYER((PlayerTypes)iI).getPlayerColor(false) == eColor && iI != getID()) )
+		if (eColor == NO_PLAYERCOLOR || (GC.getInitCore().getColor((PlayerTypes)iI) == eColor && iI != getID()) )
 		{
 			for (int iK = 0; iK < GC.getNumPlayerColorInfos(); iK++)
 			{
@@ -1674,7 +1674,7 @@ void CvPlayer::changeCiv(CivilizationTypes eNewCiv)
 
 					for (int iL = 0; iL < MAX_PC_PLAYERS; iL++)
 					{
-						if (GET_PLAYER((PlayerTypes)iL).getPlayerColor(false) == iK)
+						if (GC.getInitCore().getColor((PlayerTypes)iL) == iK)
 						{
 							bValid = false;
 							break;
@@ -3435,14 +3435,6 @@ const wchar_t* CvPlayer::getCivilizationDescription(uint uiForm) const
 }
 
 
-// Keep the original one-argument getters for the EXE, the editor and saved names.
-CvWString CvPlayer::getCivilizationDescription(uint uiForm, bool bForDisplay) const
-{
-	if (bForDisplay && usesBarbarianAppearance())
-		return getCivilizationShortDescription(uiForm, true);
-	return getCivilizationDescription(uiForm);
-}
-
 void CvPlayer::setCivName(std::wstring szNewDesc, std::wstring szNewShort, std::wstring szNewAdj)
 {
 	m_szCivDesc = szNewDesc;
@@ -3510,14 +3502,6 @@ const wchar_t* CvPlayer::getCivilizationShortDescription(uint uiForm) const
 	}
 }
 
-
-CvWString CvPlayer::getCivilizationShortDescription(uint uiForm, bool bForDisplay) const
-{
-	const wchar_t* name = getCivilizationShortDescription(uiForm);
-	if (bForDisplay && usesBarbarianAppearance())
-		return gDLL->getText("TXT_KEY_START_AS_BARBARIANS_NAME", name);
-	return name;
-}
 
 const wchar_t* CvPlayer::getCivilizationShortDescriptionKey() const
 {
@@ -3614,46 +3598,21 @@ void CvPlayer::setUnitFlagsDirty() const
 	}
 }
 
-// The engine asks for the current appearance. Keep scenario data and color
-// allocation tied to the original civilization while the barbarian appearance is active.
 CvWString CvPlayer::getFlagDecal() const
 {
-	return getFlagDecal(true);
-}
-
-CvWString CvPlayer::getFlagDecal(bool bForDisplay) const
-{
-	if (bForDisplay && usesBarbarianAppearance())
-		return GET_PLAYER(BARBARIAN_PLAYER).getFlagDecal(false);
-
-	if (GC.getInitCore().getFlagDecal(getID()).empty())
-	{
-		return GC.getCivilizationInfo(getCivilizationType()).getFlagTexture();
-	}
-	else
-	{
-		return GC.getInitCore().getFlagDecal(getID());
-	}
+	const PlayerTypes player = usesBarbarianAppearance() ? BARBARIAN_PLAYER : getID();
+	const CvWString& decal = GC.getInitCore().getFlagDecal(player);
+	if (!decal.empty())
+		return decal;
+	return GC.getCivilizationInfo(GC.getInitCore().getCiv(player)).getFlagTexture();
 }
 
 bool CvPlayer::isWhiteFlag() const
 {
-	return isWhiteFlag(true);
-}
-
-bool CvPlayer::isWhiteFlag(bool bForDisplay) const
-{
-	if (bForDisplay && usesBarbarianAppearance())
-		return GET_PLAYER(BARBARIAN_PLAYER).isWhiteFlag(false);
-
-	if (GC.getInitCore().getFlagDecal(getID()).empty())
-	{
-		return GC.getCivilizationInfo(getCivilizationType()).getArtInfo()->isWhiteFlag();
-	}
-	else
-	{
-		return GC.getInitCore().getWhiteFlag(getID());
-	}
+	const PlayerTypes player = usesBarbarianAppearance() ? BARBARIAN_PLAYER : getID();
+	if (!GC.getInitCore().getFlagDecal(player).empty())
+		return GC.getInitCore().getWhiteFlag(player);
+	return GC.getCivilizationInfo(GC.getInitCore().getCiv(player)).getArtInfo()->isWhiteFlag();
 }
 
 
@@ -13214,13 +13173,7 @@ __declspec(thread) bool FlagColorScope::s_active = false;
 
 PlayerColorTypes CvPlayer::getPlayerColor() const
 {
-	// The EXE calls the original parameterless getter to draw the player.
-	return getPlayerColor(true);
-}
-
-PlayerColorTypes CvPlayer::getPlayerColor(bool bForDisplay) const
-{
-	if (bForDisplay && usesBarbarianAppearance() && !(FlagColorScope::active() && getID() == GC.getGame().getActivePlayer()))
+	if (usesBarbarianAppearance() && !(FlagColorScope::active() && getID() == GC.getGame().getActivePlayer()))
 		return GC.getInitCore().getColor(BARBARIAN_PLAYER);
 	return GC.getInitCore().getColor(getID());
 }
@@ -13231,7 +13184,7 @@ static const NiColorA& playerTextColor(const CvPlayer& player)
 	if (player.usesBarbarianAppearance())
 		return GC.getColorInfo((ColorTypes)GC.getInfoTypeForString("COLOR_LIGHT_GREY")).getColor();
 
-	const PlayerColorTypes color = player.getPlayerColor(false);
+	const PlayerColorTypes color = GC.getInitCore().getColor(player.getID());
 	FAssert(color != NO_PLAYERCOLOR);
 	return GC.getColorInfo((ColorTypes)GC.getPlayerColorInfo(color).getTextColorType()).getColor();
 }

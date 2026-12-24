@@ -3,10 +3,6 @@
 #include "CyPlayer.h"
 #include <boost/python/manage_new_object.hpp>
 #include <boost/python/scope.hpp>
-#include <boost/python/overloads.hpp>
-
-BOOST_PYTHON_MEMBER_FUNCTION_OVERLOADS(CyPlayer_getCivilizationDescription_overloads, CyPlayer::getCivilizationDescription, 1, 2)
-BOOST_PYTHON_MEMBER_FUNCTION_OVERLOADS(CyPlayer_getCivilizationShortDescription_overloads, CyPlayer::getCivilizationShortDescription, 1, 2)
 
 void CvPythonPlayerLoader::CyPlayerPythonInterface1(boost::python::class_<CyPlayer>& inst)
 {
@@ -45,8 +41,8 @@ void CvPythonPlayerLoader::CyPlayerPythonInterface1(boost::python::class_<CyPlay
 		.def("setName", &CyPlayer::setName, "void (std::wstring szNewValue)")
 		.def("getNameForm", &CyPlayer::getNameForm, "str ()")
 		.def("getNameKey", &CyPlayer::getNameKey, "str ()")
-		.def("getCivilizationDescription", &CyPlayer::getCivilizationDescription, CyPlayer_getCivilizationDescription_overloads())
-		.def("getCivilizationShortDescription", &CyPlayer::getCivilizationShortDescription, CyPlayer_getCivilizationShortDescription_overloads())
+		.def("getCivilizationDescription", &CyPlayer::getCivilizationDescription, "str() - returns the Civilization Description String")
+		.def("getCivilizationShortDescription", &CyPlayer::getCivilizationShortDescription, "str() - returns the short Civilization Description")
 		.def("getCivilizationDescriptionKey", &CyPlayer::getCivilizationDescriptionKey, "str() - returns the Civilization Description String")
 		.def("getCivilizationShortDescriptionKey", &CyPlayer::getCivilizationShortDescriptionKey, "str() - returns the short Civilization Description")
 		.def("getCivilizationAdjective", &CyPlayer::getCivilizationAdjective, "str() - returns the Civilization name in adjective form")

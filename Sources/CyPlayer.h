@@ -57,12 +57,12 @@ public:
 
 	std::wstring getNameForm(int iForm) const;
 	std::wstring getNameKey() const;
-	std::wstring getCivilizationDescription(int iForm, bool bForDisplay = false) const;
+	std::wstring getCivilizationDescription(int iForm) const;
 
 	void setCivName(const std::wstring szNewDesc, const std::wstring szNewShort, const std::wstring szNewAdj);
 
 	std::wstring getCivilizationDescriptionKey() const;
-	std::wstring getCivilizationShortDescription(int iForm, bool bForDisplay = false) const;
+	std::wstring getCivilizationShortDescription(int iForm) const;
 	std::wstring getCivilizationShortDescriptionKey() const;
 	std::wstring getCivilizationAdjective(int iForm) const;
 	std::wstring getCivilizationAdjectiveKey() const;

@@ -137,7 +137,7 @@ void CvReplayInfo::createInfo(PlayerTypes ePlayer)
 
 			PlayerInfo playerInfo;
 			playerInfo.m_eLeader = player.getLeaderType();
-			playerInfo.m_eColor = (ColorTypes)GC.getPlayerColorInfo(player.getPlayerColor(false)).getColorTypePrimary();
+			playerInfo.m_eColor = (ColorTypes)GC.getPlayerColorInfo(GC.getInitCore().getColor(player.getID())).getColorTypePrimary();
 			for (int iTurn = m_iInitialTurn; iTurn <= m_iFinalTurn; iTurn++)
 			{
 				TurnData score;

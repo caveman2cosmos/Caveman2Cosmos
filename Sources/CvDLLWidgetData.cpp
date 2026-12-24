@@ -3731,7 +3731,7 @@ void CvDLLWidgetData::parseContactCivHelp(CvWidgetDataStruct &widgetDataStruct, 
 	if (kPlayer.isMinorCiv())
 	{
 		if (kPlayer.usesBarbarianAppearance())
-			szBuffer.assign(gDLL->getText("TXT_KEY_START_AS_BARBARIANS_CONTACT", kPlayer.getCivilizationDescription(0, true).GetCString(),
+			szBuffer.assign(gDLL->getText("TXT_KEY_START_AS_BARBARIANS_CONTACT", GAMETEXT.getCivilizationDescription(kPlayer).GetCString(),
 				GC.getTechInfo((TechTypes)GC.getDefineINT("START_AS_BARBARIANS_MAJOR_TECH")).getDescription()));
 		else
 			szBuffer.assign(gDLL->getText("TXT_KEY_REV_CONTACT_MINOR", kPlayer.getCivilizationDescription()));
