@@ -13398,6 +13398,7 @@ int CvUnit::maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDet
 
 		if (pPlot->isCity(true, getTeam()))
 		{
+			iExtraModifier = 0;
 			if (pAttacker && pAttacker->plot() != pPlot)
 			{
 				iExtraModifier = cityDefenseModifier() + cityDefenseVSOpponent(pAttacker);
