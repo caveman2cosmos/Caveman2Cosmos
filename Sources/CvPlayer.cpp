@@ -3618,11 +3618,14 @@ void CvPlayer::setUnitFlagsDirty() const
 // allocation tied to the original civilization while the barbarian appearance is active.
 CvWString CvPlayer::getFlagDecal() const
 {
-	return usesBarbarianAppearance() ? GET_PLAYER(BARBARIAN_PLAYER).getAssignedFlagDecal() : getAssignedFlagDecal();
+	return getFlagDecal(true);
 }
 
-CvWString CvPlayer::getAssignedFlagDecal() const
+CvWString CvPlayer::getFlagDecal(bool bForDisplay) const
 {
+	if (bForDisplay && usesBarbarianAppearance())
+		return GET_PLAYER(BARBARIAN_PLAYER).getFlagDecal(false);
+
 	if (GC.getInitCore().getFlagDecal(getID()).empty())
 	{
 		return GC.getCivilizationInfo(getCivilizationType()).getFlagTexture();
@@ -3635,11 +3638,14 @@ CvWString CvPlayer::getAssignedFlagDecal() const
 
 bool CvPlayer::isWhiteFlag() const
 {
-	return usesBarbarianAppearance() ? GET_PLAYER(BARBARIAN_PLAYER).isAssignedWhiteFlag() : isAssignedWhiteFlag();
+	return isWhiteFlag(true);
 }
 
-bool CvPlayer::isAssignedWhiteFlag() const
+bool CvPlayer::isWhiteFlag(bool bForDisplay) const
 {
+	if (bForDisplay && usesBarbarianAppearance())
+		return GET_PLAYER(BARBARIAN_PLAYER).isWhiteFlag(false);
+
 	if (GC.getInitCore().getFlagDecal(getID()).empty())
 	{
 		return GC.getCivilizationInfo(getCivilizationType()).getArtInfo()->isWhiteFlag();

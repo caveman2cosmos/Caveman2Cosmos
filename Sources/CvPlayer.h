@@ -194,10 +194,10 @@ public:
 	const wchar_t* getCivilizationAdjectiveKey() const;
 	bool usesBarbarianAppearance() const;
 	void setUnitFlagsDirty() const;
-	CvWString getAssignedFlagDecal() const;
-	bool isAssignedWhiteFlag() const;
 	DllExport CvWString getFlagDecal() const;
+	CvWString getFlagDecal(bool bForDisplay) const;
 	DllExport bool isWhiteFlag() const;
+	bool isWhiteFlag(bool bForDisplay) const;
 	const wchar_t* getStateReligionName(uint uiForm = 0) const;
 	const wchar_t* getStateReligionKey() const;
 	const CvWString getBestAttackUnitName(uint uiForm = 0) const;

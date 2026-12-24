@@ -227,12 +227,12 @@ bool CyPlayer::usesBarbarianAppearance() const
 
 std::wstring CyPlayer::getFlagDecal() const
 {
-	return m_pPlayer->getAssignedFlagDecal();
+	return m_pPlayer->getFlagDecal(false);
 }
 
 bool CyPlayer::isWhiteFlag() const
 {
-	return m_pPlayer->isAssignedWhiteFlag();
+	return m_pPlayer->isWhiteFlag(false);
 }
 
 std::wstring CyPlayer::getStateReligionName(int iForm) const
