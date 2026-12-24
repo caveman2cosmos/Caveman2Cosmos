@@ -588,6 +588,14 @@ enum WidgetTypes
 	// Job Queue mod: a build row in the job queue screen's lists. iData2 = BuildTypes. Left click: nothing here
 	// (the list box selection goes to Python); right click: Civilopedia page of what the build makes.
 	WIDGET_JOBQUEUE_BUILD,
+	// Empire Production mod: rows of the empire production screen's lists. Tooltip: the building's or unit's help;
+	// left click: nothing here (the list box selection goes to Python); right click: its Civilopedia page.
+	// iData2 = BuildingTypes / UnitTypes. iData1: the row for Python; in the CITY ones the city (its ID): the help
+	// is the one the city screen shows for that city.
+	WIDGET_EMPIRE_BUILDING,
+	WIDGET_EMPIRE_UNIT,
+	WIDGET_EMPIRE_CITY_BUILDING,
+	WIDGET_EMPIRE_CITY_UNIT,
 
 	NUM_WIDGET_TYPES
 };

@@ -455,6 +455,15 @@ jobQueueScreen = CvJobQueueScreen.CvJobQueueScreen(JOB_QUEUE_SCREEN)
 def toggleJobQueueScreen():
 	jobQueueScreen.toggle()
 
+##########################
+## Empire Production mod #
+##########################
+import CvEmpireProductionScreen
+empireProductionScreen = CvEmpireProductionScreen.CvEmpireProductionScreen(EMPIRE_PRODUCTION_SCREEN)
+
+def toggleEmpireProductionScreen():
+	empireProductionScreen.toggle()
+
 ######################
 ## Utility Functions #
 ######################
@@ -704,6 +713,7 @@ screenMap = {
 	REPLAY_SCREEN			: replayScreen,
 	STRATEGY_OVERLAY_SCREEN		: overlayScreen,
 	JOB_QUEUE_SCREEN		: jobQueueScreen,
+	EMPIRE_PRODUCTION_SCREEN	: empireProductionScreen,
 	REVOLUTION_WATCH_ADVISOR	: revolutionWatchAdvisor
 }
 ##############

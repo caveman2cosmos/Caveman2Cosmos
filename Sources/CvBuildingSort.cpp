@@ -269,6 +269,18 @@ bool BuildingSortList::operator ()(BuildingTypes eBuilding1, BuildingTypes eBuil
 	return m_apBuildingSort[m_eActiveSort]->isLesserBuilding(m_pPlayer, m_pCity, eBuilding1, eBuilding2);
 }
 
+int BuildingSortList::getRankValue(BuildingSortTypes eSort, BuildingTypes eBuilding) const
+{
+	FASSERT_BOUNDS(0, NUM_BUILDING_SORT, eSort);
+	if (eSort == BUILDING_SORT_NAME)
+	{
+		return 0; // the name sort compares strings, it has no value
+	}
+	const BuildingSortBase* pSort = m_apBuildingSort[eSort];
+	const int iValue = pSort->getBuildingValue(m_pPlayer, m_pCity, eBuilding);
+	return pSort->isInverse() ? -iValue : iValue;
+}
+
 void BuildingSortList::deleteCache()
 {
 	m_apBuildingSort[m_eActiveSort]->deleteCache();

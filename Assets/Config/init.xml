@@ -98,6 +98,7 @@
 		<tab module="BugUnitNameOptionsTab"/>
 		<tab module="BugAutologOptionsTab"/>
 		<tab module="JobQueueOptionsTab"/>	<!-- Job Queue mod (Assets/Config/Job Queue.xml); <tab> is only valid inside <screen> -->
+		<tab module="EmpireProductionOptionsTab"/>	<!-- Empire Production mod (Assets/Config/Empire Production.xml) -->
 		<tab module="BugSystemOptionsTab"/>
 		<tab module="BugCreditsOptionsTab"/>
 	</screen>
@@ -109,6 +110,7 @@
 	<load mod="NaturalWonders"/>
 	<load mod="GreatPersonBornDisplay"/>
 	<load mod="Job Queue"/>
+	<load mod="Empire Production"/>	<!-- Empire Production mod (Assets/Config/Empire Production.xml) -->
 	<event type="kbdEvent" module="ParallelMapsInput" function="handleInput"/>
 	<events module="WoodlandCycle"/>
 	<events module="VolcanoCycle"/>

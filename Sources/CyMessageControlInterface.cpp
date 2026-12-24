@@ -9,6 +9,7 @@ void CyMessageControlInterface()
 {
 	python::class_<CyMessageControl>("CyMessageControl")
 		.def("sendPushOrder", &CyMessageControl::sendPushOrder, "void (int iCityID, int eOrder, int iData, bool bAlt, bool bShift, bool bCtrl)")
+		.def("sendPopOrder", &CyMessageControl::sendPopOrder, "void (int iCityID, int iNum) - removes the order at queue position iNum (Empire Production, MP-safe)")
 		.def("sendDoTask", &CyMessageControl::sendDoTask, "void (int iCity, int eTask, int iData1, int iData2, bool bOption, bool bAlt, bool bShift, bool bCtrl)")
 		.def("sendUpdateCivics", &CyMessageControl::sendUpdateCivics, "void (list iCivics)")
 		.def("sendResearch", &CyMessageControl::sendResearch, "void (int eTech, bool bShift)")

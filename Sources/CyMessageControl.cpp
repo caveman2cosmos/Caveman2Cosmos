@@ -10,6 +10,11 @@ void CyMessageControl::sendPushOrder(int iCityID, int eOrder, int iData, bool bA
 	CvMessageControl::getInstance().sendPushOrder(iCityID, (OrderTypes) eOrder, iData, bAlt, bShift, bCtrl);
 }
 
+void CyMessageControl::sendPopOrder(int iCityID, int iNum)
+{
+	CvMessageControl::getInstance().sendPopOrder(iCityID, iNum);
+}
+
 void CyMessageControl::sendDoTask(int iCity, int eTask, int iData1, int iData2, bool bOption, bool bAlt, bool bShift, bool bCtrl)
 {
 	CvMessageControl::getInstance().sendDoTask(iCity, (TaskTypes) eTask, iData1, iData2, bOption, bAlt, bShift, bCtrl);

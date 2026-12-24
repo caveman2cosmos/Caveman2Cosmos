@@ -7,6 +7,7 @@ class CyMessageControl
 {
 public:
 	void sendPushOrder(int iCityID, int eOrder, int iData, bool bAlt, bool bShift, bool bCtrl);
+	void sendPopOrder(int iCityID, int iNum); // Empire Production: removes the city's order at that queue position (MP-safe)
 	void sendDoTask(int iCity, int eTask, int iData1, int iData2, bool bOption, bool bAlt, bool bShift, bool bCtrl);
 	void sendUpdateCivics(const python::list& lCivics);
 	void sendResearch(int eTech, bool bShift);
