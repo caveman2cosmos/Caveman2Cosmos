@@ -24510,13 +24510,12 @@ int CvUnitAI::AI_airOffenseBaseValue(const CvPlot* pPlot) const
 	// Consider threat from nearby enemy territory
 	int iBorderDanger = 1;
 
-	foreach_(const CvPlot * plotX, pPlot->adjacent())
+	foreach_(const CvPlot * plotX, pPlot->rect(2, 2))
 	{
 		if (plotX->area() == baseArea && plotX->isOwned() && plotX->getTeam() != eTeam
 		&& !GET_TEAM(plotX->getTeam()).isVassal(eTeam))
 		{
 			iBorderDanger++;
-			// Toffer - Will iDistance ever be more than 1 in this loop?
 			const int iDistance = stepDistance(pPlot->getX(), pPlot->getY(), plotX->getX(), plotX->getY());
 			if (iDistance == 1)
 			{
