@@ -25503,7 +25503,7 @@ bool CvUnitAI::AI_exploreAir2()
 		{
 			int iValue = AI_exploreAirPlotValue(pLoopPlot);
 
-			foreach_(const CvPlot * pAdjacentPlot, plot()->adjacent()
+			foreach_(const CvPlot * pAdjacentPlot, pLoopPlot->adjacent()
 			| filtered(CvPlot::fn::isVisible(getTeam(), false)))
 			{
 				iValue += AI_exploreAirPlotValue(pAdjacentPlot);
