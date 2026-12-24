@@ -17608,14 +17608,16 @@ bool CvUnitAI::AI_exploreRange(int iRange)
 
 		if (!isHuman() && AI_getUnitAIType() == UNITAI_EXPLORE_SEA && iImpassableCount == 0)
 		{
-			int iDX = abs(getX() - plotX->getX());
-			int iDY = abs(getY() - plotX->getY());
-			int iDirectionModifier = 100 + 50 * (abs(iDX) + abs(iDY)) / iSearchRange;
+			int iDeltaX = getX() - plotX->getX();
+			int iDeltaY = getY() - plotX->getY();
+			int iDX = abs(iDeltaX);
+			int iDY = abs(iDeltaY);
+			int iDirectionModifier = 100 + 50 * (iDX + iDY) / iSearchRange;
 			if (GC.getGame().circumnavigationAvailable())
 			{
 				if (GC.getMap().isWrapX())
 				{
-					if (iDX * ((AI_getBirthmark() % 2) == 0 ? 1 : -1) > 0)
+					if (iDeltaX * ((AI_getBirthmark() % 2) == 0 ? 1 : -1) > 0)
 					{
 						iDirectionModifier *= 150 + ((iDX * 100) / iSearchRange);
 					}
@@ -17623,7 +17625,7 @@ bool CvUnitAI::AI_exploreRange(int iRange)
 				}
 				if (GC.getMap().isWrapY())
 				{
-					if (iDY * (((AI_getBirthmark() >> 1) % 2) == 0 ? 1 : -1) > 0)
+					if (iDeltaY * (((AI_getBirthmark() >> 1) % 2) == 0 ? 1 : -1) > 0)
 					{
 						iDirectionModifier *= 150 + ((iDY * 100) / iSearchRange);
 					}
