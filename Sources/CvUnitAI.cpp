@@ -27980,7 +27980,7 @@ bool CvUnitAI::AI_claimForts(CvReachablePlotSet* pReachablePlots, int iMinValue,
 	{
 		if (atPlot(pFortPlot))
 		{
-			if (isEnemy(pFortPlot->getTeam()))
+			if (isEnemy(pFortPlot->getTeam()) || pFortPlot->getOwner() == NO_PLAYER)
 			{
 				getGroup()->pushMission(MISSION_CLAIM_TERRITORY, -1, -1, 0, false, false, MISSIONAI_CLAIM_TERRITORY, pFortPlot);
 				return true;
