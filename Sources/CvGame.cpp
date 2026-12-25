@@ -10749,7 +10749,7 @@ void CvGame::findDeserts()
 			iDesertCount++;
 			pLoopPlot->setCountedPlot(true);
 			iDesertCount += countDesert(pLoopPlot);
-			if (iDesertCount > 5)
+			if (iDesertCount > iMinimumDesertSize)
 			{
 				pLoopPlot->setLandmarkType(LANDMARK_DESERT);
 			}
