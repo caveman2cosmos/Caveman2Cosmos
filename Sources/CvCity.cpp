@@ -12127,7 +12127,7 @@ int CvCity::calculateTotalTradeYield(YieldTypes eIndex, PlayerTypes eWithPlayer,
 	int iForeignRoutes = 0;
 
 	calculateTradeTotals(eIndex, iDomesticYield, iDomesticRoutes, iForeignYield, iForeignRoutes, eWithPlayer, bRound, bBase);
-	return iDomesticYield + iForeignRoutes;
+	return iDomesticYield + iForeignYield;
 }
 // BUG - Trade Totals - end
 
@@ -13409,7 +13409,7 @@ void CvCity::setCultureTimes100(PlayerTypes eIndex, int iNewValue, bool bPlots, 
 
 	if (!bNationalSet && iOldCulture < iNewValue)
 	{
-		GET_PLAYER(getOwner()).changeCulture((iNewValue - iOldCulture) / 100);
+		GET_PLAYER(eIndex).changeCulture((iNewValue - iOldCulture) / 100);
 	}
 }
 
@@ -13427,7 +13427,7 @@ void CvCity::changeCultureTimes100(PlayerTypes eIndex, int iChange, bool bPlots,
 
 	if (iChange > 99)
 	{
-		GET_PLAYER(getOwner()).changeCulture(iChange / 100);
+		GET_PLAYER(eIndex).changeCulture(iChange / 100);
 	}
 
 	int iNew;
@@ -16204,12 +16204,17 @@ void CvCity::popOrder(int orderIndex, bool bFinish, bool bChoose, bool bResolveL
 {
 	PROFILE_FUNC();
 
-	if (m_orderQueue.empty() || m_orderQueue.size() <= static_cast<size_t>(orderIndex))
+	if (m_orderQueue.empty())
 	{
 		return;
 	}
 
 	if (orderIndex == -1) orderIndex = m_orderQueue.size() - 1;
+
+	if (m_orderQueue.size() <= static_cast<size_t>(orderIndex))
+	{
+		return;
+	}
 
 	FAssertMsg(orderIndex >= 0 && orderIndex < static_cast<int>(m_orderQueue.size()), "Order index out of bounds");
 
@@ -19251,9 +19256,14 @@ bool CvCity::canApplyEvent(EventTypes eEvent, const EventTriggeredData& kTrigger
 	{
 		int iNumImprovements = 0;
 
-		foreach_(const CvPlot* pPlot, plots(true))
+		for (int iPlot = 0; iPlot < NUM_CITY_PLOTS_4; ++iPlot)
 		{
-			if (pPlot->getOwner() == getOwner() && pPlot->isImprovementDestructible())
+			if (CITY_HOME_PLOT == iPlot)
+			{
+				continue;
+			}
+			const CvPlot* pPlot = getCityIndexPlot(iPlot);
+			if (pPlot != NULL && pPlot->getOwner() == getOwner() && pPlot->isImprovementDestructible())
 			{
 				++iNumImprovements;
 			}
