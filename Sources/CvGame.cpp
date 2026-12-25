@@ -11351,6 +11351,7 @@ int CvGame::getAverageCorporationInfluence(const CvCity* pCity, const Corporatio
 			continue;
 		}
 		iPlayerCount++;
+		iRandThreshold = 0;
 		foreach_(const CvCity* pLoopCity, kPlayer.cities())
 		{
 			if (pLoopCity->isConnectedTo(pCity))
