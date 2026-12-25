@@ -10747,7 +10747,7 @@ void CvGame::findDeserts()
 		{
 			iDesertCount++;
 			pLoopPlot->setCountedPlot(true);
-			iDesertCount += countDesert(pLoopPlot);
+			iDesertCount += countDesert(pLoopPlot, iDesertCount);
 			if (iDesertCount > iMinimumDesertSize)
 			{
 				pLoopPlot->setLandmarkType(LANDMARK_DESERT);
@@ -10989,19 +10989,21 @@ CvWString CvGame::getRandomName(int iMaxLength)
 	return szRandomName;
 }
 
-int CvGame::countDesert(const CvPlot* pPlot)
+int CvGame::countDesert(const CvPlot* pPlot, int iDesert)
 {
 	PROFILE_EXTRA_FUNC();
-	int iDesert = 0;
+	//This is a big desert
+	if (iDesert > GC.getMINIMUM_DESERT_SIZE() * 2)
+		return iDesert;
 	foreach_(CvPlot* pAdjacentPlot, pPlot->adjacent())
 	{
 		if (!pAdjacentPlot->isCountedPlot())
 		{
 			if (pAdjacentPlot->getTerrainType() == GC.getTERRAIN_DESERT() && !pAdjacentPlot->isHills() && !pAdjacentPlot->isPeak())
 			{
-				pAdjacentPlot->setCountedPlot(true);
 				iDesert++;
-				iDesert += countDesert(pAdjacentPlot);
+				pAdjacentPlot->setCountedPlot(true);
+				iDesert += countDesert(pAdjacentPlot, iDesert);
 			}
 		}
 	}
