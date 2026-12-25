@@ -1570,13 +1570,13 @@ void CvPlayer::changeLeader(LeaderHeadTypes eNewLeader)
 	PROFILE_EXTRA_FUNC();
 	if (getLeaderType() == eNewLeader) return;
 
-	// Set new personality
-	changePersonalityType();
-
 	// Clear old traits
 	clearLeaderTraits();
 
 	GC.getInitCore().setLeader(getID(), eNewLeader);
+
+	// Set new personality
+	changePersonalityType();
 
 	// Add new traits
 	FAssertMsg((GC.getNumTraitInfos() > 0), "GC.getNumTraitInfos() is less than or equal to zero but is expected to be larger than zero in CvPlayer::init");

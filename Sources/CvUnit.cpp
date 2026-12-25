@@ -39881,7 +39881,7 @@ void CvUnit::doTrapTrigger(CvUnit* pUnit, bool bImmune)
 	int iDodge = pUnit->dodgeVSOpponentProbTotal(this);
 	int iPrecision = precisionVSOpponentProbTotal(pUnit);
 	int iArmor = 100 - pUnit->armorVSOpponentProbTotal(this);
-	int iChanceToDodge = iDodge - iPrecision;
+	int iChanceToDodge = iPrecision - iDodge;
 	if (!bImmune && iChanceToDodge > GC.getGame().getSorenRandNum(100, "Trap Dodge Check"))
 	{
 		//Trap deals damage, inflicts affliction, and/or nuclear effect
