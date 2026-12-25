@@ -2064,11 +2064,40 @@ int CvPlayer::startingPlotRange() const
 
 bool CvPlayer::startingPlotWithinRange(CvPlot* pPlot, PlayerTypes ePlayer, int iRange, int iPass) const
 {
-	//PROFILE_FUNC();
+	PROFILE_FUNC();
 
-	//XXX changes to AI_foundValue (which are far more flexible) make this function
-	//	redundant but it is still called from Python.
-	return false;
+	const CvPlot* pStartingPlot = getStartingPlot();
+	if (pStartingPlot == NULL)
+	{
+		return false;
+	}
+
+	if (GC.getGame().isTeamGame())
+	{
+		if (GET_PLAYER(ePlayer).getTeam() == getTeam())
+		{
+			iRange *= GC.getDefineINT("OWN_TEAM_STARTING_MODIFIER");
+			iRange /= 100;
+		}
+		else
+		{
+			iRange *= GC.getDefineINT("RIVAL_TEAM_STARTING_MODIFIER");
+			iRange /= 100;
+		}
+	}
+
+	// Relax the minimum distance a bit on each failed retry pass so the map script
+	// can still find a valid start on tightly packed maps instead of failing outright.
+	iRange = std::max(1, iRange - iPass);
+
+	int iDistance = stepDistance(pPlot->getX(), pPlot->getY(), pStartingPlot->getX(), pStartingPlot->getY());
+	if (pStartingPlot->getArea() != pPlot->getArea())
+	{
+		iDistance *= 4;
+		iDistance /= 3;
+	}
+
+	return iDistance < iRange;
 }
 
 int CvPlayer::startingPlotDistanceFactor(const CvPlot* pPlot, PlayerTypes ePlayer, int iRange) const
