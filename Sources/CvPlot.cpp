@@ -13513,9 +13513,9 @@ bool CvPlot::isInCityZoneOfControl(PlayerTypes ePlayer) const
 	| filtered(CvPlot::fn::isCity(false, NO_TEAM)))
 	{
 		const CvCity* pAdjacentCity = pAdjacentPlot->getPlotCity();
-		if (pAdjacentCity->isZoneOfControl())
+		if (pAdjacentCity->isZoneOfControl() && GET_TEAM(GET_PLAYER(ePlayer).getTeam()).isAtWar(pAdjacentCity->getTeam()))
 		{
-			return GET_TEAM(GET_PLAYER(ePlayer).getTeam()).isAtWar(pAdjacentCity->getTeam());
+			return true;
 		}
 	}
 	return false;
