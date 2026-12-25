@@ -10050,7 +10050,7 @@ void CvCity::changeFood(int iChange, const bool bHandleGrowth)
 				int iGrowthThreshold = growthThreshold();
 				if (m_iFood >= iGrowthThreshold)
 				{
-					if (isHuman() && AI_avoidGrowth() || AI_isEmphasizeAvoidGrowth())
+					if (AI_avoidGrowth() || AI_isEmphasizeAvoidGrowth())
 					{
 						m_iFood = iGrowthThreshold;
 					}
