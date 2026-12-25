@@ -24712,12 +24712,12 @@ void CvPlayer::invalidatePopulationRankCache()
 
 void CvPlayer::invalidateYieldRankCache(YieldTypes eYield)
 {
-	algo::for_each(cities(), CvCity::fn::invalidateYieldRankCache());
+	algo::for_each(cities(), CvCity::fn::invalidateYieldRankCache(eYield));
 }
 
 void CvPlayer::invalidateCommerceRankCache(CommerceTypes eCommerce)
 {
-	algo::for_each(cities(), CvCity::fn::invalidateCommerceRankCache());
+	algo::for_each(cities(), CvCity::fn::invalidateCommerceRankCache(eCommerce));
 }
 
 
