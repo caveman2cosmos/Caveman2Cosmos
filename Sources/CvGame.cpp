@@ -955,7 +955,6 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 	m_bHotPbemBetweenTurns = false;
 	m_bPlayerOptionsSent = false;
 
-	m_eHandicap = NO_HANDICAP;
 	m_ePausePlayer = NO_PLAYER;
 	m_eBestLandUnit = NO_UNIT;
 	m_eWinner = NO_TEAM;
@@ -2216,7 +2215,7 @@ int CvGame::getTeamClosenessScore(int** aaiDistances, int* aiStartingLocs)
 				{
 					for (int iPlayerB = 0; iPlayerB < iPlayerA; iPlayerB++)
 					{
-						if (GET_PLAYER((PlayerTypes)iPlayerB).getTeam() == (TeamTypes)iTeam)
+						if (GET_PLAYER((PlayerTypes)iPlayerB).isAliveAndTeam((TeamTypes)iTeam))
 						{
 							// Add the edge between these two players that are on the same team
 							iNumEdges++;
@@ -11621,7 +11620,7 @@ void CvGame::loadPirateShip(CvUnit* pUnit)
 				pPirate->setTransportUnit(pUnit);
 				pUnit->AI_setUnitAIType(UNITAI_ASSAULT_SEA);
 			}
-			else // Not enough space to load it on the ship...
+			else if (pPirate != NULL) // Not enough space to load it on the ship...
 			{
 				pPirate->kill(false);
 			}
