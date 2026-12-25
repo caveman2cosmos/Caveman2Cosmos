@@ -27714,7 +27714,7 @@ int CvPlayer::doMultipleResearch(int iOverflow)
 
 		iOverflow -= getModifiedIntValue(
 			static_cast<int>(std::min<int64_t>(GET_TEAM(getTeam()).getResearchCost(eCurrentTech) - GET_TEAM(getTeam()).getResearchProgress(eCurrentTech), MAX_INT)),
-			calculateResearchModifier(eCurrentTech)
+			-calculateResearchModifier(eCurrentTech)
 		);
 		GET_TEAM(getTeam()).setHasTech(eCurrentTech, true, getID(), true, true);
 
@@ -28621,9 +28621,12 @@ int CvPlayer::getFractionalCombatExperience() const
 void CvPlayer::changeFractionalCombatExperience(int iChange, UnitTypes eGGType)
 {
 	m_iFractionalCombatExperience += iChange;
-	const int iNewXP = std::max(1, m_iFractionalCombatExperience / 100);
-	changeCombatExperience(iNewXP, eGGType);
-	m_iFractionalCombatExperience -= iNewXP * 100;
+	const int iNewXP = m_iFractionalCombatExperience / 100;
+	if (iNewXP > 0)
+	{
+		changeCombatExperience(iNewXP, eGGType);
+		m_iFractionalCombatExperience -= iNewXP * 100;
+	}
 }
 
 
