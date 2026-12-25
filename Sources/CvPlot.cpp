@@ -3707,7 +3707,7 @@ int CvPlot::getBuildTurnsLeft(BuildTypes eBuild, PlayerTypes ePlayer) const
 {
 	const int iWorkRate = getBuildTurnsLeft(eBuild, 0, 0);
 
-	if (iWorkRate == 0)
+	if (iWorkRate == MAX_INT)
 	{
 		return GET_PLAYER(ePlayer).getWorkRate(eBuild);
 	}
