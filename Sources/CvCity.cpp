@@ -7307,7 +7307,7 @@ int64_t CvCity::getRealPopulation() const
 	{
 		return realPopulationTable[getPopulation()];
 	}
-	return realPopulationTable[NUM_POP_TABLE_ENTRIES - 1] + ((realPopulationTable[NUM_POP_TABLE_ENTRIES - 1] - realPopulationTable[NUM_POP_TABLE_ENTRIES - 2]) * (getPopulation() - NUM_POP_TABLE_ENTRIES));
+	return realPopulationTable[NUM_POP_TABLE_ENTRIES - 1] + ((realPopulationTable[NUM_POP_TABLE_ENTRIES - 1] - realPopulationTable[NUM_POP_TABLE_ENTRIES - 2]) * (getPopulation() - (NUM_POP_TABLE_ENTRIES - 1)));
 }
 
 int CvCity::getHighestPopulation() const
