@@ -11490,8 +11490,11 @@ void CvPlot::read(FDataStreamBase* pStream)
 	SAFE_DELETE_ARRAY(m_aiFoundValue);
 	char cFoundValuesPresent;
 	WRAPPER_READ(wrapper, "CvPlot", &cFoundValuesPresent);
-	m_aiFoundValue = new unsigned int[cFoundValuesPresent];
-	WRAPPER_READ_ARRAY(wrapper, "CvPlot", cFoundValuesPresent, m_aiFoundValue);
+	if (cFoundValuesPresent > 0)
+	{
+		m_aiFoundValue = new unsigned int[cFoundValuesPresent];
+		WRAPPER_READ_ARRAY(wrapper, "CvPlot", cFoundValuesPresent, m_aiFoundValue);
+	}
 
 	SAFE_DELETE_ARRAY(m_aiPlayerCityRadiusCount);
 	cCount = 0;

@@ -23783,7 +23783,7 @@ void CvCity::doOvercomeCheck(PromotionLineTypes eAfflictionLine)
 	const PropertyTypes ePropertyType = GC.getPromotionLineInfo(eAfflictionLine).getPropertyType();
 	const CvPromotionLineInfo& kAffliction = GC.getPromotionLineInfo(eAfflictionLine);
 	int iHighestLinePriority = 0;
-	BuildingTypes eBuilding;
+	BuildingTypes eBuilding = NO_BUILDING;
 
 	for (int iI = 0; iI < kAffliction.getNumBuildings(); iI++)
 	{
@@ -23796,6 +23796,11 @@ void CvCity::doOvercomeCheck(PromotionLineTypes eAfflictionLine)
 				eBuilding = (BuildingTypes)kAffliction.getBuilding(iI);
 			}
 		}
+	}
+
+	if (eBuilding == NO_BUILDING)
+	{
+		return;
 	}
 
 	const CvBuildingInfo& kBuilding = GC.getBuildingInfo(eBuilding);
