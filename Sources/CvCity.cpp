@@ -6146,7 +6146,7 @@ int CvCity::getFoodConsumedPerPopulation100(const int iExtra) const
 
 int CvCity::getFoodConsumedByPopulation(const int iExtra) const
 {
-	return getPopulationPlusProgress100(iExtra) * getFoodConsumedPerPopulation100() / 10000;
+	return getPopulationPlusProgress100(iExtra) * getFoodConsumedPerPopulation100(iExtra) / 10000;
 }
 
 int CvCity::foodConsumption(const bool bNoAngry, const int iExtra, const bool bIncludeWastage) const
