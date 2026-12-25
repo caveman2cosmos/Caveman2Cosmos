@@ -11132,10 +11132,12 @@ void CvGame::markBayPlots(const CvPlot* pPlot)
 	}
 }
 
-int CvGame::countPeaks(const CvPlot* pPlot, bool bCountHill)
+int CvGame::countPeaks(const CvPlot* pPlot, bool bCountHill, int iPeak)
 {
 	PROFILE_EXTRA_FUNC();
-	int iPeak = 0;
+	//This is a big mountain range
+	if (iPeak > GC.getDefineINT("MINIMUM_MOUNTAIN_RANGE_SIZE") * 2)
+		return iPeak;
 	foreach_(CvPlot* pAdjacentPlot, pPlot->adjacent())
 	{
 		if (!pAdjacentPlot->isCountedPlot())
@@ -11144,13 +11146,13 @@ int CvGame::countPeaks(const CvPlot* pPlot, bool bCountHill)
 			{
 				iPeak++;
 				pAdjacentPlot->setCountedPlot(true);
-				iPeak += countPeaks(pAdjacentPlot, true);
+				iPeak += countPeaks(pAdjacentPlot, true, iPeak);
 			}
 			//Use hills to find sparser mountain ranges
 			else if (pAdjacentPlot->isHills() && bCountHill)
 			{
 				pAdjacentPlot->setCountedPlot(true);
-				iPeak += countPeaks(pAdjacentPlot, false);
+				iPeak += countPeaks(pAdjacentPlot, false, iPeak);
 			}
 		}
 	}
