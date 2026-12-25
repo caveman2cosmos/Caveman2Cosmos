@@ -4273,7 +4273,7 @@ void CvSelectionGroup::setRemoteTransportUnit(CvUnit* pTransportUnit)
 					else if (pSplitGroup->getHeadUnit()->canSplit() && pSplitGroup->getHeadUnit()->minPossibleSMCargoVolume() <= iCargoSpaceAvailable)
 					{
 						pSplitGroup->getHeadUnit()->doSplit();
-						setRemoteTransportUnit(pTransportUnit);
+						pSplitGroup->setRemoteTransportUnit(pTransportUnit);
 					}
 					//I may be really needing to develop out a lot more to splitting and merging to help transfer ai data...
 					//Maybe simply at the beginning of a split or merge, record the mission of the original group to which the unit was assigned then transfer that data to the new unit(s) after the merge/split...
