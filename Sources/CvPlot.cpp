@@ -2270,13 +2270,13 @@ int CvPlot::getDistanceToLandOrCoast(const int iMaxReturn) const
 		bool bTopCornersChecked = false;
 		bool bBotCornersChecked = false;
 		// constant dy, horisontal search.
-		if (iRange <= iMaxDy && iMaxDy != y0 || iRange <= -iMinDy && iMinDy != y0)
+		if (iRange <= iMaxDy && iMaxDy != 0 || iRange <= -iMinDy && iMinDy != 0)
 		{
 			bSearch = true;
 			int xStart = iRange >= -iMinDx ? iMinDx : -iRange;
 			int xEnd = iRange >= iMaxDx ? iMaxDx : iRange;
 
-			if (iRange <= iMaxDy && iMaxDy != y0)
+			if (iRange <= iMaxDy && iMaxDy != 0)
 			{
 				bTopCornersChecked = true;
 				for (int dx = xStart; dx <= xEnd; dx++)
@@ -2287,7 +2287,7 @@ int CvPlot::getDistanceToLandOrCoast(const int iMaxReturn) const
 					}
 				}
 			}
-			if (iRange <= -iMinDy && iMinDy != y0)
+			if (iRange <= -iMinDy && iMinDy != 0)
 			{
 				bBotCornersChecked = true;
 				for (int dx = xStart; dx <= xEnd; dx++)
@@ -2300,13 +2300,13 @@ int CvPlot::getDistanceToLandOrCoast(const int iMaxReturn) const
 			}
 		}
 		// constant dx, vertical search.
-		if (iRange <= iMaxDx && iMaxDx != x0 || iRange <= -iMinDx && iMinDx != x0)
+		if (iRange <= iMaxDx && iMaxDx != 0 || iRange <= -iMinDx && iMinDx != 0)
 		{
 			bSearch = true;
 			int yStart = (iRange >= -iMinDy ? iMinDy : -iRange) + bBotCornersChecked;
 			int yEnd = (iRange >= iMaxDy ? iMaxDy : iRange) - bTopCornersChecked;
 
-			if (iRange <= iMaxDx && iMaxDx != x0)
+			if (iRange <= iMaxDx && iMaxDx != 0)
 			{
 				for (int dy = yStart; dy <= yEnd; dy++)
 				{
@@ -2316,7 +2316,7 @@ int CvPlot::getDistanceToLandOrCoast(const int iMaxReturn) const
 					}
 				}
 			}
-			if (iRange <= -iMinDx && iMinDx != x0)
+			if (iRange <= -iMinDx && iMinDx != 0)
 			{
 				for (int dy = yStart; dy <= yEnd; dy++)
 				{
@@ -3456,7 +3456,7 @@ bool CvPlot::canBuild(BuildTypes eBuild, PlayerTypes ePlayer, bool bTestVisible,
 		{
 			bInvalid =
 			(
-				obj.bRequiresAccess && !GET_PLAYER(getOwner()).hasBonus(obj.eBonus)
+				obj.bRequiresAccess && !GET_PLAYER(ePlayer).hasBonus(obj.eBonus)
 			||
 				obj.ePrereqMapCategory != NO_MAPCATEGORY && !isMapCategoryType(obj.ePrereqMapCategory)
 			||
@@ -3832,7 +3832,7 @@ namespace {
 		// Doesn't belong to the player we are interested in
 		||  eOwner != NO_PLAYER && unitX->getOwner() != eOwner)
 		{
-			return 0;
+			return bAssassinate ? -1 : 0;
 		}
 		const CvPlot* plotX = unitX->plot();
         const bool exactAid = StackPromotions::detailedForCombat(pAttacker != NULL);
@@ -3868,7 +3868,10 @@ namespace {
 			}
 		}
 
-		int iValue = 0;
+		// In assassinate mode, a non-target unit must score below the caller's -1 "no
+		// candidate yet" sentinel, so it can't be confused with a genuine target whose
+		// own defenderValue() happens to compute to exactly 0.
+		int iValue = bAssassinate ? -1 : 0;
 
 		if (
 			// Assassination target, if we have one
