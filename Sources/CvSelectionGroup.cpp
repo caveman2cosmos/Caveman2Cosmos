@@ -3192,7 +3192,7 @@ int CvSelectionGroup::getRBombardDamageMaxUnits() const
 	int iHighest = 0;
 	foreach_(const CvUnit* pLoopUnit, units())
 	{
-		if (pLoopUnit->rBombardDamageLimit() > iHighest)
+		if (pLoopUnit->rBombardDamageMaxUnits() > iHighest)
 		{
 			iHighest = pLoopUnit->rBombardDamageMaxUnits();
 		}
