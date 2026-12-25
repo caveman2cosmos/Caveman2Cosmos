@@ -17391,11 +17391,11 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 				for (int i = 0; i < pPlot->getNumUnits(); i++)
 				{
 					pTargetUnit = pPlot->getUnitByIndex(i);
-					if (pTargetUnit && pTargetUnit->AI_getUnitAIType() == UNITAI_WORKER)
+					if (pTargetUnit && pTargetUnit->AI_getUnitAIType() == UNITAI_WORKER && pTargetUnit->getTeam() == eTargetTeam)
 					{
-						if (pTargetUnit->getTeam() == eTargetTeam) break;
-						pTargetUnit = NULL;
+						break;
 					}
+					pTargetUnit = NULL;
 				}
 			}
 			if (pTargetUnit && pTargetUnit->getTeam() == eTargetTeam)
