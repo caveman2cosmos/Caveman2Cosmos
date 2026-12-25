@@ -7553,15 +7553,21 @@ bool CvGame::testVictory(VictoryTypes eVictory, TeamTypes eTeam, bool* pbEndScor
 	// Space Race Victory
 	if (bValid && !starshipLaunched[eTeam])
 	{
+		bool bHasSpaceRaceThreshold = false;
 		for (int iK = 0; iK < GC.getNumProjectInfos(); iK++)
 		{
-			if (GC.getProjectInfo((ProjectTypes) iK).getVictoryMinThreshold(eVictory) > GET_TEAM(eTeam).getProjectCount((ProjectTypes)iK))
+			const int iThreshold = GC.getProjectInfo((ProjectTypes) iK).getVictoryMinThreshold(eVictory);
+			if (iThreshold > 0)
 			{
-				bValid = false;
-				break;
+				bHasSpaceRaceThreshold = true;
+				if (iThreshold > GET_TEAM(eTeam).getProjectCount((ProjectTypes)iK))
+				{
+					bValid = false;
+					break;
+				}
 			}
 		}
-		if (bValid)
+		if (bValid && bHasSpaceRaceThreshold)
 		{
 			starshipLaunched[eTeam] = true;
 		}
