@@ -573,18 +573,22 @@ void CvGame::onFinalInitialized(const bool bNewGame)
 		// The tracking really cannot work unless it starts right.
 		//	Plus, this is not a bad procedural step just in case it's coming from an old save or somesuch.
 		//	Doesn't cost us much time on load.
-		for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
+		for (int map = 0; map < NUM_MAPS; ++map)
 		{
-			CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
-			pLoopPlot->unitGameStateCorrections();
-			pLoopPlot->clearVisibilityCounts();
-			CvCity* pCity = pLoopPlot->getPlotCity();
-			if (pCity != NULL && pCity->isNPC() && pCity->isRevealed(GET_PLAYER(getActivePlayer()).getTeam(), false))
+			CvMap& kMap = GC.getMapByIndex((MapTypes)map);
+			for (int iI = 0; iI < kMap.numPlots(); iI++)
 			{
-				pCity->updateVisibility();
+				CvPlot* pLoopPlot = kMap.plotByIndex(iI);
+				pLoopPlot->unitGameStateCorrections();
+				pLoopPlot->clearVisibilityCounts();
+				CvCity* pCity = pLoopPlot->getPlotCity();
+				if (pCity != NULL && pCity->isNPC() && pCity->isRevealed(GET_PLAYER(getActivePlayer()).getTeam(), false))
+				{
+					pCity->updateVisibility();
+				}
 			}
+			kMap.updateSight(true, false);
 		}
-		GC.getMap().updateSight(true, false);
 
 		// Remove and re-add the GW on load
 		processGreatWall(false, true, false);
@@ -10281,7 +10285,7 @@ void CvGame::doFlexibleDifficulty()
 					}
 				}
 			}
-			const int stddev = intSqrt(10000 * iVariance / iAliveCount);
+			const int stddev = static_cast<int>(intSqrt64(10000ULL * static_cast<uint64_t>(iVariance) / std::max(1, iAliveCount)));
 
 			const int iCurrentScore = getPlayerScore(ePlayer);
 
