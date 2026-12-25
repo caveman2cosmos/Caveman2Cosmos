@@ -31662,7 +31662,22 @@ void CvPlayer::processTech(const TechTypes eTech, const int iChange)
 
 	if (tech.isLanguage())
 	{
-		m_bHasLanguage = true;
+		if (iChange > 0)
+		{
+			m_bHasLanguage = true;
+		}
+		else
+		{
+			m_bHasLanguage = false;
+			for (int iI = 0; iI < GC.getNumTechInfos(); iI++)
+			{
+				if (GC.getTechInfo((TechTypes)iI).isLanguage() && GET_TEAM(getTeam()).isHasTech((TechTypes)iI))
+				{
+					m_bHasLanguage = true;
+					break;
+				}
+			}
+		}
 	}
 
 	for (int i = 0; i < NUM_COMMERCE_TYPES; i++)
