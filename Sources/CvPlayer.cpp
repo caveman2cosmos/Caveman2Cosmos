@@ -10765,12 +10765,16 @@ int CvPlayer::getFinalUnitUpkeepChange(const int iExtra, const bool bMilitary)
 {
 	if (iExtra == 0) return 0;
 
+	// Capture the real baseline before the temporary change below, so a dirty
+	// cache gets refreshed with the true value rather than the hypothetical one.
+	const int64_t iBaseline = getFinalUnitUpkeep();
+
 	// Temporary change
 	if (bMilitary)
 		m_iUnitUpkeepMilitary100 += iExtra;
 	else m_iUnitUpkeepCivilian100 += iExtra;
 
-	const int iChange = static_cast<int>(calcFinalUnitUpkeep(false) - getFinalUnitUpkeep());
+	const int iChange = static_cast<int>(calcFinalUnitUpkeep(false) - iBaseline);
 
 	// Very important to restore the real value!
 	if (bMilitary)
