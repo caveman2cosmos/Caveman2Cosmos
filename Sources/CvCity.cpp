@@ -22869,7 +22869,6 @@ void CvCity::clearModifierTotals()
 	m_iExtraBuildingHappinessFromTech = 0;
 	m_iExtraTechSpecialistHealth = 0;
 	m_iExtraBuildingHealthFromTech = 0;
-	m_iPrioritySpecialist = NO_SPECIALIST;
 	m_iExtraInsidiousness = 0;
 	m_iExtraInvestigation = 0;
 
@@ -22879,7 +22878,6 @@ void CvCity::clearModifierTotals()
 		{
 			m_ppaaiLocalSpecialistExtraYield[iI][iJ] = 0;
 		}
-		m_paiSpecialistBannedCount[iI] = 0;
 		for (int iJ = 0; iJ < NUM_COMMERCE_TYPES; iJ++)
 		{
 			m_ppaaiLocalSpecialistExtraCommerce[iI][iJ] = 0;
