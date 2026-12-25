@@ -6870,14 +6870,16 @@ void CvPlot::setPlotType(PlotTypes eNewValue, bool bRecalculate, bool bRebuildGr
 	}
 	if (bWasWater != bIsWater) GC.getMap().invalidatePlayerBorders(*this, getOwner());
 
+	updateSeeFromSight(true, true);
+
 	// Elevation changes (flat/hills/peak) can invalidate an existing feature (e.g. Mangrove requires flatlands);
-	// water/land transitions are already handled by erase() above.
+	// water/land transitions are already handled by erase() above. Done after the sight-update bracket above
+	// completes, so setFeatureType()'s own internal sight teardown/rebuild isn't nested inside it and computed
+	// against a different (already-changed) elevation than that bracket's own teardown used.
 	if (!bWasWater && !bIsWater && getFeatureType() != NO_FEATURE && !canHaveFeature(getFeatureType(), true))
 	{
 		setFeatureType(NO_FEATURE);
 	}
-
-	updateSeeFromSight(true, true);
 
 	short yieldChange[NUM_YIELD_TYPES] = {};
 	for (int iI = 0; iI < NUM_YIELD_TYPES; ++iI)
