@@ -7798,9 +7798,16 @@ void CvGame::testVictory()
 				break;
 			}
 		}
-		if (eVictoryUN != NO_VICTORY && getVictory() == eVictoryUN)
+		if (eVictoryUN != NO_VICTORY)
 		{
-			aaiWinners.clear();
+			for (size_t i = 0; i < aaiWinners.size(); ++i)
+			{
+				if (aaiWinners[i][1] == eVictoryUN)
+				{
+					aaiWinners.clear();
+					break;
+				}
+			}
 		}
 	}
 
