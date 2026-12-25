@@ -718,7 +718,7 @@ void CvTeam::addTeam(TeamTypes eTeam)
 		{
 			if (GET_TEAM(eTeam).isVassal((TeamTypes)iI))
 			{
-				setVassal((TeamTypes)iI, true, isCapitulated());
+				setVassal((TeamTypes)iI, true, GET_TEAM(eTeam).isCapitulated());
 			}
 			else if (isVassal((TeamTypes)iI))
 			{
