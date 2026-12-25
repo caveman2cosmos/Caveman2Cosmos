@@ -279,6 +279,7 @@ void CvTeam::reset(TeamTypes eID, bool bConstructorCall)
 			kLoopTeam.m_abDefensivePact[getID()] = false;
 			kLoopTeam.m_abForcePeace[getID()] = false;
 			kLoopTeam.m_abVassal[getID()] = false;
+			kLoopTeam.m_abIsRebelAgainst[getID()] = false;
 		}
 	}
 
@@ -4650,6 +4651,11 @@ bool CvTeam::isProjectAndArtMaxedOut(ProjectTypes eIndex) const
 {
 	PROFILE_EXTRA_FUNC();
 	FASSERT_BOUNDS(0, GC.getNumProjectInfos(), eIndex);
+
+	if (!isTeamProject(eIndex))
+	{
+		return false;
+	}
 
 	if (getProjectCount(eIndex) >= GC.getProjectInfo(eIndex).getMaxTeamInstances())
 	{
