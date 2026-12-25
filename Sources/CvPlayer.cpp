@@ -22199,7 +22199,12 @@ bool CvPlayer::canDoEvent(EventTypes eEvent, const EventTriggeredData& kTriggere
 
 	if (NO_PLAYER != kTriggeredData.m_eOtherPlayer)
 	{
-		if (kEvent.getEspionagePoints() + GET_TEAM(getTeam()).getEspionagePointsAgainstTeam(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()) < 0)
+		int iEspionagePoints = kEvent.getEspionagePoints();
+		if (kEvent.isGameSpeedScale())
+		{
+			iEspionagePoints = iEspionagePoints * GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getSpeedPercent() / 100;
+		}
+		if (iEspionagePoints + GET_TEAM(getTeam()).getEspionagePointsAgainstTeam(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()) < 0)
 		{
 			return false;
 		}
