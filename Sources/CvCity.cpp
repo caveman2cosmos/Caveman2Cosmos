@@ -10271,8 +10271,7 @@ int CvCity::getAdditionalBombardDefenseByBuilding(BuildingTypes eBuilding) const
 
 	const int iBaseDefense = getBuildingBombardDefense();
 
-	// cap total bombard defense at 100
-	return std::min(GC.getBuildingInfo(eBuilding).getBombardDefenseModifier() + iBaseDefense, 100) - iBaseDefense;
+	return std::min(GC.getBuildingInfo(eBuilding).getBombardDefenseModifier() + iBaseDefense, GC.getGame().getModderGameOption(MODDERGAMEOPTION_MAX_BOMBARD_DEFENSE)) - iBaseDefense;
 }
 // BUG - Building Additional Bombard Defense - end
 
