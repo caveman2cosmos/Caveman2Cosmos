@@ -8864,7 +8864,11 @@ int CvCity::getAdditionalHappinessByCivic(CivicTypes eCivic, bool bDifferenceToC
 		}
 
 		int iUnhappinessNow = ((iAngerPercent * (getPopulation() + iExtraPop)) / GC.getPERCENT_ANGER_DIVISOR());
-		iAngerPercent -= kOwner.getCivicPercentAnger(eCivic);
+		if (!bCivicOptionVacuum)
+		{
+			iAngerPercent -= kOwner.getCivicPercentAnger(kOwner.getCivics((CivicOptionTypes)(kCivic.getCivicOptionType())));
+		}
+		iAngerPercent += kCivic.getCivicPercentAnger() * 10;
 
 		if (kOwner.getWarWearinessPercentAnger() != 0 && kCivic.getWarWearinessModifier() != 0)
 		{
