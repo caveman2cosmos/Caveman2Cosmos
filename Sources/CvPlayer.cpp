@@ -17723,10 +17723,13 @@ void CvPlayer::doAdvancedStartAction(AdvancedStartActionTypes eAction, int iX, i
 				{
 					CvUnit* pUnit = ::getUnit(pUnitNode->m_data);
 
-					iCost = getAdvancedStartUnitCost(pUnit->getUnitType(), false);
+					iCost = getAdvancedStartUnitCost(pUnit->getUnitType(), false, pPlot);
 					FAssertMsg(iCost != -1, "If this is -1 then that means it's going to try to delete a unit which shouldn't exist");
-					pUnit->kill(false);
-					changeAdvancedStartPoints(iCost);
+					if (iCost != -1)
+					{
+						pUnit->kill(false);
+						changeAdvancedStartPoints(iCost);
+					}
 				}
 			}
 
@@ -17937,7 +17940,7 @@ void CvPlayer::doAdvancedStartAction(AdvancedStartActionTypes eAction, int iX, i
 				if (currentRoute != eRoute)
 				{
 					eRoute = currentRoute != NO_ROUTE ? currentRoute : pPlot->getRouteType();
-					iCost = getAdvancedStartRouteCost(eRoute, bAdd);
+					iCost = getAdvancedStartRouteCost(eRoute, bAdd, pPlot);
 				}
 
 				if (iCost < 0)
