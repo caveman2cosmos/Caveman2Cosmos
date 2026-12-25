@@ -8061,6 +8061,16 @@ void CvTeam::recalculateModifiers()
 			processProjectChange((ProjectTypes)iI, getProjectCount((ProjectTypes)iI), getProjectCount((ProjectTypes)iI));
 		}
 	}
+	// Reapply vassal/master power readings
+	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
+	{
+		if (iI != getID() && GET_TEAM((TeamTypes)iI).isAlive() && isVassal((TeamTypes)iI))
+		{
+			setMasterPower(GET_TEAM((TeamTypes)iI).getTotalLand());
+			setVassalPower(getTotalLand(false));
+			break;
+		}
+	}
 }
 
 CvProperties* CvTeam::getProperties()
