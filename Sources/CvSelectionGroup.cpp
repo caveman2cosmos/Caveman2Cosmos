@@ -491,7 +491,11 @@ void CvSelectionGroup::playActionSound()
 	const CvUnit* pHeadUnit = getHeadUnit();
 	if ( pHeadUnit )
 	{
-		iScriptId = pHeadUnit->getArtInfo(0, GET_PLAYER(getOwner()).getCurrentEra())->getActionSoundScriptId();
+		const CvArtInfoUnit* pArtInfo = pHeadUnit->getArtInfo(0, GET_PLAYER(getOwner()).getCurrentEra());
+		if ( pArtInfo )
+		{
+			iScriptId = pArtInfo->getActionSoundScriptId();
+		}
 	}
 
 	if ( (iScriptId == -1) && pHeadUnit )
@@ -1175,7 +1179,7 @@ bool CvSelectionGroup::canStartMission(int iMission, int iData1, int iData2, CvP
 			case MISSION_SHADOW:
 			{
 				{
-					const CvPlot* pShadowPlot = GC.getMap().plot(headMissionQueueNode()->m_data.iData1, headMissionQueueNode()->m_data.iData2);
+					const CvPlot* pShadowPlot = GC.getMap().plot(iData1, iData2);
 
 					if (pShadowPlot != NULL)
 					{
