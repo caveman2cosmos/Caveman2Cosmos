@@ -1390,6 +1390,10 @@ short CvPlot::getVisibilityDecayBonus(const bool pSeaPlot)
 	{
 		iVisibilityDecay += 3;
 	}
+	if (pSeaPlot)
+	{
+		iVisibilityDecay += 3;
+	}
 	return iVisibilityDecay;
 }
 #endif
