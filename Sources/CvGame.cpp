@@ -7903,12 +7903,13 @@ void CvGame::processVote(const VoteTriggeredData& kData, int iChange)
 			logBBAI("  Vote for forcing peace against team %d (%S) passes", eTeam, kPlayer.getCivilizationDescription(0) );
 		}
 
-		for (int iI = 0; iI < MAX_PC_PLAYERS; ++iI)
+		for (int iPlayer = 0; iPlayer < MAX_PC_PLAYERS; ++iPlayer)
 		{
-			if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(eTeam)
-			&&  GET_PLAYER((PlayerTypes)iI).isVotingMember(kData.eVoteSource))
+			CvPlayer& playerX = GET_PLAYER((PlayerTypes)iPlayer);
+			if (playerX.isAlive() && playerX.isVotingMember(kData.eVoteSource)
+			&& GET_TEAM(playerX.getTeam()).canChangeWarPeace(eTeam))
 			{
-				GET_PLAYER((PlayerTypes)iI).forcePeace(kData.kVoteOption.ePlayer);
+				playerX.forcePeace(kData.kVoteOption.ePlayer);
 			}
 		}
 		setVoteOutcome(kData, NO_PLAYER_VOTE);
