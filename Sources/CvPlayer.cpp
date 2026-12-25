@@ -2374,6 +2374,10 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 		{
 			oldOwner.changeCitiesLost(1);
 		}
+		else if (eOriginalOwner == eNewOwner)
+		{
+			GET_PLAYER(eOriginalOwner).changeCitiesLost(-1);
+		}
 		raze(pOldCity);
 	}
 	else
