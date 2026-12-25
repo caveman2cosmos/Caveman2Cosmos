@@ -3817,9 +3817,15 @@ int CvCity::getTotalProductionQueueTurnsLeft() const
 	}
 
 	int turns = 1;
+	bool bFirst = true;
 	foreach_ (const OrderData & order, m_orderQueue)
 	{
 		int productionNeeded = getProductionNeeded(order);
+		if (bFirst)
+		{
+			productionNeeded = std::max(0, productionNeeded - getProductionProgress());
+			bFirst = false;
+		}
 		if (productionNeeded > 999)
 		{
 			return 999;
