@@ -678,7 +678,7 @@ void CvTeam::addTeam(TeamTypes eTeam)
 				setHasEmbassy(((TeamTypes)iI), true);
 				GET_TEAM((TeamTypes)iI).setHasEmbassy(getID(), true);
 			}
-			else if (isDefensivePact((TeamTypes)iI) || isOpenBorders((TeamTypes)iI))
+			else if (isHasEmbassy((TeamTypes)iI))
 			{
 				GET_TEAM(eTeam).setHasEmbassy((TeamTypes)iI, true);
 				GET_TEAM((TeamTypes)iI).setHasEmbassy(eTeam, true);
