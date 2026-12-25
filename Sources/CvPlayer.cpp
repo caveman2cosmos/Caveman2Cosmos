@@ -26766,9 +26766,6 @@ CvCity* CvPlayer::getBestHQCity(CorporationTypes eCorporation) const
 	foreach_(CvCity* pLoopCity, cities())
 	{
 		int iValue = 0;
-		//If we find no best city, the capital will do.
-		if (pLoopCity->isCapital())
-			pBestCity = pLoopCity;
 		if (!pLoopCity->isHasCorporation(eCorporation))
 		{
 			if (pLoopCity->isConnectedTo(pCurrentHQ))
@@ -26834,6 +26831,12 @@ CvCity* CvPlayer::getBestHQCity(CorporationTypes eCorporation) const
 			iBestValue = iValue;
 			pBestCity = pLoopCity;
 		}
+	}
+
+	// If we find no best city, the capital will do.
+	if (!pBestCity)
+	{
+		pBestCity = getCapitalCity();
 	}
 
 	return pBestCity;
