@@ -637,10 +637,12 @@ void CvTeam::addTeam(TeamTypes eTeam)
 			if (GET_TEAM(eTeam).isPermanentWarPeace((TeamTypes)iI))
 			{
 				setPermanentWarPeace((TeamTypes)iI, true);
+				GET_TEAM((TeamTypes)iI).setPermanentWarPeace(getID(), true);
 			}
 			else if (isPermanentWarPeace((TeamTypes)iI))
 			{
 				GET_TEAM(eTeam).setPermanentWarPeace((TeamTypes)iI, true);
+				GET_TEAM((TeamTypes)iI).setPermanentWarPeace(eTeam, true);
 			}
 
 			if (GET_TEAM(eTeam).isOpenBorders((TeamTypes)iI))
