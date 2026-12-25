@@ -30480,6 +30480,11 @@ void CvPlayer::doPromoteLeader()
 				gDLL->getInterfaceIFace()->addPopup(pInfo, getID());
 				return;
 			}
+			// Fresh search for this pass; reusing the positive pass's leftover
+			// eBestTrait/iBestValue would make this loop a near no-op and then
+			// strip the trait the positive pass just granted.
+			iBestValue = 0;
+			eBestTrait = NO_TRAIT;
 			for (int iI = 0; iI < GC.getNumTraitInfos(); iI++)
 			{
 				eTrait = ((TraitTypes)iI);
