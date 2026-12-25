@@ -2754,63 +2754,78 @@ bool CvSelectionGroup::canDoInterfaceModeAt(InterfaceModeTypes eInterfaceMode, C
 		{
 			case INTERFACEMODE_AIRLIFT:
 			{
-				return pLoopUnit->canAirliftAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (pLoopUnit->canAirliftAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_NUKE:
 			{
-				return pLoopUnit->canNukeAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (pLoopUnit->canNukeAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_RECON:
 			{
-				return pLoopUnit->canReconAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (pLoopUnit->canReconAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_PARADROP:
 			{
-				return pLoopUnit->canParadropAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (pLoopUnit->canParadropAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_AIRBOMB:
 			{
-				return pLoopUnit->canAirBombAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (pLoopUnit->canAirBombAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_RANGE_ATTACK:
 			{
-				return pLoopUnit->canRangeStrikeAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (pLoopUnit->canRangeStrikeAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_AIRSTRIKE:
 			{
-				return pLoopUnit->canEnterPlot(pPlot, MoveCheck::Attack);
+				if (pLoopUnit->canEnterPlot(pPlot, MoveCheck::Attack)) return true;
+				break;
 			}
 			case INTERFACEMODE_REBASE:
 			{
-				return pLoopUnit->canEnterPlot(pPlot);
+				if (pLoopUnit->canEnterPlot(pPlot)) return true;
+				break;
 			}
 			case INTERFACEMODE_AIRBOMB1:
 			{
-				return GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb1At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb1At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_AIRBOMB2:
 			{
-				return GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb2At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb2At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_AIRBOMB3:
 			{
-				return GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb3At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb3At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_AIRBOMB4:
 			{
-				return GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb4At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb4At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_AIRBOMB5:
 			{
-				return GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb5At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb5At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_BOMBARD:
 			{
-				return GC.isDCM_RANGE_BOMBARD() && pLoopUnit->canBombardAtRanged(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (GC.isDCM_RANGE_BOMBARD() && pLoopUnit->canBombardAtRanged(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_FENGAGE:
 			{
-				return GC.isDCM_FIGHTER_ENGAGE() && pLoopUnit->canFEngageAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (GC.isDCM_FIGHTER_ENGAGE() && pLoopUnit->canFEngageAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_SHADOW_UNIT:
 			{
@@ -2821,7 +2836,7 @@ bool CvSelectionGroup::canDoInterfaceModeAt(InterfaceModeTypes eInterfaceMode, C
 						return true;
 					}
 				}
-				return false;
+				break;
 			}
 			default: return true;
 		}
