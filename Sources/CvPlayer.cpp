@@ -30489,7 +30489,7 @@ void CvPlayer::doPromoteLeader()
 			{
 				eTrait = ((TraitTypes)iI);
 
-				if (canLearnTrait(eTrait) || canUnlearnTrait(eTrait, false))
+				if (canLearnTrait(eTrait, true) || canUnlearnTrait(eTrait, false))
 				{
 					iValue = 0;
 					for (int iJ = 0; iJ < GC.getNumFlavorTypes(); iJ++)
