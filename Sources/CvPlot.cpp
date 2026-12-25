@@ -7481,7 +7481,7 @@ void CvPlot::setBonusType(BonusTypes eNewValue)
 				ToggleInPlotGroupsZobristContributors();
 			}
 		}
-		else if (getImprovementType() == NO_IMPROVEMENT)
+		else if (getImprovementType() != NO_IMPROVEMENT)
 		{
 			//	Bonus added and this was not previously a Zobrist contributor - add it
 			ToggleInPlotGroupsZobristContributors();
