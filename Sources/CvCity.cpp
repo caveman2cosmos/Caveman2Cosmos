@@ -8454,8 +8454,8 @@ int CvCity::getAdditionalHealth(int iGoodPercent, int iBadPercent, int& iGood, i
 	calculateFeatureHealthPercent(iGoodPercent, iBadPercent);
 
 	// Delta
-	iGood += (iGoodPercent / 100) + getFeatureGoodHealth();
-	iBad += (iBadPercent / 100) - getFeatureBadHealth();
+	iGood += (iGoodPercent / 100) - getFeatureGoodHealth();
+	iBad += (iBadPercent / 100) + getFeatureBadHealth();
 
 	return iGood - iBad - iStarting;
 }
