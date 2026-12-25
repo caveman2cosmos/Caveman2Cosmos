@@ -4781,43 +4781,43 @@ void CvTeam::processProjectChange(ProjectTypes eIndex, int iChange, int iOldProj
 		{
 			GC.getGame().makeSpecialBuildingValid((SpecialBuildingTypes)(kProject.getEveryoneSpecialBuilding()));
 		}
+	}
 
-		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
+	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
+	{
+		CvPlayer& player = GET_PLAYER((PlayerTypes)iI);
+		if (player.isAlive())
 		{
-			CvPlayer& player = GET_PLAYER((PlayerTypes)iI);
-			if (player.isAlive())
+			if (player.getTeam() == getID())
 			{
-				if (player.getTeam() == getID())
+				if (iChange > 0 && !player.isHumanPlayer())
 				{
-					if (!player.isHumanPlayer())
+					for (int iJ = 0; iJ < GC.getNumProjectInfos(); iJ++)
 					{
-						for (int iJ = 0; iJ < GC.getNumProjectInfos(); iJ++)
+						if (getProjectCount(eIndex) >= GC.getProjectInfo((ProjectTypes)iJ).getProjectsNeeded(eIndex)
+						&& iOldProjectCount < GC.getProjectInfo((ProjectTypes)iJ).getProjectsNeeded(eIndex))
 						{
-							if (getProjectCount(eIndex) >= GC.getProjectInfo((ProjectTypes)iJ).getProjectsNeeded(eIndex)
-							&& iOldProjectCount < GC.getProjectInfo((ProjectTypes)iJ).getProjectsNeeded(eIndex))
-							{
-								player.AI_makeProductionDirty();
-								break;
-							}
+							player.AI_makeProductionDirty();
+							break;
 						}
 					}
-					player.changeProjectHappiness(kProject.getGlobalHappiness());
-					player.changeProjectHealth(kProject.getGlobalHealth());
-					player.changeProjectInflation(kProject.getInflationModifier());
-					player.changeMaintenanceModifier(kProject.getGlobalMaintenanceModifier());
-					player.changeDistanceMaintenanceModifier(kProject.getDistanceMaintenanceModifier());
-					player.changeNumCitiesMaintenanceModifier(kProject.getNumCitiesMaintenanceModifier());
-					player.changeConnectedCityMaintenanceModifier(kProject.getConnectedCityMaintenanceModifier());
-
-					for (int iJ = 0; iJ < NUM_COMMERCE_TYPES; iJ++)
-					{
-						player.changeCommerceRateModifierfromBuildings(((CommerceTypes)iJ), kProject.getCommerceModifier(iJ));
-					}
 				}
-				player.changeWorldHappiness(kProject.getWorldHappiness());
-				player.changeWorldHealth(kProject.getWorldHealth());
-				player.changeTradeRoutes(kProject.getWorldTradeRoutes());
+				player.changeProjectHappiness(kProject.getGlobalHappiness() * iChange);
+				player.changeProjectHealth(kProject.getGlobalHealth() * iChange);
+				player.changeProjectInflation(kProject.getInflationModifier() * iChange);
+				player.changeMaintenanceModifier(kProject.getGlobalMaintenanceModifier() * iChange);
+				player.changeDistanceMaintenanceModifier(kProject.getDistanceMaintenanceModifier() * iChange);
+				player.changeNumCitiesMaintenanceModifier(kProject.getNumCitiesMaintenanceModifier() * iChange);
+				player.changeConnectedCityMaintenanceModifier(kProject.getConnectedCityMaintenanceModifier() * iChange);
+
+				for (int iJ = 0; iJ < NUM_COMMERCE_TYPES; iJ++)
+				{
+					player.changeCommerceRateModifierfromBuildings(((CommerceTypes)iJ), kProject.getCommerceModifier(iJ) * iChange);
+				}
 			}
+			player.changeWorldHappiness(kProject.getWorldHappiness() * iChange);
+			player.changeWorldHealth(kProject.getWorldHealth() * iChange);
+			player.changeTradeRoutes(kProject.getWorldTradeRoutes() * iChange);
 		}
 	}
 }
