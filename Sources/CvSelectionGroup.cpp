@@ -5240,7 +5240,7 @@ CLLNode<IDInfo>* CvSelectionGroup::deleteUnitNode(CLLNode<IDInfo>* pNode)
 	}
 	const CvUnit* pLoopUnit = ::getUnit(pNode->m_data);
 
-	AI_noteSizeChange(-1, pLoopUnit ? pLoopUnit->getCargoVolume() : 0);
+	AI_noteSizeChange(-1, pLoopUnit ? -pLoopUnit->getCargoVolume() : 0);
 
 	return m_units.deleteNode(pNode);
 }
