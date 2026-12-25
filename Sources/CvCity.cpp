@@ -4972,7 +4972,7 @@ void CvCity::processBuilding(const BuildingTypes eBuilding, const int iChange, c
 		BonusTypes eBonus = kBuilding.getBonusAidModifier(iI).eBonusType;
 		PropertyTypes ePropertyType = kBuilding.getBonusAidModifier(iI).ePropertyType;
 
-		changeExtraBonusAidModifier(eBonus, ePropertyType, kBuilding.getBonusAidModifier(iI).iModifier);
+		changeExtraBonusAidModifier(eBonus, ePropertyType, kBuilding.getBonusAidModifier(iI).iModifier * iChange);
 	}
 
 
@@ -5177,7 +5177,7 @@ void CvCity::processBuilding(const BuildingTypes eBuilding, const int iChange, c
 				{
 					iBonusChange += kBuilding.getVicinityBonusYieldChanges(iI, iJ);
 				}
-				updateYieldRate(eBuilding, (YieldTypes)iJ, (getBuildingYieldChange(eBuilding, (YieldTypes)iJ) + iBonusChange) * iChange);
+				updateYieldRate(eBuilding, (YieldTypes)iJ, getBuildingYieldChange(eBuilding, (YieldTypes)iJ) + iBonusChange * iChange);
 			}
 			for (int iJ = 0; iJ < NUM_COMMERCE_TYPES; iJ++)
 			{
