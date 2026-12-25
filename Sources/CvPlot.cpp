@@ -9400,7 +9400,7 @@ void CvPlot::clearVisibilityCounts()
 	{
 		m_aiVisibilityCount[iI] = 0;
 	}
-	SAFE_DELETE(m_aiStolenVisibilityCount);
+	SAFE_DELETE_ARRAY(m_aiStolenVisibilityCount);
 	if (NULL != m_apaiInvisibleVisibilityCount)
 	{
 		for (int iI = 0; iI < MAX_TEAMS; ++iI)
