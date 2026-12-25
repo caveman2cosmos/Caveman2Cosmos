@@ -22424,17 +22424,7 @@ int CvCity::getMinimumDefenseLevel() const
 		return 0;
 	}
 
-	if (m_iMinimumDefenseLevel == 0)
-	{
-		return m_iMinimumDefenseLevel;
-	}
-
-	if (getExtraMinDefense() > m_iMinimumDefenseLevel)
-	{
-		return getExtraMinDefense();
-	}
-
-	return m_iMinimumDefenseLevel;
+	return std::max(m_iMinimumDefenseLevel, getExtraMinDefense());
 }
 
 void CvCity::setMinimumDefenseLevel(int iNewValue)
