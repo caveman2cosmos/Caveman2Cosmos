@@ -65,7 +65,7 @@ public:
 	void processTech(const TechTypes eTech, const int iChange);
 
 private:
-	bool canHurryInternal(const HurryTypes eHurry) const;
+	bool canHurryInternal(const HurryTypes eHurry, int iHurryCost = -1) const;
 
 	std::vector<int> m_workers;
 

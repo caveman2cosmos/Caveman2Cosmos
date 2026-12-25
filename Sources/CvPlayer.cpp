@@ -31424,7 +31424,7 @@ void CvPlayer::changeFreedomFighterCount(int iChange)
 
 int CvPlayer::getExtraFreedomFighters() const
 {
-	return (m_iExtraFreedomFighters > 0);
+	return m_iExtraFreedomFighters;
 }
 
 void CvPlayer::changeExtraFreedomFighters(int iChange)

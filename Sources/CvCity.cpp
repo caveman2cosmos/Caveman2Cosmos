@@ -448,6 +448,10 @@ void CvCity::uninit()
 	SAFE_DELETE_ARRAY(m_paiNewAfflictionTypeCount);
 	SAFE_DELETE_ARRAY(m_paiAidRate);
 	SAFE_DELETE_ARRAY2(m_ppaaiExtraBonusAidModifier, GC.getNumBonusInfos());
+	SAFE_DELETE_ARRAY(m_aiCachedBestSeeInvisibleUnit);
+	SAFE_DELETE_ARRAY(m_abCachedBestSeeInvisibleUnit);
+	SAFE_DELETE_ARRAY(m_aiCachedBestSeeInvisibleUnitSea);
+	SAFE_DELETE_ARRAY(m_abCachedBestSeeInvisibleUnitSea);
 	SAFE_DELETE_ARRAY(m_paiNewExtraAfflictionOutbreakLevelChange);
 	SAFE_DELETE_ARRAY(m_paiNewAfflictionToleranceChange);
 	SAFE_DELETE_ARRAY(m_paiNewCurrentOvercomeChange);
@@ -2186,7 +2190,7 @@ UnitTypes CvCity::allUpgradesAvailable(UnitTypes eUnit, int iUpgradeCount) const
 			}
 			else
 			{
-				if (bUpgradeFound && !bUpgradeUnavailable)
+				if (bUpgradeFound && bUpgradeAvailable)
 				{
 					eResult = eUpgradeUnit;
 				}
@@ -4138,7 +4142,7 @@ int CvCity::getCurrentProductionDifference(ProductionCalc::flags flags) const
 }
 
 
-bool CvCity::canHurryInternal(const HurryTypes eHurry) const
+bool CvCity::canHurryInternal(const HurryTypes eHurry, int iHurryCost) const
 {
 	if (!GET_PLAYER(getOwner()).canHurry(eHurry))
 	{
@@ -4150,7 +4154,12 @@ bool CvCity::canHurryInternal(const HurryTypes eHurry) const
 		return false;
 	}
 
-	if (getPopulation() <= hurryPopulation(eHurry))
+	if (iHurryCost < 0)
+	{
+		iHurryCost = hurryCost();
+	}
+
+	if (getPopulation() <= getHurryPopulation(eHurry, iHurryCost))
 	{
 		return false;
 	}
@@ -4191,7 +4200,7 @@ bool CvCity::canHurry(const HurryTypes eHurry, const bool bTestVisible) const
 
 bool CvCity::canHurryUnit(HurryTypes eHurry, UnitTypes eUnit) const
 {
-	if (!canHurryInternal(eHurry))
+	if (!canHurryInternal(eHurry, getHurryCost(eUnit)))
 	{
 		return false;
 	}
@@ -4215,7 +4224,7 @@ bool CvCity::canHurryUnit(HurryTypes eHurry, UnitTypes eUnit) const
 
 bool CvCity::canHurryBuilding(HurryTypes eHurry, BuildingTypes eBuilding) const
 {
-	if (!canHurryInternal(eHurry))
+	if (!canHurryInternal(eHurry, getHurryCost(eBuilding)))
 	{
 		return false;
 	}
