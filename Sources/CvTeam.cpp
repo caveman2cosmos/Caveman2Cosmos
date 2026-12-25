@@ -7980,7 +7980,12 @@ void CvTeam::recalculateModifiers()
 	m_iCorporationRevenueModifier = 0;
 	m_iCorporationMaintenanceModifier = 0;
 	m_iCanFarmDesertCount = 0;
+	m_iMapTradingCount = 0;
+	m_iTechTradingCount = 0;
+	m_iGoldTradingCount = 0;
+	m_iEmbassyTradingCount = 0;
 	m_iOpenBordersTradingCount = 0;
+	m_iLimitedBordersTradingCount = 0;
 	m_iDefensivePactTradingCount = 0;
 	m_iPermanentAllianceTradingCount = 0;
 	m_iVassalTradingCount = 0;
@@ -8030,6 +8035,16 @@ void CvTeam::recalculateModifiers()
 	for (int iI = 0, num = GC.getNumRouteInfos(); iI < num; iI++)
 	{
 		m_paiRouteChange[iI] = 0;
+	}
+
+	for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
+	{
+		m_aiCommerceFlexibleCount[iI] = 0;
+	}
+
+	for (int iI = 0, num = GC.getNumTerrainInfos(); iI < num; iI++)
+	{
+		m_paiTerrainTradeCount[iI] = 0;
 	}
 
 	// Recalculate player modifiers
