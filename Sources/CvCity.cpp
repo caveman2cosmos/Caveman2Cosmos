@@ -22486,7 +22486,7 @@ void CvCity::removeWorstCitizenActualEffects(int iNumCitizens, int& iGreatPeople
 		SpecialistTypes eWorstSpecialist = NO_SPECIALIST;
 
 		// if we are using more specialists than the free ones we get
-		if (getAssignedSpecialistCount() < iNumSpecialistsRemoved)
+		if (getAssignedSpecialistCount() > totalFreeSpecialists())
 		{
 			for (int iI = 0; iI < GC.getNumSpecialistInfos(); iI++)
 			{
