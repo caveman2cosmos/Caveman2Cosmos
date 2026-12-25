@@ -22197,7 +22197,7 @@ bool CvPlayer::canDoEvent(EventTypes eEvent, const EventTriggeredData& kTriggere
 		}
 	}
 
-	if (NO_PLAYER != kTriggeredData.m_eOtherPlayer)
+	if (NO_PLAYER != kTriggeredData.m_eOtherPlayer && 0 != kEvent.getEspionagePoints())
 	{
 		int iEspionagePoints = kEvent.getEspionagePoints();
 		if (kEvent.isGameSpeedScale())
@@ -24878,7 +24878,7 @@ bool CvPlayer::canDoResolution(VoteSourceTypes eVoteSource, const VoteSelectionS
 			TeamTypes eMaster = getTeam();
 			for (int iMaster = 0; iMaster < MAX_PC_TEAMS; ++iMaster)
 			{
-				if (iMaster != getID() && kOurTeam.isVassal((TeamTypes)iMaster))
+				if (iMaster != (int)getTeam() && kOurTeam.isVassal((TeamTypes)iMaster))
 				{
 					if (GET_TEAM((TeamTypes)iMaster).isVotingMember(eVoteSource))
 					{
