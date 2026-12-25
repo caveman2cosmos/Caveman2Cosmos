@@ -7332,7 +7332,7 @@ bool CvUnit::canUnload() const
 		const TerrainTypes eTerrain = kPlot.getTerrainType();
 		if (eTerrain != NO_TERRAIN)
 		{
-			if (m_pUnitInfo->isTerrainImpassableType((int)eTerrain))
+			if (m_pUnitInfo->isTerrainImpassableType(eTerrain))
 			{
 				return false;
 			}
@@ -7340,7 +7340,7 @@ bool CvUnit::canUnload() const
 		const FeatureTypes eFeature = kPlot.getFeatureType();
 		if (eFeature != NO_FEATURE)
 		{
-			if (m_pUnitInfo->isFeatureImpassableType((int)eFeature))
+			if (m_pUnitInfo->isFeatureImpassableType(eFeature))
 			{
 				return false;
 			}

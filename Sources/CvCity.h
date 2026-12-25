@@ -2131,8 +2131,8 @@ public:
 		DECLARE_MAP_FUNCTOR(CvCity, void, AI_markBestBuildValuesStale);
 		DECLARE_MAP_FUNCTOR(CvCity, void, setupGraphical);
 		DECLARE_MAP_FUNCTOR(CvCity, void, invalidatePopulationRankCache);
-		DECLARE_MAP_FUNCTOR(CvCity, void, invalidateYieldRankCache);
-		DECLARE_MAP_FUNCTOR(CvCity, void, invalidateCommerceRankCache);
+		DECLARE_MAP_FUNCTOR_1(CvCity, void, invalidateYieldRankCache, YieldTypes);
+		DECLARE_MAP_FUNCTOR_1(CvCity, void, invalidateCommerceRankCache, CommerceTypes);
 
 		DECLARE_MAP_FUNCTOR_1(CvCity, void, updateExtraBuildingHappiness, bool);
 		DECLARE_MAP_FUNCTOR_1(CvCity, void, updateExtraBuildingHealth, bool);
