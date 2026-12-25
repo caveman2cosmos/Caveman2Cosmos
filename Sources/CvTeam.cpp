@@ -8047,6 +8047,11 @@ void CvTeam::recalculateModifiers()
 		m_paiTerrainTradeCount[iI] = 0;
 	}
 
+	for (int iI = 0, num = GC.getNumVoteSourceInfos(); iI < num; iI++)
+	{
+		m_aiForceTeamVoteEligibilityCount[iI] = 0;
+	}
+
 	// Recalculate player modifiers
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
