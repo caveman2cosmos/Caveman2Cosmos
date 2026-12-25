@@ -655,6 +655,8 @@ public:
 	int getBuildingGoodHappiness() const;
 	int getBuildingBadHappiness() const;
 	int getBuildingHappiness(BuildingTypes eType) const;
+	int getBuildingGoodHappiness(BuildingTypes eType) const;
+	int getBuildingBadHappiness(BuildingTypes eType) const;
 	void changeBuildingGoodHappiness(int iChange);
 	void changeBuildingBadHappiness(int iChange);
 

@@ -8704,6 +8704,48 @@ int CvCity::getBuildingHappiness(BuildingTypes eBuilding) const
 	return iHappiness;
 }
 
+int CvCity::getBuildingGoodHappiness(BuildingTypes eBuilding) const
+{
+	const CvBuildingInfo& info = GC.getBuildingInfo(eBuilding);
+	int iHappiness = std::max(0, info.getHappiness());
+	iHappiness += std::max(0, info.getHappinessPercentPerPopulation() * getPopulation() / 100);
+	iHappiness += std::max(0, getBuildingHappyChange(eBuilding));
+	iHappiness += std::max(0, GET_PLAYER(getOwner()).getExtraBuildingHappiness(eBuilding));
+
+	if (info.getReligionType() != NO_RELIGION && info.getReligionType() == GET_PLAYER(getOwner()).getStateReligion())
+	{
+		iHappiness += std::max(0, info.getStateReligionHappiness());
+	}
+
+	for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
+	{
+		iHappiness += std::max(0, info.getCommerceHappiness(iI) * GET_PLAYER(getOwner()).getCommercePercent((CommerceTypes)iI) / 100);
+	}
+
+	return iHappiness;
+}
+
+int CvCity::getBuildingBadHappiness(BuildingTypes eBuilding) const
+{
+	const CvBuildingInfo& info = GC.getBuildingInfo(eBuilding);
+	int iHappiness = std::min(0, info.getHappiness());
+	iHappiness += std::min(0, info.getHappinessPercentPerPopulation() * getPopulation() / 100);
+	iHappiness += std::min(0, getBuildingHappyChange(eBuilding));
+	iHappiness += std::min(0, GET_PLAYER(getOwner()).getExtraBuildingHappiness(eBuilding));
+
+	if (info.getReligionType() != NO_RELIGION && info.getReligionType() == GET_PLAYER(getOwner()).getStateReligion())
+	{
+		iHappiness += std::min(0, info.getStateReligionHappiness());
+	}
+
+	for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
+	{
+		iHappiness += std::min(0, info.getCommerceHappiness(iI) * GET_PLAYER(getOwner()).getCommercePercent((CommerceTypes)iI) / 100);
+	}
+
+	return iHappiness;
+}
+
 
 void CvCity::changeBuildingGoodHappiness(int iChange)
 {
@@ -9252,9 +9294,13 @@ int CvCity::getAdditionalHappinessByBuilding(BuildingTypes eBuilding, int& iGood
 	{
 		const BuildingTypes eBuildingX = static_cast<BuildingTypes>(kBuilding.getReplacedBuilding(iI));
 
-		if (isActiveBuilding(eBuildingX))
+		if (hasFullyActiveBuilding(eBuildingX))
 		{
-			addGoodOrBad(-getBuildingHappiness(eBuildingX), iGood, iBad);
+			// Cancel the old building's good/bad happiness against the matching bucket rather than
+			// through addGoodOrBad(), which would route the negated net value by its own sign and
+			// turn e.g. -1 unhappy vs -1 unhappy into a phantom +1 good / +1 bad display pair.
+			iGood -= getBuildingGoodHappiness(eBuildingX);
+			iBad += getBuildingBadHappiness(eBuildingX);
 		}
 	}
 
