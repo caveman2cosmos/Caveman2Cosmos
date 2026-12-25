@@ -28800,12 +28800,19 @@ void CvPlayer::clearModifierTotals()
 	m_iRevIdxDistanceModifier = 0;
 	m_iRevIdxHolyCityGood = 0;
 	m_iRevIdxHolyCityBad = 0;
+	m_iRevIdxLocal = 0;
+	m_iRevIdxNational = 0;
 	m_fRevIdxNationalityMod = 0;
 	m_fRevIdxBadReligionMod = 0;
 	m_fRevIdxGoodReligionMod = 0;
 	m_iCityLimit = 0;
 	m_iCityOverLimitUnhappy = 0;
 	m_iForeignUnhappyPercent = 0;
+	m_iEnslavementChance = 0;
+	m_iLandmarkHappiness = 0;
+	m_iNoLandmarkAngerCount = 0;
+	m_iCorporationSpreadModifier = 0;
+	m_iMaxConscript = 0;
 
 	m_iBaseFreeUnitUpkeepCivilian = 0;
 	m_iBaseFreeUnitUpkeepMilitary = 0;
