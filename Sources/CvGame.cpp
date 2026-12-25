@@ -6545,13 +6545,9 @@ void CvGame::doGlobalWarming()
 				if (iFeatureWarmingDefense > 0)
 				{
 					PlayerTypes eCulturalOwner = pPlot->getOwner();
-					if (eCulturalOwner != NO_PLAYER)
+					if (eCulturalOwner != NO_PLAYER && eCulturalOwner < MAX_PC_PLAYERS && abTreeHugger[eCulturalOwner])
 					{
-						if (abTreeHugger[eCulturalOwner])
-						{
-							iGlobalWarmingDefense += iFeatureWarmingDefense * iTreeHuggerDefenseBonus;
-						}
-						else iGlobalWarmingDefense += iFeatureWarmingDefense;
+						iGlobalWarmingDefense += iFeatureWarmingDefense * iTreeHuggerDefenseBonus;
 					}
 					else iGlobalWarmingDefense += iFeatureWarmingDefense;
 				}
