@@ -758,8 +758,10 @@ CvUnit* CvSelectionGroupAI::AI_getBestGroupAttackerWithCache(
 
 		// Recalculate, this time modifying the predicted hitpoints that will result
 		// if the battle occurs.  This will return a better odds estimate than we
-		//	had previously, but should not change the unit choice
-		iBestOdds = pBestUnit->AI_attackOdds(pPlot, bPotentialEnemy, ppDefender);
+		//	had previously, but should not change the unit choice.
+		// Carry bAssassinate/bRangeStrike through so the refined estimate is for the
+		// same attack that was selected, not a melee/non-assassinate recompute.
+		iBestOdds = pBestUnit->AI_attackOdds(pPlot, bPotentialEnemy, ppDefender, bAssassinate, bRangeStrike);
 	}
 	iUnitOdds = iBestOdds;
 	return pBestUnit;
