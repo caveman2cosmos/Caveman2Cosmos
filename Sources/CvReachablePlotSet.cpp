@@ -72,6 +72,15 @@ int CvReachablePlotSet::const_iterator::outsideBorderDistance() const
 	return m_itr->second.iOutsideOwnedDistance;
 }
 
+bool CvReachablePlotSet::const_iterator::isExpandable() const
+{
+	if (m_itr == m_parent->end().m_itr)
+	{
+		return false;
+	}
+	return m_itr->second.bExpandable;
+}
+
 int CvReachablePlotSet::const_iterator::getOpaqueInfo(int iActivityId) const
 {
 	if (m_itr == m_parent->end().m_itr)
@@ -270,6 +279,7 @@ void CvReachablePlotSet::Populate(int iRange)
 			CvReachablePlotInfo	info;
 
 			memset(&info, 0, sizeof(info));
+			info.bExpandable = true; // the origin is always a valid expansion seed
 
 			(*reachablePlots)[m_group->plot()] = info;
 			seedPlots.push_back(std::make_pair(m_group->plot(),0));
@@ -281,7 +291,9 @@ void CvReachablePlotSet::Populate(int iRange)
 		{
 			for(CvReachablePlotSet::const_iterator itr = begin(), itrend = end(); itr != itrend; ++itr)
 			{
-				if ( itr.stepDistance() == m_iRange )
+				// Only reseed from boundary plots that were actual expansion seeds; a
+				// terminus-only or unrevealed boundary plot was deliberately not expanded.
+				if ( itr.stepDistance() == m_iRange && itr.isExpandable() )
 				{
 					seedPlots.push_back(std::make_pair(itr.plot(), itr.outsideBorderDistance()));
 				}
@@ -419,9 +431,14 @@ void CvReachablePlotSet::enumerateReachablePlotsInternal(int iRange, int iDepth,
 							info.iOutsideOwnedDistance = 0;
 						}
 
+						// Only revealed, still-valid (not terminus-only) plots are expanded from.
+						// Record that so a warm-cache range extension reseeds from the same set.
+						const bool bExpand = bValid && pAdjacentPlot->isRevealed(m_group->getTeam(), false);
+						info.bExpandable = bExpand;
+
 						(*reachablePlots)[pAdjacentPlot] = info;
 
-						if (bValid && pAdjacentPlot->isRevealed(m_group->getTeam(), false))
+						if (bExpand)
 						{
 							nextRing.push_back(std::make_pair(pAdjacentPlot, info.iOutsideOwnedDistance));
 						}

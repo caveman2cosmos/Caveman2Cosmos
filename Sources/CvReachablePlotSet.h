@@ -16,6 +16,10 @@ typedef struct CvReachablePlotInfo
 {
 	int	iStepDistance;
 	int iOutsideOwnedDistance;
+	// Was this plot used as an expansion seed (bValid && revealed)? Terminus-only and
+	// unrevealed plots are reachable endpoints but must not be re-expanded from on a
+	// later warm-cache range extension.
+	bool bExpandable;
 	int	iOpaqueInfo[NUM_ACTIVITY_IDS];
 } CvReachablePlotInfo;
 
@@ -45,6 +49,7 @@ public:
 
 		int stepDistance() const;
 		int outsideBorderDistance() const;
+		bool isExpandable() const;
 		int getOpaqueInfo(int iActivityId) const;
 		void setOpaqueInfo(int iActivityId, int iValue);
 
