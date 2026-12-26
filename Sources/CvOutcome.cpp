@@ -632,6 +632,14 @@ bool CvOutcome::isPossibleSomewhere(const CvUnit& kUnit) const
 	//TeamTypes eOwnerTeam = GET_PLAYER(kUnit.getOwner()).getTeam();
 	//CvTeam& kOwnerTeam = GET_TEAM(eOwnerTeam);
 
+	if (kInfo.isCapture())
+	{
+		if (kUnit.isNoCapture())
+		{
+			return false;
+		}
+	}
+
 	foreach_(const BuildingTypes ePrereq, kInfo.getPrereqBuildings())
 	{
 		if (GET_PLAYER(kUnit.getOwner()).getBuildingCount(ePrereq) <= 0)
@@ -730,6 +738,14 @@ bool CvOutcome::isPossibleInPlot(const CvUnit& kUnit, const CvPlot& kPlot, bool 
 	if (kInfo.getNotCity())
 	{
 		if (kPlot.isCity())
+		{
+			return false;
+		}
+	}
+
+	if (kInfo.isCapture())
+	{
+		if (kUnit.isNoCapture())
 		{
 			return false;
 		}
