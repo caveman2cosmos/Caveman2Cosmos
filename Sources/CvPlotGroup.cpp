@@ -763,6 +763,11 @@ static bool zobristHashSetter(CvPlotGroup* onBehalfOf, CvPlot* pLoopPlot, void* 
 //	Calculate the hashes after a fresh game load
 void CvPlotGroup::RecalculateHashes()
 {
+	//	zobristHashSetter XORs each plot in, so start from zero rather than relying on
+	//	the hashes already being zero (true today only for value-initialised objects).
+	m_zobristHashes.allNodesHash = 0;
+	m_zobristHashes.resourceNodesHash = 0;
+
 	//	Set up the Zobrist hashes
 	plotEnumerator(zobristHashSetter, &m_zobristHashes);
 }
