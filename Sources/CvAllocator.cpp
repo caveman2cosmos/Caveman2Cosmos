@@ -60,9 +60,17 @@ extern void CreateMiniDump(EXCEPTION_POINTERS *pep);
 // re-checking gDLL's current state.
 namespace
 {
-	const size_t ALLOC_HEADER_SIZE = sizeof(size_t);
-	const size_t TAG_MALLOC = 0;
-	const size_t TAG_GDLL = 1;
+	// Holds the allocator tag (a size_t) but is padded to 8 bytes so the returned user
+	// pointer (raw + ALLOC_HEADER_SIZE) keeps the 8-byte alignment malloc/newMem give us
+	// on 32-bit too, where sizeof(size_t) is 4 and would leave double/int64/SSE data
+	// 4-mod-8 aligned. (On 64-bit sizeof(size_t) is already 8, so this is unchanged there.)
+	const size_t ALLOC_HEADER_SIZE = 8;
+	// The tag records both the allocator family AND the scalar/array shape, so a free
+	// can route to the pool the block was actually allocated from even if the caller
+	// used a mismatched delete form (new/delete[] or new[]/delete).
+	const size_t TAG_MALLOC = 0;       // malloc()/free() - shape-agnostic
+	const size_t TAG_GDLL_SCALAR = 1;  // gDLL newMem/delMem
+	const size_t TAG_GDLL_ARRAY = 2;   // gDLL newMemArray/delMemArray
 
 	void* ToRaw(void* userPtr)
 	{
@@ -80,7 +88,7 @@ void* CvMalloc(size_t size)
 		try
 		{
 			raw = gDLL->newMem(size + ALLOC_HEADER_SIZE, __FILE__, __LINE__);
-			tag = TAG_GDLL;
+			tag = TAG_GDLL_SCALAR;
 		}
 		catch (std::exception&)
 		{
@@ -115,25 +123,32 @@ void CvFree(void* p)
 	void* raw = ToRaw(p);
 	const size_t tag = *reinterpret_cast<size_t*>(raw);
 
-	if (tag == TAG_GDLL)
-	{
-		// Only safe to free through gDLL while it's still around. If it's gone by now,
-		// there's no safe way to free this block at all - leaking a few bytes at exit
-		// is harmless; calling through a dead interface pointer is not.
-		if (gDLL)
-		{
-#ifdef _DEBUG
-			// memSize(raw) is the whole allocation (header + user data), so poison from
-			// raw, not from the user pointer p - starting at p would run memSize bytes
-			// from p and overrun the block by ALLOC_HEADER_SIZE. The tag was already read.
-			memset(raw, 0xFA, gDLL->memSize(raw));
-#endif
-			gDLL->delMem(raw, __FILE__, __LINE__);
-		}
-	}
-	else
+	if (tag == TAG_MALLOC)
 	{
 		free(raw);
+		return;
+	}
+
+	// gDLL-allocated. Route by the recorded shape, not by which free function was
+	// called, so a scalar delete on an array allocation (or vice versa) still frees
+	// through the correct pool. The assert flags the underlying mismatch in debug.
+	FAssertMsg(tag == TAG_GDLL_SCALAR, "CvFree (scalar delete) called on an array allocation");
+
+	// Only safe to free through gDLL while it's still around. If it's gone by now,
+	// there's no safe way to free this block at all - leaking a few bytes at exit
+	// is harmless; calling through a dead interface pointer is not.
+	if (gDLL)
+	{
+#ifdef _DEBUG
+		// memSize(raw) is the whole allocation (header + user data), so poison from
+		// raw, not from the user pointer p - starting at p would run memSize bytes
+		// from p and overrun the block by ALLOC_HEADER_SIZE. The tag was already read.
+		memset(raw, 0xFA, gDLL->memSize(raw));
+#endif
+		if (tag == TAG_GDLL_ARRAY)
+			gDLL->delMemArray(raw, __FILE__, __LINE__);
+		else
+			gDLL->delMem(raw, __FILE__, __LINE__);
 	}
 }
 
@@ -147,7 +162,7 @@ void* CvMallocArray(size_t size)
 		try
 		{
 			raw = gDLL->newMemArray(size + ALLOC_HEADER_SIZE, __FILE__, __LINE__);
-			tag = TAG_GDLL;
+			tag = TAG_GDLL_ARRAY;
 		}
 		catch (std::exception&)
 		{
@@ -181,19 +196,37 @@ void CvFreeArray(void* p)
 	void* raw = ToRaw(p);
 	const size_t tag = *reinterpret_cast<size_t*>(raw);
 
-	if (tag == TAG_GDLL)
-	{
-		if (gDLL)
-		{
-			gDLL->delMemArray(raw, __FILE__, __LINE__);
-		}
-	}
-	else
+	if (tag == TAG_MALLOC)
 	{
 		free(raw);
+		return;
+	}
+
+	// Route by the recorded shape (see CvFree); an array delete on a scalar allocation
+	// still frees through the scalar pool instead of corrupting the array one.
+	FAssertMsg(tag == TAG_GDLL_ARRAY, "CvFreeArray (array delete) called on a scalar allocation");
+
+	if (gDLL)
+	{
+#ifdef _DEBUG
+		// Poison the freed block (symmetric with CvFree). memSize(raw) is the whole
+		// allocation, so fill from raw - filling from the user pointer p would overrun
+		// the block by ALLOC_HEADER_SIZE. The tag was already read above.
+		memset(raw, 0xFA, gDLL->memSize(raw));
+#endif
+		if (tag == TAG_GDLL_SCALAR)
+			gDLL->delMem(raw, __FILE__, __LINE__);
+		else
+			gDLL->delMemArray(raw, __FILE__, __LINE__);
 	}
 }
 
+// NOTE: dead today - only reachable through the realloc/_msize macros in
+// CvGameCoreDLLDefNew.h, which are gated behind USE_MEMMANAGER (never defined). These
+// pass the pointer straight to gDLL and do NOT skip the ALLOC_HEADER_SIZE tag header
+// that CvMalloc/CvFree use (ToRaw). Before enabling USE_MEMMANAGER, reconcile these with
+// the active header scheme (ToRaw on input, re-offset/re-stamp on output) or they will
+// operate on mid-block pointers.
 void* reallocMem(void* a, unsigned int uiBytes, const char* pcFile, int iLine)
 {
 	if (!gDLL)

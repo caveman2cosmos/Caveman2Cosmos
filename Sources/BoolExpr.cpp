@@ -98,10 +98,12 @@ const BoolExpr* BoolExpr::read(CvXMLLoadUtility *pXML)
 			pXML->MoveToXmlParent();
 			return new BoolExprNot(pExpr);
 		}
-		// constant, no need to generate a real Not
+		// Constant child, but this is still a Not, so the constant must be negated.
+		// (The And/Or single-operand case returns the constant unchanged because those
+		// are identities; Not is not, so wrap the constant in a BoolExprNot.)
 		BoolExprConstant* pExpr = new BoolExprConstant();
 		pExpr->readConstant(pXML);
-		return pExpr;
+		return new BoolExprNot(pExpr);
 	}
 
 	//swprintf(szLog, 1000, L"BoolExp '%s' ?= 'And' is %i", pXML->GetXmlTagName(),
