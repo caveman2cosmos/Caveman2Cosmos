@@ -296,6 +296,12 @@ void CvOutcomeMission::copyNonDefaults(CvOutcomeMission* pOutcomeMission)
 	//	m_eMission = pOutcomeMission->getMission();
 	//}
 
+	// m_bKill defaults to true here (unlike CvOutcome's bKill, which defaults false), so
+	// "inherit the base value while still at default" is the if-true form below, not if-false.
+	// Do NOT flip this to !m_bKill - that would invert inheritance. A module that explicitly sets
+	// bKill true over a base of false can't be told apart from the default and still inherits;
+	// that ambiguity is inherent to value-based copyNonDefaults and is not fixable without a
+	// tri-state flag.
 	if (m_bKill)
 	{
 		m_bKill = pOutcomeMission->isKill();
