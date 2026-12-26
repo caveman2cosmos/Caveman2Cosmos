@@ -352,10 +352,8 @@ void CvGameTextMgr::setDateStr(CvWString& szString, int iGameTurn, bool bSave, C
 		FErrorMsg("error");
 	}
 
-	//FR remove diacritics
 	if (bSave)
 	{
-		szString = remove_diacritics(szString);
 		CvString szTemp = "";
 		szTemp.Format("%d - ", iGameTurn);
 		szString = szTemp + szString;
