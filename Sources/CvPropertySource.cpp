@@ -375,8 +375,10 @@ int CvPropertySourceDecay::getSourceCorrect(const CvGameObject* pObject, int iCu
 	}
 	const int iPredicted = iCurrentAmount + (iDiff * m_iPercent) / 100;
 	const int iExtra = iPredictedAmount - iPredicted;
-	//use half of extra to base decay on
-	iDiff += iExtra / 2;
+	//use half of extra to base decay on. iDiff here is a magnitude (how far the negative
+	//value is past the threshold) while iExtra is a signed value-space difference, so
+	//subtract it - the positive branch adds because there magnitude and value agree.
+	iDiff -= iExtra / 2;
 	return std::max(0, (iDiff * m_iPercent) / 100);
 }
 
