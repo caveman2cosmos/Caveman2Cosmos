@@ -904,8 +904,6 @@ int CvSelectionGroupAI::AI_sumStrength(const CvPlot* pAttackedPlot, DomainTypes 
 	const bool bCheckCanMove = flags & StackCompare::CheckCanMove;
 	const bool bFastMode = flags & StackCompare::Fast;
 
-	const int iNumPotentialDefenders = pAttackedPlot->getNumVisiblePotentialEnemyDefenders(getHeadUnit()) - 1;
-
 	foreach_ (const CvUnit* unit, units() | filtered(!CvUnit::fn::isDead()))
 	{
 		if ((
@@ -925,6 +923,9 @@ int CvSelectionGroupAI::AI_sumStrength(const CvPlot* pAttackedPlot, DomainTypes 
 			// K-Mod estimate the attack power of collateral units
 			if (!bFastMode && unit->collateralDamage() > 0 && pAttackedPlot != plot())
 			{
+				// Per-unit visible defender count: visibility (e.g. see-invisible) can
+				// differ between units, so use this unit's view, not the head unit's.
+				const int iNumPotentialDefenders = pAttackedPlot->getNumVisiblePotentialEnemyDefenders(unit) - 1;
 				const int iPossibleTargets = std::min(iNumPotentialDefenders, unit->collateralDamageMaxUnits());
 
 				if (iPossibleTargets > 0)
