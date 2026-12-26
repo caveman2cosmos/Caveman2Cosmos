@@ -102,6 +102,11 @@ CvCity::CvCity()
 	m_paiUnitCombatFreeExperience = NULL;
 	m_bPropertyControlBuildingQueued = false;
 
+	m_aiCachedBestSeeInvisibleUnit = NULL;
+	m_abCachedBestSeeInvisibleUnit = NULL;
+	m_aiCachedBestSeeInvisibleUnitSea = NULL;
+	m_abCachedBestSeeInvisibleUnitSea = NULL;
+
 	m_pabWorkingPlot = NULL;
 	m_pabHasReligion = NULL;
 	m_pabHasCorporation = NULL;

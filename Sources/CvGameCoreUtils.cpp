@@ -2634,6 +2634,7 @@ int	NewPathCostFunc(const CvPathGeneratorBase* generator, const CvSelectionGroup
 	static bool bHasCanFightUnit;
 	static bool bHasCanAttackUnit;
 	static bool bHasDefensiveBonusUnit;
+	static bool bHasNonRiverUnit;
 	static int iMaxMovement;
 	bool bHasVisibleEnemy = false;
 #define	MAX_UNIQUE_UNIT_CATEGORIES_CONSIDERED	3
@@ -2794,6 +2795,7 @@ int	NewPathCostFunc(const CvPathGeneratorBase* generator, const CvSelectionGroup
 				bHasCanFightUnit = false;
 				bHasCanAttackUnit = false;
 				bHasDefensiveBonusUnit = false;
+				bHasNonRiverUnit = false;
 				iMaxMovement = MAX_INT;
 				bNeedMaxMovement = true;
 
@@ -2864,6 +2866,11 @@ int	NewPathCostFunc(const CvPathGeneratorBase* generator, const CvSelectionGroup
 					if (!bHasDefensiveBonusUnit && !pLoopUnit->noDefensiveBonus())
 					{
 						bHasDefensiveBonusUnit = true;
+					}
+
+					if (!bHasNonRiverUnit && !pLoopUnit->isRiver())
+					{
+						bHasNonRiverUnit = true;
 					}
 
 					{
@@ -3133,7 +3140,7 @@ int	NewPathCostFunc(const CvPathGeneratorBase* generator, const CvSelectionGroup
 					iExtraEdgeCost += PATH_CITY_WEIGHT;
 				}
 
-				if (pFromPlot->isRiverCrossing(directionXY(pFromPlot, pToPlot)) && !pLoopUnit->isRiver())
+				if (pFromPlot->isRiverCrossing(directionXY(pFromPlot, pToPlot)) && bHasNonRiverUnit)
 				{
 					iExtraEdgeCost += PATH_RIVER_WEIGHT * -GC.getRIVER_ATTACK_MODIFIER() / 100;
 					// AIAndy: This might be reachable without iMovesLeft initialised. Check needed.
