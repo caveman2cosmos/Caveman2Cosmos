@@ -485,6 +485,15 @@ void CvArmy::doTurn()
         {
             CheckTargetDefendPlot();
         }
+
+        // CheckTargetDefendPlot has no working target lookup yet (it is commented out),
+        // so m_pTargetPlot can still be NULL here; bail rather than dereferencing it in
+        // the move logic below, which would crash. Once a real defend-target lookup is
+        // added this guard simply stops firing.
+        if (m_pTargetPlot == NULL)
+        {
+            break;
+        }
         
         // Leader et suiveurs vont défendre la case cible
         if (pLeaderGroup->plot() != m_pTargetPlot)

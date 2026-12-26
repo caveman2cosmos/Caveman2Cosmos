@@ -82,6 +82,16 @@ bool CvWorkerService::ImproveBonus(CvUnitAI* unit, int allowedMovementTurns)
 
 			if (tempPlotBuild != NO_BUILD) {
 
+				// "Leave Forests": don't pick a build that would chop a production-yielding
+				// forest/jungle off the plot (mirrors the worker-automation check in CvUnitAI).
+				if (gameOptionLeaveForests
+				&& loopedPlot->getFeatureType() != NO_FEATURE
+				&& GC.getBuildInfo(tempPlotBuild).isFeatureRemove(loopedPlot->getFeatureType())
+				&& GC.getFeatureInfo(loopedPlot->getFeatureType()).getYieldChange(YIELD_PRODUCTION) > 0)
+				{
+					continue;
+				}
+
 				const CvImprovementInfo* potentialImprovement = &GC.getImprovementInfo(potentialImprovementType);
 
 				const int tempDefenseValue = (
