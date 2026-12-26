@@ -22,8 +22,8 @@ CvPlotGroup::CvPlotGroup()
 	, m_iID(0)
 	, m_eOwner(NO_PLAYER)
 	, m_paiNumBonuses(NULL)
-	, m_seedPlotX(0)
-	, m_seedPlotY(0)
+	, m_seedPlotX(-1)
+	, m_seedPlotY(-1)
 	, m_zobristHashes()
 	, m_numPlots(0)
 	, m_numCities(-1)
@@ -72,6 +72,10 @@ void CvPlotGroup::reset(int iID, PlayerTypes eOwner, bool bConstructorCall)
 	m_eOwner = eOwner;
 	m_numCities = -1;
 	m_numPlots = 0;
+	// -1 is the "no seed yet" sentinel every consumer (addPlot, plotEnumerator) expects;
+	// reset here so pooled plot groups don't start with a stale seed from a prior life.
+	m_seedPlotX = -1;
+	m_seedPlotY = -1;
 	m_sessionAllocSeq = m_allocationSeqForSession++;
 	m_sessionRecalcSeq = m_recalcSeqForSession;
 
