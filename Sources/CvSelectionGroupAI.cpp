@@ -320,15 +320,19 @@ int CvSelectionGroupAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy,
 	static std::map<const CvPlot*, int>*	g_attackOddsCache = NULL;
     static bool g_attackOddsCacheExactAid = true;
 	static const CvSelectionGroupAI*		g_attackOddsCacheGroup = NULL;
+	static int								g_attackOddsCacheThreshold = -1;
 	int iResult;
 	bool bIsWin = false;
 
 	PROFILE_FUNC();
 
-	if ( g_attackOddsCacheGroup != this || g_attackOddsCacheExactAid != StackPromotions::detailed() )
+	// iThreshold changes the computed odds (it can abort the fight simulation early),
+	// so it is part of the cache validity: a different threshold invalidates the cache.
+	if ( g_attackOddsCacheGroup != this || g_attackOddsCacheExactAid != StackPromotions::detailed() || g_attackOddsCacheThreshold != iThreshold )
 	{
 		g_attackOddsCacheGroup = this;
         g_attackOddsCacheExactAid = StackPromotions::detailed();
+		g_attackOddsCacheThreshold = iThreshold;
 
 		if ( g_attackOddsCache == NULL )
 		{
