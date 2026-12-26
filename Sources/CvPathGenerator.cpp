@@ -604,7 +604,7 @@ void CvPathGenerator::DeleteChildTree(CvPathNode* node, bool bIsDeletionRoot)
 					{
 						OutputDebugString(CvString::format("Requeue after subtree deletion (%d,%d) with cost %d\n", pAdjacentInfo->pNode->m_plot->getX(), pAdjacentInfo->pNode->m_plot->getY(), pAdjacentInfo->pNode->m_iCostTo).c_str());
 					}
-					node->m_iPathSeq = m_iSeq;
+					pAdjacentInfo->pNode->m_iPathSeq = m_iSeq;
 
 					enqueuePathNode(pAdjacentInfo->pNode, pAdjacentInfo->pNode->m_iCostTo);
 				}
