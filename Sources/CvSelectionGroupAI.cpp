@@ -842,10 +842,17 @@ int CvSelectionGroupAI::AI_compareStacks(const CvPlot* pPlot, StackCompare::flag
 	const bool bPotentialEnemy = flags & StackCompare::PotentialEnemy;
 	const bool bFast = flags & StackCompare::Fast;
 	StrengthFlags::flags strengthFlags = bFast? StrengthFlags::None : StrengthFlags::DefensiveBonuses;
-	if (!bFast && !bPotentialEnemy)
+	if (!bFast)
 	{
-		strengthFlags |= StrengthFlags::TestAtWar;
+		// Count as defenders only units that are, or (pre-war) would become, hostile.
+		// Without this, a non-city potential-enemy plot summed our own escorts, third
+		// parties and neutrals as defenders. Already-at-war additionally requires that
+		// the unit is currently at war with us.
 		strengthFlags |= StrengthFlags::TestPotentialEnemy;
+		if (!bPotentialEnemy)
+		{
+			strengthFlags |= StrengthFlags::TestAtWar;
+		}
 	}
 	// PotentialEnemy permits evaluating a city before declaring war; it must
 	// not turn our own troops or unrelated third parties into its defenders.

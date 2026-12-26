@@ -131,10 +131,12 @@ void CvDeal::addTrades(CLinkList<TradeData>* pFirstList, CLinkList<TradeData>* p
 			{
 				return;
 			}
-			if (GET_PLAYER(getFirstPlayer()).isHumanPlayer())
-			{
-				iHumanValue += GET_PLAYER(getSecondPlayer()).AI_dealVal(getFirstPlayer(), pFirstList, true, 0);
-			}
+		}
+		// AI_dealVal evaluates the whole offered list, so compute it once rather than
+		// re-adding the full-list value for every node (which also risked overflow).
+		if (GET_PLAYER(getFirstPlayer()).isHumanPlayer())
+		{
+			iHumanValue = GET_PLAYER(getSecondPlayer()).AI_dealVal(getFirstPlayer(), pFirstList, true, 0);
 		}
 	}
 
@@ -151,6 +153,12 @@ void CvDeal::addTrades(CLinkList<TradeData>* pFirstList, CLinkList<TradeData>* p
 			{
 				return;
 			}
+		}
+		// Same gift-exploit guard as above, for when the human is the second player.
+		if (GET_PLAYER(getSecondPlayer()).isHumanPlayer()
+		&& GET_PLAYER(getFirstPlayer()).AI_dealVal(getSecondPlayer(), pSecondList, true, 0) < 0)
+		{
+			return;
 		}
 	}
 
