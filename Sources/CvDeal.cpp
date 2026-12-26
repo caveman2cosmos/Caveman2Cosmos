@@ -1296,11 +1296,11 @@ void CvDeal::endTrade(TradeData trade, PlayerTypes eFromPlayer, PlayerTypes eToP
 			}
 			for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 			{
-				if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(eFromTeam))
+				if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(eToTeam))
 				{
 					for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++)
 					{
-						if (GET_PLAYER((PlayerTypes)iJ).isAliveAndTeam(eToTeam))
+						if (GET_PLAYER((PlayerTypes)iJ).isAliveAndTeam(eFromTeam))
 						{
 							GET_PLAYER((PlayerTypes)iI).AI_changeMemoryCount((PlayerTypes)iJ, MEMORY_RECALLED_AMBASSADOR, 1);
 						}
