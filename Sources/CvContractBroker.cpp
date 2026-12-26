@@ -526,10 +526,14 @@ void CvContractBroker::finalizeTenderContracts()
 								int iBaseValue = iValue;
 
 								// Adjust value for production time and distance
-								const int64_t iUnitTurns = pCity->getProductionTurnsLeft(eUnit, 1);
+								// The unit is appended behind the current build only if a unit is already
+								// training at the front; otherwise it would be the front item itself
+								// (orderIndex 0, so accumulated overflow production applies to it).
+								const bool bQueuedBehindUnit = pCity->isProduction() && pCity->getOrderData(0).eOrderType == ORDER_TRAIN;
+								const int64_t iUnitTurns = pCity->getProductionTurnsLeft(eUnit, bQueuedBehindUnit ? 1 : 0);
 								const int64_t iTurns =
 									(
-										pCity->isProduction() && pCity->getOrderData(0).eOrderType == ORDER_TRAIN
+										bQueuedBehindUnit
 										?
 										pCity->getTotalProductionQueueTurnsLeft() + iUnitTurns
 										:
