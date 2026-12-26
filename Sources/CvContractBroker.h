@@ -105,8 +105,10 @@ public:
 	void	lookingForWork(const CvUnit* pUnit, int iMinPriority = 0);
 
 	//	Unit fulfilled its work and is no longer advertising as available
-	void	removeUnit(const CvUnit* pUnit);
-	void	removeUnit(const int iUnitId);
+	//	bEmployed distinguishes genuinely taking up work (counted in m_iEmployedUnits)
+	//	from bailout removals (path failure, no-work regroup) which must not be counted.
+	void	removeUnit(const CvUnit* pUnit, bool bEmployed = false);
+	void	removeUnit(const int iUnitId, bool bEmployed = false);
 
 	//	Make a work request
 	//		iPriority should be in the range 0-1000 ideally
@@ -133,7 +135,7 @@ public:
 private:
 
 	void log(int level, char* format, ...);
-	void internalRemoveUnit(const int unitId);
+	void internalRemoveUnit(const int unitId, bool bEmployed = false);
 
 	const workRequest* findWorkRequest(int iWorkRequestId) const;
 	workRequest* findWorkRequestByUnitId(int userId);

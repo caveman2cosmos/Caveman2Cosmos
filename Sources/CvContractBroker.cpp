@@ -190,11 +190,11 @@ void CvContractBroker::lookingForWork(const CvUnit* pUnit, int iMinPriority)
 }
 
 //	Unit fulfilled its work and is no longer advertising as available
-void CvContractBroker::removeUnit(const CvUnit* pUnit)
+void CvContractBroker::removeUnit(const CvUnit* pUnit, bool bEmployed)
 {
 	PROFILE_EXTRA_FUNC();
 
-	internalRemoveUnit(pUnit->getID());
+	internalRemoveUnit(pUnit->getID(), bEmployed);
 
 	logContractBroker(1,
 		"      Unit %S (%d) at (%d,%d) has been removed from worklist",
@@ -206,11 +206,11 @@ void CvContractBroker::removeUnit(const CvUnit* pUnit)
 
 }
 
-void CvContractBroker::removeUnit(const int iUnitId)
+void CvContractBroker::removeUnit(const int iUnitId, bool bEmployed)
 {
 	PROFILE_EXTRA_FUNC();
 
-	internalRemoveUnit(iUnitId);
+	internalRemoveUnit(iUnitId, bEmployed);
 
 	logContractBroker(1, "      Unit (%d) has been removed from worklist", iUnitId);
 }
@@ -992,7 +992,7 @@ UnitValueFlags CvContractBroker::unitCapabilities2UnitValueFlags(unitCapabilitie
 	return valueFlags;
 }
 
-void CvContractBroker::internalRemoveUnit(const int unitId)
+void CvContractBroker::internalRemoveUnit(const int unitId, bool bEmployed)
 {
 	for (int iI = 0; iI < (int)m_advertisingUnits.size(); iI++)
 	{
@@ -1002,7 +1002,12 @@ void CvContractBroker::internalRemoveUnit(const int unitId)
 			m_advertisingUnits.erase(aUnit);
 
 			logContractBroker(1, "     <%S> Number of units Remaining in worklist: [%d]", m_ownerName, m_advertisingUnits.size());
-			m_iEmployedUnits++;
+			// Only genuine employment counts; bailout removals (path failure, no-work
+			// regroup) leave the unit without work and must not inflate this stat.
+			if (bEmployed)
+			{
+				m_iEmployedUnits++;
+			}
 			break;
 		}
 	}

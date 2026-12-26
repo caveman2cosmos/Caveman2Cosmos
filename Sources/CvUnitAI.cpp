@@ -23354,7 +23354,7 @@ void CvUnitAI::contractFulfilled()
 	m_contractsLastEstablishedTurn = -1;	//	Contract fulfilled
 	m_contractualState = CONTRACTUAL_STATE_NONE;
 
-	GET_PLAYER(getOwner()).getContractBroker().removeUnit(this);
+	GET_PLAYER(getOwner()).getContractBroker().removeUnit(this, true);
 }
 
 bool CvUnitAI::AI_workerNeedsDefender(const CvPlot* pPlot) const
