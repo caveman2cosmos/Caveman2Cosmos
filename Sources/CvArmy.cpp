@@ -356,9 +356,18 @@ void CvArmy::doTurn()
             if (distToTarget <= 20)
             {
                 CvPlayer& player = GET_PLAYER(pLeaderGroup->getOwner());
+                // Snapshot the group ids first: the body kill()s / incorporates groups,
+                // which would invalidate a live player.groups() iterator mid-loop (the
+                // other group loops in this file snapshot for the same reason).
+                std::vector<int> groupIDsSnapshot;
                 for (CvPlayer::group_iterator it = player.groups().begin(); it != player.groups().end(); ++it)
                 {
-                    CvSelectionGroup* pGroup = *it;
+                    if (*it != NULL)
+                        groupIDsSnapshot.push_back((*it)->getID());
+                }
+                for (std::vector<int>::const_iterator it = groupIDsSnapshot.begin(); it != groupIDsSnapshot.end(); ++it)
+                {
+                    CvSelectionGroup* pGroup = player.getSelectionGroup(*it);
                     if (pGroup == NULL || pGroup == pLeaderGroup)
                         continue;
                     if (pGroup->getHeadUnit() == NULL)
@@ -384,6 +393,7 @@ void CvArmy::doTurn()
                         if (pLeaderUnit == NULL)
                         {
                             removeGroup(pGroup);
+                            continue;
                         }
                         UnitAITypes eUnitAi = pLeaderUnit->AI_getUnitAIType();
 
