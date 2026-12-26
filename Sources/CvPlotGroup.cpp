@@ -397,6 +397,16 @@ void CvPlotGroup::recalculatePlots()
 		int iPlotsTransferred = 0;
 
 		m_numCities = 0;
+		// setPlotGroup() only repoints a plot's group id; it never updates this group's
+		// cached m_numPlots/m_zobristHashes/seed. This group keeps only the retained plots
+		// below (re-added via addPlot), so reset the caches first and let them be rebuilt
+		// from the retained set - otherwise they stay at the pre-split values and corrupt
+		// plotEnumerator (which relies on m_numPlots) and future bonus-change detection.
+		m_numPlots = 0;
+		m_zobristHashes.allNodesHash = 0;
+		m_zobristHashes.resourceNodesHash = 0;
+		m_seedPlotX = -1;
+		m_seedPlotY = -1;
 
 		for (CLLNode<XYCoords>* pPlotNode = allPlotParams.allPlots.head();
 			pPlotNode != NULL;
@@ -417,16 +427,14 @@ void CvPlotGroup::recalculatePlots()
 
 			if ( plotGroup != NULL && newTransitionGroup == plotGroup )
 			{
-				//	Put this one back where it came from with no recalculation
-				pPlot->setPlotGroup(eOwner, this, false);
+				//	Put this one back where it came from with no bonus recalculation.
+				//	addPlot (rather than a bare setPlotGroup) keeps this group's cached
+				//	m_numPlots/m_zobristHashes/seed and m_numCities correct for the
+				//	retained set.
+				addPlot(pPlot, false);
 
 				iPlotsTransferred++;
 				newTransitionGroup->m_numPlots--;
-
-				if ( pPlot->getPlotCity() != NULL && pPlot->getPlotCity()->getOwner() == m_eOwner )
-				{
-					m_numCities++;
-				}
 			}
 			else
 			{
