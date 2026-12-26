@@ -312,6 +312,9 @@ void CvDate::calculateEndDates(GameSpeedTypes eGameSpeed)
 	for (int i=0; i<(int)aIncrements.size(); i++)
 	{
 		aIncrements[i].m_endDate = CvDate(MAX_UNSIGNED_INT);
-		aIncrements[i].m_endDate = getDate(aIncrements[i].m_iendTurn, eGameSpeed);
+		// These cached bracket dates are the HAC-independent baseline that getDate() shifts
+		// from, so compute them with getStandardDate(); using the HAC-aware getDate() here
+		// baked HAC offsets into the baseline and corrupted the shift getDate() later applies.
+		aIncrements[i].m_endDate = getStandardDate(aIncrements[i].m_iendTurn, eGameSpeed);
 	}
 }
