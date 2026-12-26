@@ -854,6 +854,22 @@ advertisingUnit* CvContractBroker::findBestUnit(const workRequest& request, bool
 				continue;
 			}
 
+			// A requested capability is a hard requirement, not just a scoring bonus:
+			// skip any unit that has none of the capabilities the request asked for
+			// (e.g. a 0-defense unit must not be eligible for a DEFENSIVE contract).
+			if (request.eUnitFlags != NO_UNITCAPABILITIES)
+			{
+				const bool bHasRequestedCapability =
+					((request.eUnitFlags & DEFENSIVE_UNITCAPABILITIES) != 0 && unitInfo.iDefensiveValue > 0)
+					|| ((request.eUnitFlags & OFFENSIVE_UNITCAPABILITIES) != 0 && unitInfo.iOffensiveValue > 0)
+					|| ((request.eUnitFlags & WORKER_UNITCAPABILITIES) != 0 && unitInfo.bIsWorker)
+					|| ((request.eUnitFlags & HEALER_UNITCAPABILITIES) != 0 && unitInfo.bIsHealer);
+				if (!bHasRequestedCapability)
+				{
+					continue;
+				}
+			}
+
 			if (unitX->meetsUnitSelectionCriteria(&request.criteria) && unitInfo.iMinPriority <= request.iPriority)
 			{
 				int	iValue = 1;
