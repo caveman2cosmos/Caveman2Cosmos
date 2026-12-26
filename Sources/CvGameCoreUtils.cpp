@@ -3830,12 +3830,6 @@ int baseYieldToSymbol(int iNumYieldTypes, int iYieldStack)
 }
 
 
-bool isPickableName(const char* szName)
-{
-	return !szName || _tcsicmp(&szName[_tcslen(szName)-6], "NOPICK");
-}
-
-
 // create an array of shuffled numbers
 int* shuffle(int iNum, CvRandom& rand)
 {
