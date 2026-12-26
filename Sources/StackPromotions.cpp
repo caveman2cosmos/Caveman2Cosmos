@@ -519,6 +519,10 @@ namespace StackPromotions
 
     int limit(TeamTypes team, const CvPlot& plot, DomainTypes)
     {
+        // The DomainTypes argument is unused here: the crowding cap is the same for land and sea.
+        // Callers count formations per domain separately (see formationCount[]) but share this one
+        // numeric cap. The param stays in the signature so the caps could diverge per domain later
+        // without touching call sites; change this body, not the callers, if that is ever wanted.
         Runtime& r = runtime();
         const unsigned version = teamGeneration[team];
         if (r.teamVersions[team] != version)

@@ -256,18 +256,21 @@ int CvPropertyInteractionInhibitedGrowth::getInhibitionPercent() const
 
 std::pair<int,int> CvPropertyInteractionInhibitedGrowth::getPredict(int iCurrentAmountSource, int iCurrentAmountTarget) const
 {
-	return std::pair<int,int>(std::max(0, iCurrentAmountSource * m_iGrowthPercent - iCurrentAmountTarget * m_iInhibitionPercent),0);
+	// m_iGrowthPercent/m_iInhibitionPercent are percentages (100 == 100%), like the sibling
+	// ConvertPercent interaction; divide each term by 100 so they scale the respective amount
+	// instead of being applied as a raw 100x multiplier.
+	return std::pair<int,int>(std::max(0, iCurrentAmountSource * m_iGrowthPercent / 100 - iCurrentAmountTarget * m_iInhibitionPercent / 100),0);
 }
 
 std::pair<int,int> CvPropertyInteractionInhibitedGrowth::getCorrect(int iCurrentAmountSource, int iCurrentAmountTarget, int iPredictedAmountSource, int iPredictedAmountTarget) const
 {
-	return std::pair<int,int>(std::max(0, iCurrentAmountSource * m_iGrowthPercent - iCurrentAmountTarget * m_iInhibitionPercent),0);
+	return std::pair<int,int>(std::max(0, iCurrentAmountSource * m_iGrowthPercent / 100 - iCurrentAmountTarget * m_iInhibitionPercent / 100),0);
 }
 
 void CvPropertyInteractionInhibitedGrowth::buildDisplayString(CvWStringBuffer &szBuffer) const
 {
 	CvWString szTemp;
-	szTemp.Format(L"Growth of %+d %c / Turn inhibited by %d %c", m_iGrowthPercent, GC.getPropertyInfo(getSourceProperty()).getChar(), m_iInhibitionPercent, GC.getPropertyInfo(getTargetProperty()).getChar());
+	szTemp.Format(L"Growth of %+d%% %c / Turn inhibited by %d%% %c", m_iGrowthPercent, GC.getPropertyInfo(getSourceProperty()).getChar(), m_iInhibitionPercent, GC.getPropertyInfo(getTargetProperty()).getChar());
 	szBuffer.append(szTemp);
 	CvPropertyInteraction::buildDisplayString(szBuffer);
 }

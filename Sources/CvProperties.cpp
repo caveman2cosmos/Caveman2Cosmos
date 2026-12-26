@@ -230,7 +230,21 @@ void callChangeValueByProperty(const CvGameObject* pObject, PropertyTypes eProp,
 void CvProperties::propagateChange(PropertyTypes eProp, int iChange)
 {
 	PROFILE_EXTRA_FUNC();
+	// ChangePropagators must stay acyclic: propagation recurses (each target's
+	// changeValueByProperty calls propagateChange again), so a reciprocal/looping entry -
+	// especially one at >= 100%, where the /100 below never decays the amount - would recurse
+	// until the stack overflows. Current XML has a single one-directional entry so this never
+	// fires; the depth cap just turns a would-be crash from a bad future entry into a bounded
+	// stop. The DLL is single-threaded, so a static counter is safe here.
+	static int iRecursionDepth = 0;
+	if (iRecursionDepth >= 64)
+	{
+		FAssertMsg(false, "CvProperties::propagateChange hit recursion cap - cyclic ChangePropagators in XML?");
+		return;
+	}
+
 	const CvPropertyInfo& kInfo = GC.getPropertyInfo(eProp);
+	iRecursionDepth++;
 	for (int iI = 0; iI < NUM_GAMEOBJECTS; iI++)
 	{
 		const int iChangePercent = kInfo.getChangePropagator(m_pGameObject->getGameObjectType(), (GameObjectTypes)iI);
@@ -240,6 +254,7 @@ void CvProperties::propagateChange(PropertyTypes eProp, int iChange)
 			m_pGameObject->foreach((GameObjectTypes)iI, bind(callChangeValueByProperty, _1, eProp, iPropChange));
 		}
 	}
+	iRecursionDepth--;
 }
 
 void CvProperties::addProperties(const CvProperties* pProp)

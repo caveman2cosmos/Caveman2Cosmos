@@ -258,6 +258,10 @@ CvPropertySourceConstantLimited::CvPropertySourceConstantLimited(PropertyTypes e
 
 int CvPropertySourceConstantLimited::getSourcePredict(const CvGameObject* pObject, int iCurrentAmount, PropertySourceContext* pContext) const
 {
+	// Ceiling-only: assumes m_iAmountPerTurn >= 0 and m_iLimit is an upper cap. A negative
+	// amount (draining toward a floor) is NOT handled - it would overshoot past m_iLimit because
+	// the clamp only guards the > m_iLimit side (getSourceCorrect is ceiling-shaped too). No XML
+	// uses this source type; supporting a floor needs bidirectional clamping here and in correct.
 	return m_iAmountPerTurn + iCurrentAmount > m_iLimit  ?  std::max(m_iLimit - iCurrentAmount, 0)  :  m_iAmountPerTurn;
 }
 

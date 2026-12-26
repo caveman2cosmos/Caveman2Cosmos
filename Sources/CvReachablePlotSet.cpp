@@ -150,7 +150,10 @@ CvReachablePlotSet::const_iterator CvReachablePlotSet::find(CvPlot* plot) const
 
 	if (result.stepDistance() <= m_iRange)
 	{
-		return result;
+		// Re-wrap with 'this' as the parent instead of the cache root (m_proxyTo) that
+		// produced result, so the iterator clips against this set's range if it is ever
+		// incremented, consistent with begin()/end().
+		return CvReachablePlotSet::const_iterator(this, result.m_itr);
 	}
 	return end();
 }
@@ -238,6 +241,11 @@ CvReachablePlotSet* CvReachablePlotSet::findCachedPlotSet(const CvSelectionGroup
 		}
 	}
 
+	// ARCHITECTURAL NOTE: evicting the LRU root frees it even if some live wrapper's m_proxyTo
+	// still points at it, which would dangle that proxy (use-after-free). This is safe only
+	// because cachable wrappers are short-lived stack locals: none stays alive across the
+	// PLOT_SET_CACHE_SIZE distinct-key lookups it would take to evict its own root. If that ever
+	// stops holding (deeper nesting of cachable sets in one scope), this needs pinning/refcounting.
 	SAFE_DELETE(pLRUEntry->plotSet);
 
 	// Must pass iOutsideOwnedRange through: it is part of the cache key (above), so
