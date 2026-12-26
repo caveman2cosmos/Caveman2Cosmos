@@ -143,13 +143,13 @@ CvSelectionGroup* CvArmy::findNewLeader()
         }
     }
 
-    // 2) If none found, look nearby (e.g. 3 tiles)
+    // 2) If none found among the army's own groups, look nearby for a replacement
+    //    (gate was inverted: it only searched when a leader had already been found).
     CvSelectionGroup* pLeader = NULL;
-    if (iBestGroupID != -1)
+    if (iBestGroupID == -1)
     {
         pLeader = GET_PLAYER(getOwner()).getSelectionGroup(iBestGroupID);
         const int iSearchRange = 2;
-        CvSelectionGroup* pLeader = GET_PLAYER(getOwner()).getSelectionGroup(iBestGroupID);
         for (CvPlayer::group_iterator it = GET_PLAYER(getOwner()).groups().begin();
              it != GET_PLAYER(getOwner()).groups().end(); ++it)
         {
