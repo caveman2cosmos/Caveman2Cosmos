@@ -45,7 +45,7 @@ void CvArmy::reset(int iID, PlayerTypes eOwner, bool bConstructorCall)
     m_iID = iID;
     m_eOwner = eOwner;
     m_eMission = 0;
-    m_iLeaderGroupID = NULL;
+    m_iLeaderGroupID = NO_INDEX;
     m_pTargetPlot = NULL;
 }
 
@@ -556,7 +556,7 @@ void CvArmy::disband()
         }
     }
     m_groupIDs.clear();
-    m_iLeaderGroupID = NULL;
+    m_iLeaderGroupID = NO_INDEX;
 }
 
 CvSelectionGroup* CvArmy::getGroupByIndex(int iIndex) const
