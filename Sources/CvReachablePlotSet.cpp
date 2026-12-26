@@ -231,7 +231,10 @@ CvReachablePlotSet* CvReachablePlotSet::findCachedPlotSet(const CvSelectionGroup
 
 	SAFE_DELETE(pLRUEntry->plotSet);
 
-	pLRUEntry->plotSet = new CvReachablePlotSet(pGroup, iFlags);
+	// Must pass iOutsideOwnedRange through: it is part of the cache key (above), so
+	// defaulting it to -1 here both computes the set unconstrained and guarantees the
+	// cached entry can never match a real requested border range on a later lookup.
+	pLRUEntry->plotSet = new CvReachablePlotSet(pGroup, iFlags, -1, true, iOutsideOwnedRange);
 	pLRUEntry->plotSet->m_reachablePlots = new ReachablePlotMap();
 	pLRUEntry->iLRUSeq = CachedPlotSets->iNextLRU++;
 
