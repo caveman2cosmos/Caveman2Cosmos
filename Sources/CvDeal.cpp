@@ -1098,11 +1098,10 @@ bool CvDeal::startTrade(TradeData trade, PlayerTypes eFromPlayer, PlayerTypes eT
 					if ((CorporationTypes)GC.getBuildingInfo((BuildingTypes)i).getGlobalCorporationCommerce() == (CorporationTypes)trade.m_iData)
 					{
 						pNewHQCity->changeHasBuilding((BuildingTypes)i, true);
-						pOldHeadquarters->changeHasBuilding((BuildingTypes)i, false);
 						if (pOldHeadquarters != NULL)
-                        {
-                            pOldHeadquarters->changeHasBuilding((BuildingTypes)i, false);
-                        }
+						{
+							pOldHeadquarters->changeHasBuilding((BuildingTypes)i, false);
+						}
 						break;
 					}
 				}
