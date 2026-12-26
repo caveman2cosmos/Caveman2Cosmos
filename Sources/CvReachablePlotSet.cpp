@@ -382,6 +382,18 @@ void CvReachablePlotSet::enumerateReachablePlotsInternal(int iRange, int iDepth,
 						bValidAsTerminus |= NewPathDestValid(m_group, pAdjacentPlot->getX(), pAdjacentPlot->getY(), m_iFlags, bDummy);
 					}
 
+					// With MOVE_ALLOW_ADJACENT_COASTAL a sea group's water -> adjacent coastal
+					// land step is a valid landing-site terminus (amphibious assault / coastal
+					// drop-off). It stays a terminus (bValid false) so the search does not
+					// continue overland from it. This restores the effect that used to live in
+					// canMoveBetweenWithFlags(), whose only call site just below is commented out.
+					if ((m_iFlags & MOVE_ALLOW_ADJACENT_COASTAL) != 0
+					&& m_group->getDomainType() == DOMAIN_SEA
+					&& (*itr).first->isWater() && pAdjacentPlot->isCoastalLand())
+					{
+						bValidAsTerminus = true;
+					}
+
 					//if ( canMoveBetweenWithFlags(m_group, (*itr), pAdjacentPlot, m_iFlags) )
 					if ( bValid || bValidAsTerminus )
 					{
