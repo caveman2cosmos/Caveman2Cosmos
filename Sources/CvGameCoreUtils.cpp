@@ -866,7 +866,7 @@ float getCombatOddsSpecific(const CvUnit* pAttacker, const CvUnit* pDefender, in
 
 	//TB Combat Mods begin (Dodge/Precision)
 
-	const int iDefenderInitialOdds = GC.getCOMBAT_DIE_SIDES() * iDefenderStrength / (iAttackerStrength + iDefenderStrength);
+	const int iDefenderInitialOdds = GC.getCOMBAT_DIE_SIDES() * iDefenderStrength / std::max(1, iAttackerStrength + iDefenderStrength);
 	const int iAttackerInitialOdds = GC.getCOMBAT_DIE_SIDES() - iDefenderInitialOdds;
 
 	const int iDefenderHitOdds = (
@@ -3957,7 +3957,10 @@ void calculateTotalInfluence(double totalInfluences[NUM_ERAS], double weight[NUM
                 TechTypes eTech = (TechTypes)iTech;
                 EraTypes eEra = (EraTypes)GC.getTechInfo(eTech).getEra();
 
-                if (eEra >= 0 && eEra < GC.getNumEraInfos())
+                // eEra indexes the NUM_ERAS-sized stack arrays below, so it must stay
+                // within NUM_ERAS as well as the real era count; without the NUM_ERAS
+                // cap, defining more than NUM_ERAS eras in XML would overflow the stack.
+                if (eEra >= 0 && eEra < NUM_ERAS && eEra < GC.getNumEraInfos())
                 {
 					CvTeam& team = GET_TEAM(player.getTeam());
 					totalTechsInEra[eEra] += team.getResearchCost(eTech);
