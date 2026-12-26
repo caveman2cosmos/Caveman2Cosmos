@@ -51,6 +51,11 @@ void PropertySourceContext::setData2(int iData)
 
 void PropertySourceContext::doPredict(CvPropertySolver* pSolver)
 {
+	// Refresh the baseline from the committed property value. Earlier solve phases
+	// (propagators, then interactions) have already applied their changes, so the
+	// amount snapshotted at gather time is stale by the time the source phase runs;
+	// using it here would mix a pre-phase baseline with a post-phase predicted value.
+	m_iCurrentAmount = m_pObject->getPropertiesConst()->getValueByProperty(m_pSource->getProperty());
 	const int iChange = m_pSource->getSourcePredict(m_pObject, m_iCurrentAmount, this);
 	pSolver->addChange(m_pObject, m_pSource->getProperty(), iChange);
 }
@@ -82,6 +87,11 @@ const CvGameObject* PropertyInteractionContext::getObject() const
 
 void PropertyInteractionContext::doPredict(CvPropertySolver* pSolver)
 {
+	// Refresh baselines from the committed property values: the propagator phase has
+	// already applied its changes, so the gather-time snapshot is stale here and would
+	// mix a pre-propagator baseline with a post-propagator predicted value.
+	m_iCurrentAmountSource = m_pObject->getPropertiesConst()->getValueByProperty(m_pInteraction->getSourceProperty());
+	m_iCurrentAmountTarget = m_pObject->getPropertiesConst()->getValueByProperty(m_pInteraction->getTargetProperty());
 	const std::pair<int,int> iChange = m_pInteraction->getPredict(m_iCurrentAmountSource, m_iCurrentAmountTarget);
 	pSolver->addChange(m_pObject, m_pInteraction->getSourceProperty(), iChange.first);
 	pSolver->addChange(m_pObject, m_pInteraction->getTargetProperty(), iChange.second);
