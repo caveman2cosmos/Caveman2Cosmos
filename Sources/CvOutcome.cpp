@@ -1956,6 +1956,26 @@ void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUni
 		}
 	}
 
+	if (m_aiCommerce[COMMERCE_ESPIONAGE])
+	{
+		if (!m_aiCommerce[COMMERCE_ESPIONAGE]->isConstantZero())
+		{
+			if (!bFirst)
+			{
+				szBuffer.append(L", ");
+			}
+			else
+			{
+				bFirst = false;
+			}
+			CvWString szTemp;
+			szBuffer.append(L" ");
+			m_aiCommerce[COMMERCE_ESPIONAGE]->buildDisplayString(szBuffer);
+			szTemp.Format(L"%c", GC.getCommerceInfo(COMMERCE_ESPIONAGE).getChar());
+			szBuffer.append(szTemp);
+		}
+	}
+
 	if (m_eBonusType != NO_BONUS)
 	{
 		if (!bFirst)
