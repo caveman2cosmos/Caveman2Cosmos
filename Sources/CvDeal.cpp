@@ -958,7 +958,9 @@ bool CvDeal::startTrade(TradeData trade, PlayerTypes eFromPlayer, PlayerTypes eT
 			const TeamTypes eFromTeam = GET_PLAYER(eFromPlayer).getTeam(); // War ally
 			const TeamTypes eVictimTeam = (TeamTypes)trade.m_iData;
 
-			GET_TEAM(eFromTeam).declareWar(eVictimTeam, true, NO_WARPLAN);
+			// The war ally was hired by eToTeam, so pass eToTeam as the instigator:
+			// the reputation hit should fall on the paying war monger, not the ally.
+			GET_TEAM(eFromTeam).declareWar(eVictimTeam, true, NO_WARPLAN, eToTeam);
 
 			for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 			{
