@@ -336,7 +336,9 @@ void CvOutcome::compilePython()
 int CvOutcome::getChance(const CvUnit &kUnit, const CvPlot* pPlot) const
 {
 	PROFILE_EXTRA_FUNC();
-	int iChance = m_iChance->evaluate(kUnit.getGameObject());
+	// iChance is schema-required but read() loads it optionally, so guard against
+	// malformed XML that omits it instead of dereferencing NULL.
+	int iChance = m_iChance ? m_iChance->evaluate(kUnit.getGameObject()) : 0;
 	const CvOutcomeInfo& kInfo = GC.getOutcomeInfo(m_eType);
 
 	// Use the plot being evaluated when one is given (plot-specific checks), else
@@ -1502,6 +1504,14 @@ int CvOutcome::AI_getValueInPlot(const CvUnit &kUnit, const CvPlot &kPlot, bool 
 				iValue += iReduce * 50; // pure guess, might be more or less valuable or some more complex code might be needed
 			}
 		}
+		else
+		{
+			// No city to receive these rewards: execute() converts
+			// production/food/culture/GPP/happiness/population to gold 1:1 instead
+			// of dropping them, so value that gold-equivalent rather than nothing.
+			iValue += aiYield[YIELD_PRODUCTION] + aiYield[YIELD_FOOD] + aiCommerce[COMMERCE_CULTURE]
+				+ m_iGPP + m_iHappinessTimer + m_iPopulationBoost;
+		}
 
 	}
 
@@ -2046,7 +2056,8 @@ void CvOutcome::getCheckSum(uint32_t& iSum) const
 {
 	PROFILE_EXTRA_FUNC();
 	CheckSum(iSum, m_eType);
-	m_iChance->getCheckSum(iSum);
+	if (m_iChance)
+		m_iChance->getCheckSum(iSum);
 	CheckSum(iSum, m_eUnitType);
 	if (m_bUnitToCity)
 		m_bUnitToCity->getCheckSum(iSum);
