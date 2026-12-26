@@ -4661,8 +4661,12 @@ int applyDistanceScoringFactor(int score, const CvPlot* sourcePlot, const CvPlot
 // === Partie 1 : encodage bitwise (a ∈ [1,100000], b ∈ [0,9999]) ===
 //
 int encodeACDateturn(int decodeda, int b) {
-	
-	if (decodeda < -400000 || decodeda > 7000) throw std::out_of_range("a hors limites [-400000,6000]");
+
+	// This runs during city founding/acquisition under the Accurate Calendar
+	// option, a path with no exception handler, so clamp an out-of-range year
+	// instead of throwing (matches the clamping already done for a and b below).
+	if (decodeda < -400000) decodeda = -400000;
+	if (decodeda > 7000) decodeda = 7000;
 	int a = inverseMapValue(decodeda * -1);
 	if (a < 1) a = 1;
 	if (a > 100000) a = 100000;// throw std::out_of_range("a hors limites [1,100000]");
