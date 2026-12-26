@@ -894,11 +894,11 @@ advertisingUnit* CvContractBroker::findBestUnit(const workRequest& request, bool
 						}
 					}
 				}
-				else if (unitInfo.bIsWorker)
+				else if ((request.eUnitFlags & WORKER_UNITCAPABILITIES) != 0 && unitInfo.bIsWorker)
 				{
 					iValue = 100;
 				}
-				else if (unitInfo.bIsHealer)
+				else if ((request.eUnitFlags & HEALER_UNITCAPABILITIES) != 0 && unitInfo.bIsHealer)
 				{
 					iValue = 100;
 				}
