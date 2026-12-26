@@ -62,7 +62,7 @@ static BoolExprChange getChange(bool before, bool after)
 	{
 		return after ? BOOLEXPR_CHANGE_REMAINS_TRUE : BOOLEXPR_CHANGE_BECOMES_FALSE;
 	}
-	return after ? BOOLEXPR_CHANGE_REMAINS_FALSE : BOOLEXPR_CHANGE_BECOMES_TRUE;
+	return after ? BOOLEXPR_CHANGE_BECOMES_TRUE : BOOLEXPR_CHANGE_REMAINS_FALSE;
 }
 
 
