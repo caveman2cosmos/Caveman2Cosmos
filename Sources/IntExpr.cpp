@@ -597,7 +597,7 @@ int IntExprIntegrateOp::evaluate(const CvGameObject* pObject) const
 {
 	PROFILE_EXTRA_FUNC();
 	int iAcc = 0;
-	pObject->foreachRelated(m_eType, m_eRelation, bind(getOp(), _1, m_pExpr, &iAcc));
+	pObject->foreachRelated(m_eType, m_eRelation, bind(getOp(), _1, m_pExpr, &iAcc), m_iData);
 	return iAcc;
 }
 
@@ -655,7 +655,7 @@ int IntExprIntegrateAvg::evaluate(const CvGameObject* pObject) const
 	PROFILE_EXTRA_FUNC();
 	int iAcc = 0;
 	int iCount = 0;
-	pObject->foreachRelated(m_eType, m_eRelation, bind(evalExprIntegrateAvg, _1, m_pExpr, &iAcc, &iCount));
+	pObject->foreachRelated(m_eType, m_eRelation, bind(evalExprIntegrateAvg, _1, m_pExpr, &iAcc, &iCount), m_iData);
 	return iCount ? iAcc/iCount : 0;
 }
 
