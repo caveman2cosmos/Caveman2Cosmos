@@ -3997,8 +3997,8 @@ void calculateTotalInfluence(double totalInfluences[NUM_ERAS], double weight[NUM
 
     for (int iEra = 0; iEra < NUM_ERAS; ++iEra)
     {
-        totalInfluences[iEra] /= numPlayers; 
-        weight[iEra] = totalInfluences[iEra] * pow(5.0, iEra); 
+        totalInfluences[iEra] /= std::max(1, numPlayers);
+        weight[iEra] = totalInfluences[iEra] * pow(5.0, iEra);
         //logging::logMsg("C2C.log", "[CALENDAR] Era %d: Total Influence = %f, Weight = %f", iEra, totalInfluences[iEra], weight[iEra]);
     }
 }
@@ -4587,7 +4587,7 @@ void AddDLLMessage(
 
 
 // Toffer - If a value with decimals can be negative, it needs to be handled something like this to get the minus sign correctly in text.
-void makeValueString(CvWString& szValue, const int iValue, const bool bWholeNumberCutDecimals, int iNumDecimals)
+void makeValueString(CvWString& szValue, const int iValue, const bool bWholeNumberCutDecimals)
 {
 	if (bWholeNumberCutDecimals && iValue % 100 == 0)
 	{
@@ -4595,7 +4595,6 @@ void makeValueString(CvWString& szValue, const int iValue, const bool bWholeNumb
 	}
 	else
 	{
-		//iNumDecimals = range(iNumDecimals, 0, 9);
 		if (iValue < 0)
 		{
 			if (iValue / 100 == 0)

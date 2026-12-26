@@ -425,7 +425,7 @@ protected:
 };
 
 // Toffer
-void makeValueString(CvWString& szValue, const int iValue, const bool bWholeNumberCutDecimals = false, int iNumDecimals = 2);
+void makeValueString(CvWString& szValue, const int iValue, const bool bWholeNumberCutDecimals = false);
 // ! Toffer
 
 int applyDistanceScoringFactor(int score, const CvPlot* sourcePlot, const CvPlot* targetPlot, const int currentPlotBoost = 1);
