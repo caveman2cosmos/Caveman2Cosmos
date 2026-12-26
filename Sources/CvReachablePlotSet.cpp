@@ -402,7 +402,10 @@ void CvReachablePlotSet::enumerateReachablePlotsInternal(int iRange, int iDepth,
 						memset(&info, 0, sizeof(info));
 						info.iStepDistance = iDepth;
 
-						if ((*itr).first->getTeam() != m_group->getTeam())
+						// Border distance is a property of the destination plot (pAdjacentPlot),
+						// not the predecessor ((*itr).first); testing the predecessor's team made
+						// every outside-owned distance lag one tile.
+						if (pAdjacentPlot->getTeam() != m_group->getTeam())
 						{
 							info.iOutsideOwnedDistance = (*itr).second + 1;
 
