@@ -1099,6 +1099,11 @@ bool CvPathGenerator::generatePath(const CvPlot* pFrom, const CvPlot* pTo, CvSel
 									if (pAdjacentPlotInfo->pNode->m_iCostTo + iEdgeCost < m_pBestTerminalNode->m_iCostTo)
 									{
 										m_pBestTerminalNode->m_iCostTo = pAdjacentPlotInfo->pNode->m_iCostTo + iEdgeCost;
+										// Refresh the cached terminal edge/node costs for the new parent, as
+										// sites A/C do; otherwise they stay tied to the old, more expensive parent
+										// and corrupt later cost recomputes and pruning comparisons.
+										m_pBestTerminalNode->m_iBestToEdgeCost = iEdgeCost;
+										m_iTerminalNodeCost = iNodeCost;
 										m_pBestTerminalNode->m_iMovementRemaining = iMovementRemaining;
 										m_pBestTerminalNode->m_iPathTurns = pAdjacentPlotInfo->pNode->m_iPathTurns + (pAdjacentPlotInfo->pNode->m_iMovementRemaining == 0 ? 1 : 0);
 #ifdef LIGHT_VALIDATION
