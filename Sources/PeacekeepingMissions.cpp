@@ -289,15 +289,24 @@ namespace PeacekeepingMissions
                                         || (second == observer.getTeam() && first == m.aggressor)))
                                         continue;
 
+                                    // Open Borders can sit in either player's trade list depending on
+                                    // how the deal was constructed, so scan both lists, not just the
+                                    // first, and kill once afterwards (killing mid-scan frees the deal).
+                                    bool bHasOpenBorders = false;
                                     for (CLLNode<TradeData>* node = deal.headFirstTradesNode();
-                                        node; node = deal.nextFirstTradesNode(node))
+                                        node && !bHasOpenBorders; node = deal.nextFirstTradesNode(node))
                                     {
                                         if (node->m_data.m_eItemType == TRADE_OPEN_BORDERS)
-                                        {
-                                            deal.kill();
-                                            break;
-                                        }
+                                            bHasOpenBorders = true;
                                     }
+                                    for (CLLNode<TradeData>* node = deal.headSecondTradesNode();
+                                        node && !bHasOpenBorders; node = deal.nextSecondTradesNode(node))
+                                    {
+                                        if (node->m_data.m_eItemType == TRADE_OPEN_BORDERS)
+                                            bHasOpenBorders = true;
+                                    }
+                                    if (bHasOpenBorders)
+                                        deal.kill();
                                 }
                             }
                     }
