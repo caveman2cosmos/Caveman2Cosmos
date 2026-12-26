@@ -192,6 +192,17 @@ CvSelectionGroup* CvArmy::findNewLeader()
         m_iLeaderGroupID = iBestGroupID;
         pLeader = GET_PLAYER(getOwner()).getSelectionGroup(iBestGroupID);
         FAssert(pLeader);
+        if (pLeader != NULL)
+        {
+            // Claim the chosen leader for this army, and add it as a member if it was a
+            // newly recruited nearby group (phase 2). Without this the group stays
+            // unclaimed (armyID -1) and another army can double-recruit it.
+            pLeader->setArmyID(m_iID);
+            if (std::find(m_groupIDs.begin(), m_groupIDs.end(), iBestGroupID) == m_groupIDs.end())
+            {
+                m_groupIDs.push_back(iBestGroupID);
+            }
+        }
         CvUnit * pLeaderUnit = pLeader->getHeadUnit();
         if (pLeaderUnit != NULL)
         {
