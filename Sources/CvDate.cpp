@@ -50,11 +50,6 @@ int CvDate::getMonth() const
 	return (m_iTick % 360) / 30;
 }
 
-int CvDate::getWeek() const
-{
-	return ((getDay() - 1) / 7) + 1;
-}
-
 SeasonTypes CvDate::getSeason() const
 {
 	const int month = getMonth();
@@ -101,6 +96,12 @@ CvDateIncrement CvDate::getIncrement(GameSpeedTypes eGameSpeed) const
 			return it;
 		}
 	}
+	// size() is unsigned, so size()-1 on an empty increment vector wraps to SIZE_MAX and
+	// reads wildly out of bounds; return a default increment if this speed defines none.
+	if (aIncrements.empty())
+	{
+		return CvDateIncrement();
+	}
 	return aIncrements[aIncrements.size()-1];
 }
 
@@ -108,18 +109,9 @@ void CvDate::increment(GameSpeedTypes eGameSpeed)
 {
 	const CvDateIncrement inc = getIncrement(eGameSpeed);
 
-	double dateModifier = 1.0;
-	GameSpeedTypes eActualGameSpeed = eGameSpeed;
-	if (eGameSpeed == NO_GAMESPEED)
-	{
-		eActualGameSpeed = GC.getGame().getGameSpeedType();
-	}
-	CvGameSpeedInfo& kInfo = GC.getGameSpeedInfo(eActualGameSpeed);
-
 	int incrementValue = 0;
 	incrementValue += static_cast<uint32_t>(inc.m_iIncrementDay);
 	incrementValue += static_cast<uint32_t>(inc.m_iIncrementMonth * 30);
-
 
 	m_iTick += incrementValue;
 }
@@ -228,6 +220,12 @@ CvDate CvDate::getDate(int iTurn, GameSpeedTypes eGameSpeed)
 	GameSpeedTypes eActualGameSpeed = eGameSpeed;
 	if (eGameSpeed == NO_GAMESPEED)
 	{
+		// Guard the game pointer like getStandardDate() does; without a game there is
+		// no speed to resolve, so return the default date rather than dereferencing null.
+		if (GC.getGamePointer() == NULL)
+		{
+			return date;
+		}
 		eActualGameSpeed = GC.getGame().getGameSpeedType();
 	}
 	CvGameSpeedInfo& kInfo = GC.getGameSpeedInfo(eActualGameSpeed);
@@ -293,7 +291,10 @@ CvDate CvDate::getDate(int iTurn, GameSpeedTypes eGameSpeed)
 				iCurrentStandardTick = getStandardDate(iCurrentTurn, eGameSpeed).GetTick();
 			}
 			int iShift = iCurrentHACTick - iCurrentStandardTick;
-			date.setTick(standardDate.GetTick() + iShift);
+			// GetTick()/setTick are unsigned, so a large negative iShift would underflow
+			// standardDate.GetTick() + iShift to a huge tick; compute signed and floor at 0.
+			const int iShiftedTick = static_cast<int>(standardDate.GetTick()) + iShift;
+			date.setTick(iShiftedTick > 0 ? static_cast<uint32_t>(iShiftedTick) : 0u);
 		}
 	}
 	else
