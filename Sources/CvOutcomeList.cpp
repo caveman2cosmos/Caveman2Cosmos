@@ -182,7 +182,7 @@ int CvOutcomeList::AI_getValueInPlot(const CvUnit& kUnit, const CvPlot& kPlot, b
 		const CvOutcome* pOutcome = getOutcome(i);
 		if (pOutcome->isPossibleInPlot(kUnit, kPlot, bForTrade))
 		{
-			const int iChance = pOutcome->getChance(kUnit);
+			const int iChance = pOutcome->getChance(kUnit, &kPlot);
 			iChanceSum += iChance;
 			apOutcome.push_back(std::make_pair(pOutcome, iChance));
 			insertReplaceOutcomesRecursive(aeReplacedOutcomes, pOutcome->getType());

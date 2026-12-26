@@ -333,13 +333,16 @@ void CvOutcome::compilePython()
 
 }
 
-int CvOutcome::getChance(const CvUnit &kUnit) const
+int CvOutcome::getChance(const CvUnit &kUnit, const CvPlot* pPlot) const
 {
 	PROFILE_EXTRA_FUNC();
 	int iChance = m_iChance->evaluate(kUnit.getGameObject());
 	const CvOutcomeInfo& kInfo = GC.getOutcomeInfo(m_eType);
 
-	const CvCity* pCity = kUnit.plot()->getPlotCity();
+	// Use the plot being evaluated when one is given (plot-specific checks), else
+	// the unit's own plot. Otherwise the per-pop chance bonus always reflects the
+	// unit's current city instead of the candidate plot's.
+	const CvCity* pCity = (pPlot ? pPlot : kUnit.plot())->getPlotCity();
 
 	if (pCity)
 	{
@@ -915,7 +918,7 @@ bool CvOutcome::isPossibleInPlot(const CvUnit& kUnit, const CvPlot& kPlot, bool 
 		}
 	}
 
-	return getChance(kUnit) > 0;
+	return getChance(kUnit, &kPlot) > 0;
 }
 
 bool CvOutcome::isPossible(const CvPlayerAI& kPlayer) const

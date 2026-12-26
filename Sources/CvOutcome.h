@@ -26,7 +26,7 @@ public:
 	virtual ~CvOutcome();
 	int getYield(YieldTypes eYield, const CvUnit& kUnit) const;
 	int getCommerce(CommerceTypes eCommerce, const CvUnit& kUnit) const;
-	int getChance(const CvUnit& kUnit) const;
+	int getChance(const CvUnit& kUnit, const CvPlot* pPlot = NULL) const;
 	OutcomeTypes getType() const;
 	UnitTypes getUnitType() const;
 	bool getUnitToCity(const CvUnit& kUnit) const;
