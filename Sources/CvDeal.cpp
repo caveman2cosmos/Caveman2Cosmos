@@ -1090,25 +1090,30 @@ bool CvDeal::startTrade(TradeData trade, PlayerTypes eFromPlayer, PlayerTypes eT
 
 				CvCity* pOldHeadquarters = GC.getGame().getHeadquarters((CorporationTypes)trade.m_iData);
 				CvCity* pNewHQCity = toPlayer.getBestHQCity((CorporationTypes)trade.m_iData);
-				pNewHQCity->setHasCorporation((CorporationTypes)trade.m_iData, true, false, false);
-				GC.getGame().setHeadquarters((CorporationTypes)trade.m_iData, pNewHQCity, true);
-				//Move the HQ building over to the new city.
-				for (int i = 0; i < GC.getNumBuildingInfos(); i++)
+				// No valid destination city means the HQ can't be relocated, so skip
+				// the move rather than dereferencing a null new-HQ city.
+				if (pNewHQCity != NULL)
 				{
-					if ((CorporationTypes)GC.getBuildingInfo((BuildingTypes)i).getGlobalCorporationCommerce() == (CorporationTypes)trade.m_iData)
+					pNewHQCity->setHasCorporation((CorporationTypes)trade.m_iData, true, false, false);
+					GC.getGame().setHeadquarters((CorporationTypes)trade.m_iData, pNewHQCity, true);
+					//Move the HQ building over to the new city.
+					for (int i = 0; i < GC.getNumBuildingInfos(); i++)
 					{
-						pNewHQCity->changeHasBuilding((BuildingTypes)i, true);
-						if (pOldHeadquarters != NULL)
+						if ((CorporationTypes)GC.getBuildingInfo((BuildingTypes)i).getGlobalCorporationCommerce() == (CorporationTypes)trade.m_iData)
 						{
-							pOldHeadquarters->changeHasBuilding((BuildingTypes)i, false);
+							pNewHQCity->changeHasBuilding((BuildingTypes)i, true);
+							if (pOldHeadquarters != NULL)
+							{
+								pOldHeadquarters->changeHasBuilding((BuildingTypes)i, false);
+							}
+							break;
 						}
-						break;
 					}
-				}
 
-				//The old HQ city still has the corporation, just not the HQ.
-				if (pOldHeadquarters != NULL)
-					pOldHeadquarters->setHasCorporation((CorporationTypes)trade.m_iData, true, false, false);
+					//The old HQ city still has the corporation, just not the HQ.
+					if (pOldHeadquarters != NULL)
+						pOldHeadquarters->setHasCorporation((CorporationTypes)trade.m_iData, true, false, false);
+				}
 
 				toPlayer.updateCorporation();
 				fromPlayer.updateCorporation();
