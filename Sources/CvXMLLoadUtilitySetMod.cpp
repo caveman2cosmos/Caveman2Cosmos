@@ -150,7 +150,7 @@ namespace CvXMLLoadUtilitySetMod
 			}
 			else
 			{
-				DEBUG_LOG("MLF.log", "ERROR Vector element: %d, \"%s\", GC.getModLoadControlVectorSize(), You shouldn't have come here!", GC.getModLoadControlInfos(iInfosLoad).getModuleFolder(iLoad).c_str());
+				DEBUG_LOG("MLF.log", "ERROR Vector element: %d, \"%s\", You shouldn't have come here!", GC.getModLoadControlVectorSize(), GC.getModLoadControlInfos(iInfosLoad).getModuleFolder(iLoad).c_str());
 				FAssertMsg(aabLoaded[iInfosLoad][iLoad], "Something is wrong with the MLF Array");
 			}
 
