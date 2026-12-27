@@ -345,6 +345,7 @@ namespace CvXMLLoadUtilitySetMod
 		bool							bSearchSubdirectories)
 	{
 		PROFILE_EXTRA_FUNC();
+		bValid = false; // reset the out-param each call (caller reuses one variable across modules; without this an xml-less module is reported valid after any earlier valid one)
 		CvString		strFilePath;		// Filepath
 		CvString		strModPath;			// Modules path
 		CvString		strPattern;			// Pattern
