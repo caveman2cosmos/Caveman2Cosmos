@@ -67,6 +67,7 @@ class BugGeneralOptionsTab(BugOptionsTab.BugOptionsTab):
 		left, right = self.addTwoColumnLayout(screen, column, "ViewOptions", False)
 
 		self.addCheckbox(screen, left, "MainInterface__EnableGraphicalPaging")
+		self.addCheckbox(screen, left, "MainInterface__FPKRAMCache")
 		self.addCheckbox(screen, right, "MainInterface__EnableViewports")
 		self.addTextEdit(screen, right, right, "MainInterface__ViewportX", True)
 		self.addTextEdit(screen, right, right, "MainInterface__ViewportY", True)

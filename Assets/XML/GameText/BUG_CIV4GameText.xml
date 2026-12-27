@@ -4870,6 +4870,16 @@
 		<Polish>W&#179;&#185;cz stronicowanie grafiki</Polish>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__FPKRAMCACHE_TEXT</Tag>
+		<English>FPK RAM Cache (restart)</English>
+		<Polish>FPK RAM Cache (restart)</Polish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__FPKRAMCACHE_HOVER</Tag>
+		<English>Stores C2C art archives in system RAM, freeing approximately 850 MB of 32-bit address space and reducing the risk of Memory Allocation Failures (MAFs). Requires approximately 900 MB of additional system memory. Game restart required.</English>
+		<Polish>Przechowuje archiwa grafiki C2C w pami&#234;ci RAM, zwalniaj&#185;c oko&#179;o 850 MB przestrzeni adresowej 32-bitowej gry i zmniejszaj&#185;c ryzyko b&#179;&#234;d&#243;w alokacji pami&#234;ci (MAF). Wymaga oko&#179;o 900 MB dodatkowej pami&#234;ci RAM. Po zmianie uruchom gr&#234; ponownie.</Polish>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__ENABLEVIEWPORTS_HOVER</Tag>
 		<English>Changes to this setting will not take effect until next reload</English>
 		<French>Cette option n'aura d'effet qu'au prochain redémarrage</French>
