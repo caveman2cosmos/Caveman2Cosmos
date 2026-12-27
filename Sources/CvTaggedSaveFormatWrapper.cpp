@@ -3425,7 +3425,15 @@ void CvTaggedSaveFormatWrapper::ReadClassEnum(const char* name, RemappedClassTyp
 	{
 		DEBUG_TRACE3("Read class enum, name %s, classType=%d\n", name, classType)
 
-		if (Expect(name, SAVE_VALUE_TYPE_CLASS_ENUM))
+		// Save compatibility: old enum fields used ordinary ints but still require XML-ID remapping
+		// (mirrors the int* overload). Without this, a legacy plain-int field is never read here.
+		if (Expect(name, SAVE_VALUE_TYPE_INT))
+		{
+			int legacy;
+			m_stream->Read(&legacy);
+			*value = legacy == -1 ? -1 : (int16_t)getNewClassEnumValue(classType, legacy, allowMissing);
+		}
+		else if (Expect(name, SAVE_VALUE_TYPE_CLASS_ENUM))
 		{
 			value_class_enum entry;
 

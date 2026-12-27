@@ -653,6 +653,10 @@ void CvViewport::processActionState()
 	// Never mutate the native scene while the render window is resetting.
 	if (GC.IsGraphicsInitialized() && GC.getGame().isFinalInitialized() && !Win32::isRenderWindowReady()) return;
 	PROFILE_EXTRA_FUNC();
+	// The isInViewport() checks below resolve visibility against GC.getCurrentViewport(), not 'this',
+	// so this must only run on the current viewport. The sole caller (CvGame) already guarantees it;
+	// enforce the invariant rather than leaving it implicit (same class as the CvMap current-map default bug).
+	FAssertMsg(this == GC.getCurrentViewport(), "processActionState run on a non-current viewport - isInViewport() checks would resolve against the wrong one");
 	/*
 	if (m_countdown > 0)
 	{
