@@ -1555,7 +1555,11 @@ void CvInitCore::setSlotClaim(PlayerTypes eID, SlotClaim eSlotClaim)
 {
 	FASSERT_BOUNDS(0, MAX_PLAYERS, eID);
 
-	if (m_aeSlotStatus[eID] != NUM_SLOTCLAIMS)
+	// NPC slots are initialized with m_aeSlotClaim == NUM_SLOTCLAIMS (the unassigned sentinel),
+	// so guard on the claim array to keep them unclaimable. NOTE: NUM_SLOTCLAIMS == SS_TAKEN
+	// numerically (both 3) - testing m_aeSlotStatus here instead silently no-ops for every
+	// connected (SS_TAKEN) player and lets NPC slots be claimed, the exact opposite of the intent.
+	if (m_aeSlotClaim[eID] != NUM_SLOTCLAIMS)
 	{
 		m_aeSlotClaim[eID] = eSlotClaim;
 	}
