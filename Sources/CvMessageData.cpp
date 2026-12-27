@@ -2104,7 +2104,19 @@ void CvNetChooseArrestUnit::Debug(char* szAddendum)
 
 void CvNetChooseArrestUnit::Execute()
 {
-	GET_PLAYER(m_eCopPlayer).getUnit(m_iCopID)->attackSamePlotSpecifiedUnit(GET_PLAYER(m_eVictimPlayer).getUnit(m_iVictimID));
+	// Network input: validate before dereferencing. Either player can be NO_PLAYER (OOB in
+	// GET_PLAYER) and either unit can be gone by the time this executes (dead/removed between
+	// send and execute), in which case getUnit returns NULL.
+	if (m_eCopPlayer == NO_PLAYER || m_eVictimPlayer == NO_PLAYER)
+	{
+		return;
+	}
+	CvUnit* pCop = GET_PLAYER(m_eCopPlayer).getUnit(m_iCopID);
+	CvUnit* pVictim = GET_PLAYER(m_eVictimPlayer).getUnit(m_iVictimID);
+	if (pCop != NULL && pVictim != NULL)
+	{
+		pCop->attackSamePlotSpecifiedUnit(pVictim);
+	}
 }
 
 void CvNetChooseArrestUnit::PutInBuffer(FDataStreamBase* pStream)

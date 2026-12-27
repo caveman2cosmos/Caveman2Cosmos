@@ -324,7 +324,10 @@ void CvMessageControl::sendImprovementUpgrade(ImprovementTypes eImprovement, int
 
 void CvMessageControl::sendArrestUnit(int iCopID, PlayerTypes eCopPlayer, int iVictimID, PlayerTypes eVictimPlayer)
 {
-	gDLL->sendMessageData(new CvNetChooseArrestUnit(iCopID, eCopPlayer, iVictimID, eVictimPlayer));
+	if (NO_PLAYER != GC.getGame().getActivePlayer())
+	{
+		gDLL->sendMessageData(new CvNetChooseArrestUnit(iCopID, eCopPlayer, iVictimID, eVictimPlayer));
+	}
 }
 
 void CvMessageControl::sendAmbushConfirmation(bool bConfirm)
