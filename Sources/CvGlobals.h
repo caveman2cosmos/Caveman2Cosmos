@@ -693,7 +693,7 @@ public:
 	CvString& getAutomateTypes(AutomateTypes e);
 
 	CvString*& getDirectionTypes();
-	CvString& getDirectionTypes(AutomateTypes e);
+	CvString& getDirectionTypes(DirectionTypes e);
 
 	CvString*& getBuildingCostSizeTypes();
 	CvString& getBuildingCostSizeTypes(BuildingCostSizeTypes e);

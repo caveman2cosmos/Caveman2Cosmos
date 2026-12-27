@@ -2516,9 +2516,9 @@ CvString*& cvInternalGlobals::getDirectionTypes()
 	return m_paszDirectionTypes;
 }
 
-CvString& cvInternalGlobals::getDirectionTypes(AutomateTypes e)
+CvString& cvInternalGlobals::getDirectionTypes(DirectionTypes e)
 {
-	FASSERT_BOUNDS(0, NUM_AUTOMATE_TYPES, e);
+	FASSERT_BOUNDS(0, NUM_DIRECTION_TYPES, e);
 	return m_paszDirectionTypes[e];
 }
 

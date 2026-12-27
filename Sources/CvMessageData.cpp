@@ -1595,17 +1595,23 @@ void CvNetChooseBuildUp::Execute()
 {
 	if (m_ePlayer != NO_PLAYER)
 	{
+		// Network input: the unit may be gone by the time this executes (match the other handlers).
+		CvUnit* pUnit = GET_PLAYER(m_ePlayer).getUnit(m_iID);
+		if (pUnit == NULL)
+		{
+			return;
+		}
 		if (m_ePromotionLine != NO_PROMOTIONLINE)
 		{
-			GET_PLAYER(m_ePlayer).getUnit(m_iID)->setBuildUpType(m_ePromotionLine);
+			pUnit->setBuildUpType(m_ePromotionLine);
 		}
 		else
 		{
-			if (GET_PLAYER(m_ePlayer).getUnit(m_iID)->isBuildUp())
+			if (pUnit->isBuildUp())
 			{
-				GET_PLAYER(m_ePlayer).getUnit(m_iID)->clearBuildups();
+				pUnit->clearBuildups();
 			}
-			GET_PLAYER(m_ePlayer).getUnit(m_iID)->getGroup()->setActivityType(ACTIVITY_AWAKE);
+			pUnit->getGroup()->setActivityType(ACTIVITY_AWAKE);
 		}
 	}
 }
