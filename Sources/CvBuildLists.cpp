@@ -170,8 +170,8 @@ int CvBuildLists::addList(const CvString szName, int iID)
 	m_Lists.push_back(new BuildList());
 	m_Lists[iLast]->iID = iID;
 	m_Lists[iLast]->szName = szName;
-	m_iCurrentList = m_iMaxID;
-	return m_iMaxID;
+	m_iCurrentList = iID; // the just-created list's id, not the stale m_iMaxID (differ for a non-monotonic explicit iID)
+	return iID;
 }
 
 void CvBuildLists::removeList(int iID)
