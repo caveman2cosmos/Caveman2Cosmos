@@ -359,13 +359,12 @@ void CvBuildLists::readSubset(FDataStreamBase *pStream)
 	m_Lists[iList]->orderQueue.ReadNonWrapperSubset(pStream);
 
 	// Update current list
-	if (iList >= 0)
+	// Only initialise the current list if none is selected yet; a partial (chunked) sync must not
+	// reset the player's selection. The old 'if (iList >= 0)' was a copy-paste of read()'s
+	// 'if (iNum > 0)' with the wrong variable - always true, so it wiped the selection every chunk.
+	if (m_iCurrentList == -1 && getNumLists() > 0)
 	{
 		m_iCurrentList = getID(0);
-	}
-	else
-	{
-		m_iCurrentList = -1;
 	}
 }
 
