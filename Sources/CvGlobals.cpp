@@ -3296,6 +3296,7 @@ void cvInternalGlobals::doPostLoadCaching()
 				}
 			}
 		}
+		m_mapBonuses.clear(); // rebuilt below; clear so a reload doesn't accumulate duplicates
 		for (int iBonus = 0; iBonus < iNumBonusInfos; iBonus++)
 		{
 			if (getBonusInfo(static_cast<BonusTypes>(iBonus)).getPlacementOrder() > -1)
@@ -3308,6 +3309,7 @@ void cvInternalGlobals::doPostLoadCaching()
 	{
 		//TB: Set Statuses and starsigns
 		m_aiStatusPromotions.clear();
+		m_starsigns.clear(); // same as above: clear so a reload doesn't accumulate duplicate starsigns
 		for (int iI = 0; iI < GC.getNumPromotionInfos(); iI++)
 		{
 			const PromotionTypes ePromoX = static_cast<PromotionTypes>(iI);
