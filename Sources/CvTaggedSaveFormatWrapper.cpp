@@ -410,7 +410,10 @@ typedef struct value_entry_double_array
 {
 	int id;
 	int numDoubles;
-	int value[VAR];
+	double value[VAR]; // must be double, not int: the size macro below uses sizeof(double), so an int
+	                   // placeholder leaves sizeof() 8 bytes short and SIZE_FROM_NUM(0) collapses to 0,
+	                   // dropping the id/numDoubles header on write (the float sibling is int only
+	                   // because sizeof(int)==sizeof(float)).
 } value_entry_double_array;
 #define VALUE_ENTRY_DOUBLE_ARRAY_SIZE_FROM_NUM(numDoubles)	((int)sizeof(value_entry_double_array)+((int)sizeof(double))*(numDoubles-VAR))
 
@@ -3877,10 +3880,17 @@ void CvTaggedSaveFormatWrapper::ReadEndObject()
 		OutputDebugString(CvString::format("ReadStartEnd, depth now %d\n", m_nestingDepth).c_str());
 #endif
 */
-		//	Consume until the stream also exits this object
-		while (!Expect(NULL, (SaveValueType)SAVE_ELEMENT_ID_OBJECT_DELIMITER))
+		//	Consume until the stream also exits this object, i.e. its nesting depth drops back to ours.
+		//	Expect() with OBJECT_DELIMITER matches EITHER a start or an end delimiter, so a nested
+		//	object this version no longer reads (removed/reordered) would otherwise stop the loop on
+		//	its START and leave us one level too deep. Looping on the depth skips whole nested objects,
+		//	not just leaf fields, and stops exactly on this object's own end delimiter.
+		while (m_streamNestingDepth > m_nestingDepth)
 		{
-			SkipElement();
+			if (!Expect(NULL, (SaveValueType)SAVE_ELEMENT_ID_OBJECT_DELIMITER))
+			{
+				SkipElement();
+			}
 		}
 	}
 }
