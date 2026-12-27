@@ -86,6 +86,13 @@ namespace CvXMLLoadUtilitySetMod
 				}
 			}
 
+			// If no top-level module is loaded, iLoad ran past the last index; there is nothing to
+			// seed the hierarchy from, so stop rather than reading getModuleFolder(iLoad) out of bounds.
+			if (iLoad >= GC.getModLoadControlInfos(0).getNumModules())
+			{
+				break;
+			}
+
 			while (bContinue)
 			{
 				bContinue = false;
