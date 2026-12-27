@@ -127,6 +127,7 @@ bool CvEventReporter::kbdEvent(int evt, int key, int iCursorX, int iCursorY)
 		{
 			GC.getCurrentViewport()->closeAdvisor(-1,-1,-1,-1,-1);
 			GC.setIsInPedia(false);
+			bResult = true;
 		}
 	}
 

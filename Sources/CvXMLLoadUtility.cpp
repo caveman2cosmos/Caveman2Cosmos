@@ -676,10 +676,13 @@ bool CvXMLLoadUtility::TryMoveToXmlFirstMatchingElement(const XMLCh* xpath)
 			fileName, xpathStr, toCatch.msg);
 		xercesc::XMLString::release(&xpathStr);
 		xercesc::XMLString::release(&fileName);
+		// An invalid XPath expression is a code bug (bad XPath literal), so assert on it in debug -
+		// but still fall through to the shared logMsg/MessageBox below like every other error path.
+		// (The old FAssert(szLog) tested a stack array - always true - and the early return silently
+		// suppressed the logging and MessageBox for this one case.)
 		if (toCatch.code == xercesc::DOMXPathException::INVALID_EXPRESSION_ERR)
 		{
-			FAssert(szLog);
-			return false;
+			FAssertMsg(false, szLog);
 		}
 	}
 	catch (const xercesc::DOMException & toCatch)

@@ -1758,7 +1758,10 @@ void CvNetChooseMergeUnit::Execute()
 		{
 			GET_PLAYER(m_ePlayer).setFirstMergeSelectionUnit(m_iUnitID);
 			CvUnit* pUnit1 = GET_PLAYER(m_ePlayer).getUnit(GET_PLAYER(m_ePlayer).getBaseMergeSelectionUnit());
-			pUnit1->doMerge();
+			if (pUnit1 != NULL)
+			{
+				pUnit1->doMerge();
+			}
 			// go to select second unit
 		}
 
@@ -1768,6 +1771,11 @@ void CvNetChooseMergeUnit::Execute()
 			CvUnit* pUnit1 = GET_PLAYER(m_ePlayer).getUnit(GET_PLAYER(m_ePlayer).getBaseMergeSelectionUnit());
 			CvUnit* pUnit2 = GET_PLAYER(m_ePlayer).getUnit(GET_PLAYER(m_ePlayer).getFirstMergeSelectionUnit());
 			CvUnit* pUnit3 = GET_PLAYER(m_ePlayer).getUnit(GET_PLAYER(m_ePlayer).getSecondMergeSelectionUnit());
+			// Network input: any of the three merge units may be gone by execute time.
+			if (pUnit1 == NULL || pUnit2 == NULL || pUnit3 == NULL)
+			{
+				return;
+			}
 			UnitTypes eUnitType = pUnit1->getUnitType();
 
 			CvUnit* pkMergedUnit = GET_PLAYER(m_ePlayer).initUnit(eUnitType, pUnit1->getX(), pUnit1->getY(), NO_UNITAI, NO_DIRECTION, GC.getGame().getSorenRandNum(10000, "AI Unit Birthmark"));
