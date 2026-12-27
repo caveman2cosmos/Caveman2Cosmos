@@ -2070,11 +2070,16 @@ void CvXMLLoadUtility::SetFeatureStruct(int** ppiFeatureTech, int** ppiFeatureTi
 					sprintf(szMessage, "iFeatureIndex is -1 inside SetFeatureStruct function \n Current XML file is: %s", GC.getCurrentXMLFile().GetCString());
 					gDLL->MessageBox(szMessage, "XML Error");
 				}
-				GetOptionalChildXmlValByName(szTextVal, L"PrereqTech");
-				paiFeatureTech[iFeatureIndex] = GetInfoClass(szTextVal);
-				GetChildXmlValByName(&paiFeatureTime[iFeatureIndex], L"iTime");
-				GetChildXmlValByName(&paiFeatureProduction[iFeatureIndex], L"iProduction");
-				GetOptionalChildXmlValByName(&pabFeatureRemove[iFeatureIndex], L"bRemove");
+				else
+				{
+					// Only index the arrays with a valid feature; iFeatureIndex == -1 (unknown
+					// FeatureType, e.g. from an unloaded module) would otherwise write to [-1].
+					GetOptionalChildXmlValByName(szTextVal, L"PrereqTech");
+					paiFeatureTech[iFeatureIndex] = GetInfoClass(szTextVal);
+					GetChildXmlValByName(&paiFeatureTime[iFeatureIndex], L"iTime");
+					GetChildXmlValByName(&paiFeatureProduction[iFeatureIndex], L"iProduction");
+					GetOptionalChildXmlValByName(&pabFeatureRemove[iFeatureIndex], L"bRemove");
+				}
 
 				if (!TryMoveToXmlNextSibling()) break;
 			}
