@@ -68,6 +68,7 @@ CvImprovementInfo::CvImprovementInfo() :
 
 	, m_bPeakMakesValid(false)
 	, m_iHealthPercent(0)
+	, m_iDepletionRand(0)
 	, m_iPrereqTech(NO_TECH)
 	//,m_ppiTraitYieldChanges(NULL)
 
@@ -1115,6 +1116,7 @@ void CvImprovementInfo::copyNonDefaults(const CvImprovementInfo* pClassInfo)
 
 	if (isPeakMakesValid() == bDefault) m_bPeakMakesValid = pClassInfo->isPeakMakesValid();
 	if (getHealthPercent() == iDefault) m_iHealthPercent = pClassInfo->getHealthPercent();
+	if (m_iDepletionRand == iDefault) m_iDepletionRand = pClassInfo->m_iDepletionRand; // was read()/checksummed but never merged
 	if (getPrereqTech() == NO_TECH) m_iPrereqTech = pClassInfo->getPrereqTech();
 
 	//for ( int i = 0; i < GC.getNumTraitInfos(); i++)

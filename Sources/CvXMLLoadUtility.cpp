@@ -132,7 +132,11 @@ void CvXMLLoadUtility::DestroyFXml()
 	PROFILE("DestroyFXML");
 	//	GETXML->DestroyFXml(m_pFXml);
 
+	// setErrorHandler does not take ownership, so free the ParserErrorHandler new'd in CreateFXml
+	// here - the parser's destructor does not delete it. Capture it before deleting the parser.
+	xercesc::ErrorHandler* pErrorHandler = (m_pParser != NULL) ? m_pParser->getErrorHandler() : NULL;
 	delete m_pParser;
+	delete pErrorHandler;
 }
 
 //------------------------------------------------------------------------------------------------------

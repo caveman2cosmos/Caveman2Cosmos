@@ -42,7 +42,6 @@ CvBonusInfo::CvBonusInfo() :
 	, m_bNoRiverSide(false)
 	, m_bNormalize(false)
 	, m_piYieldChange(NULL)
-	, m_piImprovementChange(NULL)
 	, m_pbTerrain(NULL)
 	, m_pbFeature(NULL)
 	, m_pbFeatureTerrain(NULL)
@@ -61,7 +60,6 @@ CvBonusInfo::CvBonusInfo() :
 CvBonusInfo::~CvBonusInfo()
 {
 	SAFE_DELETE_ARRAY(m_piYieldChange);
-	SAFE_DELETE_ARRAY(m_piImprovementChange);
 	SAFE_DELETE_ARRAY(m_pbTerrain);
 	SAFE_DELETE_ARRAY(m_pbFeature);
 	SAFE_DELETE_ARRAY(m_pbFeatureTerrain);	// free memory - MT
@@ -235,12 +233,6 @@ int* CvBonusInfo::getYieldChangeArray() const
 	return m_piYieldChange;
 }
 
-int CvBonusInfo::getImprovementChange(int i) const
-{
-	FASSERT_BOUNDS(0, GC.getNumImprovementInfos(), i);
-	return m_piImprovementChange ? m_piImprovementChange[i] : 0;
-}
-
 bool CvBonusInfo::isTerrain(int i) const
 {
 	FASSERT_BOUNDS(0, GC.getNumTerrainInfos(), i);
@@ -363,7 +355,6 @@ void CvBonusInfo::getCheckSum(uint32_t& iSum) const
 	CheckSum(iSum, m_bNoRiverSide);
 	CheckSum(iSum, m_bNormalize);
 	CheckSumI(iSum, NUM_YIELD_TYPES, m_piYieldChange);
-	CheckSumI(iSum, GC.getNumImprovementInfos(), m_piImprovementChange);
 	CheckSumI(iSum, GC.getNumTerrainInfos(), m_pbTerrain);
 	CheckSumI(iSum, GC.getNumFeatureInfos(), m_pbFeature);
 	CheckSumI(iSum, GC.getNumTerrainInfos(), m_pbFeatureTerrain);

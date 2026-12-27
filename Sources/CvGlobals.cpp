@@ -812,11 +812,9 @@ int cvInternalGlobals::getNumMainMenus() const
 
 CvMainMenuInfo& cvInternalGlobals::getMainMenus(int i) const
 {
-	if (i >= getNumMainMenus())
-	{
-		return *(m_paMainMenus[0]);
-	}
-
+	// Match the sibling accessors: guard both bounds (the old clamp had no i < 0 check and
+	// returned [0] even on an empty vector). The only external caller already range-checks.
+	FASSERT_BOUNDS(0, getNumMainMenus(), i);
 	return *(m_paMainMenus[i]);
 }
 /************************************************************************************************/

@@ -55,7 +55,6 @@ public:
 	// Arrays
 	int getYieldChange(int i) const;
 	int* getYieldChangeArray() const;
-	int getImprovementChange(int i) const;
 
 	bool isTerrain(int i) const;
 	bool isFeature(int i) const;
@@ -136,7 +135,6 @@ private:
 	// Arrays
 
 	int* m_piYieldChange;
-	int* m_piImprovementChange;
 
 	bool* m_pbTerrain;
 	bool* m_pbFeature;

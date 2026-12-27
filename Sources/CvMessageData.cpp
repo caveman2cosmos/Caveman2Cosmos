@@ -1329,22 +1329,26 @@ void CvGlobalDefineUpdate::Execute()
 		if (m_iValue != -1)
 		{
 			char szDefine[255];
-			sprintf(szDefine,"%S",m_szDefine.c_str());
+			_snprintf(szDefine, sizeof(szDefine), "%S", m_szDefine.c_str());
+			szDefine[sizeof(szDefine) - 1] = '\0'; // network input: bound + terminate (sprintf could overflow)
 			GC.setDefineINT(szDefine, m_iValue, false);
 		}
 		if (m_fValue != -1.0f)
 		{
 			char szDefine[255];
-			sprintf(szDefine,"%S",m_szDefine.c_str());
+			_snprintf(szDefine, sizeof(szDefine), "%S", m_szDefine.c_str());
+			szDefine[sizeof(szDefine) - 1] = '\0'; // network input: bound + terminate (sprintf could overflow)
 			GC.setDefineFLOAT(szDefine, m_fValue, false);
 		}
 		if (!m_szValue.empty())
 		{
 			char szDefine[255];
-			sprintf(szDefine,"%S",m_szDefine.c_str());
+			_snprintf(szDefine, sizeof(szDefine), "%S", m_szDefine.c_str());
+			szDefine[sizeof(szDefine) - 1] = '\0'; // network input: bound + terminate (sprintf could overflow)
 
 			char szValue[255];
-			sprintf(szValue,"%S",m_szValue.c_str());
+			_snprintf(szValue, sizeof(szValue), "%S", m_szValue.c_str());
+			szValue[sizeof(szValue) - 1] = '\0'; // network input: bound + terminate (sprintf could overflow)
 			GC.setDefineSTRING(szDefine, szValue, false);
 		}
 	}
