@@ -220,8 +220,7 @@ void CvGameObjectTeam::foreach(GameObjectTypes eType, bst::function<void (const 
 			{
 				if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(m_pTeam->getID()))
 				{
-					const CvGameObjectPlayer player(&GET_PLAYER((PlayerTypes)iI));
-					func(&player);
+					func(GET_PLAYER((PlayerTypes)iI).getGameObject());
 				}
 			}
 			break;
