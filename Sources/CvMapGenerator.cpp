@@ -919,6 +919,13 @@ void CvMapGenerator::generateTerrain()
 			GC.getMap().plotByIndex(iI)->setTerrainType(((TerrainTypes)(terrainMapOut[iI])), false, false);
 		}
 	}
+	else
+	{
+		// Unlike generatePlotTypes there is no trivial C++ terrain fallback (terrain depends on the
+		// plot types), and every shipped map script implements generateTerrainTypes - so flag the
+		// unexpected case rather than silently leaving plots with no terrain.
+		FAssertMsg(false, "map script has no generateTerrainTypes override - plots left with default terrain");
+	}
 }
 
 // Allows for user-defined Python Actions for map generation after it's already been created
@@ -976,6 +983,9 @@ int CvMapGenerator::getRiverValueAtPlot(CvPlot* pPlot) const
 		{
 			return result;
 		}
+		// Invalid negative override: return 0 rather than falling through and feeding a negative
+		// result into the iSum computation below.
+		return 0;
 	}
 
 	int iSum = result + (NUM_PLOT_TYPES - pPlot->getPlotType()) * 20;

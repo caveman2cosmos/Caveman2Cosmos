@@ -4188,14 +4188,14 @@ CvTaggedSaveFormatWrapper::SkipElement()
 		{
 			wchar_t* dummy = m_stream->ReadWideString();
 
-			SAFE_DELETE(dummy);
+			SAFE_DELETE_ARRAY(dummy); // ReadWideString returns a new[]-allocated buffer
 		}
 		break;
 	case SAVE_VALUE_TYPE_STRING:
 		{
 			char* dummy = m_stream->ReadString();
 
-			SAFE_DELETE(dummy);
+			SAFE_DELETE_ARRAY(dummy); // ReadString returns a new[]-allocated buffer
 		}
 		break;
 	case SAVE_VALUE_TYPE_STD_STRING:

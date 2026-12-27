@@ -111,7 +111,6 @@ CvImprovementInfo::~CvImprovementInfo()
 	GC.removeDelayedResolution((int*)&m_iImprovementUpgrade);
 	GC.removeDelayedResolution((int*)&m_iBonusChange);
 	GC.removeDelayedResolutionVector(m_aiAlternativeImprovementUpgradeTypes);
-	GC.removeDelayedResolutionVector(m_aiFeatureChangeTypes);
 }
 
 int CvImprovementInfo::getAdvancedStartCost() const
@@ -1054,6 +1053,10 @@ void CvImprovementInfo::copyNonDefaults(const CvImprovementInfo* pClassInfo)
 		{
 			m_paImprovementBonus[i].m_bObsoleteBonusMakesValid = pClassInfo->isImprovementObsoleteBonusMakesValid(i);
 		}
+		// NOTE: reads the OR'd isImprovementBonusTrade() (not the raw field) as shipped. This inflates
+		// the stored flag when the source is a universal-trade provider, but every consumer ORs the
+		// same way so gameplay is unaffected - and m_bBonusTrade IS checksummed, so switching to the
+		// raw field would change the asset checksum for no behavioural gain. Left as-is deliberately.
 		if (m_paImprovementBonus[i].m_bBonusTrade == bDefault)
 		{
 			m_paImprovementBonus[i].m_bBonusTrade = pClassInfo->isImprovementBonusTrade(i);

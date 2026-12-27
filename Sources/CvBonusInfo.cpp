@@ -302,6 +302,7 @@ bool CvBonusInfo::isPeaks() const
 
 ImprovementTypes CvBonusInfo::getProvidedByImprovementType(const int i) const
 {
+	FASSERT_BOUNDS(0, getNumProvidedByImprovementTypes(), i);
 	return m_providedByImprovementTypes[i];
 }
 
