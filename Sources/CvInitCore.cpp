@@ -1794,6 +1794,11 @@ void CvInitCore::read(FDataStreamBase* pStream)
 	// Capture presence before onFinalInitialized closes the save wrapper.
 	m_bNativePromotionsMissingFromSave = wrapper.isUsingTaggedFormat()
 		&& !wrapper.hasSavedClassEnumValue(REMAPPED_CLASS_TYPE_GAMEOPTIONS, GAMEOPTION_PROMOTIONS_NATIVE);
+	// Match the sibling migrations (stack/doctrine/peacekeeping): a legacy save opts in explicitly,
+	// so force the option off even if a future XML default turns it on - otherwise the check below
+	// (which only prompts when the option is off) would silently leave it enabled.
+	if (m_bNativePromotionsMissingFromSave)
+		setOption(GAMEOPTION_PROMOTIONS_NATIVE, false);
 /************************************************************************************************/
 /* MODULAR_LOADING_CONTROL                 END                                                  */
 /************************************************************************************************/
