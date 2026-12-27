@@ -474,7 +474,13 @@ CvPlayerRecord *CvStatistics::getPlayerRecord(int iIndex)
 
 		pRecord->init();
 		pRecord->setPlayerID( iIndex );
-		m_PlayerRecords.resize(iIndex + 1, NULL);
+		// Only grow: this block is also entered when the slot already exists but is NULL, and an
+		// unconditional resize(iIndex+1) would shrink the vector when it is already larger - dropping
+		// (and leaking) the raw record pointers above iIndex.
+		if (iIndex >= (int)m_PlayerRecords.size())
+		{
+			m_PlayerRecords.resize(iIndex + 1, NULL);
+		}
 		m_PlayerRecords[iIndex] = pRecord;
 	}
 
