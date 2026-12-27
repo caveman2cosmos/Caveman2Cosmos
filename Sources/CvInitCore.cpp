@@ -1881,7 +1881,7 @@ void CvInitCore::read(FDataStreamBase* pStream)
 
 					for (int k = 0; k < MAX_PLAYERS; k++)
 					{
-						if (m_aeSlotStatus[i] == SS_TAKEN || m_aeSlotStatus[i] == SS_COMPUTER)
+						if (m_aeSlotStatus[k] == SS_TAKEN || m_aeSlotStatus[k] == SS_COMPUTER)
 						{
 							if (m_aeCiv[k] == j)
 							{

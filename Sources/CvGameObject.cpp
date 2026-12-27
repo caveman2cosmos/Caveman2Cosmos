@@ -620,7 +620,14 @@ void CvGameObjectPlot::foreachRelated(GameObjectTypes eType, RelationTypes eRela
 	}
 	else if (eType == GAMEOBJECT_CITY)
 	{
-		func(m_pPlot->getWorkingCity()->getGameObject());
+		// Most plots have no working city; enumerate zero related cities rather than
+		// dereferencing a NULL getWorkingCity() (the city->plot direction above likewise
+		// only yields plots that are actually worked).
+		CvCity* pWorkingCity = m_pPlot->getWorkingCity();
+		if (pWorkingCity != NULL)
+		{
+			func(pWorkingCity->getGameObject());
+		}
 	}
 }
 
