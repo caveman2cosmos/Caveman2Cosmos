@@ -1594,8 +1594,15 @@ CvTaggedSaveFormatWrapper::WriteClassArrayOfClassEnum(const char* name, int& idH
 	{
 		value_entry_class_class_array entry;
 
-		DEBUG_TRACE4("Write bool class array for class %d, name %s, count=%d\n", valueClassType, name, count)
+		DEBUG_TRACE4("Write class array of class enum for class %d, name %s, count=%d\n", valueClassType, name, count)
 
+		// LANDMINE: this tags a value_entry_class_class_array (id/classType/valueClassType/numValues) as
+		// SAVE_VALUE_TYPE_CLASS_BOOL_ARRAY, but that tag's generic SkipElement handler and the real
+		// bool-array reader assume the smaller value_entry_class_bool_array layout. This writer and
+		// ReadClassArrayOfClassEnum are mutually consistent, so a direct read round-trips, but such an
+		// array can NOT be skipped generically (it is mis-read as a bool array -> desync). The path is
+		// dead today (nothing invokes WRAPPER_*_CLASS_ARRAY_OF_CLASS_ENUM); give it its own
+		// SAVE_VALUE_TYPE plus a matching SkipElement case before using it.
 		entry.id = getId(name, idHint, idSeq, SAVE_VALUE_TYPE_CLASS_BOOL_ARRAY, true);
 		entry.classType = indexClassType;
 		entry.valueClassType = valueClassType;
@@ -3496,7 +3503,7 @@ void CvTaggedSaveFormatWrapper::ReadClassArray(const char* name, RemappedClassTy
 					//	defaulting which is the 'risky' part - should perhaps take an extra argument to specify the
 					//	not-referenced default)
 					const int currentValue = arrayBuffer[i];
-					if (info.m_id == -1 && currentValue != 0 && currentValue != -1 && currentValue != MIN_INT)
+					if (info.m_id == -1 && currentValue != 0 && currentValue != -1 && currentValue != MIN_INT && !allowMissing)
 					{
 						//	Instantiated object uses class no longer defined - game is not save compatible
 						HandleRecoverableIncompatibleSave(CvString::format("Current assets are missing in-use class %s - any instances will have been removed", info.m_szType.c_str()).c_str());
@@ -3513,7 +3520,7 @@ void CvTaggedSaveFormatWrapper::ReadClassArray(const char* name, RemappedClassTy
 				}
 			}
 		}
-		else if (Expect(name, SAVE_VALUE_TYPE_INT_ARRAY))
+		else if (allowRawArray && Expect(name, SAVE_VALUE_TYPE_INT_ARRAY)) // legacy raw-array fallback is opt-in
 		{
 			int num;
 
@@ -3678,7 +3685,7 @@ void CvTaggedSaveFormatWrapper::ReadClassArray(const char* name, RemappedClassTy
 				}
 			}
 		}
-		else if (Expect(name, SAVE_VALUE_TYPE_BOOL_ARRAY))
+		else if (allowRawArray && Expect(name, SAVE_VALUE_TYPE_BOOL_ARRAY)) // legacy raw-array fallback is opt-in
 		{
 			int num;
 
@@ -4037,6 +4044,11 @@ CvTaggedSaveFormatWrapper::SkipElement(const char* name, SaveValueType saveType)
 			SkipElement();
 		}
 	}
+	// No untagged branch on purpose: in the positional (untagged) format a retired field is simply
+	// not written any more, so there are no bytes here to consume - the read and write sequences stay
+	// aligned precisely BECAUSE this skips nothing. Consuming bytes here would desync every current
+	// untagged save, and is impossible anyway for the SAVE_VALUE_ANY skips (size unknown). Untagged
+	// saves are layout-locked; cross-version field changes rely on the tagged format instead.
 }
 
 // Save compatibility: probe optional legacy fields without consuming their values.

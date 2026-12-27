@@ -1627,7 +1627,14 @@ void CvXMLLoadUtility::SetGlobalClassInfo(std::vector<T*>& aInfos, const wchar_t
 						{
 							FAssertMsg(pReplacementCondition.get(), CvString::format("No replacement condition for this Replacement ID %s.\r\n\tMake sure it's defined for the first replacement object in the load order.", szTypeReplace.c_str()));
 						}
-						GC.setInfoTypeFromString(szTypeName, uiAppendPosition);
+						// Only register the name->index mapping if an entry was actually appended. The malformed
+						// replacement branch above (ReplacementID with no condition) appends nothing in release
+						// builds, so registering uiAppendPosition here would alias szTypeName to an index aInfos
+						// never grew to - later filled by the next object, or read out of bounds.
+						if (aInfos.size() > uiAppendPosition)
+						{
+							GC.setInfoTypeFromString(szTypeName, uiAppendPosition);
+						}
 					}
 					else
 					{
