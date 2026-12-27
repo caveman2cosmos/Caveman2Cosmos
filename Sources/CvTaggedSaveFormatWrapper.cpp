@@ -2127,7 +2127,7 @@ void CvTaggedSaveFormatWrapper::Write(const char* name, int& idHint, int& idSeq,
 	}
 	else
 	{
-		m_stream->Write((int)sizeof(int64_t), (const uint8_t*)value);
+		m_stream->Write((int)sizeof(int64_t), (const uint8_t*)&value);
 	}
 }
 
@@ -2148,7 +2148,7 @@ void CvTaggedSaveFormatWrapper::Write(const char* name, int& idHint, int& idSeq,
 	}
 	else
 	{
-		m_stream->Write((int)sizeof(uint64_t), (const uint8_t*)value);
+		m_stream->Write((int)sizeof(uint64_t), (const uint8_t*)&value);
 	}
 }
 
@@ -3553,13 +3553,19 @@ void CvTaggedSaveFormatWrapper::ReadClassArray(const char* name, RemappedClassTy
 			m_stream->Read(sizeof(RemappedClassType), (uint8_t*)&entry.classType);
 			m_stream->Read(&entry.numLongLongs);
 
+			std::vector<EnumInfo>& mapVector = m_enumMaps[classType];
+
+			if (entry.numLongLongs < 0 || entry.numLongLongs > (int)mapVector.size())
+			{
+				//	Incompatible save - numLongLongs must index within the known enum map for this class
+				HandleIncompatibleSave(CvString::format("Save format is not compatible (%s)", name).c_str());
+			}
+
 			bst::scoped_array<uint64_t> arrayBuffer(new uint64_t[entry.numLongLongs]);
 
 			FAssert(classType == entry.classType);
 
 			m_stream->Read(entry.numLongLongs * sizeof(uint64_t), (uint8_t*)&arrayBuffer[0]);
-
-			std::vector<EnumInfo>& mapVector = m_enumMaps[classType];
 
 			for (int i = 0; i < entry.numLongLongs; i++)
 			{

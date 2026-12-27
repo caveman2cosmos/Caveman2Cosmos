@@ -516,7 +516,7 @@ void CvViewport::panRight()
 {
 	int iNewCenterX = m_iXOffset + (3*m_iXSize)/2;
 
-	if ( iNewCenterX > m_pMap->getGridWidth() )
+	if ( iNewCenterX >= m_pMap->getGridWidth() )
 	{
 		if ( !m_pMap->isWrapX() )
 		{
@@ -554,7 +554,7 @@ void CvViewport::panUp()
 {
 	int iNewCenterY = m_iYOffset + (3*m_iYSize)/2;
 
-	if ( iNewCenterY > m_pMap->getGridHeight() )
+	if ( iNewCenterY >= m_pMap->getGridHeight() )
 	{
 		if ( !m_pMap->isWrapY() )
 		{
@@ -726,8 +726,13 @@ void CvViewport::processActionState()
 
 		m_transformType = VIEWPORT_TRANSFORM_TYPE_WINDOW;
 
-		setMapOffset(range((m_pLookatPlot->getX() - m_iXSize/2 + (m_pMap->isWrapX() ? m_pMap->getGridWidth() : 0))%m_pMap->getGridWidth(), 0, m_pMap->getGridWidth() - (m_pMap->isWrapX() ? 1 : m_iXSize)),
-					 range((m_pLookatPlot->getY() - m_iYSize/2 + (m_pMap->isWrapY() ? m_pMap->getGridHeight() : 0))%m_pMap->getGridHeight(), 0, m_pMap->getGridHeight() - (m_pMap->isWrapY() ? 1 : m_iYSize)));
+		// m_pLookatPlot can be NULL if bringIntoView was handed an off-map coordinate; skip
+		// recentering instead of dereferencing it (the SET_LOOKAT case below guards the same way).
+		if ( m_pLookatPlot != NULL )
+		{
+			setMapOffset(range((m_pLookatPlot->getX() - m_iXSize/2 + (m_pMap->isWrapX() ? m_pMap->getGridWidth() : 0))%m_pMap->getGridWidth(), 0, m_pMap->getGridWidth() - (m_pMap->isWrapX() ? 1 : m_iXSize)),
+						 range((m_pLookatPlot->getY() - m_iYSize/2 + (m_pMap->isWrapY() ? m_pMap->getGridHeight() : 0))%m_pMap->getGridHeight(), 0, m_pMap->getGridHeight() - (m_pMap->isWrapY() ? 1 : m_iYSize)));
+		}
 
 		if ( m_mode == VIEWPORT_MODE_INITIALIZED )
 		{
