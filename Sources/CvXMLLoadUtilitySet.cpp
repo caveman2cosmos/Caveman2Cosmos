@@ -2004,7 +2004,10 @@ int CvXMLLoadUtility::SetYields(int** ppiYield)
 				gDLL->MessageBox(szMessage, "XML Error");
 			}
 			// loop through all the siblings, we start at 1 since we already have the first value
-			for (int i = 1; i < iNumSibs; i++)
+			// Clamp the loop to the allocated size: iNumSibs can exceed NUM_YIELD_TYPES (the
+			// warning above fires in that case), and writing piYield[i] past NUM_YIELD_TYPES-1
+			// overflows the array. Extra XML entries are ignored; the return value stays iNumSibs.
+			for (int i = 1; i < iNumSibs && i < NUM_YIELD_TYPES; i++)
 			{
 				// if the call to the function that sets the current xml node to it's first non-comment
 				// sibling and sets the parameter with the new node's value does not succeed
@@ -2141,7 +2144,9 @@ void CvXMLLoadUtility::SetImprovementBonuses(CvImprovementBonusInfo** ppImprovem
 					}
 					else InitList(&paImprovementBonus[iBonusIndex].m_piYieldChange, NUM_YIELD_TYPES);
 				}
-				else MoveToXmlParent(); // set the current xml node to its parent node
+				// No MoveToXmlParent for an unknown BonusType: GetChildXmlValByName above already
+				// restored the cursor to the BonusTypeStruct node, so the old 'else MoveToXmlParent()'
+				// over-popped above it and misaligned the TryMoveToXmlNextSibling walk below.
 			}
 
 			// if we cannot set the current xml node to it's next sibling then we will break out of the for loop
