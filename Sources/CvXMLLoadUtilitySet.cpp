@@ -1355,7 +1355,6 @@ void CvXMLLoadUtility::SetGlobalActionInfo()
 	}
 	{
 		// Toffer - Internal sorting in automation actions makes sense
-		int* piIndexList = new int[iNumAutomationInfos];
 		int* piPriorityList = new int[iNumAutomationInfos];
 
 		for (int i = 0; i < iNumAutomationInfos; i++)
