@@ -186,11 +186,16 @@ int BuildingSortProperty::getBuildingValue(const CvPlayer* pPlayer, CvCity* pCit
 	const CvBuildingInfo& kInfo = GC.getBuildingInfo(eBuilding);
 	int iSum = kInfo.getProperties()->getValueByProperty(m_eProperty) + kInfo.getPropertiesAllCities()->getValueByProperty(m_eProperty);
 
-	foreach_(const CvPropertySource* pSource, kInfo.getPropertyManipulators()->getSources())
+	// Without a city (the player-wide building list is built with a NULL city) we can only use the
+	// static property values above; the source prediction needs a live city's game object and state.
+	if (pCity)
 	{
-		if (pSource->getProperty() == m_eProperty)
+		foreach_(const CvPropertySource* pSource, kInfo.getPropertyManipulators()->getSources())
 		{
-			iSum += pSource->getSourcePredict(pCity->getGameObject(), pCity->getProperties()->getValueByProperty(m_eProperty));
+			if (pSource->getProperty() == m_eProperty)
+			{
+				iSum += pSource->getSourcePredict(pCity->getGameObject(), pCity->getProperties()->getValueByProperty(m_eProperty));
+			}
 		}
 	}
 	return iSum;
