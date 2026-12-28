@@ -73,7 +73,7 @@ void CounterSet::assign(const int ID, const uint16_t iValue)
 
 uint16_t CounterSet::safeCoercion(const int iValue)
 {
-	if (iValue > 0 || iValue <= 65535)
+	if (iValue > 0 && iValue <= 65535)
 	{
 		return static_cast<uint16_t>(iValue);
 	}

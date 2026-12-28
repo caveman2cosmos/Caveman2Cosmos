@@ -103,6 +103,13 @@ public:
         	iResult |= 0x8;
         }
 
+		if (m_eHealUnitCombat != NO_UNITCOMBAT)
+		{
+			// Packed into the free high bits (above m_eUnitAI, which occupies bits 16-21) so that
+			// healer criteria differing only by heal-combat class get distinct cache keys.
+			iResult |= (m_eHealUnitCombat << 22);
+		}
+
 		return iResult;
 	}
 };
