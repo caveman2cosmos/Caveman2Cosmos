@@ -2748,6 +2748,12 @@ bool CvSelectionGroup::canDoInterfaceModeAt(InterfaceModeTypes eInterfaceMode, C
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(eInterfaceMode != NO_INTERFACEMODE, "InterfaceMode is not assigned a valid value");
 
+	if (eInterfaceMode == INTERFACEMODE_AIRLIFT && !getNumUnits() && this == gDLL->getInterfaceIFace()->getSelectionList())
+	{
+		const CvUnit* unit = GC.getCurrentViewport()->getBrowsingAirliftUnit();
+		return unit && unit->canAirliftAt(unit->plot(), pPlot->getX(), pPlot->getY());
+	}
+
 	foreach_(const CvUnit* pLoopUnit, units())
 	{
 		FAssertMsg(pLoopUnit != NULL, "TestAssert, if this never happen then remove the following if statement");

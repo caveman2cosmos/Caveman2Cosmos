@@ -137,6 +137,9 @@ void CvGame::updateColoredPlots()
 	const CvCity* pHeadSelectedCity = gDLL->getInterfaceIFace()->getHeadSelectedCity();
 	CvUnit* pHeadSelectedUnit = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
 
+	if (!pHeadSelectedUnit && gDLL->getInterfaceIFace()->getInterfaceMode() == INTERFACEMODE_AIRLIFT)
+		pHeadSelectedUnit = GC.getCurrentViewport()->getBrowsingAirliftUnit();
+
 	if (pHeadSelectedCity)
 	{
 		player.setTurnHadUIInteraction(true);
@@ -1268,6 +1271,12 @@ void CvGame::selectionListMove(CvPlot* pPlot, bool bAlt, bool bShift, bool bCtrl
 
 void CvGame::selectionListGameNetMessage(int eMessage, int iData2, int iData3, int iData4, int iFlags, bool bAlt, bool bShift) const
 {
+	if (eMessage == GAMEMESSAGE_PUSH_MISSION && iData2 == MISSION_AIRLIFT && !gDLL->getInterfaceIFace()->getHeadSelectedUnit())
+	{
+		CvViewport* viewport = GC.getCurrentViewport();
+		viewport->sendBrowsingAirlift(viewport->plot(iData3, iData4), iFlags, bShift);
+		return;
+	}
 	selectionListGameNetMessageInternal(eMessage, iData2, iData3, iData4, iFlags, bAlt, bShift, true);
 }
 
