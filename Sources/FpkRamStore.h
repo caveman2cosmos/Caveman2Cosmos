@@ -153,47 +153,111 @@ namespace FpkRamStore
 		}
 	};
 
-	static Buffer buffers[16];
+	static const unsigned int MaxArchives = 16;
+	static Buffer buffers[MaxArchives];
 	static unsigned int used = 0;
+	static const void* const archiveMethods = reinterpret_cast<const void*>(0xb14554);
+	static const void* const fileMethods = reinterpret_cast<const void*>(0xac6bf4);
 
-	static void cache(Catalogue* catalogue)
+	static bool imageRange(const BYTE* image, const void* address, size_t length, DWORD access)
 	{
-		if (!catalogue || !catalogue->head) return;
+		MEMORY_BASIC_INFORMATION region;
+		if (!VirtualQuery(address, &region, sizeof(region)) || region.AllocationBase != image
+			|| region.Type != MEM_IMAGE || region.State != MEM_COMMIT
+			|| (region.Protect & PAGE_GUARD) || !(region.Protect & access)) return false;
+		const size_t offset = static_cast<const BYTE*>(address) - static_cast<const BYTE*>(region.BaseAddress);
+		return length <= region.RegionSize - offset;
+	}
+
+	// Match the instruction bytes and, when present, the absolute address encoded after them.
+	template<size_t N>
+	static bool matches(const BYTE* image, DWORD rva, const char (&code)[N], const void* operand = NULL)
+	{
+		const BYTE* p = image + rva;
+		const size_t length = N - 1;
+		return imageRange(image, p, length + (operand ? sizeof(operand) : 0),
+				PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)
+			&& !memcmp(p, code, length) && (!operand || !memcmp(p + length, &operand, sizeof(operand)));
+	}
+
+	static bool collect(Catalogue* catalogue, Archive** archives, unsigned int& count)
+	{
+		if (!catalogue) return true;
 		Node* const head = catalogue->head;
-		for (Node* node = head->next; node != head && used < sizeof(buffers) / sizeof(buffers[0]); node = node->next)
+		if (!head) return false;
+		Node* prev = head;
+		for (Node* node = head->next; node != head; node = node->next)
 		{
+			if (!node || node->prev != prev) return false;
+			prev = node;
 			Archive* archive = node->archive;
-			if (!archive || archive->methods != reinterpret_cast<void*>(0xb14554)
-				|| archive->stream.methods != reinterpret_cast<void*>(0xac6bf4)) continue;
+			if (!archive || archive->methods != archiveMethods || archive->stream.methods != fileMethods) return false;
 			const char* path = archive->stream.path;
 			const char* name = path ? strrchr(path, '\\') : NULL;
 			if (!name || _strnicmp(name + 1, "C2C", 3) || !strrchr(name, '.')
 				|| _stricmp(strrchr(name, '.'), ".fpk")) continue;
-			EnterCriticalSection(&archive->lock);
-			if (buffers[used].attach(*archive)) ++used;
-			LeaveCriticalSection(&archive->lock);
+			if (count < MaxArchives) archives[count++] = archive;
 		}
+		return head->prev == prev;
+	}
+
+	// Inspect all catalogues under the engine lock before changing any stream.
+	static unsigned int findArchives(const SearchPath* paths, Catalogue* fallback, Archive** archives)
+	{
+		__try
+		{
+			unsigned int count = 0;
+			if (paths)
+			{
+				Catalogue** i = paths->begin;
+				for (; i < paths->end; ++i)
+					if (!collect(*i, archives, count)) return 0;
+				if (i != paths->end) return 0;
+			}
+			return collect(fallback, archives, count) ? count : 0;
+		}
+		__except (GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION || GetExceptionCode() == EXCEPTION_IN_PAGE_ERROR
+			? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH)
+		{ return 0; }
 	}
 
 	static void start()
 	{
-		// The catalogue and buffer interface are private to this particular EXE.
-		// Do not touch any engine objects on other builds.
 		const BYTE* image = reinterpret_cast<const BYTE*>(GetModuleHandleA(NULL));
 		if (used || image != reinterpret_cast<const BYTE*>(0x400000)) return;
-		const IMAGE_NT_HEADERS* nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(
-			image + reinterpret_cast<const IMAGE_DOS_HEADER*>(image)->e_lfanew);
-		if (nt->FileHeader.TimeDateStamp != 0x4a0c27e6 || nt->OptionalHeader.SizeOfImage != 0xc0a000
-			|| memcmp(image + 0x286275, "\xff\x52\x2c\x8b\x44\x24\x1c\x8b\x16\x53\x50\x8b\xce\xff\x52\x30", 16)
-			|| memcmp(image + 0x288ffb, "\x8b\x11\x55\x50\xff\x52\x08", 7)
-			|| memcmp(image + 0x289191, "\x8b\x4e\x18\x8b\x11\x5e\xff\x62\x10", 9)) return;
 
-		CRITICAL_SECTION* lock = reinterpret_cast<CRITICAL_SECTION*>(0xbbd0fc);
+		// FPK entry reads and the file buffer's read and seek calls.
+		if (!matches(image, 0x286275, "\xff\x52\x2c\x8b\x44\x24\x1c\x8b\x16\x53\x50\x8b\xce\xff\x52\x30")
+			|| !matches(image, 0x288ffb, "\x8b\x11\x55\x50\xff\x52\x08")
+			|| !matches(image, 0x289191, "\x8b\x4e\x18\x8b\x11\x5e\xff\x62\x10")) return;
+
+		// Verify the addresses used by the loader before touching the lock or either catalogue.
+		CRITICAL_SECTION* const lock = reinterpret_cast<CRITICAL_SECTION*>(0xbbd0fc);
+		SearchPath** const paths = reinterpret_cast<SearchPath**>(0xbe29d0);
+		Catalogue** const fallback = reinterpret_cast<Catalogue**>(0xbe29d4);
+		const DWORD writable = PAGE_READWRITE | PAGE_WRITECOPY;
+		if (!matches(image, 0x286c80, "\x51\x55\x56\x57\x68", lock)
+			|| !matches(image, 0x28705e, "\x8b\x15", paths)
+			|| !matches(image, 0x2870b5, "\x8b\x0d", fallback)
+			|| !matches(image, 0x28b7c0, "\x8d\x46\x04\x50\xc7\x06", archiveMethods)
+			|| !matches(image, 0x28b7d0, "\x33\xc0\xc7\x46\x1c", fileMethods)
+			// SearchPath begin/end at +4/+8, catalogue sentinel at +0x54 and node archive at +0xc.
+			|| !matches(image, 0x287068, "\x8b\x72\x04\x85\xf6\x75\x04\x33\xc9\xeb\x08\x8b\x4a\x08")
+			|| !matches(image, 0x28e2f9, "\x8b\x44\x24\x0c\x3b\x47\x54\x75\x04\x33\xf6\xeb\x03\x8b\x70\x0c")
+			|| !imageRange(image, lock, sizeof(*lock), writable)
+			|| !imageRange(image, paths, sizeof(*paths), writable)
+			|| !imageRange(image, fallback, sizeof(*fallback), writable)) return;
+
+		Archive* archives[MaxArchives];
 		EnterCriticalSection(lock);
-		const SearchPath* paths = *reinterpret_cast<SearchPath**>(0xbe29d0);
-		if (paths)
-			for (Catalogue** i = paths->begin; i != paths->end; ++i) cache(*i);
-		cache(*reinterpret_cast<Catalogue**>(0xbe29d4));
+		const unsigned int count = findArchives(*paths, *fallback, archives);
+		for (unsigned int i = 0; i < count; ++i)
+		{
+			Archive* archive = archives[i];
+			EnterCriticalSection(&archive->lock);
+			if (buffers[used].attach(*archive)) ++used;
+			LeaveCriticalSection(&archive->lock);
+		}
 		LeaveCriticalSection(lock);
 	}
 
