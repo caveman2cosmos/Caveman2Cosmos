@@ -6209,36 +6209,35 @@ int CvSelectionGroup::getCargoSpaceAvailable(SpecialUnitTypes eSpecialCargo, Dom
 	return iCargoCount;
 }
 
-int CvSelectionGroup::countSeeInvisibleActive(UnitAITypes eUnitAI, InvisibleTypes eInvisibleType) const
+bool CvSelectionGroup::hasSeeInvisibleCoverage(DomainTypes eDomain, InvisibleTypes eInvisibleType) const
 {
 	PROFILE_EXTRA_FUNC();
-	int iCount = 0;
-
-	foreach_(const CvUnit* pLoopUnit, units())
+	const bool hideSeek = GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK);
+	foreach_(const CvUnit* unit, units())
 	{
-		if (pLoopUnit->AI_getUnitAIType() == eUnitAI)
+		// Combat units such as dogs can also cover the stack.
+		const UnitAITypes role = unit->AI_getUnitAIType();
+		if (eDomain == DOMAIN_LAND)
 		{
-			if (GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK))
+			if (role != UNITAI_SEE_INVISIBLE && role != UNITAI_ATTACK && role != UNITAI_ATTACK_CITY
+				&& role != UNITAI_COUNTER && role != UNITAI_COLLATERAL) continue;
+		}
+		else if (role != UNITAI_SEE_INVISIBLE_SEA && role != UNITAI_ATTACK_SEA && role != UNITAI_CARRIER_SEA
+			&& role != UNITAI_ASSAULT_SEA && role != UNITAI_PIRATE_SEA) continue;
+
+		if (hideSeek)
+		{
+			if (unit->visibilityIntensityTotal(eInvisibleType) > 0) return true;
+		}
+		else
+		{
+			for (int i = 0; i < unit->getNumSeeInvisibleTypes(); ++i)
 			{
-				if (pLoopUnit->visibilityIntensityTotal(eInvisibleType) > 0)
-				{
-					iCount++;
-				}
-			}
-			else
-			{
-				for (int iI = 0; iI < pLoopUnit->getNumSeeInvisibleTypes(); ++iI)
-				{
-					if (pLoopUnit->getSeeInvisibleType(iI) == (int)eInvisibleType)
-					{
-						iCount++;
-					}
-				}
+				if (unit->getSeeInvisibleType(i) == eInvisibleType) return true;
 			}
 		}
 	}
-
-	return iCount;
+	return false;
 }
 
 void CvSelectionGroup::releaseUnitAIs(UnitAITypes eUnitAI)

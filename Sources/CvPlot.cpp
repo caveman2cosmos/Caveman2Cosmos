@@ -2679,34 +2679,17 @@ void CvPlot::changeAdjacentSight(TeamTypes eTeam, int iRange, bool bIncrement, C
 	PROFILE_EXTRA_FUNC();
 	const bool bHideSeek = GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK);
 
-	int iUnitID = 0;
-	//fill invisible types
-	std::vector<InvisibleTypes> aSeeInvisibleTypes;
-
-	if (NULL != pUnit)
-	{
-		iUnitID = pUnit->getID();
-		if (bHideSeek)
-		{
-			for (int iI = GC.getNumInvisibleInfos() - 1; iI > -1; iI--)
-			{
-				aSeeInvisibleTypes.push_back((InvisibleTypes)iI);
-			}
-		}
-		else
-		{
-			for (int i=0; i < pUnit->getNumSeeInvisibleTypes(); i++)
-			{
-				aSeeInvisibleTypes.push_back(pUnit->getSeeInvisibleType(i));
-			}
-		}
-	}
-	aSeeInvisibleTypes.push_back(NO_INVISIBLE);
-
+	const int iUnitID = pUnit ? pUnit->getID() : 0;
 	const bool bAerial = pUnit && pUnit->getDomainType() == DOMAIN_AIR;
+	const int classicTypes = !bHideSeek && pUnit ? pUnit->getNumSeeInvisibleTypes() : 0;
+	const int intensityTypes = bHideSeek && pUnit ? GC.getNumInvisibleInfos() : 0;
+	const int change = bIncrement ? 1 : -1;
 
-	foreach_(const InvisibleTypes eInvisible, aSeeInvisibleTypes)
+	// Intensity updates have per-type side effects. Classic detectors only
+	// adjust counters, so they can share the normal line-of-sight test.
+	for (int pass = intensityTypes; pass >= 0; --pass)
 	{
+		const InvisibleTypes eInvisible = pass ? (InvisibleTypes)(pass - 1) : NO_INVISIBLE;
 		for (int dx = -iRange; dx <= iRange; dx++)
 		{
 			for (int dy = -iRange; dy <= iRange; dy++)
@@ -2715,9 +2698,12 @@ void CvPlot::changeAdjacentSight(TeamTypes eTeam, int iRange, bool bIncrement, C
 
 				if (NULL != pPlot && (bAerial || canSeePlot(pPlot, eTeam)))
 				{
+					for (int i = 0; i < classicTypes; ++i)
+					{
+						pPlot->changeInvisibleVisibilityCount(eTeam, pUnit->getSeeInvisibleType(i), change);
+					}
 					int iFinalIntensity = 0;
-
-					if (bIncrement && bHideSeek && eInvisible != NO_INVISIBLE && pUnit != NULL)
+					if (bIncrement && eInvisible != NO_INVISIBLE)
 					{
 						const int iDistance = std::max(abs(dx), abs(dy));
 
@@ -2729,7 +2715,7 @@ void CvPlot::changeAdjacentSight(TeamTypes eTeam, int iRange, bool bIncrement, C
 						}
 						else iFinalIntensity = pUnit->visibilityIntensityTotal(eInvisible) + pUnit->visibilityIntensitySameTileTotal(eInvisible);
 					}
-					pPlot->changeVisibilityCount(eTeam, (bIncrement ? 1 : -1), eInvisible, bUpdatePlotGroups, iFinalIntensity, iUnitID);
+					pPlot->changeVisibilityCount(eTeam, change, eInvisible, bUpdatePlotGroups, iFinalIntensity, iUnitID);
 				}
 			}
 		}
@@ -9437,8 +9423,10 @@ void CvPlot::clearVisibilityCounts()
 		SAFE_DELETE_ARRAY(m_apaiInvisibleVisibilityCount);
 	}
 
-	m_resultHashMap->clear();
-	g_bestDefenderCache->clear();
+	// Both caches are shared by all plots. During a map-wide rebuild
+	// clear each only when populated, including any mid-rebuild refills.
+	if (!m_resultHashMap->empty()) m_resultHashMap->clear();
+	if (!g_bestDefenderCache->empty()) g_bestDefenderCache->clear();
 	m_aPlotTeamVisibilityIntensity.clear();
 	CLLNode<IDInfo>* pUnitNode;
 	CvUnit* pLoopUnit;

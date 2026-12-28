@@ -14575,7 +14575,8 @@ bool CvUnit::ignoreTerrainCost() const
 
 bool CvUnit::isNeverInvisible() const
 {
-	return !alwaysInvisible() && getInvisibleType() == NO_INVISIBLE && !hasAnyInvisibilityType();
+	return !alwaysInvisible() && getInvisibleType() == NO_INVISIBLE
+		&& (!GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK) || !hasAnyInvisibilityType());
 }
 
 int CvUnit::getNoInvisibilityCount() const
@@ -14586,7 +14587,10 @@ int CvUnit::getNoInvisibilityCount() const
 void CvUnit::changeNoInvisibilityCount(int iChange)
 {
 	m_iNoInvisibilityCount += iChange;
-	setHasAnyInvisibility();
+	if (GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK))
+	{
+		setHasAnyInvisibility();
+	}
 }
 
 
@@ -14613,11 +14617,6 @@ bool CvUnit::isInvisible(TeamTypes eTeam, bool bDebug, bool bCheckCargo) const
 		return true;
 	}
 
-	if (isNeverInvisible())
-	{
-		return false;
-	}
-
 	if (isRevealed())
 	{
 		return false;
@@ -14625,7 +14624,8 @@ bool CvUnit::isInvisible(TeamTypes eTeam, bool bDebug, bool bCheckCargo) const
 
 	if (!GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK))
 	{
-		return getInvisibleType() != NO_INVISIBLE && !plot()->isSpotterInSight(eTeam, getInvisibleType());
+		const InvisibleTypes type = getInvisibleType();
+		return type != NO_INVISIBLE && !plot()->isSpotterInSight(eTeam, type);
 	}
 
 	if (hasAnyInvisibilityType())
@@ -16288,7 +16288,10 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 
 	if (pNewPlot)
 	{
-		setHasAnyInvisibility();
+		if (GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK))
+		{
+			setHasAnyInvisibility();
+		}
 
 		if ((pOldPlot && pOldPlot->isInViewport()) != pNewPlot->isInViewport()
 		|| g_bUseDummyEntities
@@ -21441,12 +21444,19 @@ void CvUnit::processUnitCombat(UnitCombatTypes eIndex, bool bAdding, bool bByPro
 		changeExtraWithdrawOnFeatureType(((FeatureTypes)iI), (kUnitCombat.getWithdrawOnFeatureTypeChange(iI) * iChange));
 	}
 
-	for (iI = 0; iI < GC.getNumInvisibleInfos(); iI++)
+	// Keep nonzero modifiers for saves and option changes, even in classic mode.
+	if (kUnitCombat.getNumVisibilityIntensityChangeTypes() > 0
+		|| kUnitCombat.getNumInvisibilityIntensityChangeTypes() > 0
+		|| kUnitCombat.getNumVisibilityIntensityRangeChangeTypes() > 0
+		|| kUnitCombat.getNumVisibilityIntensitySameTileChangeTypes() > 0)
 	{
-		changeExtraVisibilityIntensityType(((InvisibleTypes)iI), (kUnitCombat.getVisibilityIntensityChangeType(iI) * iChange));
-		changeExtraInvisibilityIntensityType(((InvisibleTypes)iI), (kUnitCombat.getInvisibilityIntensityChangeType(iI) * iChange));
-		changeExtraVisibilityIntensityRangeType(((InvisibleTypes)iI), (kUnitCombat.getVisibilityIntensityRangeChangeType(iI) * iChange));
-		changeExtraVisibilityIntensitySameTileType(((InvisibleTypes)iI), (kUnitCombat.getVisibilityIntensitySameTileChangeType(iI) * iChange));
+		for (iI = 0; iI < GC.getNumInvisibleInfos(); iI++)
+		{
+			changeExtraVisibilityIntensityType(((InvisibleTypes)iI), (kUnitCombat.getVisibilityIntensityChangeType(iI) * iChange));
+			changeExtraInvisibilityIntensityType(((InvisibleTypes)iI), (kUnitCombat.getInvisibilityIntensityChangeType(iI) * iChange));
+			changeExtraVisibilityIntensityRangeType(((InvisibleTypes)iI), (kUnitCombat.getVisibilityIntensityRangeChangeType(iI) * iChange));
+			changeExtraVisibilityIntensitySameTileType(((InvisibleTypes)iI), (kUnitCombat.getVisibilityIntensitySameTileChangeType(iI) * iChange));
+		}
 	}
 
 	for (iI = 0; iI < kUnitCombat.getNumInvisibleTerrainChanges(); iI++)
@@ -22098,11 +22108,17 @@ void CvUnit::processPromotion(PromotionTypes eIndex, bool bAdding, bool bInitial
 		changeExtraWithdrawOnFeatureType(((FeatureTypes)iI), (kPromotion.getWithdrawOnFeatureTypeChange(iI) * iChange));
 	}
 
-	for (iI = 0; iI < GC.getNumInvisibleInfos(); iI++)
+	// Keep nonzero modifiers for saves and option changes, even in classic mode.
+	if (kPromotion.getNumVisibilityIntensityChangeTypes() > 0
+		|| kPromotion.getNumInvisibilityIntensityChangeTypes() > 0
+		|| kPromotion.getNumVisibilityIntensityRangeChangeTypes() > 0)
 	{
-		changeExtraVisibilityIntensityType(((InvisibleTypes)iI), (kPromotion.getVisibilityIntensityChangeType(iI) * iChange));
-		changeExtraInvisibilityIntensityType(((InvisibleTypes)iI), (kPromotion.getInvisibilityIntensityChangeType(iI) * iChange));
-		changeExtraVisibilityIntensityRangeType(((InvisibleTypes)iI), (kPromotion.getVisibilityIntensityRangeChangeType(iI) * iChange));
+		for (iI = 0; iI < GC.getNumInvisibleInfos(); iI++)
+		{
+			changeExtraVisibilityIntensityType(((InvisibleTypes)iI), (kPromotion.getVisibilityIntensityChangeType(iI) * iChange));
+			changeExtraInvisibilityIntensityType(((InvisibleTypes)iI), (kPromotion.getInvisibilityIntensityChangeType(iI) * iChange));
+			changeExtraVisibilityIntensityRangeType(((InvisibleTypes)iI), (kPromotion.getVisibilityIntensityRangeChangeType(iI) * iChange));
+		}
 	}
 
 	for (iI = 0; iI < kPromotion.getNumNegatesInvisibilityTypes(); iI++)
@@ -38776,7 +38792,10 @@ void CvUnit::changeNegatesInvisibleCount(InvisibleTypes eInvisible, int iChange)
 {
 	FASSERT_BOUNDS(0, GC.getNumInvisibleInfos(), eInvisible);
 	m_aiNegatesInvisibleCount[eInvisible] += iChange;
-	setHasAnyInvisibility();
+	if (GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK))
+	{
+		setHasAnyInvisibility();
+	}
 }
 
 bool CvUnit::hasInvisibleAbility() const

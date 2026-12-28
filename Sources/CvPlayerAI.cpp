@@ -25756,9 +25756,17 @@ int CvPlayerAI::AI_bestCityUnitAIValue(UnitAITypes eUnitAI, const CvCity* pCity,
 
 	int iBestValue = 0;
 
-	for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
+	const std::vector<UnitTypes>* detectors = NULL;
+	if (criteria && criteria->m_eVisibility != NO_INVISIBLE
+		&& (eUnitAI == UNITAI_SEE_INVISIBLE || eUnitAI == UNITAI_SEE_INVISIBLE_SEA)
+		&& !GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK))
 	{
-		const UnitTypes eLoopUnit = (UnitTypes)iI;
+		detectors = &GC.getSeeInvisibleUnits(criteria->m_eVisibility);
+	}
+	const int count = detectors ? (int)detectors->size() : GC.getNumUnitInfos();
+	for (int iI = 0; iI < count; ++iI)
+	{
+		const UnitTypes eLoopUnit = detectors ? (*detectors)[iI] : (UnitTypes)iI;
 
 		if (!isHumanPlayer() || (GC.getUnitInfo(eLoopUnit).getDefaultUnitAIType() == eUnitAI))
 		{

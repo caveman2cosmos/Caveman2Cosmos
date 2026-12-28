@@ -357,7 +357,7 @@ public:
 	bool doMergeCheck() /* not const - does merge */;
 	int getCargoSpace() const;
 	int getCargoSpaceAvailable(SpecialUnitTypes eSpecialCargo, DomainTypes eDomainCargo) const;
-	int countSeeInvisibleActive(UnitAITypes eUnitAI, InvisibleTypes eInvisibleType) const;
+	bool hasSeeInvisibleCoverage(DomainTypes eDomain, InvisibleTypes eInvisibleType) const;
 	void releaseUnitAIs(UnitAITypes eUnitAI);
 
 protected:

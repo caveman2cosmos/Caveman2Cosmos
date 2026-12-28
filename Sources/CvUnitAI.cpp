@@ -31078,6 +31078,12 @@ bool CvUnitAI::AI_selectStatus(bool bStack, CvUnit* pUnit)
 
 	const PromotionLineTypes promotionLineStandout = GC.getPROMOTIONLINE_STANDOUT();
 
+	// Score the native type even when the current status masks it.
+	const CvUnit& subject = bStack ? static_cast<const CvUnit&>(*this) : *pUnit;
+	const bool hideSeek = GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK);
+	const bool canHide = subject.hasInvisibleAbility();
+	const int nativeType = hideSeek ? NO_INVISIBLE : subject.getUnitInfo().getInvisibleType();
+
 	const int iNumStatusPromotions = GC.getNumStatusPromotions();
 
 	for (int iI = 0; iI < iNumStatusPromotions; iI++)
@@ -31161,9 +31167,10 @@ bool CvUnitAI::AI_selectStatus(bool bStack, CvUnit* pUnit)
 					}
 
 					//Standout
-					if (hasInvisibleAbility())
+					if (canHide)
 					{
-						iTemp = kPromotion.getNumNegatesInvisibilityTypes();
+						iTemp = hideSeek ? kPromotion.getNumNegatesInvisibilityTypes()
+							: (int)kPromotion.isNegatesInvisibilityType(nativeType);
 
 						if (iTemp != 0)
 						{
@@ -31356,16 +31363,22 @@ bool CvUnitAI::AI_selectStatus(bool bStack, CvUnit* pUnit)
 					}
 
 					//Standout
-					if (pUnit->hasInvisibleAbility())
+					if (canHide)
 					{
 						int iTemp = 0;
-						//only care about the NegatesInvisibilityTypes which have an actual effect
-						for (int iN = 0; iN < kPromotion.getNumNegatesInvisibilityTypes(); iN++)
+						if (!hideSeek)
 						{
-							InvisibleTypes invsibleType = (InvisibleTypes)kPromotion.getNegatesInvisibilityType(iN);
-							if (pUnit->getInvisibleType() == invsibleType || pUnit->hasInvisibilityType(invsibleType))
+							iTemp = kPromotion.isNegatesInvisibilityType(nativeType);
+						}
+						else
+						{
+							for (int iN = 0; iN < kPromotion.getNumNegatesInvisibilityTypes(); ++iN)
 							{
-								iTemp++;
+								const InvisibleTypes type = (InvisibleTypes)kPromotion.getNegatesInvisibilityType(iN);
+								if (pUnit->getInvisibleType() == type || pUnit->hasInvisibilityType(type))
+								{
+									iTemp++;
+								}
 							}
 						}
 						if (iTemp != 0)
@@ -31646,23 +31659,22 @@ bool CvUnitAI::AI_establishStackSeeInvisibleCoverage()
 	InvisibleTypes eVisible = NO_INVISIBLE;
 	if (m_contractsLastEstablishedTurn != GC.getGame().getGameTurn())
 	{
+		const bool hideSeek = GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK);
 		for (int iI = 0; iI < GC.getNumInvisibleInfos(); iI++)
 		{
 			eBestUnit = NO_UNIT;
 			iUnitValue = 0;
 			eVisible = (InvisibleTypes)iI;
+			if (!hideSeek && GC.getSeeInvisibleUnits(eVisible).empty())
+			{
+				continue;
+			}
 			criteria.m_eVisibility = eVisible;
 			criteria.m_bNoNegativeProperties = true;
 
 			if (getDomainType() == DOMAIN_LAND)
 			{
-				int iNbSeeInvUnits = getGroup()->countSeeInvisibleActive(UNITAI_SEE_INVISIBLE, eVisible);
-				//Calvitix (as there are Dogs with other roles, that can see inv - or other units with ATTACKS, ATTACK_CITY roles)
-				iNbSeeInvUnits += getGroup()->countSeeInvisibleActive(UNITAI_ATTACK, eVisible);
-				iNbSeeInvUnits += getGroup()->countSeeInvisibleActive(UNITAI_ATTACK_CITY, eVisible);
-				iNbSeeInvUnits += getGroup()->countSeeInvisibleActive(UNITAI_COUNTER, eVisible);
-				iNbSeeInvUnits += getGroup()->countSeeInvisibleActive(UNITAI_COLLATERAL, eVisible);
-				if (iNbSeeInvUnits < 1)
+				if (!getGroup()->hasSeeInvisibleCoverage(DOMAIN_LAND, eVisible))
 				{
 					iUnitValue = GET_PLAYER(getOwner()).AI_bestAreaUnitAIValue(UNITAI_SEE_INVISIBLE, area(), &eBestUnit, &criteria);
 					if (eBestUnit != NO_UNIT)
@@ -31692,13 +31704,7 @@ bool CvUnitAI::AI_establishStackSeeInvisibleCoverage()
 			}
 			else if (getDomainType() == DOMAIN_SEA)
 			{
-				int iNbSeeInvUnits = getGroup()->countSeeInvisibleActive(UNITAI_SEE_INVISIBLE_SEA, eVisible);
-				iNbSeeInvUnits += getGroup()->countSeeInvisibleActive(UNITAI_ATTACK_SEA, eVisible);
-				iNbSeeInvUnits += getGroup()->countSeeInvisibleActive(UNITAI_CARRIER_SEA, eVisible);
-				iNbSeeInvUnits += getGroup()->countSeeInvisibleActive(UNITAI_ASSAULT_SEA, eVisible);
-				iNbSeeInvUnits += getGroup()->countSeeInvisibleActive(UNITAI_PIRATE_SEA, eVisible);
-				//Calvitix TODO - Other Roles can see inv. too
-				if (iNbSeeInvUnits < 1)
+				if (!getGroup()->hasSeeInvisibleCoverage(DOMAIN_SEA, eVisible))
 				{
 					iUnitValue = GET_PLAYER(getOwner()).AI_bestAreaUnitAIValue(UNITAI_SEE_INVISIBLE_SEA, area(), &eBestUnit, &criteria);
 					if (eBestUnit != NO_UNIT)
