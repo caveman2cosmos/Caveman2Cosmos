@@ -30,7 +30,7 @@
 
 			<!-- Enable graphical paging -->
 			<option id="EnableGraphicalPaging" key="EnableGraphicalPaging" type="boolean" default="True"/>
-			<option id="FPKRAMCache" key="FPKRAMCache" type="boolean" default="True"/>
+			<option id="FPKRAMCache" key="FPKRAMCache" type="boolean" default="False"/>
 
 			<!-- Enable viewports -->
 			<option id="EnableViewports" key="EnableViewports" type="boolean" default="False" dirtyBit="MiscButtons"/>

@@ -3177,7 +3177,7 @@ void cvInternalGlobals::setIsBug()
 	bBugInitCalled = true;
 
 	::setIsBug();
-	if (getBugOptionBOOL("MainInterface__FPKRAMCache", true)) FpkRamStore::start();
+	if (getBugOptionBOOL("MainInterface__FPKRAMCache", false)) FpkRamStore::start();
 	refreshOptionsBUG();
 
 	// If viewports are truned on in BUG the settinsg there override those in the global defines
