@@ -514,6 +514,7 @@ CvBattleDefinition::CvBattleDefinition( const CvBattleDefinition & kCopy ) :
 	PROFILE_EXTRA_FUNC();
 	m_fMissionTime = kCopy.m_fMissionTime;
 	m_eMissionType = MISSION_BEGIN_COMBAT;
+	m_pPlot = kCopy.m_pPlot;
 	m_iNumMeleeRounds = kCopy.m_iNumMeleeRounds;
 	m_iNumRangedRounds = kCopy.m_iNumRangedRounds;
 
