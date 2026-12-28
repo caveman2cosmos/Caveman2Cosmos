@@ -65,8 +65,6 @@ public:
 	void Read( FDataStreamBase* pStream );
 	void Write( FDataStreamBase* pStream ) const;
 
-	void ReadNonWrapper( FDataStreamBase* pStream );
-	void WriteNonWrapper( FDataStreamBase* pStream ) const;
 	void ReadNonWrapperSubset( FDataStreamBase* pStream );
 	void WriteNonWrapperSubset( FDataStreamBase* pStream, int index, int iNum ) const;
 
@@ -409,45 +407,7 @@ inline void CLinkList< T >::Write( FDataStreamBase* pStream ) const
 }
 
 //
-// same as above, but not using the wrapper (e.g. for message serialization)
-//
-template < class T >
-inline void CLinkList< T >::ReadNonWrapper( FDataStreamBase* pStream )
-{
-	PROFILE_EXTRA_FUNC();
-	int iLength;
-	pStream->Read( &iLength );
-	clear();
-
-	if ( iLength )
-	{
-		T* pData = new T;
-		for ( int i = 0; i < iLength; i++ )
-		{
-			pStream->Read( sizeof ( T ), (uint8_t*)pData );
-			insertAtEnd( *pData );
-		}
-		SAFE_DELETE( pData );
-	}
-}
-
-template < class T >
-inline void CLinkList< T >::WriteNonWrapper( FDataStreamBase* pStream ) const
-{
-	PROFILE_EXTRA_FUNC();
-	int iLength = getLength();
-	pStream->Write( iLength );
-	CLLNode< T >* pNode = head();
-	while ( pNode )
-	{
-		uint8_t record[sizeof(T)];
-		pStream->Write(sizeof(T), LegacySaveRecord::data(pNode->m_data, record));
-		pNode = next( pNode );
-	}
-}
-
-//
-// same as above, but starting from an index
+// not using the wrapper, and starting from an index (e.g. for message serialization)
 //
 template < class T >
 inline void CLinkList< T >::ReadNonWrapperSubset( FDataStreamBase* pStream)
