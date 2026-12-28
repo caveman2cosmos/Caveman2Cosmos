@@ -32,6 +32,7 @@
 #include "FVariableSystem.h"
 #include "CityOutputHistory.h"
 #include "FpkRamStore.h"
+#include "CvEnginePatch.h"
 #include <time.h>
 #include <sstream>
 
@@ -3177,7 +3178,8 @@ void cvInternalGlobals::setIsBug()
 	bBugInitCalled = true;
 
 	::setIsBug();
-	if (getBugOptionBOOL("MainInterface__FPKRAMCache", false)) FpkRamStore::start();
+	if (getBugOptionBOOL("MainInterface__FPKRAMCache", true)) FpkRamStore::start();
+	CvEnginePatch::disableMotionBlur();
 	refreshOptionsBUG();
 
 	// If viewports are truned on in BUG the settinsg there override those in the global defines
