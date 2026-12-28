@@ -8076,7 +8076,7 @@ bool CvUnit::canAirliftAt(const CvPlot* pPlot, int iX, int iY) const
 	}
 	const CvPlot* pTargetPlot = GC.getMap().plot(iX, iY);
 
-	if (!canEnterPlot(pTargetPlot))
+	if (!pTargetPlot)
 	{
 		return false;
 	}
@@ -8087,7 +8087,8 @@ bool CvUnit::canAirliftAt(const CvPlot* pPlot, int iX, int iY) const
 	&&  pTargetPlot->getImprovementType() != NO_IMPROVEMENT
 	&& GC.getImprovementInfo(pTargetPlot->getImprovementType()).isActsAsCity())
 	{
-		return true;
+		// Forts bypass the city and range rules, but still require legal entry.
+		return canEnterPlot(pTargetPlot);
 	}
 	// Super Forts end
 	{
@@ -8109,7 +8110,8 @@ bool CvUnit::canAirliftAt(const CvPlot* pPlot, int iX, int iY) const
 	{
 		return false;
 	}
-	return true;
+	// Checking entry can scan every unit on the receiving tile.
+	return canEnterPlot(pTargetPlot);
 }
 
 
