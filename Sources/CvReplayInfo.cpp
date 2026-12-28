@@ -45,7 +45,7 @@ CvReplayInfo::~CvReplayInfo()
 	{
 		SAFE_DELETE(pMessage);
 	}
-	SAFE_DELETE(m_pcMinimapPixels);
+	SAFE_DELETE_ARRAY(m_pcMinimapPixels);
 }
 
 void CvReplayInfo::createInfo(PlayerTypes ePlayer)
@@ -183,7 +183,7 @@ void CvReplayInfo::createInfo(PlayerTypes ePlayer)
 	m_iMapWidth = GC.getMap().getGridWidth();
 	m_iMapHeight = GC.getMap().getGridHeight();
 
-	SAFE_DELETE(m_pcMinimapPixels);
+	SAFE_DELETE_ARRAY(m_pcMinimapPixels);
 	m_pcMinimapPixels = new uint8_t[m_nMinimapSize];
 
 	void *ptexture = (void*)gDLL->getInterfaceIFace()->getMinimapBaseTexture();
@@ -587,7 +587,7 @@ bool CvReplayInfo::read(FDataStreamBase& stream)
 	// E.g. Certain XML changes can cause this try section to fail.
 	try
 	{
-		SAFE_DELETE(m_pcMinimapPixels);
+		SAFE_DELETE_ARRAY(m_pcMinimapPixels);
 		m_pcMinimapPixels = new uint8_t[m_nMinimapSize];
 		stream.Read(m_nMinimapSize, m_pcMinimapPixels);
 

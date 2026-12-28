@@ -205,6 +205,7 @@ void IFPBeginSample(ProfileLinkageInfo* linkageInfo, bool bAsConditional)
 			{
 				dumpProfileStack();
 				::MessageBox(NULL,"Profile sample limit exceeded","CvGameCore",MB_OK);
+				LeaveCriticalSection(&cSampleSection);
 				return;
 			}
 			sample->Parent = -1;
