@@ -210,8 +210,8 @@ void IFPBeginSample(ProfileLinkageInfo* linkageInfo, bool bAsConditional)
 			}
 			sample->Parent = -1;
 			sample->IsInAlternateSet = (stricmp(sample->Name,GC.alternateProfileSampleName())==0);
-			sampleList[numSamples++] = sample;
 			sample->Id = numSamples;
+			sampleList[numSamples++] = sample;
 
 			for(int iI = 0; iI <= MAX_PROFILED_THREADS; iI++)
 			{

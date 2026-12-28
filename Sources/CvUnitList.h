@@ -47,7 +47,7 @@ protected:
 	UnitGroupingList m_UnitGrouping;
 	UnitSortList m_UnitSort;
 	std::vector<UnitTypes> m_aiUnitList;
-	std::vector<std::vector<UnitTypes>*> m_aaiGroupedUnitList;
+	std::vector< std::vector<UnitTypes> > m_aaiGroupedUnitList;
 	bool m_bFilteringValid;
 	bool m_bGroupingValid;
 	bool m_bSortingValid;

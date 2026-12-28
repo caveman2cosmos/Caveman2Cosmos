@@ -140,8 +140,10 @@ namespace CvXMLLoadUtilitySetMod
 			//load the deepest file
 			if (aabLoaded[iInfosLoad][iLoad])
 			{
-				// check for valid xml files
-				if (isValidModule(bModuleExist, (szModDirectory + GC.getModLoadControlInfos(iInfosLoad).getModuleFolder(iLoad).c_str()).c_str(), GC.getModLoadControlInfos(iInfosLoad).getModuleFolder(iLoad).c_str(), CvString::format(".xml").c_str())/*(int)aszValidFilesVerification.size() > 0*/)	// does ANY valid xml file exist?
+				// check for valid xml files - search subdirectories too, so container modules whose xml
+				// lives only in a subfolder (e.g. NotSoGood/AnimalPlacing) validate honestly instead of
+				// relying on stale carry-over; this matches MLFEnumerateFiles, which loads them recursively.
+				if (isValidModule(bModuleExist, (szModDirectory + GC.getModLoadControlInfos(iInfosLoad).getModuleFolder(iLoad).c_str()).c_str(), GC.getModLoadControlInfos(iInfosLoad).getModuleFolder(iLoad).c_str(), CvString::format(".xml").c_str(), true)/*(int)aszValidFilesVerification.size() > 0*/)	// does ANY valid xml file exist?
 				{
 					// if valid, module XML file(s) exist
 					// note: if dir isn't valid, of course xml's for that dir aren't valid either

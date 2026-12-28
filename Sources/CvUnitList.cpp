@@ -114,7 +114,7 @@ int CvUnitList::getNumInGroup(int iGroup)
 		doGroup();
 	}
 	FASSERT_BOUNDS(0, static_cast<int>(m_aaiGroupedUnitList.size()), iGroup);
-	return m_aaiGroupedUnitList[iGroup]->size();
+	return m_aaiGroupedUnitList[iGroup].size();
 }
 
 UnitTypes CvUnitList::getUnitListType(int iGroup, int iPos)
@@ -125,7 +125,7 @@ UnitTypes CvUnitList::getUnitListType(int iGroup, int iPos)
 	}
 	FASSERT_BOUNDS(0, getGroupNum(), iGroup);
 	FASSERT_BOUNDS(0, getNumInGroup(iGroup), iPos);
-	return (*m_aaiGroupedUnitList[iGroup])[iPos];
+	return m_aaiGroupedUnitList[iGroup][iPos];
 }
 
 void CvUnitList::doFilter()
@@ -147,10 +147,6 @@ void CvUnitList::doGroup()
 	if (!m_bFilteringValid)
 		doFilter();
 
-	for(unsigned int i=0; i<m_aaiGroupedUnitList.size(); i++)
-	{
-		delete m_aaiGroupedUnitList[i];
-	}
 	m_aaiGroupedUnitList.clear();
 
 	const int iSize = m_aiUnitList.size();
@@ -167,9 +163,9 @@ void CvUnitList::doGroup()
 		{
 			iLastKey = it->first;
 			index++;
-			m_aaiGroupedUnitList.push_back(new std::vector<UnitTypes>);
+			m_aaiGroupedUnitList.push_back(std::vector<UnitTypes>());
 		}
-		m_aaiGroupedUnitList[index]->push_back(it->second);
+		m_aaiGroupedUnitList[index].push_back(it->second);
 	}
 	m_bGroupingValid = true;
 }
@@ -183,7 +179,7 @@ void CvUnitList::doSort()
 	UnitSortListWrapper* pWrapper = new UnitSortListWrapper(&m_UnitSort);
 	for (unsigned int i=0; i<m_aaiGroupedUnitList.size(); i++)
 	{
-		algo::stable_sort(*m_aaiGroupedUnitList[i], *pWrapper);
+		algo::stable_sort(m_aaiGroupedUnitList[i], *pWrapper);
 	}
 	delete pWrapper;
 	m_bSortingValid = true;
@@ -197,7 +193,7 @@ int CvUnitList::getSelectionRow()
 
 	for (unsigned int i=0; i<m_aaiGroupedUnitList.size(); i++)
 	{
-		if (algo::any_of_equal(*m_aaiGroupedUnitList[i], m_eSelectedUnit))
+		if (algo::any_of_equal(m_aaiGroupedUnitList[i], m_eSelectedUnit))
 			return i;
 	}
 
