@@ -153,7 +153,13 @@ namespace FpkRamStore
 		}
 	};
 
-	static const unsigned int MaxArchives = 16;
+	static const unsigned int MaxModArchives = 16;
+	static const char* const basePaths[] = {
+		"..\\assets\\assets0.fpk", "..\\assets\\assets1.fpk",
+		"..\\assets\\assets2.fpk", "..\\assets\\assets3.fpk"
+	};
+	static const unsigned int BaseArchives = sizeof(basePaths) / sizeof(basePaths[0]);
+	static const unsigned int MaxArchives = MaxModArchives + BaseArchives;
 	static Buffer buffers[MaxArchives];
 	static unsigned int used = 0;
 	static const void* const archiveMethods = reinterpret_cast<const void*>(0xb14554);
@@ -180,7 +186,7 @@ namespace FpkRamStore
 			&& !memcmp(p, code, length) && (!operand || !memcmp(p + length, &operand, sizeof(operand)));
 	}
 
-	static bool collect(Catalogue* catalogue, Archive** archives, unsigned int& count)
+	static bool collect(Catalogue* catalogue, Archive** archives, unsigned int& count, Archive** base)
 	{
 		if (!catalogue) return true;
 		Node* const head = catalogue->head;
@@ -194,9 +200,16 @@ namespace FpkRamStore
 			if (!archive || archive->methods != archiveMethods || archive->stream.methods != fileMethods) return false;
 			const char* path = archive->stream.path;
 			const char* name = path ? strrchr(path, '\\') : NULL;
-			if (!name || _strnicmp(name + 1, "C2C", 3) || !strrchr(name, '.')
-				|| _stricmp(strrchr(name, '.'), ".fpk")) continue;
-			if (count < MaxArchives) archives[count++] = archive;
+			if (!name) continue;
+			const char* ext = strrchr(name, '.');
+			if (!ext || _stricmp(ext, ".fpk")) continue;
+			if (!_strnicmp(name + 1, "C2C", 3))
+			{
+				if (count < MaxModArchives) archives[count++] = archive;
+				continue;
+			}
+			for (unsigned int i = 0; i < BaseArchives; ++i)
+				if (!_stricmp(path, basePaths[i])) base[i] = archive;
 		}
 		return head->prev == prev;
 	}
@@ -207,14 +220,19 @@ namespace FpkRamStore
 		__try
 		{
 			unsigned int count = 0;
+			Archive* base[BaseArchives] = {};
 			if (paths)
 			{
 				Catalogue** i = paths->begin;
 				for (; i < paths->end; ++i)
-					if (!collect(*i, archives, count)) return 0;
+					if (!collect(*i, archives, count, base)) return 0;
 				if (i != paths->end) return 0;
 			}
-			return collect(fallback, archives, count) ? count : 0;
+			if (!collect(fallback, archives, count, base)) return 0;
+			// Give C2C archives first claim on system commit, regardless of catalogue order.
+			for (unsigned int i = 0; i < BaseArchives; ++i)
+				if (base[i]) archives[count++] = base[i];
+			return count;
 		}
 		__except (GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION || GetExceptionCode() == EXCEPTION_IN_PAGE_ERROR
 			? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH)
