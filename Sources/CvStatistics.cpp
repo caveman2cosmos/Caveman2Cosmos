@@ -347,6 +347,7 @@ void CvStatistics::uninit()
 void CvStatistics::reset()
 {
 	uninit();
+	m_GameRecord.reset();
 }
 
 //
