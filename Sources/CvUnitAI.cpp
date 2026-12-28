@@ -13146,7 +13146,7 @@ bool CvUnitAI::AI_guardCityAirlift()
 		return false;
 	}
 
-	if (pCity->getMaxAirlift() == 0)
+	if (!canAirlift(pCity->plot()))
 	{
 		return false;
 	}
