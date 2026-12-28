@@ -4245,9 +4245,17 @@ UnitTypes CvCityAI::AI_bestUnitAI(UnitAITypes eUnitAI, int& iBestValue, bool bAs
 		}
 	}
 
-	for (int iI = GC.getNumUnitInfos() - 1; iI > -1; iI--)
+	const std::vector<UnitTypes>* detectors = NULL;
+	if (tempCriteria.m_eVisibility != NO_INVISIBLE
+		&& (eUnitAI == UNITAI_SEE_INVISIBLE || eUnitAI == UNITAI_SEE_INVISIBLE_SEA)
+		&& !GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK))
 	{
-		const UnitTypes eUnitX = static_cast<UnitTypes>(iI);
+		detectors = &GC.getSeeInvisibleUnits(tempCriteria.m_eVisibility);
+	}
+	const int count = detectors ? (int)detectors->size() : GC.getNumUnitInfos();
+	for (int iI = count - 1; iI > -1; iI--)
+	{
+		const UnitTypes eUnitX = detectors ? (*detectors)[iI] : static_cast<UnitTypes>(iI);
 		if (bGrowMore && isFoodProduction(eUnitX) || !AI_meetsUnitSelectionCriteria(eUnitX, &tempCriteria))
 		{
 			continue;
@@ -15319,9 +15327,14 @@ bool CvCityAI::AI_establishSeeInvisibleCoverage()
 
 	if (pPlot != NULL)
 	{
+		const bool hideSeek = GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK);
 		for (int iI = 0; iI < GC.getNumInvisibleInfos(); iI++)
 		{
 			const InvisibleTypes eVisible = (InvisibleTypes)iI;
+			if (!hideSeek && GC.getSeeInvisibleUnits(eVisible).empty())
+			{
+				continue;
+			}
 			CvUnitSelectionCriteria criteria;
 			criteria.m_eVisibility = eVisible;
 			criteria.m_bNoNegativeProperties = true;
