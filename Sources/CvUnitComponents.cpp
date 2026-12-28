@@ -163,7 +163,7 @@ void UnitCompCommodore::changeCommandRange(const int iChange)
 //------------------------------------------------------------------------------------------------------
 UnitCompWorker::UnitCompWorker()
 {
-	reset(true);
+	reset();
 }
 UnitCompWorker::~UnitCompWorker()
 {
@@ -171,20 +171,10 @@ UnitCompWorker::~UnitCompWorker()
 	m_extraWorkModForBuilds.clear();
 }
 
-UnitCompWorker::UnitCompWorker(CvUnitInfo* unitInfo)
+void UnitCompWorker::reset()
 {
-	m_iHillsWorkModifier = unitInfo->getHillsWorkModifier();
-	m_iPeaksWorkModifier = unitInfo->getPeaksWorkModifier();
-	reset(false);
-}
-
-void UnitCompWorker::reset(const bool bBlanc)
-{
-	if (bBlanc)
-	{
-		m_iHillsWorkModifier = 0;
-		m_iPeaksWorkModifier = 0;
-	}
+	m_iHillsWorkModifier = 0;
+	m_iPeaksWorkModifier = 0;
 	m_iWorkModifier = 0;
 	m_iAssignedCity = -1;
 }

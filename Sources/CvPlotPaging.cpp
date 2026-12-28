@@ -88,26 +88,7 @@ namespace {
 	{
 		PROCESS_MEMORY_COUNTERS pmc;
 		static unsigned int uiMaxMem = 0xFFFFFFFF;
-		static const unsigned int PAGING_TEST_ALLOC = GC.getDefineINT("PAGING_TEST_ALLOC", 0);
-		static const unsigned int PAGING_TEST_ALLOC_NUM = GC.getDefineINT("PAGING_TEST_ALLOC_NUM", 0);
 
-		if (PAGING_TEST_ALLOC != 0 && PAGING_TEST_ALLOC_NUM != 0)
-		{
-			std::vector<void*> test_allocs;
-			for (unsigned int i = 0; i < PAGING_TEST_ALLOC_NUM; ++i)
-			{
-				void* test_alloc = malloc(PAGING_TEST_ALLOC);
-
-				if (!test_alloc) break;
-
-				test_allocs.push_back(test_alloc);
-			}
-			for (size_t i = 0; i < test_allocs.size(); ++i)
-			{
-				free(test_allocs[i]);
-			}
-			return false;
-		}
 		if (uiMaxMem == 0xFFFFFFFF)
 		{
 			MEMORYSTATUSEX memoryStatus;
@@ -193,7 +174,10 @@ void CvPlotPaging::RemovePlot(CvPlotPaging::paging_handle handle)
 }
 void CvPlotPaging::ResetPaging()
 {
-	g_bWasGraphicsPagingEnabled = true;
+	// Reflect the actual setting, not an unconditional true. The disable path (else-if below) fires on
+	// every plot when this is true but paging is off, calling disableGraphicsPaging() on never-paged plots
+	// and violating its isGraphicPagingEnabled() precondition. true only when paging is actually on.
+	g_bWasGraphicsPagingEnabled = GC.isGraphicalPaging();
 	g_iLastLookatX = -1;
 	g_iLastLookatY = -1;
 	g_sortedPlotsByDist.clear();
@@ -302,7 +286,11 @@ void CvPlotPaging::UpdatePaging()
 		const CvMap& map = GC.getMap();
 		for (int i = 0; i < map.numPlots(); i++)
 		{
-			map.plotByIndex(i)->disableGraphicsPaging();
+			CvPlot* plot = map.plotByIndex(i);
+			if (plot && plot->isGraphicPagingEnabled()) // only disable plots actually paged - honours disableGraphicsPaging's precondition regardless of how the flag got set
+			{
+				plot->disableGraphicsPaging();
+			}
 		}
 		g_bWasGraphicsPagingEnabled = false;
 	}

@@ -33,7 +33,6 @@ public:
 	VictoryTypes getVictoryType() const;
 	bool isMultiplayer() const;
 
-	void addReplayMessage(CvReplayMessage* pMessage);
 	void clearReplayMessageMap();
 	int getReplayMessageTurn(uint i) const;
 	ReplayMessageTypes getReplayMessageType(uint i) const;

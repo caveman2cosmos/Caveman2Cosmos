@@ -264,7 +264,7 @@ void IFPSetCount(ProfileSample* sample, int count);
 #endif
 
 // Toffer
-int intSqrt(const unsigned int iValue, const bool bTreatNegAsPos=false);
+int intSqrt(const unsigned int iValue);
 int64_t intSqrt64(const uint64_t iValue);
 
 int intPow(const int x, const int p);

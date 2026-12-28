@@ -99,9 +99,9 @@ public:
 			iResult |= 0x8;
 		}
 		if (m_bIsCommodore)
-        {
-        	iResult |= 0x8;
-        }
+		{
+			iResult |= 0x4; // distinct bit from Commander's 0x8 so the two filters don't hash-collide
+		}
 
 		if (m_eHealUnitCombat != NO_UNITCOMBAT)
 		{

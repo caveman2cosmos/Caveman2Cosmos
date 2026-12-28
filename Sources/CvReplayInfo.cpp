@@ -17,7 +17,7 @@
 int CvReplayInfo::REPLAY_VERSION = 6;
 
 CvReplayInfo::CvReplayInfo()
-	: m_iActivePlayer(0)
+	: m_iActivePlayer(-1) // sentinel: stays -1 for observer games where getActivePlayer() == NO_PLAYER, so consumers (all guarded by isValidPlayer) don't attribute player 0's data to a nonexistent active player
 	, m_eDifficulty(NO_HANDICAP)
 	, m_eWorldSize(NO_WORLDSIZE)
 	, m_eClimate(NO_CLIMATE)
@@ -129,7 +129,7 @@ void CvReplayInfo::createInfo(PlayerTypes ePlayer)
 		if (player.isEverAlive())
 		{
 			mapPlayers[(PlayerTypes)iPlayer] = iPlayerIndex;
-			if ((PlayerTypes)iPlayer == game.getActivePlayer())
+			if ((PlayerTypes)iPlayer == ePlayer) // match the player the header identity above was built from, not game.getActivePlayer() - they differ when createInfo is called with an explicit non-active player (e.g. via Python)
 			{
 				m_iActivePlayer = iPlayerIndex;
 			}
@@ -329,12 +329,6 @@ VictoryTypes CvReplayInfo::getVictoryType() const
 bool CvReplayInfo::isMultiplayer() const
 {
 	return m_bMultiplayer;
-}
-
-
-void CvReplayInfo::addReplayMessage(CvReplayMessage* pMessage)
-{
-	m_listReplayMessages.push_back(pMessage);
 }
 
 void CvReplayInfo::clearReplayMessageMap()
@@ -590,6 +584,13 @@ bool CvReplayInfo::read(FDataStreamBase& stream)
 		SAFE_DELETE_ARRAY(m_pcMinimapPixels);
 		m_pcMinimapPixels = new uint8_t[m_nMinimapSize];
 		stream.Read(m_nMinimapSize, m_pcMinimapPixels);
+
+		// Reset containers before repopulating (createInfo does the same) so a re-read on one instance
+		// doesn't duplicate. m_listReplayMessages owns its pointers, so free them via clearReplayMessageMap.
+		clearReplayMessageMap();
+		m_listGameOptions.clear();
+		m_listVictoryTypes.clear();
+		m_listPlayerScoreHistory.clear();
 
 		int iType;
 		int iNumTypes;
