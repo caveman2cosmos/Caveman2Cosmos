@@ -386,10 +386,20 @@ void CvFractal::tectonicAction(CvFractal* pRifts)  //  Assumes FRAC_WRAP_X is on
 	{
 		for (iX = 0; iX < iWidth; iX++)
 		{
-			//  Rift along edge of map.
 			iDeep = 0;
-			iRx = yieldX (((((pRifts->m_aaiFrac[iRift2x][iY] - 128) * m_iFracX) / 128) / 8) + iX);
-			iLx = yieldX (((((pRifts->m_aaiFrac[iRift2x][iY] - 128) * m_iFracX) / 128) / 8) - iX);
+
+			//  First rift, centred near 1/4 map width (iRift1x).
+			iRx = yieldX (((((pRifts->m_aaiFrac[iRift1x][iY] - 128) * m_iFracX) / 128) / 8) + iRift1x + iX);
+			iLx = yieldX (((((pRifts->m_aaiFrac[iRift1x][iY] - 128) * m_iFracX) / 128) / 8) + iRift1x - iX);
+			m_aaiFrac[iRx][iY] = (((m_aaiFrac[iRx][iY] * iX) + iDeep * (iWidth - iX)) / iWidth);
+			m_aaiFrac[iLx][iY] = (((m_aaiFrac[iLx][iY] * iX) + iDeep * (iWidth - iX)) / iWidth);
+
+			//  Second rift, centred near 3/4 map width (iRift2x). Both rifts are needed: the map wraps
+			//  in X (cylinder), so a single cut only unrolls it into one connected strip - two cuts are
+			//  what actually split the world into two continents. The +iRiftNx offset was dropped and the
+			//  iRift1x rift omitted, so only one seam-side cut was being carved.
+			iRx = yieldX (((((pRifts->m_aaiFrac[iRift2x][iY] - 128) * m_iFracX) / 128) / 8) + iRift2x + iX);
+			iLx = yieldX (((((pRifts->m_aaiFrac[iRift2x][iY] - 128) * m_iFracX) / 128) / 8) + iRift2x - iX);
 			m_aaiFrac[iRx][iY] = (((m_aaiFrac[iRx][iY] * iX) + iDeep * (iWidth - iX)) / iWidth);
 			m_aaiFrac[iLx][iY] = (((m_aaiFrac[iLx][iY] * iX) + iDeep * (iWidth - iX)) / iWidth);
 		}
