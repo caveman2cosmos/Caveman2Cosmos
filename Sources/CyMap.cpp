@@ -317,6 +317,11 @@ python::str CyMap::getViewportMinimapColors(int team) const
 	int playerFogColors[MAX_PLAYERS];
 	std::fill_n(playerColors, MAX_PLAYERS, -1);
 	std::fill_n(playerFogColors, MAX_PLAYERS, -1);
+	// Reserve unused palette slots in the private cache for last-seen barbarian
+	// owners. Their colors can change without seeing the plot again.
+	const int ownerBase = GC.getNumColorInfos();
+	const bool rememberBarbarianOwners = GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS)
+		&& ownerBase + MAX_PC_PLAYERS <= minimapWaterFogMask;
 	std::string pixels(count * 2, '\0');
 	for (int index = 0; index < count; ++index)
 	{
@@ -331,11 +336,11 @@ python::str CyMap::getViewportMinimapColors(int team) const
 		else
 		{
 			const bool visible = plot.isVisible(activeTeam, false);
+			PlayerTypes owner = NO_PLAYER;
 			if (visible || known == unknownMinimapColor)
 			{
 				int fogColor;
 				const CvCity* city = plot.getPlotCity();
-				const PlayerTypes owner = plot.getRevealedOwner(activeTeam, false);
 				const TerrainTypes terrain = plot.getTerrainType();
 				if (city && city->isRevealed(activeTeam, false))
 				{
@@ -354,33 +359,37 @@ python::str CyMap::getViewportMinimapColors(int team) const
 					const bool emptySpace = terrain != NO_TERRAIN && spaceBackground[terrain];
 					color = emptySpace ? black : (raised ? highland : land);
 					fogColor = emptySpace ? black : (raised ? fogHighland : fogLand);
-					if (owner >= 0 && owner < MAX_PLAYERS)
-					{
-						int& ownerColor = playerColors[owner];
-						if (ownerColor < 0)
-						{
-							const PlayerColorTypes playerColor = GET_PLAYER(owner).getPlayerColor();
-							if (playerColor != NO_PLAYERCOLOR)
-							{
-								ownerColor = GC.getPlayerColorInfo(playerColor).getColorTypePrimary();
-								if (ownerColor >= 0)
-								{
-									playerFogColors[owner] = minimapFogColor(ownerColor, cityColor, fogCityColor);
-								}
-							}
-						}
-						if (ownerColor >= 0)
-						{
-							color = ownerColor;
-							fogColor = playerFogColors[owner];
-						}
-					}
+					owner = plot.getRevealedOwner(activeTeam, false);
 				}
 				known = static_cast<uint16_t>(fogColor);
 			}
-			if (!visible)
+			else if (rememberBarbarianOwners && known >= ownerBase && known < ownerBase + MAX_PC_PLAYERS)
 			{
-				color = known;
+				// A border change outside sight must not replace the last seen owner.
+				owner = (PlayerTypes)(known - ownerBase);
+				known = static_cast<uint16_t>(fogLand);
+			}
+
+			if (!visible) color = known;
+			if (owner >= 0 && owner < MAX_PLAYERS)
+			{
+				int& primary = playerColors[owner];
+				if (primary < 0)
+				{
+					const PlayerColorTypes playerColor = GET_PLAYER(owner).getPlayerColor();
+					if (playerColor != NO_PLAYERCOLOR)
+					{
+						primary = GC.getPlayerColorInfo(playerColor).getColorTypePrimary();
+						if (primary >= 0)
+							playerFogColors[owner] = minimapFogColor(primary, cityColor, fogCityColor);
+					}
+				}
+				if (primary >= 0)
+				{
+					color = visible ? primary : playerFogColors[owner];
+					known = static_cast<uint16_t>(rememberBarbarianOwners && GET_PLAYER(owner).usesBarbarianAppearance()
+						? ownerBase + owner : playerFogColors[owner]);
+				}
 			}
 		}
 		pixels[index * 2] = static_cast<char>(color & 0xff);

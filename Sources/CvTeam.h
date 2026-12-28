@@ -123,7 +123,7 @@ public:
 	bool isMinorPeacePending(TeamTypes eOther) const;
 	void offerMinorPeace(PlayerTypes eHuman) const;
 	void resolveMinorPeace(TeamTypes eOther, bool bAccept);
-	bool isStartAsMinorsPair(TeamTypes eOther) const;
+	bool isStartAsBarbariansPair(TeamTypes eOther) const;
 	bool isSingleCityTeam() const;
 	bool isRebel() const;
 	bool isRebelAgainst(TeamTypes eTeam) const;

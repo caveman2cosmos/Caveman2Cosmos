@@ -4872,8 +4872,8 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 		}
 	}
 
-	if (GC.getGame().isOption(GAMEOPTION_UNSUPPORTED_START_AS_MINORS)
-	&& isMinorCiv() && !isRebel() && eTech == GC.getInfoTypeForString("TECH_CULTURAL_IDENTITY"))
+	if (GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS)
+	&& isMinorCiv() && !isRebel() && eTech == GC.getDefineINT("START_AS_BARBARIANS_MAJOR_TECH"))
 	{
 		iValue += 250 + 120 * kTeam.getHasMetCivCount(false);
 	}
@@ -6969,7 +6969,7 @@ int CvPlayerAI::AI_getAttitudeVal(PlayerTypes ePlayer, bool bForced) const
 		return 100;
 	}
 
-	if (GET_TEAM(getTeam()).isStartAsMinorsPair(GET_PLAYER(ePlayer).getTeam()))
+	if (GET_TEAM(getTeam()).isStartAsBarbariansPair(GET_PLAYER(ePlayer).getTeam()))
 	{
 		return 0;
 	}
@@ -7081,7 +7081,7 @@ int CvPlayerAI::AI_getFirstImpressionAttitude(PlayerTypes ePlayer) const
 	CvPlayerAI& kPlayer = GET_PLAYER(ePlayer);
 	int iAttitude = GC.getHandicapInfo(kPlayer.getHandicapType()).getAttitudeChange();
 
-	if (GET_TEAM(getTeam()).isStartAsMinorsPair(kPlayer.getTeam()))
+	if (GET_TEAM(getTeam()).isStartAsBarbariansPair(kPlayer.getTeam()))
 	{
 		return 0;
 	}
@@ -7331,7 +7331,7 @@ int CvPlayerAI::AI_getCloseBordersAttitude(PlayerTypes ePlayer) const
 
 int CvPlayerAI::AI_getWarAttitude(PlayerTypes ePlayer) const
 {
-	if (GET_TEAM(getTeam()).isStartAsMinorsPair(GET_PLAYER(ePlayer).getTeam()))
+	if (GET_TEAM(getTeam()).isStartAsBarbariansPair(GET_PLAYER(ePlayer).getTeam()))
 	{
 		return 0;
 	}

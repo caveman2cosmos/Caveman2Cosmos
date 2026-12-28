@@ -263,6 +263,8 @@ public:
 	DllExport void getReligionDataForWB(bool bHolyCity, std::vector<CvWBData>& mapReligionData);
 	DllExport void getCorporationDataForWB(bool bHeadquarters, std::vector<CvWBData>& mapCorporationData);
 
+	CvWString getCivilizationDescription(const CvPlayer& player) const;
+	CvWString getCivilizationShortDescription(const CvPlayer& player) const;
 	void setFlagHelp(CvWStringBuffer& szBuffer);
 
 	// AIAndy: Game object relation texts

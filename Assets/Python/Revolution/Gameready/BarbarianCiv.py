@@ -40,11 +40,11 @@ class BarbarianCiv:
 		'''
 		MAX_PC_PLAYERS = self.MAX_PC_PLAYERS
 
-		# Start As Minors has every civ begin minor and grow into a major civ deliberately;
+		# Start as Barbarians has every civ begin minor and grow into a major civ deliberately;
 		# this odds-based auto-promotion was designed for incidental barbarian-city growth and
 		# was never reconciled with that ruleset (see GH issue #156), so skip it entirely while
 		# that option is active rather than have the two systems fight over the same civs.
-		if not GAME.isOption(GameOptionTypes.GAMEOPTION_UNSUPPORTED_START_AS_MINORS):
+		if not GAME.isOption(GameOptionTypes.GAMEOPTION_START_AS_BARBARIANS):
 			for iPlayerX in xrange(MAX_PC_PLAYERS):
 				CyPlayerX = GC.getPlayer(iPlayerX)
 				if CyPlayerX.isAlive() and CyPlayerX.isMinorCiv():
@@ -280,7 +280,7 @@ class BarbarianCiv:
 					CyTeam.setHasTech(iTech, True, iPlayer, False, False)
 
 		# Inherited technologies were granted before the team became minor.
-		if not GAME.isOption(GameOptionTypes.GAMEOPTION_UNSUPPORTED_START_AS_MINORS) or not CyTeam.isHasTech(GC.getInfoTypeForString("TECH_CULTURAL_IDENTITY")):
+		if not GAME.isOption(GameOptionTypes.GAMEOPTION_START_AS_BARBARIANS) or not CyTeam.isHasTech(GC.getDefineINT("START_AS_BARBARIANS_MAJOR_TECH")):
 			CyTeam.setIsMinorCiv(True)
 
 		# Units

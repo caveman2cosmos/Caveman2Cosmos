@@ -996,6 +996,8 @@ protected:
 	bool m_bPotentialCityWork:1;
 	bool m_bShowCitySymbols:1;
 	bool m_bFlagDirty:1;
+	bool m_bBarbarianFlag:1;
+	bool m_bBarbarianFlagOffset:1;
 	bool m_bPlotLayoutDirty:1;
 	bool m_bLayoutStateWorked:1;
 
