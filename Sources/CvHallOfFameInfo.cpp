@@ -30,5 +30,11 @@ int CvHallOfFameInfo::getNumGames() const
 
 CvReplayInfo* CvHallOfFameInfo::getReplayInfo(int i)
 {
+	// i is caller-controlled through the Python binding; return NULL instead of reading out of bounds
+	// (CyReplayInfo tolerates a NULL inner pointer).
+	if (i < 0 || i >= (int)m_aReplays.size())
+	{
+		return NULL;
+	}
 	return m_aReplays[i];
 }

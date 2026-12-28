@@ -171,6 +171,10 @@ CvPlot* CvMapExternal::pointToPlot(float fX, float fY)
 
 
 // Serialization:
+// Intentional: these are the single global save/load entry point. The EXE calls them via GC.getMap(),
+// which always returns the ONE global proxy (getMapExternal()), so they serialize every map in
+// GC.getMaps() and drive the current viewport - NOT just this proxy instance's wrapped map. There is no
+// per-instance (per-viewport) read/write call site; do not add one expecting instance-local serialization.
 void CvMapExternal::read(FDataStreamBase* pStream)
 {
 	PROFILE_FUNC();

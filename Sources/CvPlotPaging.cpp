@@ -174,10 +174,11 @@ void CvPlotPaging::RemovePlot(CvPlotPaging::paging_handle handle)
 }
 void CvPlotPaging::ResetPaging()
 {
-	// Reflect the actual setting, not an unconditional true. The disable path (else-if below) fires on
-	// every plot when this is true but paging is off, calling disableGraphicsPaging() on never-paged plots
-	// and violating its isGraphicPagingEnabled() precondition. true only when paging is actually on.
-	g_bWasGraphicsPagingEnabled = GC.isGraphicalPaging();
+	// Must stay unconditionally true: when graphical paging is off, the else-if disable path below is what
+	// forces every plot's graphics visible on reset/load (disableGraphicsPaging -> setRequireGraphicsVisible
+	// ALL true). Setting this to the actual paging state skips that pass and leaves features (e.g. forests)
+	// unrendered on load until a later refresh. The debug-only isGraphicPagingEnabled assert it trips is benign.
+	g_bWasGraphicsPagingEnabled = true;
 	g_iLastLookatX = -1;
 	g_iLastLookatY = -1;
 	g_sortedPlotsByDist.clear();
@@ -286,11 +287,10 @@ void CvPlotPaging::UpdatePaging()
 		const CvMap& map = GC.getMap();
 		for (int i = 0; i < map.numPlots(); i++)
 		{
-			CvPlot* plot = map.plotByIndex(i);
-			if (plot && plot->isGraphicPagingEnabled()) // only disable plots actually paged - honours disableGraphicsPaging's precondition regardless of how the flag got set
-			{
-				plot->disableGraphicsPaging();
-			}
+			// Call on every plot, not just paged ones: when paging is off this pass is what shows all
+			// graphics on load (setRequireGraphicsVisible ALL true). Guarding on isGraphicPagingEnabled()
+			// skips never-paged plots and leaves their features unrendered until a later refresh.
+			map.plotByIndex(i)->disableGraphicsPaging();
 		}
 		g_bWasGraphicsPagingEnabled = false;
 	}

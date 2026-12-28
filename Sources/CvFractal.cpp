@@ -74,7 +74,8 @@ void CvFractal::fracInitInternal(int iNewXs, int iNewYs, int iGrain, CvRandom& r
 	int iX, iY;
 	int iI;
 
-	reset();
+	uninit(); // free any existing buffer first (must precede reset(), which zeros m_iFracX); reset() alone
+	reset();  // only nulls m_aaiFrac, so re-initialising a reused CvFractal instance would leak the old buffer
 
 	if (iFracXExp < 0)
 	{
