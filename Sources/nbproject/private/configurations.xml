@@ -780,8 +780,6 @@
       <in>FAStarNode.h</in>
       <in>FAssert.cpp</in>
       <in>FAssert.h</in>
-      <in>FDataIOStream.cpp</in>
-      <in>FDataIOStream.h</in>
       <in>FDataStreamBase.h</in>
       <in>FDialogTemplate.cpp</in>
       <in>FDialogTemplate.h</in>

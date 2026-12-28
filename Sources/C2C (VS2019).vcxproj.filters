@@ -270,9 +270,6 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="FDataIOStream.cpp">
-      <Filter>Source\Infrastructure\DataReading\DataHandling</Filter>
-    </ClCompile>
     <ClCompile Include="CvXMLLoadUtility.cpp">
       <Filter>Source\Infrastructure\DataReading\DataHandling\XML</Filter>
     </ClCompile>
@@ -985,9 +982,6 @@
     </ClInclude>
     <ClInclude Include="FFreeListTrashArray.h">
       <Filter>Source\Infrastructure\DataStorage</Filter>
-    </ClInclude>
-    <ClInclude Include="FDataIOStream.h">
-      <Filter>Source\Infrastructure\DataReading</Filter>
     </ClInclude>
     <ClInclude Include="CvTaggedSaveFormatWrapper.h">
       <Filter>Source\Infrastructure\DataReading\SaveGame</Filter>

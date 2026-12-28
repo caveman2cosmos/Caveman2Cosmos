@@ -395,7 +395,6 @@
     <ClInclude Include="StackPromotionMath.h" />
     <ClInclude Include="FProfiler.cpp" />
     <ClCompile Include="FAssert.cpp" />
-    <ClCompile Include="FDataIOStream.cpp" />
     <ClCompile Include="FDialogTemplate.cpp" />
     <ClCompile Include="IntExpr.cpp" />
     <ClCompile Include="DoctrinePromotions.cpp" />
@@ -559,7 +558,6 @@
     <ClInclude Include="SCyDebug.h" />
     <ClInclude Include="FAssert.h" />
     <ClInclude Include="FAStarNode.h" />
-    <ClInclude Include="FDataIOStream.h" />
     <ClInclude Include="FDataStreamBase.h" />
     <ClInclude Include="FDialogTemplate.h" />
     <ClInclude Include="FFreeListArrayBase.h" />
