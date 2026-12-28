@@ -49,9 +49,6 @@ public:
 	void readFromFile();
 	void writeToFile();
 
-	void read( FDataStreamBase* pStream );
-	void write( FDataStreamBase* pStream );
-
 	void readSubset( FDataStreamBase* pStream );
 	void writeSubset( FDataStreamBase* pStream, int iList, int index, int iNum );
 

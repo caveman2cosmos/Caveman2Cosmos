@@ -302,45 +302,6 @@ void CvBuildLists::writeToFile()
 	stream.close();
 }
 
-void CvBuildLists::read(FDataStreamBase *pStream)
-{
-	PROFILE_EXTRA_FUNC();
-	int iNum = 0;
-	pStream->Read(&m_iMaxID);
-	pStream->Read(&iNum);
-	m_Lists.resize(iNum);
-	for (int i=0; i<iNum; i++)
-	{
-		m_Lists[i] = new BuildList();
-		pStream->Read(&(m_Lists[i]->iID));
-		pStream->ReadString(m_Lists[i]->szName);
-		m_Lists[i]->orderQueue.ReadNonWrapper(pStream);
-	}
-	// Update current list
-	if (iNum > 0)
-	{
-		m_iCurrentList = getID(0);
-	}
-	else
-	{
-		m_iCurrentList = -1;
-	}
-}
-
-void CvBuildLists::write(FDataStreamBase *pStream)
-{
-	PROFILE_EXTRA_FUNC();
-	pStream->Write(m_iMaxID);
-	const int iNum = getNumLists();
-	pStream->Write(iNum);
-	for (int i=0; i<iNum; i++)
-	{
-		pStream->Write(m_Lists[i]->iID);
-		pStream->WriteString(m_Lists[i]->szName);
-		m_Lists[i]->orderQueue.WriteNonWrapper(pStream);
-	}
-}
-
 void CvBuildLists::readSubset(FDataStreamBase *pStream)
 {
 	PROFILE_EXTRA_FUNC();
