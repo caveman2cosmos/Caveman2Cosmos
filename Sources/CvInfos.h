@@ -4082,9 +4082,8 @@ private:
 //  DESC:
 //
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// One entry per improvement and bonus pair. Keep the yields inline.
 class CvImprovementBonusInfo
-	: public CvInfoBase
-	, private bst::noncopyable
 {
 	friend class CvImprovementInfo;
 	friend class CvXMLLoadUtility;
@@ -4093,7 +4092,6 @@ class CvImprovementBonusInfo
 public:
 
 	CvImprovementBonusInfo();
-	virtual ~CvImprovementBonusInfo();
 
 	int getDiscoverRand() const;
 	int getDepletionRand() const;
@@ -4117,7 +4115,7 @@ protected:
 	bool m_bBonusTrade;
 
 	// Arrays
-	int* m_piYieldChange;
+	int m_aiYieldChange[NUM_YIELD_TYPES];
 };
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

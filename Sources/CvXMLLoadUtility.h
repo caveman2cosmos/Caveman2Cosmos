@@ -755,6 +755,7 @@ private:
 //---------------------------------------PRIVATE INTERFACE---------------------------------
 private:
 	void UpdateProgressCB(const char* szMessage=NULL);
+	int ReadYields(int* piYield);
 
 /************************************************************************************************/
 /* MODULAR_LOADING_CONTROL                 10/24/07                                MRGENIE      */

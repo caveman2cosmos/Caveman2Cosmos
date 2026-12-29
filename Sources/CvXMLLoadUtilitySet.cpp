@@ -1991,16 +1991,13 @@ void CvXMLLoadUtility::orderHotkeyInfo(int** ppiSortedIndex, int* pHotkeyIndex, 
 int CvXMLLoadUtility::SetYields(int** ppiYield)
 {
 	PROFILE_EXTRA_FUNC();
-	int *piYield; // local pointer for the yield memory
-
-	// get the total number of children the current xml node has
-	const int iNumSibs = GetXmlChildrenNumber();
-
 	InitList(ppiYield, NUM_YIELD_TYPES);
+	return ReadYields(*ppiYield);
+}
 
-	// set the local pointer to the memory we just allocated
-	piYield = *ppiYield;
-
+int CvXMLLoadUtility::ReadYields(int* piYield)
+{
+	const int iNumSibs = GetXmlChildrenNumber();
 	if (0 < iNumSibs)
 	{
 		// if the call to the function that sets the current xml node to it's first non-comment
@@ -2146,13 +2143,14 @@ void CvXMLLoadUtility::SetImprovementBonuses(CvImprovementBonusInfo** ppImprovem
 					GetOptionalChildXmlValByName(&paImprovementBonus[iBonusIndex].m_iDiscoverRand, L"iDiscoverRand");
 					GetOptionalChildXmlValByName(&paImprovementBonus[iBonusIndex].m_iDepletionRand, L"iDepletionRand");
 
-					SAFE_DELETE_ARRAY(paImprovementBonus[iBonusIndex].m_piYieldChange);	// free memory - MT, since we are about to reallocate
+					int* const yields = paImprovementBonus[iBonusIndex].m_aiYieldChange;
+					// A repeated BonusType replaces all yields, including omitted values.
+					std::fill(yields, yields + NUM_YIELD_TYPES, 0);
 					if (TryMoveToXmlFirstChild(L"YieldChanges"))
 					{
-						SetYields(&paImprovementBonus[iBonusIndex].m_piYieldChange);
+						ReadYields(yields);
 						MoveToXmlParent();
 					}
-					else InitList(&paImprovementBonus[iBonusIndex].m_piYieldChange, NUM_YIELD_TYPES);
 				}
 				// No MoveToXmlParent for an unknown BonusType: GetChildXmlValByName above already
 				// restored the cursor to the BonusTypeStruct node, so the old 'else MoveToXmlParent()'
