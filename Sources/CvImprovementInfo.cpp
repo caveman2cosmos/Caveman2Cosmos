@@ -360,7 +360,7 @@ int CvImprovementInfo::getImprovementBonusYield(int i, int j) const
 {
 	FASSERT_BOUNDS(0, GC.getNumBonusInfos(), i);
 	FASSERT_BOUNDS(0, NUM_YIELD_TYPES, j);
-	return m_paImprovementBonus[i].m_piYieldChange ? m_paImprovementBonus[i].getYieldChange(j) : 0;
+	return m_paImprovementBonus[i].getYieldChange(j);
 }
 
 bool CvImprovementInfo::isImprovementBonusMakesValid(int i) const
@@ -1072,9 +1072,9 @@ void CvImprovementInfo::copyNonDefaults(const CvImprovementInfo* pClassInfo)
 
 		for (int j = 0; j < NUM_YIELD_TYPES; j++)
 		{
-			if (m_paImprovementBonus[i].m_piYieldChange[j] == iDefault)
+			if (m_paImprovementBonus[i].m_aiYieldChange[j] == iDefault)
 			{
-				m_paImprovementBonus[i].m_piYieldChange[j] = pClassInfo->getImprovementBonusYield(i, j);
+				m_paImprovementBonus[i].m_aiYieldChange[j] = pClassInfo->getImprovementBonusYield(i, j);
 			}
 		}
 	}
