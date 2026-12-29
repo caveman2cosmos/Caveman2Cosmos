@@ -5,6 +5,7 @@
 #ifndef CIV4_PLAYER_H
 #define CIV4_PLAYER_H
 
+#include <bitset>
 #include "copy_iterator.h"
 #include "CvBuildLists.h"
 #include "CvCityAI.h"
@@ -57,7 +58,6 @@ typedef struct civcSwitchInstance
 typedef std::list<CvTalkingHeadMessage> CvMessageQueue;
 typedef std::list<CvPopupInfo*> CvPopupQueue;
 typedef std::list<CvDiploParameters*> CvDiploQueue;
-typedef stdext::hash_map<int, int64_t> CvTurnScoreMap;
 typedef stdext::hash_map<EventTypes, EventTriggeredData> CvEventMap;
 typedef std::vector< std::pair<UnitCombatTypes, PromotionTypes> > UnitCombatPromotionArray;
 typedef std::vector< std::pair<UnitTypes, PromotionTypes> > UnitPromotionArray;
@@ -2038,16 +2038,31 @@ protected:
 	CvPopupQueue m_listPopups;
 	CvDiploQueue m_listDiplomacy;
 
-	CvTurnScoreMap m_mapScoreHistory;
-	CvTurnScoreMap m_mapEconomyHistory;
-	CvTurnScoreMap m_mapIndustryHistory;
-	CvTurnScoreMap m_mapAgricultureHistory;
-	CvTurnScoreMap m_mapPowerHistory;
-	CvTurnScoreMap m_mapCultureHistory;
-	CvTurnScoreMap m_mapEspionageHistory;
+	// Only allocate blocks for turns that have history. The save stores each
+	// series separately, so a missing entry must stay distinct from a zero.
+	enum HistoryType
+	{
+		HISTORY_SCORE, HISTORY_ECONOMY, HISTORY_INDUSTRY, HISTORY_AGRICULTURE,
+		HISTORY_POWER, HISTORY_CULTURE, HISTORY_ESPIONAGE, HISTORY_STABILITY,
+		NUM_HISTORY_TYPES
+	};
+	enum { HISTORY_BLOCK_SIZE = 32 };
+	struct HistoryBlock
+	{
+		int64_t values[HISTORY_BLOCK_SIZE][NUM_HISTORY_TYPES];
+		std::bitset<HISTORY_BLOCK_SIZE> present[NUM_HISTORY_TYPES];
 
-	CvTurnScoreMap m_mapRevolutionStabilityHistory;
-
+		HistoryBlock() { memset(values, 0, sizeof(values)); }
+		void set(uint offset, HistoryType type, int64_t value)
+		{
+			values[offset][type] = value;
+			present[type].set(offset);
+		}
+	};
+	typedef stdext::hash_map<uint, HistoryBlock> HistoryMap;
+	HistoryMap m_history;
+	int64_t getHistory(int iTurn, HistoryType type) const;
+	static const char* const historyCountTags[NUM_HISTORY_TYPES];
 
 	// KOSHLING - add pre-calculated lists of plots meeting criteria that
 	// otherwise get re-calculated many times during unit mission setting
