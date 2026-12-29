@@ -447,6 +447,15 @@ def hideOverlayScreen():
 	overlayScreen.hideScreen()
 
 ######################
+## Job Queue mod    ##
+######################
+import CvJobQueueScreen
+jobQueueScreen = CvJobQueueScreen.CvJobQueueScreen(JOB_QUEUE_SCREEN)
+
+def toggleJobQueueScreen():
+	jobQueueScreen.toggle()
+
+######################
 ## Utility Functions #
 ######################
 
@@ -480,6 +489,9 @@ def mouseOverPlot(argsList):
 
 	if argsList[0] == STRATEGY_OVERLAY_SCREEN:
 		overlayScreen.onMouseOverPlot()
+
+	elif argsList[0] == JOB_QUEUE_SCREEN:
+		jobQueueScreen.onMouseOverPlot()
 
 	elif argsList[0] == WORLDBUILDER_SCREEN:
 		worldBuilderScreen.mouseOverPlot()
@@ -691,6 +703,7 @@ screenMap = {
 	OPTIONS_SCREEN			: optionsScreen,
 	REPLAY_SCREEN			: replayScreen,
 	STRATEGY_OVERLAY_SCREEN		: overlayScreen,
+	JOB_QUEUE_SCREEN		: jobQueueScreen,
 	REVOLUTION_WATCH_ADVISOR	: revolutionWatchAdvisor
 }
 ##############

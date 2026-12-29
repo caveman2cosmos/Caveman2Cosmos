@@ -144,6 +144,8 @@ public:
 	const bool * getOptions() const	{ return m_abOptions; }
 	DllExport bool getOption(GameOptionTypes eIndex) const;
 	DllExport void setOption(GameOptionTypes eIndex, bool bOption);
+	// Job Queue mod: the save being loaded has no value for GAMEOPTION_JOB_QUEUE (see CvJobQueue::read)
+	bool isJobQueueOptionMissingFromSave() const { return m_bJobQueueMissingFromSave; }
 
 	const bool * getMPOptions() const	{ return m_abMPOptions; }
 	DllExport bool getMPOption(MultiplayerOptionTypes eIndex) const;
@@ -305,6 +307,7 @@ protected:
 	void readStackPromotionsOption(CvTaggedSaveFormatWrapper& wrapper);
 	void readDoctrinePromotionsOption(CvTaggedSaveFormatWrapper& wrapper);
 	void readPeacekeepingOption(CvTaggedSaveFormatWrapper& wrapper);
+	void readJobQueueOption(CvTaggedSaveFormatWrapper& wrapper);
 
 	// ***
 	// CORE GAME INIT DATA
@@ -421,6 +424,7 @@ protected:
 	bool m_bNativePromotionsMissingFromSave;
 	bool m_bDoctrinePromotionsMissingFromSave;
 	bool m_bPeacekeepingMissingFromSave;
+	bool m_bJobQueueMissingFromSave;
 };
 
 #endif

@@ -1017,6 +1017,9 @@ bool CvDLLWidgetData::executeAltAction(CvWidgetDataStruct &widgetDataStruct)
 		case WIDGET_HELP_IMPROVEMENT:
 			doPediaBuildJump(widgetDataStruct);
 			break;
+		case WIDGET_JOBQUEUE_BUILD:
+			doPediaJobQueueBuildJump(widgetDataStruct);
+			break;
 		case WIDGET_HELP_YIELD_CHANGE:
 			doPediaImprovementJump(widgetDataStruct, true);
 			break;
@@ -1717,6 +1720,38 @@ void CvDLLWidgetData::doPediaBuildJump(CvWidgetDataStruct &widgetDataStruct)
 			Cy::call(PYScreensModule, "pediaJumpToImprovement", Cy::Args(eImprovement));
 		}
 	}
+}
+
+// Job Queue mod: the page of what the build makes - improvement, route, the feature it removes - else the build.
+void CvDLLWidgetData::doPediaJobQueueBuildJump(CvWidgetDataStruct &widgetDataStruct)
+{
+	const BuildTypes eBuild = (BuildTypes)widgetDataStruct.m_iData2;
+	if (eBuild <= NO_BUILD || eBuild >= GC.getNumBuildInfos())
+	{
+		return;
+	}
+	const CvBuildInfo& kBuild = GC.getBuildInfo(eBuild);
+
+	if (kBuild.getImprovement() != NO_IMPROVEMENT)
+	{
+		Cy::call(PYScreensModule, "pediaJumpToImprovement", Cy::Args((int)kBuild.getImprovement()));
+		return;
+	}
+	if (kBuild.getRoute() != NO_ROUTE)
+	{
+		Cy::call(PYScreensModule, "pediaJumpToRoute", Cy::Args(kBuild.getRoute()));
+		return;
+	}
+	for (int iI = 0; iI < GC.getNumFeatureInfos(); iI++)
+	{
+		if (kBuild.isFeatureRemove((FeatureTypes)iI))
+		{
+			Cy::call(PYScreensModule, "pediaJumpToFeature", Cy::Args(iI));
+			return;
+		}
+	}
+	// CvScreensInterface.pediaJumpToRoute opens the build page for a value below -1 (build + 100000).
+	Cy::call(PYScreensModule, "pediaJumpToRoute", Cy::Args((int)eBuild - 100000));
 }
 
 void CvDLLWidgetData::doGotoTurnEvent(CvWidgetDataStruct &widgetDataStruct)

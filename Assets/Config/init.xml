@@ -98,6 +98,7 @@
 		<tab module="BugACOOptionsTab"/>
 		<tab module="BugUnitNameOptionsTab"/>
 		<tab module="BugAutologOptionsTab"/>
+		<tab module="JobQueueOptionsTab"/>	<!-- Job Queue mod (Assets/Config/Job Queue.xml); <tab> is only valid inside <screen> -->
 		<tab module="BugSystemOptionsTab"/>
 		<tab module="BugCreditsOptionsTab"/>
 	</screen>
@@ -108,6 +109,7 @@
 	<load mod="MilitaryDoctrines"/>
 	<load mod="NaturalWonders"/>
 	<load mod="GreatPersonBornDisplay"/>
+	<load mod="Job Queue"/>
 	<event type="kbdEvent" module="ParallelMapsInput" function="handleInput"/>
 	<events module="WoodlandCycle"/>
 	<events module="VolcanoCycle"/>

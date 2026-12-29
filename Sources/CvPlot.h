@@ -267,6 +267,10 @@ public:
 
 	bool canBuildImprovement(ImprovementTypes eImprovement, TeamTypes eTeam) const;
 	bool canHaveImprovement(ImprovementTypes eImprovement, TeamTypes eTeam = NO_TEAM, bool bPotential = false, bool bUpgradeCheck = false) const;
+	// Job Queue: canHaveImprovement as if this plot had eTerrain and eFeature - a terrain or vegetation build
+	// queued before the improvement. aiNatureYield: the nature yields on that plot (NULL: calculateNatureYield).
+	bool canHaveImprovementAs(ImprovementTypes eImprovement, TeamTypes eTeam, bool bPotential, bool bUpgradeCheck,
+		TerrainTypes eTerrain, FeatureTypes eFeature, const int* aiNatureYield) const;
 
 	bool canBuild(BuildTypes eBuild, PlayerTypes ePlayer = NO_PLAYER, bool bTestVisible = false, bool bIncludePythonOverrides = true) const;
 	static bool hasCachedCanBuildEntry(int iX, int iY, BuildTypes eBuild, PlayerTypes ePlayer, struct canBuildCacheEntry*& entry);
