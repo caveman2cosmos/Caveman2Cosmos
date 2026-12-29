@@ -706,7 +706,11 @@ void CvPlayer::uninit()
 
 
 	m_triggersFired.clear();
-	m_mapScoreHistory.clear();
+	// Reinitializing a player slot resets only its score history.
+	for (HistoryMap::iterator it = m_history.begin(); it != m_history.end(); ++it)
+	{
+		it->second.present[HISTORY_SCORE].reset();
+	}
 	m_bonusExport.clear();
 	m_bonusImport.clear();
 	m_bonusMintedPercent.clear();
@@ -4019,13 +4023,16 @@ void CvPlayer::doMultiMapTurn()
 
 void CvPlayer::recordHistory()
 {
-	m_mapEconomyHistory[GC.getGame().getGameTurn()] = calculateTotalCommerce();
-	m_mapPowerHistory[GC.getGame().getGameTurn()] = getPower();
-	m_mapIndustryHistory[GC.getGame().getGameTurn()] = calculateTotalYield(YIELD_PRODUCTION);
-	m_mapAgricultureHistory[GC.getGame().getGameTurn()] = calculateTotalYield(YIELD_FOOD);
-	m_mapCultureHistory[GC.getGame().getGameTurn()] = getCulture();
-	m_mapEspionageHistory[GC.getGame().getGameTurn()] = GET_TEAM(getTeam()).getEspionagePointsEver();
-	m_mapRevolutionStabilityHistory[GC.getGame().getGameTurn()] = getStabilityIndexAverage();
+	const uint turn = GC.getGame().getGameTurn();
+	HistoryBlock& block = m_history[turn / HISTORY_BLOCK_SIZE];
+	const uint offset = turn % HISTORY_BLOCK_SIZE;
+	block.set(offset, HISTORY_ECONOMY, calculateTotalCommerce());
+	block.set(offset, HISTORY_POWER, getPower());
+	block.set(offset, HISTORY_INDUSTRY, calculateTotalYield(YIELD_PRODUCTION));
+	block.set(offset, HISTORY_AGRICULTURE, calculateTotalYield(YIELD_FOOD));
+	block.set(offset, HISTORY_CULTURE, getCulture());
+	block.set(offset, HISTORY_ESPIONAGE, GET_TEAM(getTeam()).getEspionagePointsEver());
+	block.set(offset, HISTORY_STABILITY, getStabilityIndexAverage());
 }
 
 // Dump stats to BBAI log
@@ -16208,62 +16215,63 @@ void CvPlayer::clearSpaceShipPopups()
 	}
 }
 
+int64_t CvPlayer::getHistory(int iTurn, HistoryType type) const
+{
+	const uint turn = static_cast<uint>(iTurn);
+	const HistoryMap::const_iterator it = m_history.find(turn / HISTORY_BLOCK_SIZE);
+	const uint offset = turn % HISTORY_BLOCK_SIZE;
+	return it != m_history.end() && it->second.present[type].test(offset) ? it->second.values[offset][type] : 0;
+}
+
 int64_t CvPlayer::getScoreHistory(int iTurn) const
 {
-	CvTurnScoreMap::const_iterator it = m_mapScoreHistory.find(iTurn);
-	return it != m_mapScoreHistory.end() ? it->second : 0;
+	return getHistory(iTurn, HISTORY_SCORE);
 }
 
 void CvPlayer::updateScoreHistory(int iTurn, int64_t iBestScore)
 {
 	if ( isEverAlive() )
 	{
-		m_mapScoreHistory[iTurn] = iBestScore;
+		const uint turn = static_cast<uint>(iTurn);
+		m_history[turn / HISTORY_BLOCK_SIZE].set(turn % HISTORY_BLOCK_SIZE, HISTORY_SCORE, iBestScore);
 	}
 }
 
 int64_t CvPlayer::getEconomyHistory(int iTurn) const
 {
-	CvTurnScoreMap::const_iterator it = m_mapEconomyHistory.find(iTurn);
-	return it != m_mapEconomyHistory.end() ? it->second : 0;
+	return getHistory(iTurn, HISTORY_ECONOMY);
 }
 
 int64_t CvPlayer::getIndustryHistory(int iTurn) const
 {
-	CvTurnScoreMap::const_iterator it = m_mapIndustryHistory.find(iTurn);
-	return it != m_mapIndustryHistory.end() ? it->second : 0;
+	return getHistory(iTurn, HISTORY_INDUSTRY);
 }
 
 int64_t CvPlayer::getAgricultureHistory(int iTurn) const
 {
-	CvTurnScoreMap::const_iterator it = m_mapAgricultureHistory.find(iTurn);
-	return it != m_mapAgricultureHistory.end() ? it->second : 0;
+	return getHistory(iTurn, HISTORY_AGRICULTURE);
 }
 
 int64_t CvPlayer::getPowerHistory(int iTurn) const
 {
-	CvTurnScoreMap::const_iterator it = m_mapPowerHistory.find(iTurn);
-	return it != m_mapPowerHistory.end() ? it->second : 0;
+	return getHistory(iTurn, HISTORY_POWER);
 }
 
 int64_t CvPlayer::getCultureHistory(int iTurn) const
 {
-	CvTurnScoreMap::const_iterator it = m_mapCultureHistory.find(iTurn);
-	return it != m_mapCultureHistory.end() ? it->second : 0;
+	return getHistory(iTurn, HISTORY_CULTURE);
 }
 
 int64_t CvPlayer::getEspionageHistory(int iTurn) const
 {
-	CvTurnScoreMap::const_iterator it = m_mapEspionageHistory.find(iTurn);
-	return it != m_mapEspionageHistory.end() ? it->second : 0;
+	return getHistory(iTurn, HISTORY_ESPIONAGE);
 }
 
 // RevolutionDCM - record revolution stability history
 // Data is used for the CvInfo graphs
 int64_t CvPlayer::getRevolutionStabilityHistory(int iTurn) const
 {
-	CvTurnScoreMap::const_iterator it = m_mapRevolutionStabilityHistory.find(iTurn);
-	return it != m_mapRevolutionStabilityHistory.end() ? it->second : 0;
+	return getHistory(iTurn, HISTORY_STABILITY);
 }
 
 
@@ -19102,6 +19110,19 @@ void CvPlayer::setPbemNewTurn(bool bNew)
 // read object from a stream
 // used during load
 //
+// Keep the original series order, field names and double values on disk.
+const char* const CvPlayer::historyCountTags[NUM_HISTORY_TYPES] =
+{
+	"CvPlayer::numScoreHistEntries",
+	"CvPlayer::numEconHistEntries",
+	"CvPlayer::numIndHistEntries",
+	"CvPlayer::numAgriHistEntries",
+	"CvPlayer::numPowerHistEntries",
+	"CvPlayer::numCultHistEntries",
+	"CvPlayer::numEspHistEntries",
+	"CvPlayer::numRevHistEntries",
+};
+
 void CvPlayer::read(FDataStreamBase* pStream)
 {
 	PROFILE_EXTRA_FUNC();
@@ -19745,118 +19766,21 @@ void CvPlayer::read(FDataStreamBase* pStream)
 			}
 		}
 
+		m_history.clear();
+		for (int type = 0; type < NUM_HISTORY_TYPES; ++type)
 		{
-			uint iSize;
-			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iSize, "numScoreHistEntries");
-			for (uint i = 0; i < iSize; i++)
+			uint count = 0;
+			wrapper.Read(historyCountTags[type], &count);
+			for (uint i = 0; i < count; ++i)
 			{
-				int iTurn;
+				int iTurn = 0;
 				double fScore = 0;
 				WRAPPER_READ(wrapper, "CvPlayer", &iTurn);
 				WRAPPER_READ(wrapper, "CvPlayer", &fScore);
-				m_mapScoreHistory[iTurn] = static_cast<int64_t>(fScore);
+				const uint turn = static_cast<uint>(iTurn);
+				m_history[turn / HISTORY_BLOCK_SIZE].set(turn % HISTORY_BLOCK_SIZE, static_cast<HistoryType>(type), static_cast<int64_t>(fScore));
 			}
 		}
-
-		{
-			m_mapEconomyHistory.clear();
-			uint iSize;
-			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iSize, "numEconHistEntries");
-			for (uint i = 0; i < iSize; i++)
-			{
-				int iTurn;
-				double fScore = 0;
-				WRAPPER_READ(wrapper, "CvPlayer", &iTurn);
-				WRAPPER_READ(wrapper, "CvPlayer", &fScore);
-				m_mapEconomyHistory[iTurn] = static_cast<int64_t>(fScore);
-			}
-		}
-
-		{
-			m_mapIndustryHistory.clear();
-			uint iSize;
-			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iSize, "numIndHistEntries");
-			for (uint i = 0; i < iSize; i++)
-			{
-				int iTurn;
-				double fScore = 0;
-				WRAPPER_READ(wrapper, "CvPlayer", &iTurn);
-				WRAPPER_READ(wrapper, "CvPlayer", &fScore);
-				m_mapIndustryHistory[iTurn] = static_cast<int64_t>(fScore);
-			}
-		}
-
-		{
-			m_mapAgricultureHistory.clear();
-			uint iSize;
-			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iSize, "numAgriHistEntries");
-			for (uint i = 0; i < iSize; i++)
-			{
-				int iTurn;
-				double fScore = 0;
-				WRAPPER_READ(wrapper, "CvPlayer", &iTurn);
-				WRAPPER_READ(wrapper, "CvPlayer", &fScore);
-				m_mapAgricultureHistory[iTurn] = static_cast<int64_t>(fScore);
-			}
-		}
-
-		{
-			m_mapPowerHistory.clear();
-			uint iSize;
-			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iSize, "numPowerHistEntries");
-			for (uint i = 0; i < iSize; i++)
-			{
-				int iTurn;
-				double fScore = 0;
-				WRAPPER_READ(wrapper, "CvPlayer", &iTurn);
-				WRAPPER_READ(wrapper, "CvPlayer", &fScore);
-				m_mapPowerHistory[iTurn] = static_cast<int64_t>(fScore);
-			}
-		}
-
-		{
-			m_mapCultureHistory.clear();
-			uint iSize;
-			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iSize, "numCultHistEntries");
-			for (uint i = 0; i < iSize; i++)
-			{
-				int iTurn;
-				double fScore = 0;
-				WRAPPER_READ(wrapper, "CvPlayer", &iTurn);
-				WRAPPER_READ(wrapper, "CvPlayer", &fScore);
-				m_mapCultureHistory[iTurn] = static_cast<int64_t>(fScore);
-			}
-		}
-
-		{
-			m_mapEspionageHistory.clear();
-			uint iSize;
-			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iSize, "numEspHistEntries");
-			for (uint i = 0; i < iSize; i++)
-			{
-				int iTurn;
-				double fScore = 0;
-				WRAPPER_READ(wrapper, "CvPlayer", &iTurn);
-				WRAPPER_READ(wrapper, "CvPlayer", &fScore);
-				m_mapEspionageHistory[iTurn] = static_cast<int64_t>(fScore);
-			}
-		}
-
-		// RevolutionDCM - read revolution stability history data from disk
-		{
-			m_mapRevolutionStabilityHistory.clear();
-			uint iSize;
-			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iSize, "numRevHistEntries");
-			for (uint i = 0; i < iSize; i++)
-			{
-				int iTurn;
-				double fScore = 0;
-				WRAPPER_READ(wrapper, "CvPlayer", &iTurn);
-				WRAPPER_READ(wrapper, "CvPlayer", &fScore);
-				m_mapRevolutionStabilityHistory[iTurn] = static_cast<int64_t>(fScore);
-			}
-		}
-		// RevolutionDCM end
 
 		{
 			m_mapEventsOccured.clear();
@@ -20882,95 +20806,29 @@ void CvPlayer::write(FDataStreamBase* pStream)
 			}
 		}
 
+		for (int type = 0; type < NUM_HISTORY_TYPES; ++type)
 		{
-			uint iSize = m_mapScoreHistory.size();
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iSize, "numScoreHistEntries");
-			CvTurnScoreMap::iterator it;
-			for (it = m_mapScoreHistory.begin(); it != m_mapScoreHistory.end(); ++it)
+			uint count = 0;
+			for (HistoryMap::const_iterator it = m_history.begin(); it != m_history.end(); ++it)
 			{
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", it->first, "iTurn");
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", static_cast<double>(it->second), "fScore");
+				count += it->second.present[type].count();
+			}
+			int idHint = 0, idSeq = -1;
+			wrapper.Write(historyCountTags[type], idHint, idSeq, count);
+			for (HistoryMap::const_iterator it = m_history.begin(); it != m_history.end(); ++it)
+			{
+				const HistoryBlock& block = it->second;
+				for (uint offset = 0; offset < HISTORY_BLOCK_SIZE; ++offset)
+				{
+					if (block.present[type].test(offset))
+					{
+						const int turn = static_cast<int>(it->first * HISTORY_BLOCK_SIZE + offset);
+						WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", turn, "iTurn");
+						WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", static_cast<double>(block.values[offset][type]), "fScore");
+					}
+				}
 			}
 		}
-
-		{
-			uint iSize = m_mapEconomyHistory.size();
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iSize, "numEconHistEntries");
-			CvTurnScoreMap::iterator it;
-			for (it = m_mapEconomyHistory.begin(); it != m_mapEconomyHistory.end(); ++it)
-			{
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", it->first, "iTurn");
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", static_cast<double>(it->second), "fScore");
-			}
-		}
-
-		{
-			uint iSize = m_mapIndustryHistory.size();
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iSize, "numIndHistEntries");
-			CvTurnScoreMap::iterator it;
-			for (it = m_mapIndustryHistory.begin(); it != m_mapIndustryHistory.end(); ++it)
-			{
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", it->first, "iTurn");
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", static_cast<double>(it->second), "fScore");
-			}
-		}
-
-		{
-			uint iSize = m_mapAgricultureHistory.size();
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iSize, "numAgriHistEntries");
-			CvTurnScoreMap::iterator it;
-			for (it = m_mapAgricultureHistory.begin(); it != m_mapAgricultureHistory.end(); ++it)
-			{
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", it->first, "iTurn");
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", static_cast<double>(it->second), "fScore");
-			}
-		}
-
-		{
-			uint iSize = m_mapPowerHistory.size();
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iSize, "numPowerHistEntries");
-			CvTurnScoreMap::iterator it;
-			for (it = m_mapPowerHistory.begin(); it != m_mapPowerHistory.end(); ++it)
-			{
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", it->first, "iTurn");
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", static_cast<double>(it->second), "fScore");
-			}
-		}
-
-		{
-			uint iSize = m_mapCultureHistory.size();
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iSize, "numCultHistEntries");
-			CvTurnScoreMap::iterator it;
-			for (it = m_mapCultureHistory.begin(); it != m_mapCultureHistory.end(); ++it)
-			{
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", it->first, "iTurn");
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", static_cast<double>(it->second), "fScore");
-			}
-		}
-
-		{
-			uint iSize = m_mapEspionageHistory.size();
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iSize, "numEspHistEntries");
-			CvTurnScoreMap::iterator it;
-			for (it = m_mapEspionageHistory.begin(); it != m_mapEspionageHistory.end(); ++it)
-			{
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", it->first, "iTurn");
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", static_cast<double>(it->second), "fScore");
-			}
-		}
-
-		// RevolutionDCM - save revolution stability history to disk
-		{
-			uint iSize = m_mapRevolutionStabilityHistory.size();
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iSize, "numRevHistEntries");
-			CvTurnScoreMap::iterator it;
-			for (it = m_mapRevolutionStabilityHistory.begin(); it != m_mapRevolutionStabilityHistory.end(); ++it)
-			{
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", it->first, "iTurn");
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", static_cast<double>(it->second), "fScore");
-			}
-		}
-		// RevolutionDCM - end
 
 		{
 			uint iSize = m_mapEventsOccured.size();
