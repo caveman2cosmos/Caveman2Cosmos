@@ -1313,6 +1313,16 @@
 			<Path>Art/PlotListEnhancements/medallion_action_auto_religion.dds</Path>
 		</InterfaceArtInfo>
 		<InterfaceArtInfo>
+			<!-- Job Queue mod: units automated with AUTOMATE_JOBQUEUE -->
+			<Type>OVERLAY_ACTION_AUTO_JOBQUEUE</Type>
+			<Path>Art/PlotListEnhancements/medallion_action_auto_jobqueue.dds</Path>
+		</InterfaceArtInfo>
+		<InterfaceArtInfo>
+			<!-- Empire Production mod: its main interface button (BUG globe medallion with the production hammer) -->
+			<Type>INTERFACE_EMPIRE_PRODUCTION_BUTTON</Type>
+			<Path>Art/BUG/empire_production.dds</Path>
+		</InterfaceArtInfo>
+		<InterfaceArtInfo>
 			<Type>OVERLAY_ACTION_EXPLORE</Type>
 			<Path>Art/PlotListEnhancements/medallion_action_explore.dds</Path>
 		</InterfaceArtInfo>

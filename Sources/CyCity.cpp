@@ -10,6 +10,11 @@
 #include "CyUnit.h"
 #include "CvGame.h"
 #include "CvUnitSelectionCriteria.h"
+#include "CvPlayerAI.h"
+#include "CvBuildingFilters.h"
+#include "CvBuildingSort.h"
+#include "CvUnitFilters.h"
+#include "CvUnitSort.h"
 
 //
 // Python wrapper class for CvCity
@@ -287,6 +292,225 @@ int CyCity::getBuildingProductionTurnsLeft(int /*BuildingTypes*/ iBuilding, int 
 int CyCity::getProjectProductionTurnsLeft(int /*ProjectTypes*/ eProject, int iNum) const
 {
 	return m_pCity->getProductionTurnsLeft((ProjectTypes) eProject, iNum);
+}
+
+// Empire Production: every building the city can construct now (canConstruct with its cache), as
+// (building, turns if put at the front of the queue). The turns count the progress already made on the building
+// wherever it is queued, plus the overflow the front order gets (the game's own turns-left math).
+python::list CyCity::getConstructableBuildings() const
+{
+	python::list list;
+	const int iPerTurn = m_pCity->getProductionPerTurn(ProductionCalc::Yield);
+	const int iFirstTurn = m_pCity->getProductionPerTurn(ProductionCalc::Overflow | ProductionCalc::Yield);
+	for (int iI = 0; iI < GC.getNumBuildingInfos(); iI++)
+	{
+		const BuildingTypes eBuilding = static_cast<BuildingTypes>(iI);
+		if (m_pCity->canConstruct(eBuilding))
+		{
+			list.append(python::make_tuple(iI, m_pCity->getProductionTurnsLeft(m_pCity->getProductionNeeded(eBuilding),
+				m_pCity->getProgressOnBuilding(eBuilding), iFirstTurn, iPerTurn)));
+		}
+	}
+	return list;
+}
+
+// Empire Production: every building the city cannot construct now but can queue behind prerequisite
+// buildings, as (building, (missing prerequisites to append first, in order; empty when all are queued already),
+// (prerequisites to put in front of it at the front of the queue, queued ones included) or None).
+python::list CyCity::getBuildingChains() const
+{
+	python::list list;
+	std::vector<BuildingTypes> chain;
+	for (int iI = 0; iI < GC.getNumBuildingInfos(); iI++)
+	{
+		const BuildingTypes eBuilding = static_cast<BuildingTypes>(iI);
+		if (m_pCity->canConstruct(eBuilding) || !m_pCity->getBuildingChain(eBuilding, chain))
+		{
+			continue;
+		}
+		python::list links;
+		for (size_t iJ = 0; iJ + 1 < chain.size(); iJ++)
+		{
+			links.append((int)chain[iJ]);
+		}
+		python::object front;
+		if (m_pCity->getBuildingChain(eBuilding, chain, true))
+		{
+			python::list frontLinks;
+			for (size_t iJ = 0; iJ + 1 < chain.size(); iJ++)
+			{
+				frontLinks.append((int)chain[iJ]);
+			}
+			front = python::tuple(frontLinks);
+		}
+		list.append(python::make_tuple(iI, python::tuple(links), front));
+	}
+	return list;
+}
+
+// Empire Production: the city build screen's filters and sorts (C2C's BuildingFilterList and BuildingSortList) on the
+// given buildings, in lists of their own: the city's own build-list settings stay as they are. Filter i is active when
+// bit i of iFilterMask is set (BuildingFilterTypes); every active filter must let a building through, as on the city
+// screen. Returns one entry per building: None if a filter hides it, else the sort's value (higher = listed first;
+// 0 without a sort or for the name sort).
+python::list CyCity::getBuildingListRanks(const python::list& buildings, int iFilterMask, int iSort) const
+{
+	CvPlayer* pPlayer = &GET_PLAYER(m_pCity->getOwner());
+	BuildingFilterList filters(pPlayer, m_pCity);
+	filters.init();
+	for (int iI = 0; iI < NUM_BUILDING_FILTERS; iI++)
+	{
+		filters.setFilterActive((BuildingFilterTypes)iI, ((iFilterMask >> iI) & 1) != 0);
+	}
+	BuildingSortList sorts(pPlayer, m_pCity);
+	sorts.init();
+	const bool bSort = iSort > 0 && iSort < NUM_BUILDING_SORT;
+	python::list ranks;
+	const int iNum = python::extract<int>(buildings.attr("__len__")());
+	for (int iI = 0; iI < iNum; iI++)
+	{
+		const BuildingTypes eBuilding = (BuildingTypes)(int)python::extract<int>(buildings[iI]);
+		if (eBuilding < 0 || eBuilding >= GC.getNumBuildingInfos() || !filters.isFiltered(eBuilding))
+		{
+			ranks.append(python::object());
+		}
+		else
+		{
+			ranks.append(bSort ? sorts.getRankValue((BuildingSortTypes)iSort, eBuilding) : 0);
+		}
+	}
+	return ranks;
+}
+
+// Empire Production: as getBuildingListRanks, for units (UnitFilterList, UnitSortList).
+python::list CyCity::getUnitListRanks(const python::list& units, int iFilterMask, int iSort) const
+{
+	const CvPlayer* pPlayer = &GET_PLAYER(m_pCity->getOwner());
+	UnitFilterList filters(pPlayer, m_pCity);
+	filters.init();
+	for (int iI = 0; iI < NUM_UNIT_FILTERS; iI++)
+	{
+		filters.setFilterActive((UnitFilterTypes)iI, ((iFilterMask >> iI) & 1) != 0);
+	}
+	const UnitSortList sorts(pPlayer, m_pCity);
+	const bool bSort = iSort > 0 && iSort < NUM_UNIT_SORT;
+	python::list ranks;
+	const int iNum = python::extract<int>(units.attr("__len__")());
+	for (int iI = 0; iI < iNum; iI++)
+	{
+		const UnitTypes eUnit = (UnitTypes)(int)python::extract<int>(units[iI]);
+		if (eUnit < 0 || eUnit >= GC.getNumUnitInfos() || !filters.isFiltered(eUnit))
+		{
+			ranks.append(python::object());
+		}
+		else
+		{
+			ranks.append(bSort ? sorts.getRankValue((UnitSortTypes)iSort, eUnit) : 0);
+		}
+	}
+	return ranks;
+}
+
+// Empire Production: what the building would change in the city, with the city screen's own sort values:
+// (food, production, commerce, research x100, gold x100, culture x100, espionage x100, happiness, health, then one
+// value per property: its change in the city, as the build screen works it out).
+python::tuple CyCity::getBuildingEffects(int iBuilding) const
+{
+	const BuildingTypes eBuilding = (BuildingTypes)iBuilding;
+	FASSERT_BOUNDS(0, GC.getNumBuildingInfos(), eBuilding);
+	const CvPlayer* pPlayer = &GET_PLAYER(m_pCity->getOwner());
+	BuildingSortList sorts(const_cast<CvPlayer*>(pPlayer), m_pCity);
+	sorts.init();
+	python::list values;
+	values.append(sorts.getRankValue(BUILDING_SORT_FOOD, eBuilding));
+	values.append(sorts.getRankValue(BUILDING_SORT_PRODUCTION, eBuilding));
+	values.append(m_pCity->getAdditionalYieldByBuilding(YIELD_COMMERCE, eBuilding));
+	values.append(sorts.getRankValue(BUILDING_SORT_SCIENCE, eBuilding));
+	values.append(sorts.getRankValue(BUILDING_SORT_GOLD, eBuilding));
+	values.append(sorts.getRankValue(BUILDING_SORT_CULTURE, eBuilding));
+	values.append(sorts.getRankValue(BUILDING_SORT_ESPIONAGE, eBuilding));
+	values.append(sorts.getRankValue(BUILDING_SORT_HAPPINESS, eBuilding));
+	values.append(sorts.getRankValue(BUILDING_SORT_HEALTH, eBuilding));
+	// every property as the city screen's crime/flammability sort works it out (static values + the building's
+	// sources predicted in this city), by the same class, so the numbers match the build screen.
+	for (int iI = 0; iI < GC.getNumPropertyInfos(); iI++)
+	{
+		const BuildingSortProperty sort(static_cast<PropertyTypes>(iI));
+		values.append(sort.getBuildingValue(pPlayer, m_pCity, eBuilding));
+	}
+	return python::tuple(values);
+}
+
+// Empire Production: the production the building needs here, queued or not (the queue optimizer's additions).
+int CyCity::getBuildingProductionNeeded(int iBuilding) const
+{
+	FASSERT_BOUNDS(0, GC.getNumBuildingInfos(), iBuilding);
+	return m_pCity->getProductionNeeded(static_cast<BuildingTypes>(iBuilding));
+}
+
+// Empire Production: every unit the city can train now, as (unit, production needed, progress already made on it,
+// food production: 1/0). Python projects the turns from these and getProductionQueueInfo.
+python::list CyCity::getTrainableUnits() const
+{
+	python::list list;
+	for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
+	{
+		const UnitTypes eUnit = static_cast<UnitTypes>(iI);
+		if (m_pCity->canTrain(eUnit))
+		{
+			list.append(python::make_tuple(iI, m_pCity->getProductionNeeded(eUnit), m_pCity->getProgressOnUnit(eUnit),
+				m_pCity->isFoodProduction(eUnit) ? 1 : 0));
+		}
+	}
+	return list;
+}
+
+// Empire Production: (production per turn, extra per turn for a food-production unit, overflow added to the next
+// turn, orders, the most production a finished order carries over to the next one: getMaxProductionOverflow), orders = [(order type, unit/building/project/process, production needed, progress, food production)].
+// A process has needed -1; progress counts only where the game counts it (a unit's first order of its type).
+python::tuple CyCity::getProductionQueueInfo() const
+{
+	const int iPerTurn = m_pCity->getProductionPerTurn(ProductionCalc::Yield);
+	const int iFoodExtra = m_pCity->getProductionPerTurn(ProductionCalc::FoodProduction | ProductionCalc::Yield) - iPerTurn;
+	const int iOverflow = m_pCity->getProductionPerTurn(ProductionCalc::Overflow | ProductionCalc::Yield) - iPerTurn;
+	python::list orders;
+	for (int iI = 0; iI < m_pCity->getOrderQueueLength(); iI++)
+	{
+		const OrderData order = m_pCity->getOrderAt(iI);
+		int iData = -1;
+		int iNeeded = -1;
+		int iProgress = 0;
+		bool bFood = false;
+		switch (order.getOrderType())
+		{
+		case ORDER_TRAIN:
+			iData = order.getUnitType();
+			iNeeded = m_pCity->getProductionNeeded(order);
+			if (m_pCity->getFirstUnitOrder(order.getUnitType()) == iI)
+			{
+				iProgress = m_pCity->getProgressOnUnit(order.getUnitType());
+			}
+			bFood = m_pCity->isFoodProduction(order);
+			break;
+		case ORDER_CONSTRUCT:
+			iData = order.getBuildingType();
+			iNeeded = m_pCity->getProductionNeeded(order);
+			iProgress = m_pCity->getProgressOnBuilding(order.getBuildingType());
+			break;
+		case ORDER_CREATE:
+			iData = order.getProjectType();
+			iNeeded = m_pCity->getProductionNeeded(order);
+			iProgress = m_pCity->getProjectProduction(order.getProjectType());
+			break;
+		case ORDER_MAINTAIN:
+			iData = order.getProcessType();
+			break;
+		default:
+			break;
+		}
+		orders.append(python::make_tuple((int)order.getOrderType(), iData, iNeeded, iProgress, bFood ? 1 : 0));
+	}
+	return python::make_tuple(iPerTurn, iFoodExtra, iOverflow, orders, m_pCity->getMaxProductionOverflow());
 }
 
 void CyCity::setProductionProgress(int iNewValue)

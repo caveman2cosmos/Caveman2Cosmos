@@ -102,6 +102,13 @@ void CvDLLWidgetData::parseHelp(CvWStringBuffer &szBuffer, CvWidgetDataStruct &w
 		GAMETEXT.setProjectHelp(szBuffer, (ProjectTypes)widgetDataStruct.m_iData1);
 		break;
 
+	case WIDGET_EMPIRE_BUILDING:
+	case WIDGET_EMPIRE_UNIT:
+	case WIDGET_EMPIRE_CITY_BUILDING:
+	case WIDGET_EMPIRE_CITY_UNIT:
+		parseEmpireProductionHelp(widgetDataStruct, szBuffer);
+		break;
+
 	case WIDGET_BUILD_LIST_QUEUE:
 		parseBuildListQueueHelp(widgetDataStruct, szBuffer);
 		break;
@@ -1017,6 +1024,23 @@ bool CvDLLWidgetData::executeAltAction(CvWidgetDataStruct &widgetDataStruct)
 		case WIDGET_HELP_IMPROVEMENT:
 			doPediaBuildJump(widgetDataStruct);
 			break;
+		case WIDGET_JOBQUEUE_BUILD:
+			doPediaJobQueueBuildJump(widgetDataStruct);
+			break;
+		case WIDGET_EMPIRE_BUILDING:
+		case WIDGET_EMPIRE_CITY_BUILDING:
+			if (widgetDataStruct.m_iData2 >= 0 && widgetDataStruct.m_iData2 < GC.getNumBuildingInfos())
+			{
+				Cy::call(PYScreensModule, "pediaJumpToBuilding", Cy::Args(widgetDataStruct.m_iData2));
+			}
+			break;
+		case WIDGET_EMPIRE_UNIT:
+		case WIDGET_EMPIRE_CITY_UNIT:
+			if (widgetDataStruct.m_iData2 >= 0 && widgetDataStruct.m_iData2 < GC.getNumUnitInfos())
+			{
+				Cy::call(PYScreensModule, "pediaJumpToUnit", Cy::Args(widgetDataStruct.m_iData2));
+			}
+			break;
 		case WIDGET_HELP_YIELD_CHANGE:
 			doPediaImprovementJump(widgetDataStruct, true);
 			break;
@@ -1717,6 +1741,61 @@ void CvDLLWidgetData::doPediaBuildJump(CvWidgetDataStruct &widgetDataStruct)
 			Cy::call(PYScreensModule, "pediaJumpToImprovement", Cy::Args(eImprovement));
 		}
 	}
+}
+
+// Empire Production mod: the tooltip of a building or unit row; the CITY widgets name the city in iData1 (the help
+// the city screen shows there: turns, the actual effects), else the general help.
+void CvDLLWidgetData::parseEmpireProductionHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer)
+{
+	CvCity* pCity = NULL;
+	if (widgetDataStruct.m_eWidgetType == WIDGET_EMPIRE_CITY_BUILDING || widgetDataStruct.m_eWidgetType == WIDGET_EMPIRE_CITY_UNIT)
+	{
+		pCity = GET_PLAYER(GC.getGame().getActivePlayer()).getCity(widgetDataStruct.m_iData1);
+	}
+	const int iData = widgetDataStruct.m_iData2;
+	if (widgetDataStruct.m_eWidgetType == WIDGET_EMPIRE_BUILDING || widgetDataStruct.m_eWidgetType == WIDGET_EMPIRE_CITY_BUILDING)
+	{
+		if (iData >= 0 && iData < GC.getNumBuildingInfos())
+		{
+			GAMETEXT.setBuildingHelp(szBuffer, (BuildingTypes)iData, pCity != NULL, pCity);
+		}
+	}
+	else if (iData >= 0 && iData < GC.getNumUnitInfos())
+	{
+		GAMETEXT.setUnitHelp(szBuffer, (UnitTypes)iData, false, false, false, pCity);
+	}
+}
+
+// Job Queue mod: the page of what the build makes - improvement, route, the feature it removes - else the build.
+void CvDLLWidgetData::doPediaJobQueueBuildJump(CvWidgetDataStruct &widgetDataStruct)
+{
+	const BuildTypes eBuild = (BuildTypes)widgetDataStruct.m_iData2;
+	if (eBuild <= NO_BUILD || eBuild >= GC.getNumBuildInfos())
+	{
+		return;
+	}
+	const CvBuildInfo& kBuild = GC.getBuildInfo(eBuild);
+
+	if (kBuild.getImprovement() != NO_IMPROVEMENT)
+	{
+		Cy::call(PYScreensModule, "pediaJumpToImprovement", Cy::Args((int)kBuild.getImprovement()));
+		return;
+	}
+	if (kBuild.getRoute() != NO_ROUTE)
+	{
+		Cy::call(PYScreensModule, "pediaJumpToRoute", Cy::Args(kBuild.getRoute()));
+		return;
+	}
+	for (int iI = 0; iI < GC.getNumFeatureInfos(); iI++)
+	{
+		if (kBuild.isFeatureRemove((FeatureTypes)iI))
+		{
+			Cy::call(PYScreensModule, "pediaJumpToFeature", Cy::Args(iI));
+			return;
+		}
+	}
+	// CvScreensInterface.pediaJumpToRoute opens the build page for a value below -1 (build + 100000).
+	Cy::call(PYScreensModule, "pediaJumpToRoute", Cy::Args((int)eBuild - 100000));
 }
 
 void CvDLLWidgetData::doGotoTurnEvent(CvWidgetDataStruct &widgetDataStruct)

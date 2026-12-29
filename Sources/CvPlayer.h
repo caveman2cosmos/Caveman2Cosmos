@@ -11,6 +11,7 @@
 #include "CvContractBroker.h"
 #include "CvGameObject.h"
 #include "CvBuildLists.h"
+#include "CvJobQueue.h"
 #include "CvPlotGroup.h"
 #include "CvProperties.h"
 #include "CvSelectionGroupAI.h"
@@ -101,6 +102,12 @@ protected:
 
 	void processHeritage(const HeritageTypes eType, const int iChange);
 	std::vector<HeritageTypes> m_myHeritage;
+
+	// Job Queue mod: tile-improvement jobs painted by this player (see CvJobQueue.h)
+	CvJobQueue m_jobQueue;
+public:
+	CvJobQueue& getJobQueue() { return m_jobQueue; }
+	const CvJobQueue& getJobQueue() const { return m_jobQueue; }
 
 public:
 

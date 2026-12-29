@@ -228,6 +228,12 @@ public:
 	bool isProductionProcess() const;
 
 	bool canContinueProduction(const OrderData& order) const;
+	// Empire Production: building chains - a building may be queued behind its prerequisite buildings
+	bool canConstructAfter(BuildingTypes eBuilding, bool bContinue, const std::vector<BuildingTypes>& before) const;
+	void getQueuedBuildings(int iBeforePos, std::vector<BuildingTypes>& buildings) const;
+	BuildingTypes getMissingChainPrereq(BuildingTypes eBuilding, const std::vector<BuildingTypes>& before) const;
+	bool getBuildingChain(BuildingTypes eBuilding, std::vector<BuildingTypes>& chain, bool bIgnoreQueue = false) const;
+	bool addBuildingChainLink(BuildingTypes eBuilding, const std::vector<BuildingTypes>& queued, std::vector<BuildingTypes>& chain, int iDepth, bool bIgnoreQueue) const;
 	int getProductionExperience(UnitTypes eUnit = NO_UNIT) const;
 	void addProductionExperience(CvUnit* pUnit, bool bConscript = false);
 

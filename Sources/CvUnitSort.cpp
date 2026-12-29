@@ -145,6 +145,18 @@ bool UnitSortList::setActiveSort(UnitSortTypes eActiveSort)
 	return bChanged;
 }
 
+int UnitSortList::getRankValue(UnitSortTypes eSort, UnitTypes eUnit) const
+{
+	FASSERT_BOUNDS(0, NUM_UNIT_SORT, eSort);
+	if (eSort == UNIT_SORT_NAME)
+	{
+		return 0; // the name sort compares strings, it has no value
+	}
+	const UnitSortBase* pSort = m_apUnitSort[eSort];
+	const int iValue = pSort->getUnitValue(m_pPlayer, m_pCity, eUnit);
+	return pSort->isInverse() ? -iValue : iValue;
+}
+
 void UnitSortList::setCity(const CvCity *pCity)
 {
 	m_pCity = pCity;

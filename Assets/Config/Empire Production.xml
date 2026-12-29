@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+	Empire Production mod: one screen for the production of every city (idle cities, buildings, wonders, units).
+	See Assets/Python/EmpireProduction/ (EmpireProduction.py, CvEmpireProductionScreen.py, EmpireProductionData.py).
+	Loaded from init.xml. Options tab "Empire Production": EmpireProductionOptionsTab.py, registered in init.xml.
+	Option labels and tooltips: TXT_KEY_BUG_OPT_EMPIREPRODUCTION__* in XML/GameText/EmpireProduction_CIV4GameText.xml.
+-->
+<mod id="EmpireProduction" module="EmpireProduction" name="Empire Production" author="CheatingChicken" version="0.2" date="12/13/2026">
+
+	<options id="EmpireProduction" file="Empire Production.ini">
+		<section id="EmpireProduction">
+			<!-- The feature toggle: a local setting (it switches the screen, not the DLL's building chain rules), off by default -->
+			<option id="Enabled" key="Enabled" type="boolean" default="False">
+				<change function="onEnabledChanged"/>
+			</option>
+			<!-- "N idle cities can build something new" at the start of each turn -->
+			<option id="TurnMessage" key="Turn Message" type="boolean" default="True"/>
+			<!-- Left list: the per-turn property changes in the row's first city, marked "~" -->
+			<option id="PropertyPreview" key="Property Preview" type="boolean" default="False"/>
+			<!-- More orders / cities than this need a second click; the largest value: never -->
+			<list id="ConfirmOrders" key="Confirm Orders Above" type="int" default="10" listType="int" values="0,5,10,25,50,100,250,1000,10000"/>
+			<list id="ConfirmCities" key="Confirm Cities Above" type="int" default="5" listType="int" values="0,2,5,10,25,50,100,10000"/>
+			<!-- EmpireProduction.log in the mod folder (EmpireProductionLog.py) -->
+			<option id="DetailedLog" key="Detailed Log" type="boolean" default="False">
+				<change function="onDetailedLogChanged"/>
+			</option>
+			<!-- The screen's dropdowns, written by the screen ("Key=value;...") -->
+			<option id="ViewPrefs" key="View Prefs" type="string" default=""/>
+		</section>
+	</options>
+
+	<event type="BeginActivePlayerTurn" function="onBeginActivePlayerTurn"/>
+	<event type="GameStart" function="onGameStart"/>
+	<event type="OnLoad" function="onLoad"/>
+	<event type="PythonReloaded" function="onLoad"/>
+
+	<shortcut key="Ctrl P" function="toggleScreen"/>
+</mod>

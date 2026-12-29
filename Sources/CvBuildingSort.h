@@ -123,6 +123,8 @@ public:
 	void setCity(CvCity* pCity);
 	bool operator()(BuildingTypes eBuilding1, BuildingTypes eBuilding2);
 	void deleteCache();
+	// Empire Production: the sort's value, negated for the sorts that list the smallest first (higher = first)
+	int getRankValue(BuildingSortTypes eSort, BuildingTypes eBuilding) const;
 
 protected:
 	BuildingSortBase* m_apBuildingSort[NUM_BUILDING_SORT];

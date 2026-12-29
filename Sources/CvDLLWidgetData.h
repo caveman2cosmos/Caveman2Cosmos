@@ -88,6 +88,8 @@ public:
 	void doPediaConstructJump(CvWidgetDataStruct &widgetDataStruct);
 	void doPediaTrainJump(CvWidgetDataStruct &widgetDataStruct);
 	void doPediaBuildJump(CvWidgetDataStruct &widgetDataStruct);
+	void doPediaJobQueueBuildJump(CvWidgetDataStruct &widgetDataStruct);	// Job Queue mod
+	void parseEmpireProductionHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer);	// Empire Production mod
 	void doDealKill(CvWidgetDataStruct &widgetDataStruct);
 	void doRefreshMilitaryAdvisor(CvWidgetDataStruct &widgetDataStruct);
 	void doMenu( void );

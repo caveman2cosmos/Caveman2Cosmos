@@ -89,6 +89,15 @@ public:
 	int getUnitProductionTurnsLeftPreMerged(int /*UnitTypes*/ iUnit) const;
 	int getBuildingProductionTurnsLeft(int /*BuildingTypes*/ iBuilding, int iNum) const;
 	int getProjectProductionTurnsLeft(int /*ProjectTypes*/ eProject, int iNum) const;
+	// Empire Production: one call per city instead of one per building, unit or order
+	python::list getConstructableBuildings() const;
+	python::list getBuildingChains() const;
+	python::list getBuildingListRanks(const python::list& buildings, int iFilterMask, int iSort) const;
+	python::list getUnitListRanks(const python::list& units, int iFilterMask, int iSort) const;
+	python::tuple getBuildingEffects(int iBuilding) const;
+	python::list getTrainableUnits() const;
+	int getBuildingProductionNeeded(int iBuilding) const;
+	python::tuple getProductionQueueInfo() const;
 	void setProductionProgress(int iNewValue);
 	void changeProduction(int iChange);
 	int getCurrentProductionDifference(bool bIgnoreFood, bool bOverflow) const;

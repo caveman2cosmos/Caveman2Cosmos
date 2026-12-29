@@ -202,7 +202,10 @@ Unity( 'Sources-Unity' )
     .UnityInputExcludePattern = '*/Cy*'
     // Keep our pch file out of the unity files
     .UnityInputExcludedFiles = { "CvGameCoreDLL.cpp" }
-    .UnityInputIsolatedFiles = { "CvGameTextMgr.cpp" }
+    // Job Queue mod: our files are compiled on their own, so they don't shift the unity bundles
+    // (a shift once packed all CvPython*Loader.cpp into one bundle -> C1128, >65279 sections in VC 7.1);
+    // CvPythonPlayerLoader.cpp grew with our Python exports and pushed its bundle over the same limit
+    .UnityInputIsolatedFiles = { "CvGameTextMgr.cpp", "CvJobQueue.cpp", "CvUnitAI_JobQueue.cpp", "CvPythonPlayerLoader.cpp" }
     .UnityOutputPath        = '$BUILD_DIR$\unity'
     .UnityInputPathRecurse  = false
     .UnityNumFiles          = 20

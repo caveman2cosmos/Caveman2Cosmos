@@ -129,6 +129,8 @@ public:
 	void setPlayer(const CvPlayer* pPlayer);
 	void setCity(const CvCity* pCity);
 	bool operator()(UnitTypes eUnit1, UnitTypes eUnit2) const;
+	// Empire Production: the sort's value, negated for the sorts that list the smallest first (higher = first)
+	int getRankValue(UnitSortTypes eSort, UnitTypes eUnit) const;
 
 protected:
 	UnitSortBase* m_apUnitSort[NUM_UNIT_SORT];
