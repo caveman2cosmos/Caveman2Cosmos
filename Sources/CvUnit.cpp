@@ -29,6 +29,7 @@
 #include "CvSelectionGroup.h"
 #include "CvTeamAI.h"
 #include "CvUnit.h"
+#include <boost155/make_shared.hpp>
 #include "StableCombatTarget.h"
 #include "CvUnitSelectionCriteria.h"
 #include "CvViewport.h"
@@ -65,11 +66,6 @@ int*	CvUnit::g_paiTempAfflictionTurnCount = NULL;
 int*	CvUnit::g_paiTempAfflictionTurnTypeCount = NULL;
 int*	CvUnit::g_paiTempAfflictionHitCount = NULL;
 int*	CvUnit::g_paiTempAfflictionTolerance = NULL;
-int*	CvUnit::g_paiTempTrapImmunityUnitCombatCount = NULL;
-int*	CvUnit::g_paiTempTargetUnitCombatCount = NULL;
-int*	CvUnit::g_paiTempExtraTrapDisableUnitCombatType = NULL;
-int*	CvUnit::g_paiTempExtraTrapAvoidanceUnitCombatType = NULL;
-int*	CvUnit::g_paiTempExtraTrapTriggerUnitCombatType = NULL;
 int*	CvUnit::g_paiTempAfflictionTypeTolerance = NULL;
 int*	CvUnit::g_paiTempFortitudeModifierTypeAmount = NULL;
 int*	CvUnit::g_paiTempFortitudeModifierAmount = NULL;
@@ -83,23 +79,7 @@ int*	CvUnit::g_paiTempAfflictOnAttackTypeDistanceCount = NULL;
 int*	CvUnit::g_paiTempAfflictOnAttackTypeAttemptedCount = NULL;
 int*	CvUnit::g_paiTempDistanceAttackCommunicability = NULL;
 bool*	CvUnit::g_pabTempValidBuildUp = NULL;
-int*	CvUnit::g_paiTempExtraUnitCombatModifier = NULL;
 bool*	CvUnit::g_pabTempHasPromotion = NULL;
-bool*	CvUnit::g_pabTempHasUnitCombat = NULL;
-int*	CvUnit::g_paiTempExtraFlankingStrengthbyUnitCombatType = NULL;
-int*	CvUnit::g_paiTempExtraWithdrawVSUnitCombatType = NULL;
-int*	CvUnit::g_paiTempExtraPursuitVSUnitCombatType = NULL;
-int*	CvUnit::g_paiTempExtraRepelVSUnitCombatType = NULL;
-int*	CvUnit::g_paiTempExtraKnockbackVSUnitCombatType = NULL;
-int*	CvUnit::g_paiTempExtraPunctureVSUnitCombatType = NULL;
-int*	CvUnit::g_paiTempExtraArmorVSUnitCombatType = NULL;
-int*	CvUnit::g_paiTempExtraDodgeVSUnitCombatType = NULL;
-int*	CvUnit::g_paiTempExtraPrecisionVSUnitCombatType = NULL;
-int*	CvUnit::g_paiTempExtraCriticalVSUnitCombatType = NULL;
-int*	CvUnit::g_paiTempExtraRoundStunVSUnitCombatType = NULL;
-int*	CvUnit::g_paiTempHealUnitCombatTypeVolume = NULL;
-int*	CvUnit::g_paiTempHealUnitCombatTypeAdjacentVolume = NULL;
-int*	CvUnit::g_paiTempHealAsDamage = NULL;
 bool	CvUnit::m_staticsInitialized = false;
 
 bool CvUnit::isDummyEntity(const CvEntity* entity)
@@ -115,6 +95,7 @@ bool CvUnit::isRealEntity(const CvEntity* entity)
 // Public Functions...
 #pragma warning( disable : 4355 )
 CvUnit::CvUnit(bool bIsDummy) : m_GameObject(this),
+m_unitCombatTable(bst::make_shared<UnitCombatTable>()),
 m_Properties(this)
 {
 	m_pCommanderCache = NULL;
@@ -189,11 +170,6 @@ m_Properties(this)
 		g_paiTempAfflictionTurnTypeCount = new int[GC.getNumPromotionLineInfos()];
 		g_paiTempAfflictionHitCount = new int[GC.getNumPromotionInfos()];
 		g_paiTempAfflictionTolerance = new int[GC.getNumPromotionInfos()];
-		g_paiTempTrapImmunityUnitCombatCount = new int[GC.getNumUnitCombatInfos()]();
-		g_paiTempTargetUnitCombatCount = new int[GC.getNumUnitCombatInfos()]();
-		g_paiTempExtraTrapDisableUnitCombatType = new int[GC.getNumUnitCombatInfos()]();
-		g_paiTempExtraTrapAvoidanceUnitCombatType = new int[GC.getNumUnitCombatInfos()]();
-		g_paiTempExtraTrapTriggerUnitCombatType = new int[GC.getNumUnitCombatInfos()]();
 		g_paiTempAfflictionTypeTolerance = new int[GC.getNumPromotionLineInfos()];
 		g_paiTempFortitudeModifierTypeAmount = new int[GC.getNumPromotionInfos()];
 		g_paiTempFortitudeModifierAmount = new int[GC.getNumPromotionLineInfos()];
@@ -207,23 +183,7 @@ m_Properties(this)
 		g_paiTempAfflictOnAttackTypeAttemptedCount = new int[GC.getNumPromotionLineInfos()];
 		g_paiTempDistanceAttackCommunicability = new int[GC.getNumPromotionLineInfos()];
 		g_pabTempValidBuildUp = new bool[GC.getNumPromotionLineInfos()];
-		g_paiTempExtraUnitCombatModifier = new int[GC.getNumUnitCombatInfos()];
 		g_pabTempHasPromotion = new bool[GC.getNumPromotionInfos()];
-		g_pabTempHasUnitCombat = new bool[GC.getNumUnitCombatInfos()];
-		g_paiTempExtraFlankingStrengthbyUnitCombatType = new int[GC.getNumUnitCombatInfos()];
-		g_paiTempExtraWithdrawVSUnitCombatType = new int[GC.getNumUnitCombatInfos()];
-		g_paiTempExtraPursuitVSUnitCombatType = new int[GC.getNumUnitCombatInfos()];
-		g_paiTempExtraRepelVSUnitCombatType = new int[GC.getNumUnitCombatInfos()];
-		g_paiTempExtraKnockbackVSUnitCombatType = new int[GC.getNumUnitCombatInfos()];
-		g_paiTempExtraPunctureVSUnitCombatType = new int[GC.getNumUnitCombatInfos()];
-		g_paiTempExtraArmorVSUnitCombatType = new int[GC.getNumUnitCombatInfos()];
-		g_paiTempExtraDodgeVSUnitCombatType = new int[GC.getNumUnitCombatInfos()];
-		g_paiTempExtraPrecisionVSUnitCombatType = new int[GC.getNumUnitCombatInfos()];
-		g_paiTempExtraCriticalVSUnitCombatType = new int[GC.getNumUnitCombatInfos()];
-		g_paiTempExtraRoundStunVSUnitCombatType = new int[GC.getNumUnitCombatInfos()];
-		g_paiTempHealUnitCombatTypeVolume = new int[GC.getNumUnitCombatInfos()]();
-		g_paiTempHealUnitCombatTypeAdjacentVolume = new int[GC.getNumUnitCombatInfos()]();
-		g_paiTempHealAsDamage = new int[GC.getNumUnitCombatInfos()];
 
 		m_staticsInitialized = true;
 	}
@@ -919,7 +879,10 @@ void CvUnit::reset(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool bConstruct
 		m_promotionLineKeyedInfo.clear();
 		m_terrainKeyedInfo.clear();
 		m_featureKeyedInfo.clear();
-		m_unitCombatKeyedInfo.clear();
+		if (m_unitCombatTable.unique())
+			m_unitCombatTable->entries.clear();
+		else
+			m_unitCombatTable = bst::make_shared<UnitCombatTable>();
 
 		if (!bIdentityChange)
 		{
@@ -1274,8 +1237,8 @@ CvUnit& CvUnit::operator=(const CvUnit& other)
 	if (!other.m_featureKeyedInfo.empty())
 		m_featureKeyedInfo = other.m_featureKeyedInfo;
 
-	if (!other.m_unitCombatKeyedInfo.empty())
-		m_unitCombatKeyedInfo = other.m_unitCombatKeyedInfo;
+	if (!other.getUnitCombatKeyedInfo().empty())
+		m_unitCombatTable = other.m_unitCombatTable;
 
 	m_pPlayerInvestigated = other.m_pPlayerInvestigated;
 	m_Properties = other.m_Properties;
@@ -3409,7 +3372,7 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 				std::vector<UnitCombatTypes> damagableUnitCombatTypes;
 
 				CvCity* pCity = pPlot->getPlotCity();
-				for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::iterator it = m_unitCombatKeyedInfo.begin(), end = m_unitCombatKeyedInfo.end(); it != end; ++it)
+				for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = getUnitCombatKeyedInfo().begin(), end = getUnitCombatKeyedInfo().end(); it != end; ++it)
 				{
 					if (it->second.m_bHasUnitCombat && pCity->canDamageAttackingUnitCombat(it->first))
 					{
@@ -5079,7 +5042,7 @@ void CvUnit::updateCombat(CvUnit* pSelectedDefender, bool bSamePlot, bool bSteal
 			//std::vector<UnitCombatTypes> aDefenderCombats;
 			CvOutcomeListMerged mergedList;
 			mergedList.addOutcomeList(pDefender->getUnitInfo().getKillOutcomeList());
-			for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = m_unitCombatKeyedInfo.begin(), end = m_unitCombatKeyedInfo.end(); it != end; ++it)
+			for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = getUnitCombatKeyedInfo().begin(), end = getUnitCombatKeyedInfo().end(); it != end; ++it)
 			{
 				if(it->second.m_bHasUnitCombat)
 				{
@@ -13408,7 +13371,7 @@ int CvUnit::maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDet
 				if (pPlot->isCity())
 				{
 					//TB SubCombat Mod Begin
-					for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = m_unitCombatKeyedInfo.begin(), end = m_unitCombatKeyedInfo.end(); it != end; ++it)
+					for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = getUnitCombatKeyedInfo().begin(), end = getUnitCombatKeyedInfo().end(); it != end; ++it)
 					{
 						if (it->second.m_bHasUnitCombat)
 						{
@@ -13576,7 +13539,7 @@ int CvUnit::maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDet
 
 			iExtraModifier = 0;
 			//TB SubCombat Mod Begin
-			for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pAttacker->m_unitCombatKeyedInfo.begin(), end = pAttacker->m_unitCombatKeyedInfo.end(); it != end; ++it)
+			for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pAttacker->getUnitCombatKeyedInfo().begin(), end = pAttacker->getUnitCombatKeyedInfo().end(); it != end; ++it)
 			{
 				if(it->second.m_bHasUnitCombat)
 				{
@@ -13592,7 +13555,7 @@ int CvUnit::maxCombatStr(const CvPlot* pPlot, const CvUnit* pAttacker, CombatDet
 
 			iExtraModifier = 0;
 			//TB SubCombat Mod Begin
-			for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = m_unitCombatKeyedInfo.begin(), end = m_unitCombatKeyedInfo.end(); it != end; ++it)
+			for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = getUnitCombatKeyedInfo().begin(), end = getUnitCombatKeyedInfo().end(); it != end; ++it)
 			{
 				if(it->second.m_bHasUnitCombat)
 				{
@@ -14139,7 +14102,7 @@ int CvUnit::airMaxCombatStr(const CvUnit* pOther) const
 
 	if (NULL != pOther)
 	{
-		for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOther->m_unitCombatKeyedInfo.begin(), end = pOther->m_unitCombatKeyedInfo.end(); it != end; ++it)
+		for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOther->getUnitCombatKeyedInfo().begin(), end = pOther->getUnitCombatKeyedInfo().end(); it != end; ++it)
 		{
 			if (it->second.m_bHasUnitCombat)
 			{
@@ -15257,7 +15220,7 @@ int CvUnit::cityDefenseVSOpponent(const CvUnit* pOpponent) const
 	const CvCity* pCity = plot()->getPlotCity();
 	int iValue = 0;
 
-	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->m_unitCombatKeyedInfo.begin(), end = pOpponent->m_unitCombatKeyedInfo.end(); it != end; ++it)
+	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->getUnitCombatKeyedInfo().begin(), end = pOpponent->getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
 		if (it->second.m_bHasUnitCombat)
 		{
@@ -21078,44 +21041,57 @@ const FeatureKeyedInfo* CvUnit::findFeatureKeyedInfo(FeatureTypes eFeature) cons
 	return &(itr->second);
 }
 
-UnitCombatKeyedInfo* CvUnit::findOrCreateUnitCombatKeyedInfo(UnitCombatTypes eUnitCombat, bool bCreate)
+bool UnitCombatKeyedInfo::operator==(const UnitCombatKeyedInfo& other) const
 {
-	std::map<UnitCombatTypes, UnitCombatKeyedInfo>::iterator itr = m_unitCombatKeyedInfo.find(eUnitCombat);
+	return m_bHasUnitCombat == other.m_bHasUnitCombat &&
+		m_iExtraUnitCombatModifier == other.m_iExtraUnitCombatModifier &&
+		m_iExtraFlankingStrengthbyUnitCombatType == other.m_iExtraFlankingStrengthbyUnitCombatType &&
+		m_iExtraWithdrawVSUnitCombatType == other.m_iExtraWithdrawVSUnitCombatType &&
+		m_iExtraPursuitVSUnitCombatType == other.m_iExtraPursuitVSUnitCombatType &&
+		m_iExtraRepelVSUnitCombatType == other.m_iExtraRepelVSUnitCombatType &&
+		m_iExtraKnockbackVSUnitCombatType == other.m_iExtraKnockbackVSUnitCombatType &&
+		m_iExtraPunctureVSUnitCombatType == other.m_iExtraPunctureVSUnitCombatType &&
+		m_iExtraArmorVSUnitCombatType == other.m_iExtraArmorVSUnitCombatType &&
+		m_iExtraDodgeVSUnitCombatType == other.m_iExtraDodgeVSUnitCombatType &&
+		m_iExtraPrecisionVSUnitCombatType == other.m_iExtraPrecisionVSUnitCombatType &&
+		m_iExtraCriticalVSUnitCombatType == other.m_iExtraCriticalVSUnitCombatType &&
+		m_iExtraRoundStunVSUnitCombatType == other.m_iExtraRoundStunVSUnitCombatType &&
+		m_iHealUnitCombatTypeVolume == other.m_iHealUnitCombatTypeVolume &&
+		m_iHealUnitCombatTypeAdjacentVolume == other.m_iHealUnitCombatTypeAdjacentVolume &&
+		m_iHealAsDamage == other.m_iHealAsDamage &&
+		m_iTrapImmunityUnitCombatCount == other.m_iTrapImmunityUnitCombatCount &&
+		m_iTargetUnitCombatCount == other.m_iTargetUnitCombatCount &&
+		m_iExtraTrapDisableUnitCombatType == other.m_iExtraTrapDisableUnitCombatType &&
+		m_iExtraTrapAvoidanceUnitCombatType == other.m_iExtraTrapAvoidanceUnitCombatType &&
+		m_iExtraTrapTriggerUnitCombatType == other.m_iExtraTrapTriggerUnitCombatType;
+}
 
-	if (itr != m_unitCombatKeyedInfo.end())
+UnitCombatKeyedInfo* CvUnit::findOrCreateUnitCombatKeyedInfo(UnitCombatTypes eUnitCombat)
+{
+	// All modifier and membership changes must detach before returning a writable entry.
+	if (!m_unitCombatTable.unique())
 	{
-		return &(itr->second);
+		m_unitCombatTable = bst::make_shared<UnitCombatTable>(*m_unitCombatTable);
 	}
-
-	if (bCreate)
-	{
-		UnitCombatKeyedInfo	newInfo;
-
-		return &(m_unitCombatKeyedInfo.insert(std::make_pair(eUnitCombat, newInfo)).first->second);
-	}
-
-	return NULL;
+	return &m_unitCombatTable->entries[eUnitCombat];
 }
 
 const UnitCombatKeyedInfo* CvUnit::findUnitCombatKeyedInfo(UnitCombatTypes eUnitCombat) const
 {
-	std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator itr = m_unitCombatKeyedInfo.find(eUnitCombat);
-
-	if (itr == m_unitCombatKeyedInfo.end())
+	const std::map<UnitCombatTypes, UnitCombatKeyedInfo>& entries = getUnitCombatKeyedInfo();
+	const std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = entries.find(eUnitCombat);
+	if (it == entries.end())
 	{
 		return NULL;
 	}
-	if (m_unitCombatKeyedInfo.size() > 32 && itr->second.Empty())
+	if (entries.size() > 32 && it->second.Empty())
 	{
-		m_unitCombatKeyedInfo.erase(itr->first); // Alberts2 - Erase empty elemnts to save memory
+		// A read must not modify another unit's table or copy it just for cleanup.
+		if (m_unitCombatTable.unique())
+			m_unitCombatTable->entries.erase(eUnitCombat);
 		return NULL;
 	}
-	return &(itr->second);
-}
-
-std::map<UnitCombatTypes, UnitCombatKeyedInfo>& CvUnit::getUnitCombatKeyedInfo() const
-{
-	return m_unitCombatKeyedInfo;
+	return &it->second;
 }
 
 bool CvUnit::isHealsUnitCombat(UnitCombatTypes eIndex) const
@@ -21652,19 +21628,7 @@ void CvUnit::setHasUnitCombat(UnitCombatTypes eIndex, bool bNewValue, bool bByPr
 		// Disable spy promotions mechanism, exempt commando promotion
 		&& (!isSpy() || GC.isSS_ENABLED() || info.isEnemyRoute()))
 		{
-			UnitCombatKeyedInfo* infoKeyed =
-			(
-				bNewValue
-				?
-				findOrCreateUnitCombatKeyedInfo(eIndex)
-				:
-				(UnitCombatKeyedInfo*)findUnitCombatKeyedInfo(eIndex)
-			);
-
-			if (infoKeyed != NULL)
-			{
-				infoKeyed->m_bHasUnitCombat = bNewValue;
-			}
+			findOrCreateUnitCombatKeyedInfo(eIndex)->m_bHasUnitCombat = bNewValue;
 			processUnitCombat(eIndex, bNewValue, bByPromo);
 
 			AI_flushValueCache();
@@ -22838,10 +22802,7 @@ void CvUnit::read(FDataStreamBase* pStream)
 		}
 	} while(iI != -1);
 
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		g_paiTempExtraUnitCombatModifier[iI] = 0;
-	}
+	std::vector<UnitCombatKeyedInfo>& combat = wrapper.beginUnitCombatTable();
 	do
 	{
 		iI= -1;
@@ -22852,20 +22813,10 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 			if ( iNewIndex != NO_UNITCOMBAT )
 			{
-				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempExtraUnitCombatModifier[iNewIndex], "ExtraUnitCombatMod");
+				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iNewIndex].m_iExtraUnitCombatModifier, "ExtraUnitCombatMod");
 			}
 		}
 	} while(iI != -1);
-
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		if ( g_paiTempExtraUnitCombatModifier[iI] != 0 )
-		{
-			UnitCombatKeyedInfo* info = findOrCreateUnitCombatKeyedInfo((UnitCombatTypes)iI);
-
-			info->m_iExtraUnitCombatModifier = g_paiTempExtraUnitCombatModifier[iI];
-		}
-	}
 
 	m_Properties.readWrapper(pStream);
 
@@ -23107,10 +23058,6 @@ void CvUnit::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "CvUnit", &m_iCombatRepels);
 
 	// Read compressed data format
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		g_paiTempExtraFlankingStrengthbyUnitCombatType[iI] = 0;
-	}
 	do
 	{
 		iI= -1;
@@ -23121,26 +23068,12 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 			if ( iNewIndex != NO_UNITCOMBAT )
 			{
-				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempExtraFlankingStrengthbyUnitCombatType[iNewIndex], "extraFlankingStrengthbyUnitCombatType");
+				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iNewIndex].m_iExtraFlankingStrengthbyUnitCombatType, "extraFlankingStrengthbyUnitCombatType");
 			}
 		}
 	} while(iI != -1);
 
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		if ( g_paiTempExtraFlankingStrengthbyUnitCombatType[iI] != 0 )
-		{
-			UnitCombatKeyedInfo* info = findOrCreateUnitCombatKeyedInfo((UnitCombatTypes)iI);
-
-			info->m_iExtraFlankingStrengthbyUnitCombatType = g_paiTempExtraFlankingStrengthbyUnitCombatType[iI];
-		}
-	}
-
 	// Read compressed data format
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		g_paiTempExtraWithdrawVSUnitCombatType[iI] = 0;
-	}
 	do
 	{
 		iI= -1;
@@ -23151,26 +23084,12 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 			if ( iNewIndex != NO_UNITCOMBAT )
 			{
-				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempExtraWithdrawVSUnitCombatType[iNewIndex], "extraWithdrawVSUnitCombatType");
+				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iNewIndex].m_iExtraWithdrawVSUnitCombatType, "extraWithdrawVSUnitCombatType");
 			}
 		}
 	} while(iI != -1);
 
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		if ( g_paiTempExtraWithdrawVSUnitCombatType[iI] != 0 )
-		{
-			UnitCombatKeyedInfo* info = findOrCreateUnitCombatKeyedInfo((UnitCombatTypes)iI);
-
-			info->m_iExtraWithdrawVSUnitCombatType = g_paiTempExtraWithdrawVSUnitCombatType[iI];
-		}
-	}
-
 	// Read compressed data format
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		g_paiTempExtraRepelVSUnitCombatType[iI] = 0;
-	}
 	do
 	{
 		iI= -1;
@@ -23181,26 +23100,12 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 			if ( iNewIndex != NO_UNITCOMBAT )
 			{
-				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempExtraRepelVSUnitCombatType[iNewIndex], "extraRepelVSUnitCombatType");
+				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iNewIndex].m_iExtraRepelVSUnitCombatType, "extraRepelVSUnitCombatType");
 			}
 		}
 	} while(iI != -1);
 
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		if ( g_paiTempExtraRepelVSUnitCombatType[iI] != 0 )
-		{
-			UnitCombatKeyedInfo* info = findOrCreateUnitCombatKeyedInfo((UnitCombatTypes)iI);
-
-			info->m_iExtraRepelVSUnitCombatType = g_paiTempExtraRepelVSUnitCombatType[iI];
-		}
-	}
-
 	// Read compressed data format
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		g_paiTempExtraKnockbackVSUnitCombatType[iI] = 0;
-	}
 	do
 	{
 		iI= -1;
@@ -23211,26 +23116,12 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 			if ( iNewIndex != NO_UNITCOMBAT )
 			{
-				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempExtraKnockbackVSUnitCombatType[iNewIndex], "extraKnockbackVSUnitCombatType");
+				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iNewIndex].m_iExtraKnockbackVSUnitCombatType, "extraKnockbackVSUnitCombatType");
 			}
 		}
 	} while(iI != -1);
 
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		if ( g_paiTempExtraKnockbackVSUnitCombatType[iI] != 0 )
-		{
-			UnitCombatKeyedInfo* info = findOrCreateUnitCombatKeyedInfo((UnitCombatTypes)iI);
-
-			info->m_iExtraKnockbackVSUnitCombatType = g_paiTempExtraKnockbackVSUnitCombatType[iI];
-		}
-	}
-
 	// Read compressed data format
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		g_paiTempExtraPunctureVSUnitCombatType[iI] = 0;
-	}
 	do
 	{
 		iI= -1;
@@ -23241,26 +23132,12 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 			if ( iNewIndex != NO_UNITCOMBAT )
 			{
-				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempExtraPunctureVSUnitCombatType[iNewIndex], "extraPunctureVSUnitCombatType");
+				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iNewIndex].m_iExtraPunctureVSUnitCombatType, "extraPunctureVSUnitCombatType");
 			}
 		}
 	} while(iI != -1);
 
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		if ( g_paiTempExtraPunctureVSUnitCombatType[iI] != 0 )
-		{
-			UnitCombatKeyedInfo* info = findOrCreateUnitCombatKeyedInfo((UnitCombatTypes)iI);
-
-			info->m_iExtraPunctureVSUnitCombatType = g_paiTempExtraPunctureVSUnitCombatType[iI];
-		}
-	}
-
 	// Read compressed data format
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		g_paiTempExtraArmorVSUnitCombatType[iI] = 0;
-	}
 	do
 	{
 		iI= -1;
@@ -23271,26 +23148,12 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 			if ( iNewIndex != NO_UNITCOMBAT )
 			{
-				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempExtraArmorVSUnitCombatType[iNewIndex], "extraArmorVSUnitCombatType");
+				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iNewIndex].m_iExtraArmorVSUnitCombatType, "extraArmorVSUnitCombatType");
 			}
 		}
 	} while(iI != -1);
 
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		if ( g_paiTempExtraArmorVSUnitCombatType[iI] != 0 )
-		{
-			UnitCombatKeyedInfo* info = findOrCreateUnitCombatKeyedInfo((UnitCombatTypes)iI);
-
-			info->m_iExtraArmorVSUnitCombatType = g_paiTempExtraArmorVSUnitCombatType[iI];
-		}
-	}
-
 	// Read compressed data format
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		g_paiTempExtraDodgeVSUnitCombatType[iI] = 0;
-	}
 	do
 	{
 		iI= -1;
@@ -23301,26 +23164,12 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 			if ( iNewIndex != NO_UNITCOMBAT )
 			{
-				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempExtraDodgeVSUnitCombatType[iNewIndex], "extraDodgeVSUnitCombatType");
+				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iNewIndex].m_iExtraDodgeVSUnitCombatType, "extraDodgeVSUnitCombatType");
 			}
 		}
 	} while(iI != -1);
 
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		if ( g_paiTempExtraDodgeVSUnitCombatType[iI] != 0 )
-		{
-			UnitCombatKeyedInfo* info = findOrCreateUnitCombatKeyedInfo((UnitCombatTypes)iI);
-
-			info->m_iExtraDodgeVSUnitCombatType = g_paiTempExtraDodgeVSUnitCombatType[iI];
-		}
-	}
-
 	// Read compressed data format
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		g_paiTempExtraPrecisionVSUnitCombatType[iI] = 0;
-	}
 	do
 	{
 		iI= -1;
@@ -23331,26 +23180,12 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 			if ( iNewIndex != NO_UNITCOMBAT )
 			{
-				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempExtraPrecisionVSUnitCombatType[iNewIndex], "extraPrecisionVSUnitCombatType");
+				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iNewIndex].m_iExtraPrecisionVSUnitCombatType, "extraPrecisionVSUnitCombatType");
 			}
 		}
 	} while(iI != -1);
 
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		if ( g_paiTempExtraPrecisionVSUnitCombatType[iI] != 0 )
-		{
-			UnitCombatKeyedInfo* info = findOrCreateUnitCombatKeyedInfo((UnitCombatTypes)iI);
-
-			info->m_iExtraPrecisionVSUnitCombatType = g_paiTempExtraPrecisionVSUnitCombatType[iI];
-		}
-	}
-
 	// Read compressed data format
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		g_paiTempExtraCriticalVSUnitCombatType[iI] = 0;
-	}
 	do
 	{
 		iI= -1;
@@ -23361,26 +23196,12 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 			if ( iNewIndex != NO_UNITCOMBAT )
 			{
-				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempExtraCriticalVSUnitCombatType[iNewIndex], "extraCriticalVSUnitCombatType");
+				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iNewIndex].m_iExtraCriticalVSUnitCombatType, "extraCriticalVSUnitCombatType");
 			}
 		}
 	} while(iI != -1);
 
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		if ( g_paiTempExtraCriticalVSUnitCombatType[iI] != 0 )
-		{
-			UnitCombatKeyedInfo* info = findOrCreateUnitCombatKeyedInfo((UnitCombatTypes)iI);
-
-			info->m_iExtraCriticalVSUnitCombatType = g_paiTempExtraCriticalVSUnitCombatType[iI];
-		}
-	}
-
 	// Read compressed data format
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		g_paiTempExtraRoundStunVSUnitCombatType[iI] = 0;
-	}
 	do
 	{
 		iI= -1;
@@ -23391,20 +23212,10 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 			if ( iNewIndex != NO_UNITCOMBAT )
 			{
-				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempExtraRoundStunVSUnitCombatType[iNewIndex], "extraRoundStunVSUnitCombatType");
+				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iNewIndex].m_iExtraRoundStunVSUnitCombatType, "extraRoundStunVSUnitCombatType");
 			}
 		}
 	} while(iI != -1);
-
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		if ( g_paiTempExtraRoundStunVSUnitCombatType[iI] != 0 )
-		{
-			UnitCombatKeyedInfo* info = findOrCreateUnitCombatKeyedInfo((UnitCombatTypes)iI);
-
-			info->m_iExtraRoundStunVSUnitCombatType = g_paiTempExtraRoundStunVSUnitCombatType[iI];
-		}
-	}
 	WRAPPER_READ(wrapper, "CvUnit", &m_iExtraRoundStunProb);
 	WRAPPER_READ(wrapper, "CvUnit", &m_iCombatStuns);
 	WRAPPER_READ(wrapper, "CvUnit", &m_iExtraPoisonProbabilityModifier);
@@ -23531,10 +23342,6 @@ void CvUnit::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "CvUnit", &m_iExtraBreakdownDamage);
 
 	// Read compressed data format
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		g_pabTempHasUnitCombat[iI] = false;
-	}
 	do
 	{
 		iI= -1;
@@ -23545,20 +23352,10 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 			if ( iNewIndex != NO_UNITCOMBAT )
 			{
-				g_pabTempHasUnitCombat[iNewIndex] = true;
+				combat[iNewIndex].m_bHasUnitCombat = true;
 			}
 		}
 	} while(iI != -1);
-
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		if (g_pabTempHasUnitCombat[iI])
-		{
-			UnitCombatKeyedInfo* info = findOrCreateUnitCombatKeyedInfo((UnitCombatTypes)iI);
-
-			info->m_bHasUnitCombat = true;
-		}
-	}
 
 	WRAPPER_READ(wrapper, "CvUnit", &m_iAttackOnlyCitiesCount);
 	WRAPPER_READ(wrapper, "CvUnit", &m_iIgnoreNoEntryLevelCount);
@@ -23567,10 +23364,6 @@ void CvUnit::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "CvUnit", &m_iExtraMaxHP);
 
 	// Read compressed data format
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		g_paiTempExtraPursuitVSUnitCombatType[iI] = 0;
-	}
 	do
 	{
 		iI= -1;
@@ -23581,20 +23374,10 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 			if ( iNewIndex != NO_UNITCOMBAT )
 			{
-				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempExtraPursuitVSUnitCombatType[iNewIndex], "extraPursuitVSUnitCombatType");
+				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iNewIndex].m_iExtraPursuitVSUnitCombatType, "extraPursuitVSUnitCombatType");
 			}
 		}
 	} while(iI != -1);
-
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		if ( g_paiTempExtraPursuitVSUnitCombatType[iI] != 0 )
-		{
-			UnitCombatKeyedInfo* info = findOrCreateUnitCombatKeyedInfo((UnitCombatTypes)iI);
-
-			info->m_iExtraPursuitVSUnitCombatType = g_paiTempExtraPursuitVSUnitCombatType[iI];
-		}
-	}
 
 	WRAPPER_READ(wrapper, "CvUnit", &m_iFliesToMoveCount);
 	WRAPPER_READ(wrapper, "CvUnit", &m_iQualityBaseTotal);
@@ -23648,10 +23431,6 @@ void CvUnit::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "CvUnit", &m_iNoSelfHealCount);
 
 	// Read compressed data format
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		g_paiTempHealAsDamage[iI] = 0;
-	}
 	do
 	{
 		iI= -1;
@@ -23662,20 +23441,10 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 			if ( iNewIndex != NO_UNITCOMBAT )
 			{
-				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempHealAsDamage[iNewIndex], "healAsDamage");
+				WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iNewIndex].m_iHealAsDamage, "healAsDamage");
 			}
 		}
 	} while(iI != -1);
-
-	for (int iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
-	{
-		if ( g_paiTempHealAsDamage[iI] != 0 )
-		{
-			UnitCombatKeyedInfo* info = findOrCreateUnitCombatKeyedInfo((UnitCombatTypes)iI);
-
-			info->m_iHealAsDamage = g_paiTempHealAsDamage[iI];
-		}
-	}
 
 	WRAPPER_READ(wrapper, "CvUnit", &m_iExtraNumHealSupport);
 	WRAPPER_READ(wrapper, "CvUnit", &m_iHealSupportUsed);
@@ -23958,33 +23727,15 @@ void CvUnit::read(FDataStreamBase* pStream)
 
 	for (int iI = GC.getNumUnitCombatInfos() - 1; iI > -1; iI--)
 	{
-		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempHealUnitCombatTypeVolume[iI], "healUnitCombatTypeVolume");
-		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempHealUnitCombatTypeAdjacentVolume[iI], "healUnitCombatTypeAdjacentVolume");
-		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempTrapImmunityUnitCombatCount[iI], "trapImmunityUnitCombatCount");
-		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempTargetUnitCombatCount[iI], "targetUnitCombatCount");
-		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempExtraTrapDisableUnitCombatType[iI], "extraTrapDisableUnitCombatType");
-		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempExtraTrapAvoidanceUnitCombatType[iI], "extraTrapAvoidanceUnitCombatType");
-		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &g_paiTempExtraTrapTriggerUnitCombatType[iI], "extraTrapTriggerUnitCombatType");
-
-		if (g_paiTempHealUnitCombatTypeVolume[iI] != 0
-		||  g_paiTempHealUnitCombatTypeAdjacentVolume[iI] != 0
-		||  g_paiTempTrapImmunityUnitCombatCount[iI] != 0
-		||  g_paiTempTargetUnitCombatCount[iI] != 0
-		||  g_paiTempExtraTrapDisableUnitCombatType[iI] != 0
-		||  g_paiTempExtraTrapAvoidanceUnitCombatType[iI] != 0
-		||  g_paiTempExtraTrapTriggerUnitCombatType[iI] != 0)
-		{
-			UnitCombatKeyedInfo* info = findOrCreateUnitCombatKeyedInfo((UnitCombatTypes)iI);
-
-			info->m_iHealUnitCombatTypeVolume = g_paiTempHealUnitCombatTypeVolume[iI];
-			info->m_iHealUnitCombatTypeAdjacentVolume = g_paiTempHealUnitCombatTypeAdjacentVolume[iI];
-			info->m_iTrapImmunityUnitCombatCount = g_paiTempTrapImmunityUnitCombatCount[iI];
-			info->m_iTargetUnitCombatCount = g_paiTempTargetUnitCombatCount[iI];
-			info->m_iExtraTrapDisableUnitCombatType = g_paiTempExtraTrapDisableUnitCombatType[iI];
-			info->m_iExtraTrapAvoidanceUnitCombatType = g_paiTempExtraTrapAvoidanceUnitCombatType[iI];
-			info->m_iExtraTrapTriggerUnitCombatType = g_paiTempExtraTrapTriggerUnitCombatType[iI];
-		}
+		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iI].m_iHealUnitCombatTypeVolume, "healUnitCombatTypeVolume");
+		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iI].m_iHealUnitCombatTypeAdjacentVolume, "healUnitCombatTypeAdjacentVolume");
+		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iI].m_iTrapImmunityUnitCombatCount, "trapImmunityUnitCombatCount");
+		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iI].m_iTargetUnitCombatCount, "targetUnitCombatCount");
+		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iI].m_iExtraTrapDisableUnitCombatType, "extraTrapDisableUnitCombatType");
+		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iI].m_iExtraTrapAvoidanceUnitCombatType, "extraTrapAvoidanceUnitCombatType");
+		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &combat[iI].m_iExtraTrapTriggerUnitCombatType, "extraTrapTriggerUnitCombatType");
 	}
+	wrapper.shareUnitCombatTable(m_unitCombatTable);
 	{
 		bool bCommander = false;
 		WRAPPER_READ_DECORATED(wrapper, "CvUnit", &bCommander, "m_bCommander");
@@ -26027,14 +25778,14 @@ bool CvUnit::isTargetOf(const CvUnit& attacker) const
 		return true;
 	}
 
-	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = m_unitCombatKeyedInfo.begin(), end = m_unitCombatKeyedInfo.end(); it != end; ++it)
+	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = getUnitCombatKeyedInfo().begin(), end = getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
 		if (it->second.m_bHasUnitCombat && (attackerInfo.getTargetUnitCombat(it->first) || attacker.hasTargetUnitCombat(it->first)))
 		{
 			return true;
 		}
 	}
-	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = attacker.m_unitCombatKeyedInfo.begin(), end = attacker.m_unitCombatKeyedInfo.end(); it != end; ++it)
+	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = attacker.getUnitCombatKeyedInfo().begin(), end = attacker.getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
 		if (it->second.m_bHasUnitCombat && ourInfo.getDefenderUnitCombat(it->first))
 		{
@@ -34235,7 +33986,7 @@ int CvUnit::roundStunVSOpponentProbTotal(CvUnit* pOpponent) const
 	PROFILE_EXTRA_FUNC();
 	int iRoundStunBase = roundStunProbTotal();
 
-	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->m_unitCombatKeyedInfo.begin(), end = pOpponent->m_unitCombatKeyedInfo.end(); it != end; ++it)
+	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->getUnitCombatKeyedInfo().begin(), end = pOpponent->getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
 		if (it->second.m_bHasUnitCombat)
 		{
@@ -34325,7 +34076,7 @@ int CvUnit::withdrawVSOpponentProbTotal(const CvUnit* pOpponent, const CvPlot* p
 	bool bPeak = pPlot->isAsPeak();
 
 	int iBase = withdrawalProbability();
-	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->m_unitCombatKeyedInfo.begin(), end = pOpponent->m_unitCombatKeyedInfo.end(); it != end; ++it)
+	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->getUnitCombatKeyedInfo().begin(), end = pOpponent->getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
 		if (it->second.m_bHasUnitCombat)
 		{
@@ -34371,7 +34122,7 @@ int CvUnit::pursuitVSOpponentProbTotal(const CvUnit* pOpponent) const
 
 	int iBase = pursuitProbability();
 
-	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->m_unitCombatKeyedInfo.begin(), end = pOpponent->m_unitCombatKeyedInfo.end(); it != end; ++it)
+	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->getUnitCombatKeyedInfo().begin(), end = pOpponent->getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
 		if (it->second.m_bHasUnitCombat)
 		{
@@ -34395,7 +34146,7 @@ int CvUnit::repelVSOpponentProbTotal(const CvUnit* pOpponent) const
 	int iBase = repelTotal();
 	iBase += fortifyRepelModifier();
 
-	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->m_unitCombatKeyedInfo.begin(), end = pOpponent->m_unitCombatKeyedInfo.end(); it != end; ++it)
+	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->getUnitCombatKeyedInfo().begin(), end = pOpponent->getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
 		if (it->second.m_bHasUnitCombat)
 		{
@@ -34417,7 +34168,7 @@ int CvUnit::knockbackVSOpponentProbTotal(const CvUnit* pOpponent) const
 {
 	PROFILE_EXTRA_FUNC();
 	int iBase = knockbackTotal();
-	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->m_unitCombatKeyedInfo.begin(), end = pOpponent->m_unitCombatKeyedInfo.end(); it != end; ++it)
+	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->getUnitCombatKeyedInfo().begin(), end = pOpponent->getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
 		if (it->second.m_bHasUnitCombat)
 		{
@@ -34433,7 +34184,7 @@ int CvUnit::punctureVSOpponentProbTotal(const CvUnit* pOpponent) const
 {
 	PROFILE_EXTRA_FUNC();
 	int iBase = punctureTotal();
-	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->m_unitCombatKeyedInfo.begin(), end = pOpponent->m_unitCombatKeyedInfo.end(); it != end; ++it)
+	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->getUnitCombatKeyedInfo().begin(), end = pOpponent->getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
 		if (it->second.m_bHasUnitCombat)
 		{
@@ -34449,7 +34200,7 @@ int CvUnit::armorVSOpponentProbTotal(const CvUnit* pOpponent) const
 {
 	PROFILE_EXTRA_FUNC();
 	int iBase = armorTotal();
-	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->m_unitCombatKeyedInfo.begin(), end = pOpponent->m_unitCombatKeyedInfo.end(); it != end; ++it)
+	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->getUnitCombatKeyedInfo().begin(), end = pOpponent->getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
 		if (it->second.m_bHasUnitCombat)
 		{
@@ -34465,7 +34216,7 @@ int CvUnit::dodgeVSOpponentProbTotal(const CvUnit* pOpponent) const
 {
 	PROFILE_EXTRA_FUNC();
 	int iBase = dodgeTotal();
-	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->m_unitCombatKeyedInfo.begin(), end = pOpponent->m_unitCombatKeyedInfo.end(); it != end; ++it)
+	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->getUnitCombatKeyedInfo().begin(), end = pOpponent->getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
 		if (it->second.m_bHasUnitCombat)
 		{
@@ -34481,7 +34232,7 @@ int CvUnit::precisionVSOpponentProbTotal(const CvUnit* pOpponent) const
 {
 	PROFILE_EXTRA_FUNC();
 	int iBase = precisionTotal();
-	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->m_unitCombatKeyedInfo.begin(), end = pOpponent->m_unitCombatKeyedInfo.end(); it != end; ++it)
+	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->getUnitCombatKeyedInfo().begin(), end = pOpponent->getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
 		if (it->second.m_bHasUnitCombat)
 		{
@@ -34497,7 +34248,7 @@ int CvUnit::criticalVSOpponentProbTotal(const CvUnit* pOpponent) const
 {
 	PROFILE_EXTRA_FUNC();
 	int iBase = criticalModifierTotal();
-	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->m_unitCombatKeyedInfo.begin(), end = pOpponent->m_unitCombatKeyedInfo.end(); it != end; ++it)
+	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOpponent->getUnitCombatKeyedInfo().begin(), end = pOpponent->getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
 		if (it->second.m_bHasUnitCombat)
 		{
@@ -35168,7 +34919,7 @@ void CvUnit::setFreePromotion(PromotionTypes ePromotion, bool bAdding, TraitType
 			return;
 		}
 
-		for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = m_unitCombatKeyedInfo.begin(), end = m_unitCombatKeyedInfo.end(); it != end; ++it)
+		for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = getUnitCombatKeyedInfo().begin(), end = getUnitCombatKeyedInfo().end(); it != end; ++it)
 		{
 			if (it->second.m_bHasUnitCombat)
 			{
@@ -35200,7 +34951,7 @@ void CvUnit::setFreePromotion(PromotionTypes ePromotion, bool bAdding, TraitType
 	//Remove trait derived promotions if trait has been removed
 	if (!bAdding && isPromotionFromTrait(ePromotion) && isHasPromotion(ePromotion))
 	{
-		for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = m_unitCombatKeyedInfo.begin(), end = m_unitCombatKeyedInfo.end(); it != end; ++it)
+		for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = getUnitCombatKeyedInfo().begin(), end = getUnitCombatKeyedInfo().end(); it != end; ++it)
 		{
 			if (it->second.m_bHasUnitCombat)
 			{
