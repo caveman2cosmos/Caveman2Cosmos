@@ -217,7 +217,7 @@ class CvEventManager:
 		entry = self.Events[iD]
 		if entry:
 			if entry[-1] is None:
-				print "[WARNING]CvEventManager.beginEvent\n\tEvent '%s' with ID '%d' does not have a generic begin function" + str(iD)
+				print "[WARNING]CvEventManager.beginEvent\n\tEvent '%s' with ID '%d' does not have a generic begin function" % (entry[0], iD)
 
 			else:
 				if DebugUtils.bDebugMode:
@@ -2120,8 +2120,9 @@ class CvEventManager:
 					aList1.append((iPromo, 0))
 				elif KEY in self.aLoPriList:
 					if iPromo == iPromotion:
-						aList2 = []
-						break
+						# Skip re-offering the just-earned promo but keep building the lists, so a lo-pri earner
+						# can still be redirected to a hi-pri reskin; the old break left aList1 half-built by dict order.
+						continue
 					aList2.append((iPromo, 4))
 			# Prioritize promos
 			aList = []
