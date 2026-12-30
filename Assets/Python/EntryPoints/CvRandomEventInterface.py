@@ -5303,7 +5303,7 @@ def _doEarthquakeCore(argsList, minDestroy, maxDestroy, popLossPercent):
 
     # --- POPULATION BONUS APPLIED TO MAX ONLY ---
     pop = CyCity.getPopulation()
-    popBonus = pop // 10  # pop 0–9 = 0, 10–19 = 1, 20–29 = 2, etc.
+    popBonus = pop // 10  # pop 0-9 = 0, 10-19 = 1, 20-29 = 2, etc.
     destroyCount += popBonus
 
     # --- Shuffle using Civ4 RNG ---
