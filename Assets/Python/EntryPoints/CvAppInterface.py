@@ -19,7 +19,10 @@ def AddSign(argsList):
 def RemoveSign(argsList):
 	import EventSigns
 	CyEngine().removeSign(argsList[0], argsList[1])
-	EventSigns.gSavedSigns.removeSign(argsList[0], argsList[1])
+	# Guard gSavedSigns like EventSigns.addSign() does; it is populated at BUG core-init so this is
+	# defensive symmetry rather than a currently-reachable case.
+	if EventSigns.gSavedSigns is not None:
+		EventSigns.gSavedSigns.removeSign(argsList[0], argsList[1])
 
 def initBUG():
 	import BugInit
@@ -41,21 +44,40 @@ def onSave():
 	import cPickle
 	import CvEventInterface
 	# if the tutorial is active, it will save out the Shown Messages list
-	return cPickle.dumps(CvEventInterface.onEvent(('OnSave', 0, 0, 0, 0, 0)))
+	# Tuple convention is (eventType, <event args>, bDbg, bMultiPlayer, bAlt, bCtrl, bShift, bAllowCheats):
+	# BugEventManager.handleEvent peels the trailing 6 as context flags (argsList[-6:]) and dispatches
+	# argsList[1:-6]. With no event args that is eventType + 6 flags = 7 elements; one short and the
+	# event name itself leaks into self.bDbg.
+	return cPickle.dumps(CvEventInterface.onEvent(('OnSave', 0, 0, 0, 0, 0, 0)))
 
 def onLoad(argsList):
+	import CvEventInterface
+	# The OnLoad event drives load-time reinitialization - onLoadGame (WorldBuilder setLoadedGame,
+	# dawn-of-man popups, freePromotions, gameStart) plus ~10 other modules - so it must fire on every
+	# load. The pickle in argsList[0] is only the optional custom save payload: decode it when present,
+	# but a missing or corrupt blob must drop just the payload, never skip the OnLoad lifecycle.
+	data = ""
 	if argsList[0]:
-		import CvEventInterface
 		import cPickle
-		CvEventInterface.onEvent(('OnLoad', cPickle.loads(argsList[0]), 0, 0, 0, 0, 0))
+		try:
+			data = cPickle.loads(argsList[0])
+		except:
+			# Corrupt, truncated or foreign-mod-version blob: log and fall back to an empty payload
+			# instead of letting UnpicklingError/EOFError escape this DLL entry point.
+			import BugUtil
+			BugUtil.error("CvAppInterface.onLoad - could not unpickle OnLoad save data; ignoring it")
+			data = ""
+	# (eventType, dataArg, bDbg, bMultiPlayer, bAlt, bCtrl, bShift, bAllowCheats) = 8 elements;
+	# handleEvent dispatches argsList[1:-6], so dataArg needs all 6 trailing flags after it.
+	CvEventInterface.onEvent(('OnLoad', data, 0, 0, 0, 0, 0, 0))
 
 # Toffer - This one is called right before the map is seen when starting an new game or loading a save from the main menu.
 #	Not called when loading a save from within an active game.
 #	Called later than the OnLoad event, but earlier than the GameStart event.
 def preGameStart():
-	#import CvEventInterface
-	#CvEventInterface.getEventManager().fireEvent("PreGameStart")
-	print "PreGameStart"
+	# The "PreGameStart" BUG event is intentionally not fired: the fireEvent call is disabled and no
+	# handler is registered for it anywhere in the tree, so firing it would be a no-op. This app entry
+	# point just shows the main interface.
 	import CvScreensInterface
 	CvScreensInterface.showMainInterface()
 

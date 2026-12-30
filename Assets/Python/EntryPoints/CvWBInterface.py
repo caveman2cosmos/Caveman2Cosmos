@@ -10,6 +10,19 @@ GC = CyGlobalContext()
 
 # The EXE requests a full text WBQuickSave after loading a binary save.
 # Consume only that one implicit request. Later/manual WB exports still run.
+#
+# KNOWN LIMITATION: this is a one-shot sticky flag that assumes a strict 1:1 pairing between arming on
+# load (CvEventManager.onLoadGame) and the EXE's next implicit WBQuickSave write to the exact
+# Saves/WorldBuilder/WBQuickSave path. It is cleared only by that matching write (writeDesc below) or
+# by onGameStart. Because it cannot tell the EXE's automatic post-load write apart from a manual
+# "Quick Save" to the same filename, it has three edge cases:
+#   (a) if the automatic write never follows a load (crash / unusual load path) the flag stays True
+#       and the next manual quicksave to that path is silently skipped (returns success, writes nothing);
+#   (b) if a manual quicksave reaches that path before the automatic write it is skipped instead and
+#       the automatic write overwrites it (in practice unreachable - the EXE auto-write is a synchronous
+#       post-load step, so the user has no window to act first);
+#   (c) onGameStart also clears the flag and fires on main-menu loads too, so if it runs before the
+#       automatic write the suppression never engages and an extra WBQuickSave file is left behind.
 _skipLoadedGameQuickSave = False
 
 def setLoadedGame(loaded):
@@ -84,8 +97,8 @@ def getGameData():
 	gameWB = WBDesc.gameDesc
 	t = ()
 	t += (
-		GC.getInfoTypeForString(WBDesc.mapDesc.worldSize), GC.getInfoTypeForString(WBDesc.mapDesc.climate),
-		GC.getInfoTypeForString(WBDesc.mapDesc.seaLevel), gameWB.iStartEra, getInfoType(gameWB.speedType), gameWB.iCalendarType
+		getInfoType(WBDesc.mapDesc.worldSize), getInfoType(WBDesc.mapDesc.climate),
+		getInfoType(WBDesc.mapDesc.seaLevel), gameWB.iStartEra, getInfoType(gameWB.speedType), gameWB.iCalendarType
 	)
 	types = gameWB.options
 	iLength = len(types)

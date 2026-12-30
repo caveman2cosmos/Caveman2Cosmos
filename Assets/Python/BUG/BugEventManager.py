@@ -48,8 +48,9 @@
 ##   - ResolutionChanged(iResolution)
 ##       Fired from CvOptionsScreenCallbackInterface.handleResolutionDropdownInput()
 ##
-##   - PreGameStart
-##       Fired from CvAppInterface.preGameStart()
+##   - PreGameStart (disabled)
+##       The fireEvent call in CvAppInterface.preGameStart() is commented out and no handler is
+##       registered for it, so this event does not currently fire.
 ##
 ##   - PythonReloaded
 ##       Fired after Python modules have been reloaded while game is running
