@@ -3537,9 +3537,14 @@ def Carnation2Callback(argsList):
   if iButton == 0:
     destPlayer = GC.getPlayer(iData1)
     player = GC.getPlayer(iData2)
+    iCivicType1 = GC.getInfoTypeForString("CIVIC_REPUBLIC")
+    iCivicOptionType1 = GC.getInfoTypeForString("CIVICOPTION_GOVERNMENT")
+    iCivicType3 = GC.getInfoTypeForString("CIVIC_PLANNED")
+    iCivicOptionType3 = GC.getInfoTypeForString("CIVICOPTION_ECONOMY")
     destPlayer.forcePeace(iData2)
-    destPlayer.AI_changeAttitudeExtra(iData2, 1)
-    player.AI_changeAttitudeExtra(iData1, 1)
+    player.setCivics(iCivicOptionType1, iCivicType1)
+    player.setCivics(iCivicOptionType3, iCivicType3)
+    player.changeAnarchyTurns(2)
 
   return 0
 
@@ -5327,15 +5332,18 @@ def _doEarthquakeCore(argsList, minDestroy, maxDestroy, popLossPercent):
                 True, True
             )
 
-        if popLossPercent > 0:
-            currentPop = CyCity.getPopulation()
-            if currentPop > 1: # only apply if city has more than 1 pop
-                popLoss = int(currentPop * popLossPercent / 100)
+    # Population loss applies once per earthquake, not per building destroyed. The original code
+    # re-read and re-applied the percentage inside the destroy loop above, compounding a "15%" quake
+    # into ~50% loss on a developed city (30 -> 26 -> 23 -> 20 -> 17 -> 15 across 5 buildings).
+    if popLossPercent > 0:
+        currentPop = CyCity.getPopulation()
+        if currentPop > 1: # only apply if city has more than 1 pop
+            popLoss = int(currentPop * popLossPercent / 100)
 
-                # don’t kill the city—make sure at least 1 pop survives
-                if popLoss >= 1:
-                    popLoss = min(popLoss, currentPop - 1)
-                    CyCity.changePopulation(-popLoss)
+            # don't kill the city, make sure at least 1 pop survives
+            if popLoss >= 1:
+                popLoss = min(popLoss, currentPop - 1)
+                CyCity.changePopulation(-popLoss)
 
 
 ####### Assassin Discovered #######
