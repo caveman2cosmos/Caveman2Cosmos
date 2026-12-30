@@ -169,9 +169,11 @@ def doRemoveWVHumanSacrifice(argsList):
 			# Remove the main worldview building
 			if CyCity.hasBuilding(iWVSacrifice):
 				CyCity.changeHasBuilding(iWVSacrifice, False)
-				CyAudioGame().Play2DSound("AS2D_DISCOVERBONUS")
-
-				CyInterface().addMessage(CyPlayer.getID(),False,25,TRNSLTR.getText("TXT_KEY_MSG_NO_HUMAN_SACRIFICE",(CyCity.getName(),)),"AS2D_BUILD_BANK",InterfaceMessageTypes.MESSAGE_TYPE_INFO,CyUnit.getButton(),ColorTypes(8),CyCity.getX(),CyCity.getY(),True,True)
+				# Only the active (human) player should get the sound + popup, like doRemoveWVCannibalism -
+				# otherwise every AI civ's sacrifice-removal spams the human's screen.
+				if CyPlayer.getID() == GC.getGame().getActivePlayer():
+					CyAudioGame().Play2DSound("AS2D_DISCOVERBONUS")
+					CyInterface().addMessage(CyPlayer.getID(),False,25,TRNSLTR.getText("TXT_KEY_MSG_NO_HUMAN_SACRIFICE",(CyCity.getName(),)),"AS2D_BUILD_BANK",InterfaceMessageTypes.MESSAGE_TYPE_INFO,CyUnit.getButton(),ColorTypes(8),CyCity.getX(),CyCity.getY(),True,True)
 
 			# Remove the worldview token building
 			CyCity.changeHasBuilding(iToken, False)
