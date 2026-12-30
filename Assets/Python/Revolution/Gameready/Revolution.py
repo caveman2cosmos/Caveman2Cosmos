@@ -5272,7 +5272,10 @@ class Revolution:
 						buttons = ('welcome',)
 						popup.addButton(TRNSLTR.getText("TXT_KEY_REV_BUTTON_NOT_WANTED",()))
 						buttons += ('goaway',)
-						popup.setUserData( (buttons, joinPlayer.getID(), iRevoltIdx) )
+						# iPlayer must be the original/motherland owner (pPlayer), not joinPlayer: revData
+						# and its cityList live in pPlayer's RevoltDict (see processRevolution's RevoltData
+						# construction), and joinHumanHandler re-derives joinPlayer from revData itself.
+						popup.setUserData( (buttons, pPlayer.getID(), iRevoltIdx) )
 						# Center camera on city
 						CyCamera().JustLookAt( cityList[0].plot().getPoint() )
 						popup.launch(False, PopupStates.POPUPSTATE_IMMEDIATE)
@@ -5610,7 +5613,7 @@ class Revolution:
 			if pCity:
 				cityList.append(pCity)
 			elif self.LOG_DEBUG:
-				print "[REV] Revolt: %s no longer owned by former owner" % iCity.getName()
+				print "[REV] Revolt: City %d no longer owned by former owner" % iCity
 
 		if not cityList:
 			if self.LOG_DEBUG:
