@@ -784,9 +784,11 @@ def canBuildPigBonusAndPasture(argsList):
 	if pPlot.isCity() or pPlot.getBonusType(-1) > -1: return 0
 	# Check if Feature or Terrain makes invalid.
 	if pPlot.getFeatureType() in (GC.getInfoTypeForString("FEATURE_MANGROVE"), GC.getInfoTypeForString("FEATURE_PEAT_BOG")): return 0
-	if pPlot.getTerrainType() not in (
-		GC.getInfoTypeForString("TERRAIN_SCRUB"), GC.getInfoTypeForString("TERRAIN_GRASSLAND"), GC.getInfoTypeForString("TERRAIN_PLAINS"),
-		GC.getInfoTypeForString("TERRAIN_LUSH"), GC.getInfoTypeForString("TERRAIN_MUDDY"), GC.getInfoTypeForString("TERRAIN_MARSH")
+	if pPlot.getTerrainType() in (
+		GC.getInfoTypeForString("TERRAIN_SALT_FLATS"), GC.getInfoTypeForString("TERRAIN_DUNES"), GC.getTERRAIN_DESERT(),
+		GC.getInfoTypeForString("TERRAIN_TAIGA"), GC.getInfoTypeForString("TERRAIN_ICE"), GC.getInfoTypeForString("TERRAIN_TUNDRA"),
+		GC.getInfoTypeForString("TERRAIN_PERMAFROST"), GC.getInfoTypeForString("TERRAIN_JAGGED"), GC.getInfoTypeForString("TERRAIN_BADLAND"),
+		GC.getInfoTypeForString("TERRAIN_BARREN"), GC.getInfoTypeForString("TERRAIN_MARSH")
 		): return 0
 	return 1
 
