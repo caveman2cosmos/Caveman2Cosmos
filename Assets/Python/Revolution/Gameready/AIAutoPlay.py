@@ -298,7 +298,11 @@ class AIAutoPlay :
 				return
 			if iData2 == 0:
 				iTurn = GAME.getGameTurn()
-				if iData4 == iTurn:
+				# iData4 == iTurn: sender and receiver are in sync. iData4 > iTurn: the receiving client's
+				# turn counter is behind the sender's (turn-lagging) - still schedule the disable, with the
+				# longest available (2-turn) delay, rather than silently dropping the message, which left
+				# that player stuck in AI auto-play on the lagging client.
+				if iData4 >= iTurn:
 					self.bDisableNextTurnArray[iData3] = 1
 				elif iData4 < iTurn:
 					self.bDisableNextTurnArray2[iData3] = 1
