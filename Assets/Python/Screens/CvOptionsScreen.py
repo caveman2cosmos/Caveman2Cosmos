@@ -11,6 +11,19 @@ gc = CyGlobalContext()
 UserProfile = CyUserProfile()
 localText = CyTranslator()
 
+# The real-time alarm clock of the legacy "Other" options tab has no engine backing in
+# this build - the CvDLLInterfaceIFaceBase alarm calls are never exposed to Python, and
+# there is no hour/min getter at all - so these bare-global calls (refreshScreen/drawOtherTab)
+# resolve to inert stubs instead of raising NameError and aborting the whole Options screen.
+def isAlarmOn():
+	return False
+
+def getAlarmHourLeft():
+	return 0
+
+def getAlarmMinLeft():
+	return 0
+
 class CvOptionsScreen:
 	"Options Screen"
 

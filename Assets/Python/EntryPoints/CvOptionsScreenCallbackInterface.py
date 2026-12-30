@@ -7,6 +7,11 @@ import CvScreensInterface
 UsrPrfl = CyUserProfile()
 g_iResChange = 0
 
+# The alarm clock has no engine backing in this build (see CvOptionsScreen.py), so this
+# Alarm On checkbox callback is an inert stub rather than a NameError-raising bare global.
+def toggleAlarm(bValue, iHour, iMin):
+	pass
+
 def saveProfile():
 	if UsrPrfl.getProfileName() != "":
 		UsrPrfl.writeToFile(UsrPrfl.getProfileName())
