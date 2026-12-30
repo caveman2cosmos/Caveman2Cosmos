@@ -917,6 +917,8 @@ def applyInfluenza2(argsList):
 
   player = GC.getPlayer(data.ePlayer)
   eventCity = player.getCity(data.iCityId)
+  if eventCity is None:
+    return
 
   iNumCities = 2 + GAME.getSorenRandNum(3, "Influenza event number of cities")
 
@@ -5409,6 +5411,8 @@ def applyBlackDeath2(argsList):
 
   player = GC.getPlayer(data.ePlayer)
   eventCity = player.getCity(data.iCityId)
+  if eventCity is None:
+    return
 
   iNumCities = 2 + GAME.getSorenRandNum(3, "Black Death event number of cities")
 
@@ -5460,6 +5464,8 @@ def applySmallpox2(argsList):
 
   player = GC.getPlayer(data.ePlayer)
   eventCity = player.getCity(data.iCityId)
+  if eventCity is None:
+    return
 
   iNumCities = 1 + GAME.getSorenRandNum(3, "Smallpox event number of cities")
 
