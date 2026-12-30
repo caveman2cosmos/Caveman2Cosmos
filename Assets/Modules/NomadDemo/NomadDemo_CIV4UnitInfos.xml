@@ -118,6 +118,16 @@
 								<iCommerce>0</iCommerce>
 							</Commerces>
 						</Outcome>
+						<Outcome>
+							<OutcomeType>OUTCOME_NOMAD_INSIGHT</OutcomeType>
+							<iChance>100</iChance>
+							<Commerces>
+								<iCommerce>0</iCommerce>
+								<iCommerce>120</iCommerce>
+								<iCommerce>0</iCommerce>
+								<iCommerce>0</iCommerce>
+							</Commerces>
+						</Outcome>
 					</ActionOutcomes>
 				</Action>
 				<Action>

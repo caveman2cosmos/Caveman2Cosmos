@@ -35,6 +35,14 @@
 		<English>Our %s1 has brought forth great new knowledge</English>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_INSIGHT</Tag>
+		<English>Profound insight</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_OUTCOME_NOMAD_INSIGHT_MESSAGE</Tag>
+		<English>Our %s1 has achieved a profound cultural insight</English>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_OUTCOME_NOMAD_DEFENDER</Tag>
 		<English>Build defender</English>
 	</TEXT>
