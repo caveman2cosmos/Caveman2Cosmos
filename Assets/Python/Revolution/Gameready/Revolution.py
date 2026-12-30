@@ -2807,73 +2807,73 @@ class Revolution:
 					if pPlayer.isStateReligion() and stateRel >= 0:
 						# Check for ask for crusade
 						stateHolyCity = GAME.getHolyCity(stateRel)
-						stateHolyCityOwner = GC.getPlayer(stateHolyCity.getOwner())
+						if stateHolyCity:
+							stateHolyCityOwner = GC.getPlayer(stateHolyCity.getOwner())
 
-						if (stateHolyCityOwner is not None
-						and instigator.isHasReligion(stateRel)
-						and not stateHolyCityOwner.getID() == iPlayer
-						and pTeam.canDeclareWar(stateHolyCityOwner.getTeam())
-						and not pTeam.isAVassal()
-						):
-							if self.LOG_DEBUG:
-								print "[REV] Holy city for %s (%d) is %s, owner %s practices %d"%(GC.getReligionInfo(stateRel).getDescription(),stateRel,stateHolyCity.getName(),stateHolyCityOwner.getCivilizationDescription(0),stateHolyCityOwner.getStateReligion())
+							if (instigator.isHasReligion(stateRel)
+							and not stateHolyCityOwner.getID() == iPlayer
+							and pTeam.canDeclareWar(stateHolyCityOwner.getTeam())
+							and not pTeam.isAVassal()
+							):
+								if self.LOG_DEBUG:
+									print "[REV] Holy city for %s (%d) is %s, owner %s practices %d"%(GC.getReligionInfo(stateRel).getDescription(),stateRel,stateHolyCity.getName(),stateHolyCityOwner.getCivilizationDescription(0),stateHolyCityOwner.getStateReligion())
 
-							relCities = []
-							for city in revCities:
-								if city.isHasReligion(stateRel):
-									if self.LOG_DEBUG:
-										print "[REV] %s has state religion" % city.getName()
-									relCities.append(city)
+								relCities = []
+								for city in revCities:
+									if city.isHasReligion(stateRel):
+										if self.LOG_DEBUG:
+											print "[REV] %s has state religion" % city.getName()
+										relCities.append(city)
 
-							bodStr = RevUtils.getCityTextList(revCities, bPreCity = True, bPostIs = True)
+								bodStr = RevUtils.getCityTextList(revCities, bPreCity = True, bPostIs = True)
 
-							if( not stateHolyCityOwner.getStateReligion() == stateRel ) :
-								if self.LOG_DEBUG: print "[REV] Revolt: Ask for Crusade against %s!" % stateHolyCityOwner.getCivilizationDescription(0)
+								if( not stateHolyCityOwner.getStateReligion() == stateRel ) :
+									if self.LOG_DEBUG: print "[REV] Revolt: Ask for Crusade against %s!" % stateHolyCityOwner.getCivilizationDescription(0)
 
-								bodStr += " " + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_WAR",()) + " %s."%(stateHolyCityOwner.getCivilizationDescription(0))
-								bodStr += "   " + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_RECLAIM",()) + " %s, "%(stateHolyCity.getName()) + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_HEATHENS",())
-								bodStr += "\n\n" + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_REQUEST",())
+									bodStr += " " + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_WAR",()) + " %s."%(stateHolyCityOwner.getCivilizationDescription(0))
+									bodStr += "   " + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_RECLAIM",()) + " %s, "%(stateHolyCity.getName()) + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_HEATHENS",())
+									bodStr += "\n\n" + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_REQUEST",())
 
-								assert( len(relCities) > 0 )
+									assert( len(relCities) > 0 )
 
-								specialDataDict = { 'iRevPlayer' : stateHolyCityOwner.getID() }
-								cityIdxs = []
-								for pCity in relCities :
-									cityIdxs.append( pCity.getID() )
-								revData = RevDefs.RevoltData(iPlayer, GAME.getGameTurn(), cityIdxs, 'war', bPeaceful, specialDataDict )
+									specialDataDict = { 'iRevPlayer' : stateHolyCityOwner.getID() }
+									cityIdxs = []
+									for pCity in relCities :
+										cityIdxs.append( pCity.getID() )
+									revData = RevDefs.RevoltData(iPlayer, GAME.getGameTurn(), cityIdxs, 'war', bPeaceful, specialDataDict )
 
-								revoltDict = RevData.revObjectGetVal( pPlayer, 'RevoltDict' )
-								iRevoltIdx = len(revoltDict.keys())
-								revoltDict[iRevoltIdx] = revData
-								RevData.revObjectUpdateVal( pPlayer, 'RevoltDict', revoltDict )
+									revoltDict = RevData.revObjectGetVal( pPlayer, 'RevoltDict' )
+									iRevoltIdx = len(revoltDict.keys())
+									revoltDict[iRevoltIdx] = revData
+									RevData.revObjectUpdateVal( pPlayer, 'RevoltDict', revoltDict )
 
-								self.makeRevolutionDecision( pPlayer, iRevoltIdx, relCities, 'war', bPeaceful, bodStr )
+									self.makeRevolutionDecision( pPlayer, iRevoltIdx, relCities, 'war', bPeaceful, bodStr )
 
-								return
+									return
 
-							if( pPlayer.AI_getAttitude(stateHolyCityOwner.getID()) == AttitudeTypes.ATTITUDE_FURIOUS or pPlayer.AI_getAttitude(stateHolyCityOwner.getID()) == AttitudeTypes.ATTITUDE_ANNOYED ) :
-								if self.LOG_DEBUG: print "[REV] Revolt: Ask for crusade against fellow believer, %s!" % stateHolyCityOwner.getCivilizationDescription(0)
+								if( pPlayer.AI_getAttitude(stateHolyCityOwner.getID()) == AttitudeTypes.ATTITUDE_FURIOUS or pPlayer.AI_getAttitude(stateHolyCityOwner.getID()) == AttitudeTypes.ATTITUDE_ANNOYED ) :
+									if self.LOG_DEBUG: print "[REV] Revolt: Ask for crusade against fellow believer, %s!" % stateHolyCityOwner.getCivilizationDescription(0)
 
-								bodStr += " " + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_WAR",()) + " %s."%(stateHolyCityOwner.getCivilizationDescription(0))
-								bodStr += "   " + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_WHILE",()) + ' %s '%(stateHolyCityOwner.getCivilizationDescription(0)) + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_CLAIMS",()) + ' %s, '%(GC.getReligionInfo(stateRel).getDescription()) + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_WORTHY",()) + " %s!"%(stateHolyCity.getName())
-								bodStr += "   " + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_DEVOTION",()) + " %s "%(stateHolyCity.getName()) + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_UNWORTHY",())
-								bodStr += "\n\n" + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_REQUEST",())
+									bodStr += " " + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_WAR",()) + " %s."%(stateHolyCityOwner.getCivilizationDescription(0))
+									bodStr += "   " + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_WHILE",()) + ' %s '%(stateHolyCityOwner.getCivilizationDescription(0)) + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_CLAIMS",()) + ' %s, '%(GC.getReligionInfo(stateRel).getDescription()) + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_WORTHY",()) + " %s!"%(stateHolyCity.getName())
+									bodStr += "   " + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_DEVOTION",()) + " %s "%(stateHolyCity.getName()) + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_UNWORTHY",())
+									bodStr += "\n\n" + TRNSLTR.getText("TXT_KEY_REV_HL_HOLY_REQUEST",())
 
-								assert( len(relCities) > 0 )
-								specialDataDict = { 'iRevPlayer' : stateHolyCityOwner.getID() }
-								cityIdxs = []
-								for pCity in relCities :
-									cityIdxs.append( pCity.getID() )
-								revData = RevDefs.RevoltData(iPlayer, GAME.getGameTurn(), cityIdxs, 'war', bPeaceful, specialDataDict )
+									assert( len(relCities) > 0 )
+									specialDataDict = { 'iRevPlayer' : stateHolyCityOwner.getID() }
+									cityIdxs = []
+									for pCity in relCities :
+										cityIdxs.append( pCity.getID() )
+									revData = RevDefs.RevoltData(iPlayer, GAME.getGameTurn(), cityIdxs, 'war', bPeaceful, specialDataDict )
 
-								revoltDict = RevData.revObjectGetVal( pPlayer, 'RevoltDict' )
-								iRevoltIdx = len(revoltDict.keys())
-								revoltDict[iRevoltIdx] = revData
-								RevData.revObjectUpdateVal( pPlayer, 'RevoltDict', revoltDict )
+									revoltDict = RevData.revObjectGetVal( pPlayer, 'RevoltDict' )
+									iRevoltIdx = len(revoltDict.keys())
+									revoltDict[iRevoltIdx] = revData
+									RevData.revObjectUpdateVal( pPlayer, 'RevoltDict', revoltDict )
 
-								self.makeRevolutionDecision( pPlayer, iRevoltIdx, relCities, 'war', bPeaceful, bodStr )
+									self.makeRevolutionDecision( pPlayer, iRevoltIdx, relCities, 'war', bPeaceful, bodStr )
 
-								return
+									return
 
 
 			if self.civicRevolution:
