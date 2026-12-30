@@ -1400,7 +1400,7 @@ class CvEventManager:
 						continue
 					CyPlayerX = GC.getPlayer(iPlayerX)
 					if CyPlayerX.isAlive():
-						CyPlayerX.AI_changeAttitudeExtra(iTeam, 3)
+						CyPlayerX.AI_changeAttitudeExtra(iPlayer, 3)
 			elif KEY == "TSUKIJI":
 				CyTeam = GC.getTeam(CyPlayer.getTeam())
 				BOAT = GC.getInfoTypeForString("IMPROVEMENT_FISHING_BOATS")
@@ -1558,7 +1558,7 @@ class CvEventManager:
 				if CyPlayerX.isAlive():
 					iTeamX = CyPlayerX.getTeam()
 					if iTeam != iTeamX and GC.getTeam(iTeamX).isHasMet(iTeam):
-						CyPlayerX.AI_changeAttitudeExtra(iTeam, 3)
+						CyPlayerX.AI_changeAttitudeExtra(iPlayer, 3)
 		# Maginot Line
 		elif iBuilding == mapBuildingType["MAGINOTLINE"]:
 			iBunker = GC.getInfoTypeForString("IMPROVEMENT_COMMAND_BUNKER")
@@ -2299,7 +2299,7 @@ class CvEventManager:
 							CyPlayerX = GC.getPlayer(iPlayerX)
 							if not CyPlayerX.isAlive() or CyPlayerX.isHuman():
 								continue
-							CyPlayerX.AI_changeAttitudeExtra(iTeam, -2)
+							CyPlayerX.AI_changeAttitudeExtra(iPlayer, -2)
 					elif KEY == "TSUKIJI":
 						IMP = GC.getInfoTypeForString('IMPROVEMENT_FISHING_BOATS')
 						CyTeam = GC.getTeam(iTeam)
@@ -2517,7 +2517,7 @@ class CvEventManager:
 							CyPlayerX = GC.getPlayer(iPlayerX)
 							if not CyPlayerX.isAlive() or CyPlayerX.isHuman():
 								continue
-							CyPlayerX.AI_changeAttitudeExtra(iTeam, -2)
+							CyPlayerX.AI_changeAttitudeExtra(iPlayer, -2)
 				elif KEY == "TSUKIJI":
 					CyPlayer = GC.getPlayer(iPlayer)
 					IMP = GC.getInfoTypeForString('IMPROVEMENT_FISHING_BOATS')
@@ -2730,9 +2730,9 @@ class CvEventManager:
 						if CyPlayerX.isHuman() or not CyPlayerX.isAlive():
 							continue
 						if not bObsolete and iPlayerX != iOwnerNew:
-							CyPlayerX.AI_changeAttitudeExtra(iTeamN, 2)
+							CyPlayerX.AI_changeAttitudeExtra(iOwnerNew, 2)
 						if iPlayerX != iOwnerOld:
-							CyPlayerX.AI_changeAttitudeExtra(iTeamO, -2)
+							CyPlayerX.AI_changeAttitudeExtra(iOwnerOld, -2)
 
 				elif KEY == "TSUKIJI":
 					IMP = GC.getInfoTypeForString('IMPROVEMENT_FISHING_BOATS')
