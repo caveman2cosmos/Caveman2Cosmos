@@ -8529,23 +8529,23 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_BUG_OPT_ROMSETTINGS__FOGWARDECAY_TEXT</Tag>
-		<English>Fog Darkening</English>
-		<French>Obscurcissement du brouillard</French>
-		<German>Fog Darkening</German>
-		<Italian>Fog Darkening</Italian>
-		<Spanish>Fog Darkening</Spanish>
-		<Russian>Fog Darkening</Russian>
-		<Polish>Fog Darkening</Polish>
+		<English>Fog Darkening (restart)</English>
+		<French>Obscurcissement du brouillard (redémarrage)</French>
+		<German>Fog Darkening (Neustart)</German>
+		<Italian>Fog Darkening (riavvio)</Italian>
+		<Spanish>Fog Darkening (reinicio)</Spanish>
+		<Russian>Fog Darkening (перезапуск)</Russian>
+		<Polish>Fog Darkening (restart)</Polish>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_BUG_OPT_ROMSETTINGS__FOGWARDECAY_HOVER</Tag>
-		<English>After a few turns, depending on your technological progress, unvisited tiles become black again and are no longer revealed.</English>
-		<French>Après quelques tours, en fonction de votre avancée technologique, les cases non visitée redeviennend noires et non révélées.</French>
-		<German>After a few turns, depending on your technological progress, unvisited tiles become black again and are no longer revealed.</German>
-		<Italian>After a few turns, depending on your technological progress, unvisited tiles become black again and are no longer revealed.</Italian>
-		<Spanish>After a few turns, depending on your technological progress, unvisited tiles become black again and are no longer revealed.</Spanish>
-		<Russian>After a few turns, depending on your technological progress, unvisited tiles become black again and are no longer revealed.</Russian>
-		<Polish>After a few turns, depending on your technological progress, unvisited tiles become black again and are no longer revealed.</Polish>
+		<English>After a few turns, depending on your technological progress, unvisited tiles become black again and are no longer revealed. Changes take effect after restarting the game.</English>
+		<French>Après quelques tours, en fonction de votre avancée technologique, les cases non visitées redeviennent noires et non révélées. Les modifications prennent effet après le redémarrage du jeu.</French>
+		<German>Unbesuchte Felder werden nach einigen Runden wieder schwarz und gelten als unerforscht. Die Anzahl der Runden hängt vom technischen Fortschritt ab. Änderungen werden nach einem Neustart des Spiels wirksam.</German>
+		<Italian>Le caselle non visitate tornano nere e inesplorate dopo un numero di turni che dipende dal progresso tecnologico. Le modifiche hanno effetto dopo il riavvio del gioco.</Italian>
+		<Spanish>Las casillas que no visites volverán a quedar en negro y sin explorar al cabo de unos turnos, según tu progreso tecnológico. Los cambios se aplican al reiniciar el juego.</Spanish>
+		<Russian>Через несколько ходов непосещённые клетки снова становятся чёрными и считаются неисследованными. Число ходов зависит от развития технологий. Изменения вступят в силу после перезапуска игры.</Russian>
+		<Polish>Nieodwiedzane pola ponownie stają się czarne i znikają z odkrytej mapy. Liczba tur zależy od postępu technologicznego. Zmiana tej opcji wymaga ponownego uruchomienia gry.</Polish>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_BUG_OPT_ROMSETTINGS__FOGWARNBTURNS_TEXT</Tag>
