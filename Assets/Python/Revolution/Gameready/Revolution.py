@@ -1346,7 +1346,7 @@ class Revolution:
 			else:
 				garIdx = -int( 2*pow(pCity.plot().getNumDefenders(iPlayer)/2.0, .6) - .5 )
 
-			garIdx *= int((100 + (pCity.plot().getRevoltProtection())) / 100) # Afforess: Revolt Protection
+			garIdx *= (100 + pCity.plot().getRevoltProtection()) / 100.0 # Afforess: Revolt Protection
 
 			garIdx = int(self.garrisonModifier*garIdx + .5)
 
