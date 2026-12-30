@@ -267,7 +267,7 @@ class CvEventManager:
 				self.MAX_PC_PLAYERS = GC.getMAX_PC_PLAYERS()
 				self.iWAR_PRIZES	= GC.getDefineINT("WAR_PRIZES")
 				self.iArcologyCityID = -1
-				self.iOldCityID = -1
+				self.oldCityIDsByPlot = {}
 				self.mapBuildingType = {
 					"ZIZKOV"				: GC.getInfoTypeForString("BUILDING_ZIZKOV_TELEVISION_TOWER"),
 					"HELSINKI"				: GC.getInfoTypeForString("BUILDING_HELSINKI_CATHEDRAL"),
@@ -2635,7 +2635,11 @@ class CvEventManager:
 	# This is the last function a city object call before being deleted.
 	def onCityLost(self, argsList):
 		CyCity, = argsList
-		self.iOldCityID = iCityID = CyCity.getID()
+		iCityID = CyCity.getID()
+		# Key the pending old-city-ID by plot, not a single shared scalar: a human conquest defers
+		# onCityAcquiredAndKept until the Raze/Keep popup is answered, and any other city lost in that
+		# window would otherwise clobber it. The captured city's new CvCity sits on the old one's plot.
+		self.oldCityIDsByPlot[(CyCity.getX(), CyCity.getY())] = iCityID
 		# Ruin Arcology.
 		if self.iArcologyCityID != -1 and iCityID == self.iArcologyCityID:
 			CyCity.plot().setImprovementType(GC.getInfoTypeForString("IMPROVEMENT_CITY_RUINS_ARCOLOGY"))
@@ -2695,7 +2699,7 @@ class CvEventManager:
 								CvUtil.sendMessage(szTxt, iActivePlayer, 16, artPath, eColor, iX, iY, True, True, bForce = bActive)
 
 		aWonderTuple = self.aWonderTuple
-		iOldCityID = self.iOldCityID
+		iOldCityID = self.oldCityIDsByPlot.pop((city.getX(), city.getY()), None)
 		if iOldCityID in aWonderTuple[3]:
 			iCityID = city.getID()
 			iTeamN = GC.getPlayer(iOwnerNew).getTeam()
@@ -2735,7 +2739,6 @@ class CvEventManager:
 					if not bObsolete:
 						CyTeamN.changeImprovementYieldChange(IMP, 0, 1)
 						CyTeamN.changeImprovementYieldChange(IMP, 2, 1)
-			self.iOldCityID = None
 
 
 	'''
