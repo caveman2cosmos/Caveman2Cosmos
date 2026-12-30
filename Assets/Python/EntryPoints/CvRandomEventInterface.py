@@ -343,10 +343,8 @@ def canTriggerSpicy(argsList):
 
 	plot = GC.getMap().plot(data.iPlotX, data.iPlotY)
 	if not plot:
-		try:
-			raise "ERROR in canTriggerSpicy from bad trigger definition"
-		except:
-			return False
+		# Bad trigger definition (no plot at the trigger coords); nothing to validate.
+		return False
 
 	if not plot.canHaveBonus(iSpice, False):
 		return False
@@ -5762,7 +5760,6 @@ def getHelpCompulsoryDem2(argsList):
 	szType = ""
 
 	if iEvent == GC.getInfoTypeForString("EVENT_COMPULSORY_DEM_2"):
-		print "Event #2"
 		eGovCivic = CyPlayer.getCivics(GC.getInfoTypeForString("CIVICOPTION_GOVERNMENT"))
 		eRuleCivic = CyPlayer.getCivics(GC.getInfoTypeForString("CIVICOPTION_RULE"))
 		iFederal = GC.getInfoTypeForString("CIVIC_FEDERALISM")
@@ -5771,26 +5768,19 @@ def getHelpCompulsoryDem2(argsList):
 
 		if eRuleCivic != iFederal and CyPlayer.canDoCivics(iFederal):
 			szType = GC.getCivicInfo(iFederal).getTextKey()
-			print "Can Switch to Federal"
 
 		elif eGovCivic != iDemocracy and CyPlayer.canDoCivics(iDemocracy):
 			szType = GC.getCivicInfo(iDemocracy).getTextKey()
-			print "Can Switch to Democracy"
 
 		elif eGovCivic != iRepublic and CyPlayer.canDoCivics(iRepublic):
 			szType = GC.getCivicInfo(iRepublic).getTextKey()
-			print "Can Switch to Republic"
 	else:
-		print "Event #3"
 		if CyPlayer.canDoCivics(GC.getInfoTypeForString("CIVIC_TOTALITARIANISM")):
 			szType = GC.getCivicInfo(GC.getInfoTypeForString("CIVIC_TOTALITARIANISM")).getTextKey()
-			print "Can Switch to Fascist"
 		elif CyPlayer.canDoCivics(GC.getInfoTypeForString("CIVIC_MONARCHY")):
 			szType = GC.getCivicInfo(GC.getInfoTypeForString("CIVIC_MONARCHY")).getTextKey()
-			print "Can Switch to Monarchy"
 		elif CyPlayer.canDoCivics(GC.getInfoTypeForString("CIVIC_DESPOTISM")):
 			szType = GC.getCivicInfo(GC.getInfoTypeForString("CIVIC_DESPOTISM")).getTextKey()
-			print "Can Switch to Despotism"
 
 	return TRNSLTR.getText("TXT_KEY_EVENT_CHANGE_CIVICS", (szType,))
 
