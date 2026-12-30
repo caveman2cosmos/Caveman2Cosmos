@@ -224,7 +224,7 @@ class ANDAutomationsTab(BugOptionsTab.BugOptionsTab):
 
 						szNewDescription = self.buildNames[j]
 
-						screen.attachCheckBox(columnKey, control, szNewDescription , "CvOptionsScreenCallbackInterface", "handleAutomatedBuildCheckboxClicked", control, bEnabled)
+						screen.attachCheckBox(columnKey, control, szNewDescription , "CvOptionsScreenCallbackInterface", "handleAutomatedBuildCheckboxClicked", str(cityX.getID()) + "," + str(j), bEnabled)
 						screen.setToolTip(control, TRNSLTR.getText("TXT_KEY_AUTOMATED_WORKERS_CAN_BUILD", (szCityName, szNewDescription)))
 
 						iCount += 1
@@ -247,7 +247,7 @@ class ANDAutomationsTab(BugOptionsTab.BugOptionsTab):
 
 				szNewDescription = self.buildNames[i]
 
-				screen.attachCheckBox(columnKey, control, szNewDescription , "CvOptionsScreenCallbackInterface", "handleNationalAutomatedBuildCheckboxClicked", control, bEnabled)
+				screen.attachCheckBox(columnKey, control, szNewDescription , "CvOptionsScreenCallbackInterface", "handleNationalAutomatedBuildCheckboxClicked", str(i), bEnabled)
 				screen.setToolTip(control, TRNSLTR.getText("TXT_KEY_NATIONAL_AUTOMATED_WORKERS_CAN_BUILD", (szNewDescription,)))
 
 				iCount += 1

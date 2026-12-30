@@ -399,34 +399,25 @@ def handleExitButtonInput(argsList):
 # * *  **  * * #
 def handleAutomatedBuildCheckboxClicked(argsList):
 	bValue, szName = argsList
-	print "szName for Option is %s" %szName
 
-	GC = CyGlobalContext()
 	iPlayer = CyGame().getActivePlayer()
-	CyPlayer = GC.getPlayer(iPlayer)
+	# szName is the checkbox's data token "cityID,buildID" (see ANDAutomationsTab.py). Parse it
+	# exactly instead of substring-matching the city/build names: name matching toggled the wrong
+	# city on prefix collisions (a player can legally name cities "Pa" and "Paris") over the synced
+	# net channel.
+	iCityID, iBuild = szName.split(",")
 
-	import TextUtil
-	iNumBuildInfos = GC.getNumBuildInfos()
-	for CyCity in CyPlayer.cities():
-		if szName.rfind(TextUtil.convertToAscii(CyCity.getName())) > -1:
-			iCityID = CyCity.getID()
-			for k in range(iNumBuildInfos):
-				if szName.rfind(GC.getBuildInfo(k).getDescription()) > -1:
-					import AutomatedSettings
-					CyMessageControl().sendModNetMessage(AutomatedSettings.getCanAutoBuildEventID(), iPlayer, iCityID, k, int(bValue))
-					return 1
-	return 0
+	import AutomatedSettings
+	CyMessageControl().sendModNetMessage(AutomatedSettings.getCanAutoBuildEventID(), iPlayer, int(iCityID), int(iBuild), int(bValue))
+	return 1
 
 def handleNationalAutomatedBuildCheckboxClicked(argsList):
 	bValue, szName = argsList
-	print "szName for Option is %s" %szName
 
 	iPlayer = CyGame().getActivePlayer()
-	GC = CyGlobalContext()
-
-	for i in range(GC.getNumBuildInfos()):
-		if szName.rfind(GC.getBuildInfo(i).getDescription()) > -1:
-			import AutomatedSettings
-			CyMessageControl().sendModNetMessage(AutomatedSettings.getCanPlayerAutoBuildEventID(), iPlayer, -1, i, int(bValue))
-			return 1
-	return 0
+	# szName is the checkbox's data token "buildID" (see ANDAutomationsTab.py). Parse it exactly
+	# instead of substring-matching build descriptions, which could toggle the wrong build when one
+	# description is a substring of another.
+	import AutomatedSettings
+	CyMessageControl().sendModNetMessage(AutomatedSettings.getCanPlayerAutoBuildEventID(), iPlayer, -1, int(szName), int(bValue))
+	return 1
