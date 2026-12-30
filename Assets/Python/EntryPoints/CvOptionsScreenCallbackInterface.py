@@ -22,8 +22,11 @@ def getOptionsScreen():
 def getTabControl():
 	return getOptionsScreen().getTabControl()
 
-def refresh():
-	getOptionsScreen().refreshScreen()
+def applyPendingResolutionChange():
+	# Applies a resolution change queued by handleResolutionDropdownInput: recalibrates the font/
+	# screen metrics and fires the ResolutionChanged event. Called from refresh() and from Exit so
+	# that a "change resolution then Exit" (with no other option change in between) still takes effect
+	# instead of being left pending for some unrelated later refresh() to fire with stale data.
 	global g_iResChange
 	if g_iResChange:
 		import ScreenResolution as SR
@@ -36,6 +39,10 @@ def refresh():
 		import CvEventInterface
 		CvEventInterface.getEventManager().fireEvent("ResolutionChanged", g_iResChange - 100)
 		g_iResChange = 0
+
+def refresh():
+	getOptionsScreen().refreshScreen()
+	applyPendingResolutionChange()
 
 def restartPopup(bForceShowing = False):
 
@@ -140,7 +147,7 @@ def handleGraphicsReset(argsList):
 	# Resets these options
 	UsrPrfl.resetOptions(TabGroupTypes.TABGROUP_GRAPHICS)
 	refresh()
-	restartPopup()
+	restartPopup(True)
 	saveProfile()
 	return 1
 
@@ -189,7 +196,7 @@ def handleVolumeCheckboxesInput(argsList):
 def handleCustomMusicPathCheckboxInput(argsList):
 	# Handles Custom Music Path text changed input
 	if argsList[0]:
-		UsrPrfl.setMusicPath(getOptionsScreen().getMusicPath().encode('latin_1'))
+		UsrPrfl.setMusicPath(getOptionsScreen().getMusicPath().encode('latin_1', 'replace'))
 	else:
 		UsrPrfl.setMusicPath("")
 	return 1
@@ -302,7 +309,7 @@ def handleProfilesDropdownInput(argsList):
 def handleNewProfileButtonInput(argsList):
 	# Handles New Profile Button clicked input
 	szNewProfileName = getOptionsScreen().getProfileEditCtrlText()
-	szNarrow = szNewProfileName.encode("latin_1")
+	szNarrow = szNewProfileName.encode("latin_1", "replace")
 	UsrPrfl.setProfileName(szNarrow)
 	UsrPrfl.writeToFile(szNarrow)
 	# Recalculate file info when new file is saved out
@@ -317,7 +324,7 @@ def handleNewProfileButtonInput(argsList):
 
 def handleDeleteProfileButtonInput(argsList):
 	# Handles Delete Profile Button clicked input
-	szProfileName = getOptionsScreen().getProfileEditCtrlText().encode('latin_1')
+	szProfileName = getOptionsScreen().getProfileEditCtrlText().encode('latin_1', 'replace')
 
 	# Note that this function automatically checks to see if the string passed is a valid file to be deleted.
 	# It must have the proper file extension though.
@@ -389,6 +396,7 @@ def loadProfile(szProfile):
 
 def handleExitButtonInput(argsList):
 	# Exits the screen
+	applyPendingResolutionChange()
 	saveProfile()
 	getTabControl().destroy()
 	return 1
