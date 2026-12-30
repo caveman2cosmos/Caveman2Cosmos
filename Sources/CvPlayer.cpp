@@ -2570,6 +2570,13 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 		std::string scriptData = pOldCity->getScriptData();
 		const int iRevIdx = pOldCity->getRevolutionIndex();
 		const int iLocalRevIdx = pOldCity->getLocalRevIndex();
+		// Revolution mod revolt-cooldown/bonus fields, set on pOldCity by the Python cityAcquired handler
+		// fired above. They are native CvCity ints (not scriptData), so they are lost when pOldCity->kill()
+		// destroys the old city below unless captured and re-applied here like the revolution index.
+		const int iRevolutionCounter = pOldCity->getRevolutionCounter();
+		const int iReinforcementCounter = pOldCity->getReinforcementCounter();
+		const int iRevSuccessTimer = pOldCity->getRevSuccessTimer();
+		const int iRevIndexAverage = pOldCity->getRevIndexAverage();
 
 		const int iDamage = pOldCity->getDefenseDamage();
 
@@ -2663,6 +2670,10 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 		pNewCity->setScriptData(scriptData);
 		pNewCity->setRevolutionIndex(iRevIdx);
 		pNewCity->setLocalRevIndex(iLocalRevIdx);
+		pNewCity->setRevolutionCounter(iRevolutionCounter);
+		pNewCity->setReinforcementCounter(iReinforcementCounter);
+		pNewCity->changeRevSuccessTimer(iRevSuccessTimer); // new city starts at 0, so change == set
+		pNewCity->setRevIndexAverage(iRevIndexAverage);
 
 		for (int iI = 0; iI < MAX_PLAYERS; iI++)
 		{
