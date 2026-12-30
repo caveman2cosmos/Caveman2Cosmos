@@ -10,6 +10,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "AdaptiveMapRendering.h"
 #include "CvRandom.h"
 #include "StackPromotions.h"
 #include "CvArea.h"
@@ -137,6 +138,11 @@ void CvMap::init(CvMapInitData* pInitInfo/*=NULL*/)
 
 void CvMap::uninit()
 {
+	if (AdaptiveMapRendering::enabled)
+	{
+		foreach_(const CvViewport* viewport, m_viewports)
+			AdaptiveMapRendering::reset(viewport);
+	}
 	if (!m_railways.empty()) --m_railwayMaps;
 	m_railways.clear();
 	m_legacyRailways = false;
@@ -1524,6 +1530,7 @@ void CvMap::beforeSwitch()
 	PROFILE_FUNC();
 
 	m_bSwitchInProgress = true;
+	if (AdaptiveMapRendering::enabled) AdaptiveMapRendering::reset();
 
 #ifdef THE_GREAT_WALL
 	if (getCurrentViewport()->getTransformType() == VIEWPORT_TRANSFORM_TYPE_WINDOW)
@@ -1805,6 +1812,7 @@ void CvMap::toggleCitiesDisplay()
 		{
 			foreach_(CvCity* pCity, kPlayer.cities())
 			{
+				if (AdaptiveMapRendering::enabled && !pCity->getEntity()) continue;
 				pCity->setVisible(m_bCitiesDisplayed);
 			}
 		}

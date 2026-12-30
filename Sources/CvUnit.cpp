@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "AdaptiveMapRendering.h"
 #include "PeacekeepingMissions.h"
 #include "CombatDisplayQuery.h"
 #include "CultureMath.h"
@@ -221,16 +222,47 @@ bool CvUnit::isUsingDummyEntities() const
 	return entity && g_dummyEntity == entity;
 }
 
-void CvUnit::reloadEntity(bool bForceLoad)
+void CvUnit::ensureSelectionModel()
+{
+	// Cycling groups can select a unit before the camera moves to its plot.
+	if (isUsingDummyEntities() && AdaptiveMapRendering::canLoadUnit(this))
+	{
+		reloadEntity(true, true);
+		if (AdaptiveMapRendering::outsideUnitModels(*plot()))
+			AdaptiveMapRendering::deferUnitRelease(*this);
+	}
+}
+
+void CvUnit::reloadEntity(bool bForceLoad, bool bKeepReadyEntity)
 {
 	const bool bNeedsRealEntity =
 	(
 		!g_bUseDummyEntities || bForceLoad
 		||
 		plot() && plot()->isActiveVisible(false)
+		&& !(AdaptiveMapRendering::enabled && AdaptiveMapRendering::outsideUnitModels(*plot()))
 		&&
 		(plot()->getCenterUnit(false) == this || getOwner() == GC.getGame().getActivePlayer())
 	);
+
+	// A group change can also request a reload during a move off camera.
+	if (AdaptiveMapRendering::enabled && !bNeedsRealEntity && isRealEntity(getEntity()) && plot()
+		&& AdaptiveMapRendering::outsideUnitModels(*plot()))
+	{
+		if (isDelayedDeath()) return;
+		if (IsSelected() || (getGroup() && getGroup()->isBusy()))
+		{
+			AdaptiveMapRendering::deferUnitRelease(*this);
+			return;
+		}
+	}
+
+	// A group head change does not change the unit's model. Keep a ready
+	// entity if it already matches the plot's visibility requirements.
+	if (bKeepReadyEntity && bNeedsRealEntity && isRealEntity(getEntity()) && bGraphicsSetup)
+	{
+		return;
+	}
 
 	//OutputDebugString(CvString::format("reloadEntity for %08lx\n", this).c_str());
 	if (!IsSelected())
@@ -16262,6 +16294,12 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 		{
 			reloadEntity();
 		}
+		else if (AdaptiveMapRendering::enabled && g_bUseDummyEntities && pOldPlot
+			&& AdaptiveMapRendering::outsideModels(*pOldPlot) != AdaptiveMapRendering::outsideModels(*pNewPlot))
+		{
+			if (AdaptiveMapRendering::outsideModels(*pNewPlot)) AdaptiveMapRendering::deferUnitRelease(*this);
+			else if (isUsingDummyEntities()) reloadEntity(false, true);
+		}
 	}
 
 	setInfoBarDirty(true);
@@ -26266,6 +26304,9 @@ void CvUnit::getLayerAnimationPaths(std::vector<AnimationPathTypes>& aAnimationP
 
 int CvUnit::getSelectionSoundScript() const
 {
+	// BtS reads the entity position for every valid selection sound.
+	if (AdaptiveMapRendering::enabled && !isRealEntity(getEntity())) return -1;
+
 	int iScriptId = getArtInfo(0, GET_PLAYER(getOwner()).getCurrentEra())->getSelectionSoundScriptId();
 	if (iScriptId == -1)
 	{

@@ -34,6 +34,61 @@ gCurrentSigns = None
 g_bShowSigns = False
 g_bForceUpdate = False
 
+# Camera paging affects the native signs only. Keep the complete set in BugData.
+gCameraArea = None
+
+def inCameraArea(area, key):
+	if not area:
+		return True
+	x, y, left, right, bottom, top, wrapX, wrapY = area
+	dx, dy = key[0] - x, key[1] - y
+	if wrapX:
+		dx = (dx + wrapX // 2) % wrapX - wrapX // 2
+	if wrapY:
+		dy = (dy + wrapY // 2) % wrapY - wrapY // 2
+	return left <= dx <= right and bottom <= dy <= top
+
+def updateCameraSigns(area, reset):
+	global gCameraArea
+	old = gCameraArea
+	gCameraArea = area
+	if not gSavedSigns or not g_bShowSigns:
+		return
+	entering = []
+	leaving = set()
+	for key, saved in gSavedSigns.plotDict.iteritems():
+		if inCameraArea(area, key):
+			if reset or not inCameraArea(old, key):
+				entering.append(saved)
+		elif reset or inCameraArea(old, key):
+			leaving.add(key)
+
+	# Never remove a manual sign that has replaced an event caption.
+	if leaving:
+		remove = []
+		for i in xrange(engine.getNumSigns()):
+			sign = engine.getSignByIndex(i)
+			plot = sign.getPlot()
+			key = (plot.getX(), plot.getY())
+			if key in leaving:
+				player = sign.getPlayerType()
+				caption = gSavedSigns.plotDict[key].getSign(player)
+				current = sign.getCaption()
+				if isinstance(current, str):
+					current = current.decode('mbcs')
+				if caption and current == caption:
+					remove.append((key, player))
+		for (x, y), player in remove:
+			if player == -1:
+				engine.removeLandmark(MAP.plot(x, y))
+			else:
+				engine.removeSign(MAP.plot(x, y), player)
+
+	for saved in entering:
+		plot = saved.getPlot()
+		for player in saved.getPlayers():
+			gSavedSigns.displaySign(plot, player)
+
 # Module-level access functions
 def initData ():
 	""" Initialize the internal plot-caption data structure, clearing all previous data. """
@@ -44,7 +99,8 @@ def initData ():
 
 def initOptions ():
 	""" Initialization based upon BUG Options. """
-	global g_bShowSigns
+	global g_bShowSigns, gCameraArea
+	gCameraArea = None
 	g_bShowSigns = EventSignsOpt.isEnabled()
 	print "EventSigns.initOptions() initializing. g_bShowSigns is %s." % g_bShowSigns
 	return True
@@ -280,6 +336,8 @@ class MapSigns:
 			BugUtil.warn("MapSigns.displaySign() was passed an invalid plot: %s" % (str(pPlot)))
 			return False
 		thisKey = self.__getKey(pPlot)
+		if gCameraArea and not inCameraArea(gCameraArea, thisKey):
+			return False
 		szCaption = ""
 		if self.hasPlotSigns(pPlot):
 			szCaption = self.plotDict[thisKey].getSign(ePlayer)
@@ -360,6 +418,8 @@ class MapSigns:
 		if bShow == None:
 			bShow = g_bShowSigns
 		for pSign in self.plotDict.itervalues():
+			if bShow and gCameraArea and not inCameraArea(gCameraArea, (pSign.iX, pSign.iY)):
+				continue
 			pPlot = pSign.getPlot()
 			if pPlot:
 				print "MapSigns.processSigns() Found saved sign data for plot %d, %d ..." %(pPlot.getX(), pPlot.getY())

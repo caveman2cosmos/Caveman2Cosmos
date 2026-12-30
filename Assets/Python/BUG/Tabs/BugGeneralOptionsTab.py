@@ -68,6 +68,7 @@ class BugGeneralOptionsTab(BugOptionsTab.BugOptionsTab):
 
 		self.addCheckbox(screen, left, "MainInterface__EnableGraphicalPaging")
 		self.addCheckbox(screen, left, "MainInterface__FPKRAMCache")
+		self.addCheckbox(screen, left, "MainInterface__GeometryCache")
 		self.addCheckbox(screen, right, "MainInterface__EnableViewports")
 		self.addTextEdit(screen, right, right, "MainInterface__ViewportX", True)
 		self.addTextEdit(screen, right, right, "MainInterface__ViewportY", True)

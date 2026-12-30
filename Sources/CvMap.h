@@ -71,6 +71,7 @@ public:
 	static bool hasRailways() { return m_railwayMaps != 0; }
 	void migrateLegacyRailways();
 
+	static bool isSwitchInProgress() { return m_bSwitchInProgress; }
 	void beforeSwitch();
 	void afterSwitch();
 
@@ -263,6 +264,7 @@ public:
 
 	void toggleUnitsDisplay();
 	void toggleCitiesDisplay();
+	bool areCitiesDisplayed() const { return m_bCitiesDisplayed; }
 
 	void setClimateZone(const int y, const ClimateZoneTypes eClimateZone);
 	ClimateZoneTypes getClimateZone(const int y);

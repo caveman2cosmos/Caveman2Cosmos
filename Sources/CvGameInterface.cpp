@@ -2,6 +2,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "AdaptiveMapRendering.h"
 #include "ViewportUnitCycle.h"
 #include <algorithm>
 #include "TerritoryIncursions.h"
@@ -1158,6 +1159,7 @@ bool CvGame::nextPlotUnit(const CvPlot* pPlot, bool bForward, bool bAuto, int iC
 			{
 				if (!bAuto)
 				{
+					if (AdaptiveMapRendering::enabled) pLoopUnit->ensureSelectionModel();
 					gDLL->getInterfaceIFace()->insertIntoSelectionList(pLoopUnit, true, false);
 					return true;
 				}
@@ -1898,6 +1900,7 @@ void CvGame::doControl(ControlTypes eControl)
 						}
 						else pGroupHead = pUnit;
 
+						if (AdaptiveMapRendering::enabled) pUnit->ensureSelectionModel();
 						gDLL->getInterfaceIFace()->insertIntoSelectionList(pUnit, false, false, true, true, true);
 					}
 				}

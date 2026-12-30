@@ -2,6 +2,7 @@
 // globals.cpp
 //
 #include "CvGameCoreDLL.h"
+#include "AdaptiveMapRendering.h"
 #include "BackgroundAutoSave.h"
 #include "DoctrinePromotions.h"
 #include "CvBuildingInfo.h"
@@ -33,6 +34,7 @@
 #include "CityOutputHistory.h"
 #include "FpkRamStore.h"
 #include "CvEnginePatch.h"
+#include "AdaptiveMapRendering.inl"
 #include <time.h>
 #include <sstream>
 
@@ -3181,6 +3183,7 @@ bool cvInternalGlobals::bugInitCalled() const
 void cvInternalGlobals::setIsBug()
 {
 	PROFILE_EXTRA_FUNC();
+	const bool firstBugInit = !bBugInitCalled;
 	bBugInitCalled = true;
 
 	::setIsBug();
@@ -3209,6 +3212,11 @@ void cvInternalGlobals::setIsBug()
 				viewport->resizeForMap();
 			}
 		}
+	}
+
+	if (firstBugInit && !viewportsEnabled() && getBugOptionBOOL("MainInterface__GeometryCache", false))
+	{
+		AdaptiveMapRendering::start();
 	}
 }
 

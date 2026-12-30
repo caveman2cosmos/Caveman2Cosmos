@@ -4870,6 +4870,16 @@
 		<Polish>W&#179;&#185;cz stronicowanie grafiki</Polish>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__GEOMETRYCACHE_TEXT</Tag>
+		<English>Adaptive Map Rendering (restart)</English>
+		<Polish>Adaptive Map Rendering (restart)</Polish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__GEOMETRYCACHE_HOVER</Tag>
+		<English>Loads terrain and models on demand to save memory. Pauses detailed model loading when you zoom out and keeps city labels visible on the globe. Works independently of Graphics Paging. Requires the C2C d3d9.dll and Viewports turned off. Restart the game after changing this setting.</English>
+		<Polish>Oszczędza pamięć, wczytując teren i modele na żądanie. Przy dużym oddaleniu wstrzymuje dogrywanie szczegółowych modeli. Na globie zachowuje nazwy miast. Działa niezależnie od Graphics Paging. Wymaga biblioteki d3d9.dll z C2C i wyłączenia opcji Viewports. Po zmianie uruchom grę ponownie.</Polish>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_BUG_OPT_MAININTERFACE__FPKRAMCACHE_TEXT</Tag>
 		<English>FPK RAM Cache (restart)</English>
 		<Polish>FPK RAM Cache (restart)</Polish>
