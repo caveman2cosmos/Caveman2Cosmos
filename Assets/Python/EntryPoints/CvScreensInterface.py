@@ -10,7 +10,6 @@ import CvReplayScreen
 import ScreenInput as PyScreenInput
 
 import BugCore
-AdvisorOpt = BugCore.game.Advisors
 
 g_iScreenActive = -2
 
@@ -504,7 +503,7 @@ def sendMessage(args):
 def update(argsList):
 	CvStrategyOverlay.updateViewport()
 	if argsList[0] == STRATEGY_OVERLAY_SCREEN:
-		overlayScreen.update(argsList)
+		overlayScreen.update(argsList[1])
 
 	elif argsList[0] in screenMap:
 		screen = screenMap[argsList[0]]
@@ -696,6 +695,14 @@ screenMap = {
 ##############
 # Initialize #
 ##############
+# NOTE: lateInit() registers ~20 screens (TechChooser, the advisors, the WorldBuilder family, CivicData, etc.)
+# and runs exactly ONCE, triggered by the first onWindowActivation (Alt+TAB) event in CvEventManager.py,
+# gated there by self.bNotReady. It is deferred because these screens need loaded game/XML data that isn't
+# available at module-import time (earlyInit, below). This relies on the OS firing an activation event before
+# any show* call. If that assumption is ever violated, a show* for one of these screens raises KeyError on the
+# bare screenMap[...] lookup - and the WorldBuilder family additionally raises NameError, since the
+# worldBuilderScreen/advancedStartScreen module globals are only bound inside lateInit(). (The .get()-based
+# input dispatch paths, by contrast, already degrade gracefully.) Not reproducible in normal play.
 def lateInit():
 	import CvCorporationScreen
 	import CvEspionageAdvisor

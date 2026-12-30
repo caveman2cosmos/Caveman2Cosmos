@@ -384,7 +384,7 @@ class CultureLink:
 		iRWDistanceMatrix = ScaleMatrix(self.__computeRWDistanceMatrix())
 		print FormatMatrix(iRWDistanceMatrix, "Real World Distance Matrix:")
 
-		def runBruteForceSearch(permutation = [], depth = 0, best = (None, 'inf')):
+		def runBruteForceSearch(permutation = [], depth = 0, best = (None, 1e30000)):
 			if depth < iNumPlayers:
 				for i in iPlayersList:
 					if not i in permutation:
@@ -409,7 +409,7 @@ class CultureLink:
 			NUM_RUNS = iNumPlayers * 25
 			PHEROMON_UPDATE = 0.34 / iNumPlayers
 			# the best ant (permutation, error) we know
-			TheBestAnt = (None, 'inf')
+			TheBestAnt = (None, 1e30000)
 			# uniformly distributed pheromon at the beginning
 			fPheromonMatrix = SquareMatrix(iNumPlayers, 1 / iNumPlayers)
 			# the actual ACO:
