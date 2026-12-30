@@ -44,7 +44,7 @@ def getSurroundBonus(defender):
                 for i in range(plotX.getNumUnits()):
                     unitX = plotX.getUnit(i)
                     # enemy check — is at war with defender
-                    if unitX.getTeam() != defender.getTeam() and GC.getTeam(unitX.getTeam()).isAtWar(defender.getTeam()):
+                    if unitX.getTeam() != defender.getTeam() and GC.getTeam(unitX.getTeam()).isAtWarWith(defender.getTeam()):
                         iSurroundCount += 1
                         break  # only count one per tile
 
