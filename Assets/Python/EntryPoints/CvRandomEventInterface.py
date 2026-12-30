@@ -2511,7 +2511,7 @@ def canTriggerGreed(argsList):
 
 	iSize = len(bonuses)
 	shuffledRange = [0]*iSize
-	shuffleList(iSize, GAME.getMapRand(), shuffledRange)
+	shuffleList(iSize, GAME.getSorenRand(), shuffledRange)
 	MAP = GC.getMap()
 	iNumPlots = MAP.numPlots()
 	listPlots = []
@@ -7017,7 +7017,7 @@ def applyCivilWar(argsList):
 	pPlayer = GC.getPlayer(data.ePlayer)
 	pCity = pPlayer.getCity(data.iCityId)
 	DeclareWar = True
-	dice = GAME.getMapRand()
+	dice = GAME.getSorenRand()
 
 	iMaxCiv = GC.getMAX_PC_PLAYERS()
 	usedCivs = set(GC.getPlayer(i).getCivilizationType() for i in xrange(iMaxCiv))
