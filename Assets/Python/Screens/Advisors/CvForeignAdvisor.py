@@ -1247,7 +1247,10 @@ class CvForeignAdvisor:
 		if not screen.isActive():
 			return
 		HandleInputUtil.debugInput(inputClass)
-		bAlt, bCtrl, bShift = self.InputData.getModifierKeys()
+		# self.InputData.getModifierKeys() relies on a wx event loop that never actually receives
+		# Civ4's real key events, so its cached key state is stale/unreliable - use the DLL-native
+		# reads instead, same as CvDomesticAdvisor.py.
+		bAlt, bCtrl, bShift = GC.getGame().isAltKeyDown(), GC.getGame().isCtrlKeyDown(), GC.getGame().isShiftKeyDown()
 		iCode	= inputClass.eNotifyCode
 		ID		= inputClass.iItemID
 		NAME	= inputClass.szFunctionName

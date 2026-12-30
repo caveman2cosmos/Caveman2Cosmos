@@ -5258,8 +5258,11 @@ class CvMainInterface:
 		pyTT.makeTooltip(screen, -12, self.yBotBar + 8, szPlotHelp, uFont, "PlotHelp")
 
 		# if shift pressed for plot help with unit on.
+		# self.InputData.getModifierKeys() relies on a wx event loop that never actually receives
+		# Civ4's real key events, so its cached key state is stale/unreliable - use the DLL-native
+		# read instead, same as CvDomesticAdvisor.py.
 		plot = CyIF.getMouseOverPlot()
-		if plot and self.InputData.getModifierKeys()[2]:
+		if plot and GC.getGame().isShiftKeyDown():
 			unit = CyIF.getInterfacePlotUnit(plot, 0)
 			if unit:
 				self.bLockPlotHelp = True
@@ -5428,7 +5431,10 @@ class CvMainInterface:
 		if self.cityOptions:
 			return self.cityOptions.handleInput(screen, inputClass, self)
 
-		bAlt, bCtrl, bShift = self.InputData.getModifierKeys()
+		# self.InputData.getModifierKeys() relies on a wx event loop that never actually receives
+		# Civ4's real key events, so its cached key state is stale/unreliable - use the DLL-native
+		# reads instead, same as CvDomesticAdvisor.py.
+		bAlt, bCtrl, bShift = GC.getGame().isAltKeyDown(), GC.getGame().isCtrlKeyDown(), GC.getGame().isShiftKeyDown()
 		iCode	= inputClass.eNotifyCode
 		iData	= inputClass.iData
 		ID		= inputClass.iItemID

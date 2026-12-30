@@ -4549,10 +4549,15 @@ class Revolution:
 		if self.LOG_DEBUG:
 			print "[REV] Button %s pressed by playerID = %d" % (buttonLabel, iPlayer)
 
-		# Clear claim on slot
+		# Clear claim on slot. pRevPlayer is only a placeholder "slot" claim (see makeRevolutionDecision)
+		# when it was not-yet-alive at selection time (chooseRevolutionCiv's reincarnate path); the
+		# join-culture-war and join-rebels paths claim an already-alive, established civ instead, and
+		# wiping an alive player's Revolution data here would destroy their real RevoltDict/SpawnList/
+		# CivicList/stability history - including any revolt popup of their own already in flight.
 		if 'iRevPlayer' in revData.dict.keys():
 			pRevPlayer = GC.getPlayer(revData.dict['iRevPlayer'])
-			RevData.revObjectWipe(pRevPlayer)
+			if not pRevPlayer.isAlive():
+				RevData.revObjectWipe(pRevPlayer)
 
 		cityList = []
 		for iCity in revData.cityList:

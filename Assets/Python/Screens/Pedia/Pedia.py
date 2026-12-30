@@ -1561,7 +1561,10 @@ class Pedia:
 
 		szSplit = NAME.split("|")
 
-		bAlt, bCtrl, bShift = self.InputData.getModifierKeys()
+		# self.InputData.getModifierKeys() relies on a wx event loop that never actually receives
+		# Civ4's real key events, so its cached key state is stale/unreliable - use the DLL-native
+		# reads instead, same as CvDomesticAdvisor.py.
+		bAlt, bCtrl, bShift = GC.getGame().isAltKeyDown(), GC.getGame().isCtrlKeyDown(), GC.getGame().isShiftKeyDown()
 
 		szFlag = HandleInputUtil.MOUSE_FLAGS.get(inputClass.uiFlags, "UNKNOWN")
 		HandleInputUtil.debugInput(inputClass)
