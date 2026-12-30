@@ -2,7 +2,7 @@
 
 # Initialize callback interface
 def init():
-	global g_options, g_screen
+	global g_options
 	import BugOptions
 	g_options = BugOptions.getOptions()
 
@@ -20,49 +20,49 @@ def handleBugHelpButtonInput(argsList):
 
 def handleBugCheckboxClicked(argsList):
 	bValue, szName = argsList
-	option = g_options.getOption(szName)
+	option = g_options.findOption(szName)
 	if option is not None:
 		option.setValue(bValue)
 		g_options.write()
 
 def handleBugTextEditChange(argsList):
 	szValue, szName = argsList
-	option = g_options.getOption(szName)
+	option = g_options.findOption(szName)
 	if option is not None:
 		option.setValue(szValue)
 		g_options.write()
 
 def handleBugDropdownChange(argsList):
 	iIndex, szName = argsList
-	option = g_options.getOption(szName)
+	option = g_options.findOption(szName)
 	if option is not None:
 		option.setIndex(iIndex)
 		g_options.write()
 
 def handleBugIntDropdownChange(argsList):
 	iIndex, szName = argsList
-	option = g_options.getOption(szName)
+	option = g_options.findOption(szName)
 	if option is not None:
 		option.setIndex(iIndex)
 		g_options.write()
 
 def handleBugFloatDropdownChange(argsList):
 	iIndex, szName = argsList
-	option = g_options.getOption(szName)
+	option = g_options.findOption(szName)
 	if option is not None:
 		option.setIndex(iIndex)
 		g_options.write()
 
 def handleBugColorDropdownChange(argsList):
 	iIndex, szName = argsList
-	option = g_options.getOption(szName)
+	option = g_options.findOption(szName)
 	if option is not None:
 		option.setIndex(iIndex)
 		g_options.write()
 
 def handleBugSliderChanged(argsList):
 	iValue, szName = argsList
-	option = g_options.getOption(szName)
+	option = g_options.findOption(szName)
 	if option is not None:
 		option.setValue(iValue)
 		g_options.write()

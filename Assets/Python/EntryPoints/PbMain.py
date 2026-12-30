@@ -60,6 +60,7 @@ def patchDownloadComplete(argsList):
 	app.patchDownloadComplete(bSuccess)
 
 def appUpToDate():
+	global app
 	app.upToDate()
 
 def refreshRow(argsList):
@@ -170,6 +171,7 @@ def sendEmail(argsList):
 	except smtplib.SMTPServerDisconnected:
 		print "Not connected to any SMTP server"
 		return 1
-	except:
+	except Exception, e:
+		print "Unexpected error sending e-mail: %s" % (e,)
 		return 1
 	return 0
