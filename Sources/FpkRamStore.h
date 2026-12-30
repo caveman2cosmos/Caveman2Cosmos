@@ -279,12 +279,30 @@ namespace FpkRamStore
 		LeaveCriticalSection(lock);
 	}
 
+	// SystemPaths.py resolves UserSettings relative to the game executable,
+	// even in a development install with a redirected DLL source directory.
+	// Wait for BUG itself on first run or if the value is ambiguous.
+	static void startFromSettings()
+	{
+		wchar_t path[MAX_PATH];
+		const DWORD length = GetModuleFileNameW(NULL, path, MAX_PATH);
+		if (!length || length >= MAX_PATH) return;
+		wchar_t* const name = wcsrchr(path, L'\\');
+		if (!name) return;
+		const std::wstring ini = std::wstring(path, name + 1)
+			+ L"Mods\\Caveman2Cosmos\\UserSettings\\BUG Main Interface.ini";
+		wchar_t value[16];
+		if (GetPrivateProfileStringW(L"Main", L"FPKRAMCache", L"", value, 16, ini.c_str())
+			&& (!_wcsicmp(value, L"True") || !wcscmp(value, L"1"))) start();
+	}
+
 	static void shutdown()
 	{
 		while (used) buffers[--used].detach();
 	}
 #else
 	static void start() {}
+	static void startFromSettings() {}
 	static void shutdown() {}
 #endif
 }
