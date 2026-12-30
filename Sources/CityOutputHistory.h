@@ -17,7 +17,7 @@ class CityOutputHistory
 	~CityOutputHistory();
 	void reset();
 
-	static void setCityOutputHistorySize(const uint16_t iSize) { iHistorySize = iSize; }
+	static void setCityOutputHistorySize(const uint16_t iSize) { iHistorySize = iSize == 0 ? 1 : iSize; } // min 1: the class hard-indexes [0] and (iHistorySize - 1) would underflow a uint16_t to 65535 at size 0
 	static uint16_t getCityOutputHistorySize() { return iHistorySize; }
 
 	uint16_t getSize() { return getCityOutputHistorySize(); }

@@ -1555,7 +1555,11 @@ void CvInitCore::setSlotClaim(PlayerTypes eID, SlotClaim eSlotClaim)
 {
 	FASSERT_BOUNDS(0, MAX_PLAYERS, eID);
 
-	if (m_aeSlotStatus[eID] != NUM_SLOTCLAIMS)
+	// NPC slots are initialized with m_aeSlotClaim == NUM_SLOTCLAIMS (the unassigned sentinel),
+	// so guard on the claim array to keep them unclaimable. NOTE: NUM_SLOTCLAIMS == SS_TAKEN
+	// numerically (both 3) - testing m_aeSlotStatus here instead silently no-ops for every
+	// connected (SS_TAKEN) player and lets NPC slots be claimed, the exact opposite of the intent.
+	if (m_aeSlotClaim[eID] != NUM_SLOTCLAIMS)
 	{
 		m_aeSlotClaim[eID] = eSlotClaim;
 	}
@@ -1790,6 +1794,11 @@ void CvInitCore::read(FDataStreamBase* pStream)
 	// Capture presence before onFinalInitialized closes the save wrapper.
 	m_bNativePromotionsMissingFromSave = wrapper.isUsingTaggedFormat()
 		&& !wrapper.hasSavedClassEnumValue(REMAPPED_CLASS_TYPE_GAMEOPTIONS, GAMEOPTION_PROMOTIONS_NATIVE);
+	// Match the sibling migrations (stack/doctrine/peacekeeping): a legacy save opts in explicitly,
+	// so force the option off even if a future XML default turns it on - otherwise the check below
+	// (which only prompts when the option is off) would silently leave it enabled.
+	if (m_bNativePromotionsMissingFromSave)
+		setOption(GAMEOPTION_PROMOTIONS_NATIVE, false);
 /************************************************************************************************/
 /* MODULAR_LOADING_CONTROL                 END                                                  */
 /************************************************************************************************/
@@ -1877,7 +1886,7 @@ void CvInitCore::read(FDataStreamBase* pStream)
 
 					for (int k = 0; k < MAX_PLAYERS; k++)
 					{
-						if (m_aeSlotStatus[i] == SS_TAKEN || m_aeSlotStatus[i] == SS_COMPUTER)
+						if (m_aeSlotStatus[k] == SS_TAKEN || m_aeSlotStatus[k] == SS_COMPUTER)
 						{
 							if (m_aeCiv[k] == j)
 							{

@@ -6,6 +6,7 @@
 
 #include "CvGameCoreDLL.h"
 #include "BackgroundAutoSave.inl"
+#include "ViewportUnitCycle.h"
 #include "PeacekeepingMissions.h"
 #include <sstream>
 #include "DoctrinePromotions.h"
@@ -572,18 +573,22 @@ void CvGame::onFinalInitialized(const bool bNewGame)
 		// The tracking really cannot work unless it starts right.
 		//	Plus, this is not a bad procedural step just in case it's coming from an old save or somesuch.
 		//	Doesn't cost us much time on load.
-		for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
+		for (int map = 0; map < NUM_MAPS; ++map)
 		{
-			CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
-			pLoopPlot->unitGameStateCorrections();
-			pLoopPlot->clearVisibilityCounts();
-			CvCity* pCity = pLoopPlot->getPlotCity();
-			if (pCity != NULL && pCity->isNPC() && pCity->isRevealed(GET_PLAYER(getActivePlayer()).getTeam(), false))
+			CvMap& kMap = GC.getMapByIndex((MapTypes)map);
+			for (int iI = 0; iI < kMap.numPlots(); iI++)
 			{
-				pCity->updateVisibility();
+				CvPlot* pLoopPlot = kMap.plotByIndex(iI);
+				pLoopPlot->unitGameStateCorrections();
+				pLoopPlot->clearVisibilityCounts();
+				CvCity* pCity = pLoopPlot->getPlotCity();
+				if (pCity != NULL && pCity->isNPC() && pCity->isRevealed(GET_PLAYER(getActivePlayer()).getTeam(), false))
+				{
+					pCity->updateVisibility();
+				}
 			}
+			kMap.updateSight(true, false);
 		}
-		GC.getMap().updateSight(true, false);
 
 		// Remove and re-add the GW on load
 		processGreatWall(false, true, false);
@@ -869,6 +874,7 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 	StackPromotions::reset();
 	PeacekeepingMissions::reset();
 	CyMap::resetViewportMinimap();
+	ViewportUnitCycle::state().reset();
 	PROFILE_EXTRA_FUNC();
 	CvPlotPaging::ResetPaging();
 
@@ -953,7 +959,6 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 	m_bHotPbemBetweenTurns = false;
 	m_bPlayerOptionsSent = false;
 
-	m_eHandicap = NO_HANDICAP;
 	m_ePausePlayer = NO_PLAYER;
 	m_eBestLandUnit = NO_UNIT;
 	m_eWinner = NO_TEAM;
@@ -2214,7 +2219,7 @@ int CvGame::getTeamClosenessScore(int** aaiDistances, int* aiStartingLocs)
 				{
 					for (int iPlayerB = 0; iPlayerB < iPlayerA; iPlayerB++)
 					{
-						if (GET_PLAYER((PlayerTypes)iPlayerB).getTeam() == (TeamTypes)iTeam)
+						if (GET_PLAYER((PlayerTypes)iPlayerB).isAliveAndTeam((TeamTypes)iTeam))
 						{
 							// Add the edge between these two players that are on the same team
 							iNumEdges++;
@@ -2279,6 +2284,13 @@ void CvGame::update()
 	CvPlotPaging::UpdatePaging();
 
 	const CvPlayerAI& playerAct = GET_PLAYER(getActivePlayer());
+	if (isOption(GAMEOPTION_START_AS_BARBARIANS) && isFinalInitialized()
+	&& playerAct.isHumanPlayer() && playerAct.isTurnActive() && !gDLL->GetWorldBuilderMode()
+	&& !gDLL->isDiplomacy() && !gDLL->getInterfaceIFace()->isPopupUp()
+	&& !gDLL->getInterfaceIFace()->isDiploOrPopupWaiting())
+	{
+		GET_TEAM(playerAct.getTeam()).offerMinorPeace(getActivePlayer());
+	}
 
 	CvViewport* const viewport = GC.getCurrentViewport();
 	const CvUnit* const selectedUnit = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
@@ -4653,6 +4665,12 @@ void CvGame::setActivePlayer(PlayerTypes eNewValue, bool bForceHotSeat)
 
 		if (GC.IsGraphicsInitialized())
 		{
+			// Only the active player's barbarian flags use the national color.
+			if (eOldActivePlayer != NO_PLAYER && GET_PLAYER(eOldActivePlayer).usesBarbarianAppearance())
+				GET_PLAYER(eOldActivePlayer).setUnitFlagsDirty();
+			if (eNewValue != NO_PLAYER && GET_PLAYER(eNewValue).usesBarbarianAppearance())
+				GET_PLAYER(eNewValue).setUnitFlagsDirty();
+
 			GC.getCurrentViewport()->stopMinimapBrowsing();
 #ifdef ENABLE_FOGWAR_DECAY
 			GC.getMap().InitFogDecay(true);
@@ -4773,7 +4791,7 @@ UnitTypes CvGame::getBestLandUnit() const
 			{
 				foreach_(const CvUnit* pLoopUnit, GET_PLAYER((PlayerTypes)iI).units())
 				{
-					if (pLoopUnit->baseCombatStr() > 0
+					if (pLoopUnit->getDomainType() == DOMAIN_LAND && pLoopUnit->baseCombatStr() > 0
 					&& (m_eBestLandUnit == NO_UNIT || pLoopUnit->baseCombatStrNonGranular() > getBestLandUnitCombat()))
 					{
 						m_eBestLandUnit = pLoopUnit->getUnitType();
@@ -6536,13 +6554,9 @@ void CvGame::doGlobalWarming()
 				if (iFeatureWarmingDefense > 0)
 				{
 					PlayerTypes eCulturalOwner = pPlot->getOwner();
-					if (eCulturalOwner != NO_PLAYER)
+					if (eCulturalOwner != NO_PLAYER && eCulturalOwner < MAX_PC_PLAYERS && abTreeHugger[eCulturalOwner])
 					{
-						if (abTreeHugger[eCulturalOwner])
-						{
-							iGlobalWarmingDefense += iFeatureWarmingDefense * iTreeHuggerDefenseBonus;
-						}
-						else iGlobalWarmingDefense += iFeatureWarmingDefense;
+						iGlobalWarmingDefense += iFeatureWarmingDefense * iTreeHuggerDefenseBonus;
 					}
 					else iGlobalWarmingDefense += iFeatureWarmingDefense;
 				}
@@ -7548,15 +7562,21 @@ bool CvGame::testVictory(VictoryTypes eVictory, TeamTypes eTeam, bool* pbEndScor
 	// Space Race Victory
 	if (bValid && !starshipLaunched[eTeam])
 	{
+		bool bHasSpaceRaceThreshold = false;
 		for (int iK = 0; iK < GC.getNumProjectInfos(); iK++)
 		{
-			if (GC.getProjectInfo((ProjectTypes) iK).getVictoryMinThreshold(eVictory) > GET_TEAM(eTeam).getProjectCount((ProjectTypes)iK))
+			const int iThreshold = GC.getProjectInfo((ProjectTypes) iK).getVictoryMinThreshold(eVictory);
+			if (iThreshold > 0)
 			{
-				bValid = false;
-				break;
+				bHasSpaceRaceThreshold = true;
+				if (iThreshold > GET_TEAM(eTeam).getProjectCount((ProjectTypes)iK))
+				{
+					bValid = false;
+					break;
+				}
 			}
 		}
-		if (bValid)
+		if (bValid && bHasSpaceRaceThreshold)
 		{
 			starshipLaunched[eTeam] = true;
 		}
@@ -7649,7 +7669,7 @@ void CvGame::testVictory()
 		for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 		{
 			if (GET_TEAM((TeamTypes)iI).isAlive()
-			&& (!GET_TEAM((TeamTypes)iI).isMinorCiv() || isOption(GAMEOPTION_UNSUPPORTED_START_AS_MINORS)))
+			&& (!GET_TEAM((TeamTypes)iI).isMinorCiv() || isOption(GAMEOPTION_START_AS_BARBARIANS)))
 			{
 				const int64_t iTempScore = GET_TEAM((TeamTypes)iI).getTotalVictoryScore();
 				iTotalScore += iTempScore;
@@ -7787,9 +7807,16 @@ void CvGame::testVictory()
 				break;
 			}
 		}
-		if (eVictoryUN != NO_VICTORY && getVictory() == eVictoryUN)
+		if (eVictoryUN != NO_VICTORY)
 		{
-			aaiWinners.clear();
+			for (size_t i = 0; i < aaiWinners.size(); ++i)
+			{
+				if (aaiWinners[i][1] == eVictoryUN)
+				{
+					aaiWinners.clear();
+					break;
+				}
+			}
 		}
 	}
 
@@ -7885,12 +7912,13 @@ void CvGame::processVote(const VoteTriggeredData& kData, int iChange)
 			logBBAI("  Vote for forcing peace against team %d (%S) passes", eTeam, kPlayer.getCivilizationDescription(0) );
 		}
 
-		for (int iI = 0; iI < MAX_PC_PLAYERS; ++iI)
+		for (int iPlayer = 0; iPlayer < MAX_PC_PLAYERS; ++iPlayer)
 		{
-			if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(eTeam)
-			&&  GET_PLAYER((PlayerTypes)iI).isVotingMember(kData.eVoteSource))
+			CvPlayer& playerX = GET_PLAYER((PlayerTypes)iPlayer);
+			if (playerX.isAlive() && playerX.isVotingMember(kData.eVoteSource)
+			&& GET_TEAM(playerX.getTeam()).canChangeWarPeace(eTeam))
 			{
-				GET_PLAYER((PlayerTypes)iI).forcePeace(kData.kVoteOption.ePlayer);
+				playerX.forcePeace(kData.kVoteOption.ePlayer);
 			}
 		}
 		setVoteOutcome(kData, NO_PLAYER_VOTE);
@@ -9078,7 +9106,7 @@ void CvGame::addPlayer(PlayerTypes eNewPlayer, LeaderHeadTypes eLeader, Civiliza
 		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 		{
 			// Don't invalidate color choice if it's taken by this player
-			if (eColor == NO_PLAYERCOLOR || GET_PLAYER((PlayerTypes)iI).getPlayerColor() == eColor && (PlayerTypes)iI != eNewPlayer)
+			if (eColor == NO_PLAYERCOLOR || GC.getInitCore().getColor((PlayerTypes)iI) == eColor && (PlayerTypes)iI != eNewPlayer)
 			{
 				for (int iK = 0; iK < GC.getNumPlayerColorInfos(); iK++)
 				{
@@ -9088,7 +9116,7 @@ void CvGame::addPlayer(PlayerTypes eNewPlayer, LeaderHeadTypes eLeader, Civiliza
 
 						for (int iL = 0; iL < MAX_PC_PLAYERS; iL++)
 						{
-							if (GET_PLAYER((PlayerTypes)iL).getPlayerColor() == iK)
+							if (GC.getInitCore().getColor((PlayerTypes)iL) == iK)
 							{
 								bValid = false;
 								break;
@@ -10263,7 +10291,7 @@ void CvGame::doFlexibleDifficulty()
 					}
 				}
 			}
-			const int stddev = intSqrt(10000 * iVariance / iAliveCount);
+			const int stddev = static_cast<int>(intSqrt64(10000ULL * static_cast<uint64_t>(iVariance) / std::max(1, iAliveCount)));
 
 			const int iCurrentScore = getPlayerScore(ePlayer);
 
@@ -10729,8 +10757,8 @@ void CvGame::findDeserts()
 		{
 			iDesertCount++;
 			pLoopPlot->setCountedPlot(true);
-			iDesertCount += countDesert(pLoopPlot);
-			if (iDesertCount > 5)
+			iDesertCount += countDesert(pLoopPlot, iDesertCount);
+			if (iDesertCount > iMinimumDesertSize)
 			{
 				pLoopPlot->setLandmarkType(LANDMARK_DESERT);
 			}
@@ -10971,19 +10999,21 @@ CvWString CvGame::getRandomName(int iMaxLength)
 	return szRandomName;
 }
 
-int CvGame::countDesert(const CvPlot* pPlot)
+int CvGame::countDesert(const CvPlot* pPlot, int iDesert)
 {
 	PROFILE_EXTRA_FUNC();
-	int iDesert = 0;
+	//This is a big desert
+	if (iDesert > GC.getMINIMUM_DESERT_SIZE() * 2)
+		return iDesert;
 	foreach_(CvPlot* pAdjacentPlot, pPlot->adjacent())
 	{
 		if (!pAdjacentPlot->isCountedPlot())
 		{
 			if (pAdjacentPlot->getTerrainType() == GC.getTERRAIN_DESERT() && !pAdjacentPlot->isHills() && !pAdjacentPlot->isPeak())
 			{
-				pAdjacentPlot->setCountedPlot(true);
 				iDesert++;
-				iDesert += countDesert(pAdjacentPlot);
+				pAdjacentPlot->setCountedPlot(true);
+				iDesert += countDesert(pAdjacentPlot, iDesert);
 			}
 		}
 	}
@@ -11112,10 +11142,12 @@ void CvGame::markBayPlots(const CvPlot* pPlot)
 	}
 }
 
-int CvGame::countPeaks(const CvPlot* pPlot, bool bCountHill)
+int CvGame::countPeaks(const CvPlot* pPlot, bool bCountHill, int iPeak)
 {
 	PROFILE_EXTRA_FUNC();
-	int iPeak = 0;
+	//This is a big mountain range
+	if (iPeak > GC.getDefineINT("MINIMUM_MOUNTAIN_RANGE_SIZE") * 2)
+		return iPeak;
 	foreach_(CvPlot* pAdjacentPlot, pPlot->adjacent())
 	{
 		if (!pAdjacentPlot->isCountedPlot())
@@ -11124,13 +11156,13 @@ int CvGame::countPeaks(const CvPlot* pPlot, bool bCountHill)
 			{
 				iPeak++;
 				pAdjacentPlot->setCountedPlot(true);
-				iPeak += countPeaks(pAdjacentPlot, true);
+				iPeak += countPeaks(pAdjacentPlot, true, iPeak);
 			}
 			//Use hills to find sparser mountain ranges
 			else if (pAdjacentPlot->isHills() && bCountHill)
 			{
 				pAdjacentPlot->setCountedPlot(true);
-				iPeak += countPeaks(pAdjacentPlot, false);
+				iPeak += countPeaks(pAdjacentPlot, false, iPeak);
 			}
 		}
 	}
@@ -11332,6 +11364,7 @@ int CvGame::getAverageCorporationInfluence(const CvCity* pCity, const Corporatio
 			continue;
 		}
 		iPlayerCount++;
+		iRandThreshold = 0;
 		foreach_(const CvCity* pLoopCity, kPlayer.cities())
 		{
 			if (pLoopCity->isConnectedTo(pCity))
@@ -11601,7 +11634,7 @@ void CvGame::loadPirateShip(CvUnit* pUnit)
 				pPirate->setTransportUnit(pUnit);
 				pUnit->AI_setUnitAIType(UNITAI_ASSAULT_SEA);
 			}
-			else // Not enough space to load it on the ship...
+			else if (pPirate != NULL) // Not enough space to load it on the ship...
 			{
 				pPirate->kill(false);
 			}

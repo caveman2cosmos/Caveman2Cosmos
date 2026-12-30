@@ -3433,7 +3433,7 @@ class TestCode:
 						aImprovementTechID.append(self.HF.checkImprovementTechRequirementLocation(CvImprovementInfo)[2])
 						aImprovementType.append(CvImprovementInfo.getType())
 
-				if iBonusTechLoc < min(aImprovementTechLoc) or (iBonusTechLoc == min(aImprovementTechLoc) and iBonusTechID != min(aImprovementTechID)):
+				if aImprovementTechLoc and (iBonusTechLoc < min(aImprovementTechLoc) or (iBonusTechLoc == min(aImprovementTechLoc) and iBonusTechID != min(aImprovementTechID))):
 					self.log(CvBonusInfo.getType()+" tech enable is before, or on same column but different tech with earliest improvement: "+aImprovementType[aImprovementTechLoc.index(min(aImprovementTechLoc))])
 
 	#Improvement - Yield boosts should be between improvement unlock and upgrade
@@ -3578,7 +3578,7 @@ class TestCode:
 				aTechList.append(GC.getTechInfo(iTechType).getType())
 				aTechXY.append(100*GC.getTechInfo(iTechType).getGridX()+GC.getTechInfo(iTechType).getGridY())
 
-			if len(aTechXY) > 1 and 100*iTechMainLoc+iTechMainRow != max(aTechXY):
+			if iTechMainReq != -1 and len(aTechXY) > 1 and 100*iTechMainLoc+iTechMainRow != max(aTechXY):
 				self.log(CvBuildingInfo.getType()+" Main tech isn't most advanced, switch it to "+str(aTechList[aTechXY.index(max(aTechXY))]))
 
 		for iUnit in xrange(GC.getNumUnitInfos()):
@@ -3599,7 +3599,7 @@ class TestCode:
 				aTechList.append(GC.getTechInfo(iTechType).getType())
 				aTechXY.append(100*GC.getTechInfo(iTechType).getGridX()+GC.getTechInfo(iTechType).getGridY())
 
-			if len(aTechXY) > 1 and 100*iTechMainLoc+iTechMainRow != max(aTechXY):
+			if iTechMainReq != -1 and len(aTechXY) > 1 and 100*iTechMainLoc+iTechMainRow != max(aTechXY):
 				self.log(CvUnitInfo.getType()+" Main tech isn't most advanced, switch it to "+str(aTechList[aTechXY.index(max(aTechXY))]))
 
 	#Building - list buildings, that are stand-alone

@@ -69,7 +69,6 @@ class UnitCompWorker
 public:
 	UnitCompWorker();
 	~UnitCompWorker();
-	UnitCompWorker(CvUnitInfo* unitInfo);
 
 	void changeWorkModifier(const int iChange);
 	void changeHillsWorkModifier(const int iChange);
@@ -90,7 +89,7 @@ public:
 	int getAssignedCity() const { return m_iAssignedCity; }
 
 private:
-	void reset(const bool bBlanc);
+	void reset();
 	short m_iWorkModifier;
 	short m_iHillsWorkModifier;
 	short m_iPeaksWorkModifier;

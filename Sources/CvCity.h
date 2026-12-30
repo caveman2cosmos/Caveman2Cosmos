@@ -65,7 +65,7 @@ public:
 	void processTech(const TechTypes eTech, const int iChange);
 
 private:
-	bool canHurryInternal(const HurryTypes eHurry) const;
+	bool canHurryInternal(const HurryTypes eHurry, int iHurryCost = -1) const;
 
 	std::vector<int> m_workers;
 
@@ -655,6 +655,8 @@ public:
 	int getBuildingGoodHappiness() const;
 	int getBuildingBadHappiness() const;
 	int getBuildingHappiness(BuildingTypes eType) const;
+	int getBuildingGoodHappiness(BuildingTypes eType) const;
+	int getBuildingBadHappiness(BuildingTypes eType) const;
 	void changeBuildingGoodHappiness(int iChange);
 	void changeBuildingBadHappiness(int iChange);
 
@@ -2129,8 +2131,8 @@ public:
 		DECLARE_MAP_FUNCTOR(CvCity, void, AI_markBestBuildValuesStale);
 		DECLARE_MAP_FUNCTOR(CvCity, void, setupGraphical);
 		DECLARE_MAP_FUNCTOR(CvCity, void, invalidatePopulationRankCache);
-		DECLARE_MAP_FUNCTOR(CvCity, void, invalidateYieldRankCache);
-		DECLARE_MAP_FUNCTOR(CvCity, void, invalidateCommerceRankCache);
+		DECLARE_MAP_FUNCTOR_1(CvCity, void, invalidateYieldRankCache, YieldTypes);
+		DECLARE_MAP_FUNCTOR_1(CvCity, void, invalidateCommerceRankCache, CommerceTypes);
 
 		DECLARE_MAP_FUNCTOR_1(CvCity, void, updateExtraBuildingHappiness, bool);
 		DECLARE_MAP_FUNCTOR_1(CvCity, void, updateExtraBuildingHealth, bool);

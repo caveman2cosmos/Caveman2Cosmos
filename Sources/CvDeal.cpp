@@ -131,10 +131,12 @@ void CvDeal::addTrades(CLinkList<TradeData>* pFirstList, CLinkList<TradeData>* p
 			{
 				return;
 			}
-			if (GET_PLAYER(getFirstPlayer()).isHumanPlayer())
-			{
-				iHumanValue += GET_PLAYER(getSecondPlayer()).AI_dealVal(getFirstPlayer(), pFirstList, true, 0);
-			}
+		}
+		// AI_dealVal evaluates the whole offered list, so compute it once rather than
+		// re-adding the full-list value for every node (which also risked overflow).
+		if (GET_PLAYER(getFirstPlayer()).isHumanPlayer())
+		{
+			iHumanValue = GET_PLAYER(getSecondPlayer()).AI_dealVal(getFirstPlayer(), pFirstList, true, 0);
 		}
 	}
 
@@ -151,6 +153,12 @@ void CvDeal::addTrades(CLinkList<TradeData>* pFirstList, CLinkList<TradeData>* p
 			{
 				return;
 			}
+		}
+		// Same gift-exploit guard as above, for when the human is the second player.
+		if (GET_PLAYER(getSecondPlayer()).isHumanPlayer()
+		&& GET_PLAYER(getFirstPlayer()).AI_dealVal(getSecondPlayer(), pSecondList, true, 0) < 0)
+		{
+			return;
 		}
 	}
 
@@ -958,7 +966,9 @@ bool CvDeal::startTrade(TradeData trade, PlayerTypes eFromPlayer, PlayerTypes eT
 			const TeamTypes eFromTeam = GET_PLAYER(eFromPlayer).getTeam(); // War ally
 			const TeamTypes eVictimTeam = (TeamTypes)trade.m_iData;
 
-			GET_TEAM(eFromTeam).declareWar(eVictimTeam, true, NO_WARPLAN);
+			// The war ally was hired by eToTeam, so pass eToTeam as the instigator:
+			// the reputation hit should fall on the paying war monger, not the ally.
+			GET_TEAM(eFromTeam).declareWar(eVictimTeam, true, NO_WARPLAN, eToTeam);
 
 			for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 			{
@@ -1088,26 +1098,30 @@ bool CvDeal::startTrade(TradeData trade, PlayerTypes eFromPlayer, PlayerTypes eT
 
 				CvCity* pOldHeadquarters = GC.getGame().getHeadquarters((CorporationTypes)trade.m_iData);
 				CvCity* pNewHQCity = toPlayer.getBestHQCity((CorporationTypes)trade.m_iData);
-				pNewHQCity->setHasCorporation((CorporationTypes)trade.m_iData, true, false, false);
-				GC.getGame().setHeadquarters((CorporationTypes)trade.m_iData, pNewHQCity, true);
-				//Move the HQ building over to the new city.
-				for (int i = 0; i < GC.getNumBuildingInfos(); i++)
+				// No valid destination city means the HQ can't be relocated, so skip
+				// the move rather than dereferencing a null new-HQ city.
+				if (pNewHQCity != NULL)
 				{
-					if ((CorporationTypes)GC.getBuildingInfo((BuildingTypes)i).getGlobalCorporationCommerce() == (CorporationTypes)trade.m_iData)
+					pNewHQCity->setHasCorporation((CorporationTypes)trade.m_iData, true, false, false);
+					GC.getGame().setHeadquarters((CorporationTypes)trade.m_iData, pNewHQCity, true);
+					//Move the HQ building over to the new city.
+					for (int i = 0; i < GC.getNumBuildingInfos(); i++)
 					{
-						pNewHQCity->changeHasBuilding((BuildingTypes)i, true);
-						pOldHeadquarters->changeHasBuilding((BuildingTypes)i, false);
-						if (pOldHeadquarters != NULL)
-                        {
-                            pOldHeadquarters->changeHasBuilding((BuildingTypes)i, false);
-                        }
-						break;
+						if ((CorporationTypes)GC.getBuildingInfo((BuildingTypes)i).getGlobalCorporationCommerce() == (CorporationTypes)trade.m_iData)
+						{
+							pNewHQCity->changeHasBuilding((BuildingTypes)i, true);
+							if (pOldHeadquarters != NULL)
+							{
+								pOldHeadquarters->changeHasBuilding((BuildingTypes)i, false);
+							}
+							break;
+						}
 					}
-				}
 
-				//The old HQ city still has the corporation, just not the HQ.
-				if (pOldHeadquarters != NULL)
-					pOldHeadquarters->setHasCorporation((CorporationTypes)trade.m_iData, true, false, false);
+					//The old HQ city still has the corporation, just not the HQ.
+					if (pOldHeadquarters != NULL)
+						pOldHeadquarters->setHasCorporation((CorporationTypes)trade.m_iData, true, false, false);
+				}
 
 				toPlayer.updateCorporation();
 				fromPlayer.updateCorporation();
@@ -1290,11 +1304,11 @@ void CvDeal::endTrade(TradeData trade, PlayerTypes eFromPlayer, PlayerTypes eToP
 			}
 			for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 			{
-				if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(eFromTeam))
+				if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(eToTeam))
 				{
 					for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++)
 					{
-						if (GET_PLAYER((PlayerTypes)iJ).isAliveAndTeam(eToTeam))
+						if (GET_PLAYER((PlayerTypes)iJ).isAliveAndTeam(eFromTeam))
 						{
 							GET_PLAYER((PlayerTypes)iI).AI_changeMemoryCount((PlayerTypes)iJ, MEMORY_RECALLED_AMBASSADOR, 1);
 						}

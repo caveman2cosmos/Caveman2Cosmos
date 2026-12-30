@@ -134,7 +134,7 @@ void CvArea::reset(int iID, bool bWater, bool bConstructorCall)
 		m_aiBuildingHappiness[iI] = 0;
 		m_aiFreeSpecialist[iI] = 0;
 		m_aiPower[iI] = 0;
-		m_aiBestFoundValue[iI] = 0;
+		m_aiBestFoundValue[iI] = -1;
 		m_aiMaintenanceModifier[iI] = 0;
 		m_abHomeArea[iI] = 0;
 		m_aTargetCities[iI].reset();

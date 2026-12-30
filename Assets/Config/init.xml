@@ -77,6 +77,7 @@
 	<load mod="RoMSettings"/>
 	<load mod="DiplomacySettings"/>
 	<load mod="AutomatedSettings"/>
+	<load mod="ResearchAutoBalance"/>
 	<!--RevolutionDCM start - mod components -->
 	<load mod="Revolution"/>
 	<load mod="RevDCM"/>

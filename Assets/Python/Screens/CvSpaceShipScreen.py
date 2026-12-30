@@ -54,7 +54,7 @@ class CvSpaceShipScreen:
 		self.LAUNCH_BUTTON = 3
 
 		#main panel
-		screen.addPanel("SpaceShipMainPanel", "", "", true, true, self.X_SCREEN, self.Y_SCREEN, self.W_SCREEN, self.H_SCREEN, PanelStyles.PANEL_STYLE_EMPTY)
+		screen.addPanel("SpaceShipMainPanel", "", "", True, True, self.X_SCREEN, self.Y_SCREEN, self.W_SCREEN, self.H_SCREEN, PanelStyles.PANEL_STYLE_EMPTY)
 
 		#create list of spaceship components
 		self.componentProjects = []
@@ -127,7 +127,7 @@ class CvSpaceShipScreen:
 	def rebuildComponentPanel(self):
 		screen = CyGInterfaceScreen( "SpaceShipScreen", CvScreenEnums.SPACE_SHIP_SCREEN)
 		self.removeComponentsPanel()
-		screen.addPanel("SpaceShipMainPanel", "", "", true, true, self.X_SCREEN, self.Y_SCREEN, self.W_SCREEN, self.H_SCREEN, PanelStyles.PANEL_STYLE_EMPTY)
+		screen.addPanel("SpaceShipMainPanel", "", "", True, True, self.X_SCREEN, self.Y_SCREEN, self.W_SCREEN, self.H_SCREEN, PanelStyles.PANEL_STYLE_EMPTY)
 
 		#check if already landed spaceship
 		activeTeam = GC.getGame().getActiveTeam()
@@ -147,7 +147,7 @@ class CvSpaceShipScreen:
 				xPositionOffset = 0
 				if(index == self.activeProject):
 					xPositionOffset = 80
-				screen.addPanel("ComponentPanel" + str(i), "", "", true, true, xPosition - xPositionOffset, yPosition, self.componentPanelWidth + xPositionOffset, self.componentPanelHeight + self.componentPanelHeightExtra, PanelStyles.PANEL_STYLE_TECH)
+				screen.addPanel("ComponentPanel" + str(i), "", "", True, True, xPosition - xPositionOffset, yPosition, self.componentPanelWidth + xPositionOffset, self.componentPanelHeight + self.componentPanelHeightExtra, PanelStyles.PANEL_STYLE_TECH)
 				screen.setLabel("ComponentLabel" + str(i), "ComponentPanel" + str(i), "<color=255,255,0><font=3b>" + component.getDescription() + "</font></color>", 1<<0, xPosition - xPositionOffset + self.componentNameXOffset, yPosition + self.componentNameYOffset, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 
 				#completed
@@ -202,7 +202,7 @@ class CvSpaceShipScreen:
 
 			#launch button
 			if victoryCountdown > 0:
-				victoryDate = CyGameTextMgr().getTimeStr(GC.getGame().getGameTurn() + victoryCountdown, false)
+				victoryDate = CyGameTextMgr().getTimeStr(GC.getGame().getGameTurn() + victoryCountdown, False)
 				screen.setLabel("ArrivalLabel1", "SpaceShipMainPanel", "<color=255,255,0><font=3b>" + localText.getText("TXT_KEY_SPACE_SHIP_SCREEN_ARRIVAL", ()) + ": " + victoryDate + "</font></color>", 1<<0, self.X_ARRIVAL_LABEL1, self.Y_ARRIVAL_LABEL1, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 				screen.setLabel("ArrivalLabel2", "SpaceShipMainPanel", "<color=255,255,0><font=3b>" + localText.getText("TXT_KEY_TURNS", ()) + ": " + str(victoryCountdown) + "</font></color>", 1<<0, self.X_ARRIVAL_LABEL2, self.Y_ARRIVAL_LABEL2, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 			elif GC.getTeam(GC.getGame().getActiveTeam()).canLaunch(self.spaceVictory):

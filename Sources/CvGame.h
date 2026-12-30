@@ -94,6 +94,7 @@ public:
 
 	DllExport void cycleCities(bool bForward = true, bool bAdd = false) const;
 	void cycleSelectionGroups(bool bClear = true, bool bForward = true, bool bWorkers = false, bool bSetCamera = true, bool bAllowViewportSwitch = true) const;
+	void cycleViewportSelectionGroups() const;
 	bool nextPlotUnit(const CvPlot* pPlot, bool bForward = true, bool bAuto = false, int iCount = -1) const;
 	DllExport bool cyclePlotUnits(const CvPlot* pPlot, bool bForward = true, bool bAuto = false, int iCount = -1) const;
 	DllExport bool selectCity(CvCity* pSelectCity, bool bCtrl, bool bAlt, bool bShift) const;
@@ -296,11 +297,11 @@ public:
 	void changeMercyRuleCounter(int iChange);
 	void setMercyRuleCounter(int iNewVal);
 
-	int countPeaks(const CvPlot* pPlot, bool bCountHill = false);
+	int countPeaks(const CvPlot* pPlot, bool bCountHill = false, int iPeak = 0);
 	void markBayPlots(const CvPlot* pPlot);
 	int countForest(const CvPlot* pPlot, int iForest);
 	void addLandmarkSigns();
-	int countDesert(const CvPlot* pPlot);
+	int countDesert(const CvPlot* pPlot, int iDesert);
 	void markLakePlots(const CvPlot* pPlot);
 	int countJungle(const CvPlot* pPlot, int iJungle);
 	char getRandomVowel();

@@ -137,7 +137,6 @@
       <in>CyUnit.cpp</in>
       <in>CyUnitInterface1.cpp</in>
       <in>FAssert.cpp</in>
-      <in>FDataIOStream.cpp</in>
       <in>FDialogTemplate.cpp</in>
       <in>IntExpr.cpp</in>
       <in>_precompile.cpp</in>
@@ -470,8 +469,6 @@
       </item>
       <item path="FAssert.cpp" ex="false" tool="1" flavor2="4">
       </item>
-      <item path="FDataIOStream.cpp" ex="false" tool="1" flavor2="4">
-      </item>
       <item path="FDialogTemplate.cpp" ex="false" tool="1" flavor2="4">
       </item>
       <item path="IntExpr.cpp" ex="false" tool="1" flavor2="4">
@@ -793,8 +790,6 @@
       <item path="CyUnitInterface1.cpp" ex="false" tool="1" flavor2="4">
       </item>
       <item path="FAssert.cpp" ex="false" tool="1" flavor2="4">
-      </item>
-      <item path="FDataIOStream.cpp" ex="false" tool="1" flavor2="4">
       </item>
       <item path="FDialogTemplate.cpp" ex="false" tool="1" flavor2="4">
       </item>
@@ -1119,8 +1114,6 @@
       </item>
       <item path="FAssert.cpp" ex="false" tool="1" flavor2="4">
       </item>
-      <item path="FDataIOStream.cpp" ex="false" tool="1" flavor2="4">
-      </item>
       <item path="FDialogTemplate.cpp" ex="false" tool="1" flavor2="4">
       </item>
       <item path="IntExpr.cpp" ex="false" tool="1" flavor2="4">
@@ -1444,8 +1437,6 @@
       <item path="CyUnitInterface1.cpp" ex="false" tool="1" flavor2="4">
       </item>
       <item path="FAssert.cpp" ex="false" tool="1" flavor2="4">
-      </item>
-      <item path="FDataIOStream.cpp" ex="false" tool="1" flavor2="4">
       </item>
       <item path="FDialogTemplate.cpp" ex="false" tool="1" flavor2="4">
       </item>

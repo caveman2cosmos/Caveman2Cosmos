@@ -491,7 +491,11 @@ void CvSelectionGroup::playActionSound()
 	const CvUnit* pHeadUnit = getHeadUnit();
 	if ( pHeadUnit )
 	{
-		iScriptId = pHeadUnit->getArtInfo(0, GET_PLAYER(getOwner()).getCurrentEra())->getActionSoundScriptId();
+		const CvArtInfoUnit* pArtInfo = pHeadUnit->getArtInfo(0, GET_PLAYER(getOwner()).getCurrentEra());
+		if ( pArtInfo )
+		{
+			iScriptId = pArtInfo->getActionSoundScriptId();
+		}
 	}
 
 	if ( (iScriptId == -1) && pHeadUnit )
@@ -1175,7 +1179,7 @@ bool CvSelectionGroup::canStartMission(int iMission, int iData1, int iData2, CvP
 			case MISSION_SHADOW:
 			{
 				{
-					const CvPlot* pShadowPlot = GC.getMap().plot(headMissionQueueNode()->m_data.iData1, headMissionQueueNode()->m_data.iData2);
+					const CvPlot* pShadowPlot = GC.getMap().plot(iData1, iData2);
 
 					if (pShadowPlot != NULL)
 					{
@@ -1930,7 +1934,7 @@ bool CvSelectionGroup::startMission()
 								{
 									//Check for multiple valid units
 									const int iValidShadowUnits = algo::count_if(pShadowPlot->units(),
-										bind(&CvUnit::canShadowAt, _1, pShadowPlot, _1)
+										bind(&CvUnit::canShadowAt, pLoopUnit, pShadowPlot, _1)
 									);
 									//Strange Handling to ensure MP works
 									if (headMissionQueueNode()->m_data.iFlags == 0 && iValidShadowUnits > 1)
@@ -2416,7 +2420,7 @@ bool CvSelectionGroup::continueMission(int iSteps)
 					// We executed this one ok but if we have no moves left don't leave
 					//	it with ACTIVITY_AWAKE as its state as that'll just cause the AI to spin wheels.
 					//	Preserve the missionAI and target plot/unit though as other units may search on them.
-					if (!isHuman() && !canAllMove() && !missionNode)
+					if (!isHuman() && !canAllMove() && !headMissionQueueNode())
 					{
 						pushMission(MISSION_SKIP, -1, -1, 0, false, false, AI_getMissionAIType(), AI_getMissionAIPlot(), AI_getMissionAIUnit());
 					}
@@ -2744,6 +2748,12 @@ bool CvSelectionGroup::canDoInterfaceModeAt(InterfaceModeTypes eInterfaceMode, C
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(eInterfaceMode != NO_INTERFACEMODE, "InterfaceMode is not assigned a valid value");
 
+	if (eInterfaceMode == INTERFACEMODE_AIRLIFT && !getNumUnits() && this == gDLL->getInterfaceIFace()->getSelectionList())
+	{
+		const CvUnit* unit = GC.getCurrentViewport()->getBrowsingAirliftUnit();
+		return unit && unit->canAirliftAt(unit->plot(), pPlot->getX(), pPlot->getY());
+	}
+
 	foreach_(const CvUnit* pLoopUnit, units())
 	{
 		FAssertMsg(pLoopUnit != NULL, "TestAssert, if this never happen then remove the following if statement");
@@ -2754,63 +2764,78 @@ bool CvSelectionGroup::canDoInterfaceModeAt(InterfaceModeTypes eInterfaceMode, C
 		{
 			case INTERFACEMODE_AIRLIFT:
 			{
-				return pLoopUnit->canAirliftAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (pLoopUnit->canAirliftAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_NUKE:
 			{
-				return pLoopUnit->canNukeAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (pLoopUnit->canNukeAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_RECON:
 			{
-				return pLoopUnit->canReconAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (pLoopUnit->canReconAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_PARADROP:
 			{
-				return pLoopUnit->canParadropAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (pLoopUnit->canParadropAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_AIRBOMB:
 			{
-				return pLoopUnit->canAirBombAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (pLoopUnit->canAirBombAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_RANGE_ATTACK:
 			{
-				return pLoopUnit->canRangeStrikeAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (pLoopUnit->canRangeStrikeAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_AIRSTRIKE:
 			{
-				return pLoopUnit->canEnterPlot(pPlot, MoveCheck::Attack);
+				if (pLoopUnit->canEnterPlot(pPlot, MoveCheck::Attack)) return true;
+				break;
 			}
 			case INTERFACEMODE_REBASE:
 			{
-				return pLoopUnit->canEnterPlot(pPlot);
+				if (pLoopUnit->canEnterPlot(pPlot)) return true;
+				break;
 			}
 			case INTERFACEMODE_AIRBOMB1:
 			{
-				return GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb1At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb1At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_AIRBOMB2:
 			{
-				return GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb2At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb2At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_AIRBOMB3:
 			{
-				return GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb3At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb3At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_AIRBOMB4:
 			{
-				return GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb4At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb4At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_AIRBOMB5:
 			{
-				return GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb5At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (GC.isDCM_AIR_BOMBING() && pLoopUnit->canAirBomb5At(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_BOMBARD:
 			{
-				return GC.isDCM_RANGE_BOMBARD() && pLoopUnit->canBombardAtRanged(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (GC.isDCM_RANGE_BOMBARD() && pLoopUnit->canBombardAtRanged(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_FENGAGE:
 			{
-				return GC.isDCM_FIGHTER_ENGAGE() && pLoopUnit->canFEngageAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY());
+				if (GC.isDCM_FIGHTER_ENGAGE() && pLoopUnit->canFEngageAt(pLoopUnit->plot(), pPlot->getX(), pPlot->getY())) return true;
+				break;
 			}
 			case INTERFACEMODE_SHADOW_UNIT:
 			{
@@ -2821,7 +2846,7 @@ bool CvSelectionGroup::canDoInterfaceModeAt(InterfaceModeTypes eInterfaceMode, C
 						return true;
 					}
 				}
-				return false;
+				break;
 			}
 			default: return true;
 		}
@@ -3192,7 +3217,7 @@ int CvSelectionGroup::getRBombardDamageMaxUnits() const
 	int iHighest = 0;
 	foreach_(const CvUnit* pLoopUnit, units())
 	{
-		if (pLoopUnit->rBombardDamageLimit() > iHighest)
+		if (pLoopUnit->rBombardDamageMaxUnits() > iHighest)
 		{
 			iHighest = pLoopUnit->rBombardDamageMaxUnits();
 		}
@@ -4273,7 +4298,7 @@ void CvSelectionGroup::setRemoteTransportUnit(CvUnit* pTransportUnit)
 					else if (pSplitGroup->getHeadUnit()->canSplit() && pSplitGroup->getHeadUnit()->minPossibleSMCargoVolume() <= iCargoSpaceAvailable)
 					{
 						pSplitGroup->getHeadUnit()->doSplit();
-						setRemoteTransportUnit(pTransportUnit);
+						pSplitGroup->setRemoteTransportUnit(pTransportUnit);
 					}
 					//I may be really needing to develop out a lot more to splitting and merging to help transfer ai data...
 					//Maybe simply at the beginning of a split or merge, record the mission of the original group to which the unit was assigned then transfer that data to the new unit(s) after the merge/split...
@@ -5240,7 +5265,7 @@ CLLNode<IDInfo>* CvSelectionGroup::deleteUnitNode(CLLNode<IDInfo>* pNode)
 	}
 	const CvUnit* pLoopUnit = ::getUnit(pNode->m_data);
 
-	AI_noteSizeChange(-1, pLoopUnit ? pLoopUnit->getCargoVolume() : 0);
+	AI_noteSizeChange(-1, pLoopUnit ? -pLoopUnit->getCargoVolume() : 0);
 
 	return m_units.deleteNode(pNode);
 }
@@ -6184,36 +6209,35 @@ int CvSelectionGroup::getCargoSpaceAvailable(SpecialUnitTypes eSpecialCargo, Dom
 	return iCargoCount;
 }
 
-int CvSelectionGroup::countSeeInvisibleActive(UnitAITypes eUnitAI, InvisibleTypes eInvisibleType) const
+bool CvSelectionGroup::hasSeeInvisibleCoverage(DomainTypes eDomain, InvisibleTypes eInvisibleType) const
 {
 	PROFILE_EXTRA_FUNC();
-	int iCount = 0;
-
-	foreach_(const CvUnit* pLoopUnit, units())
+	const bool hideSeek = GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK);
+	foreach_(const CvUnit* unit, units())
 	{
-		if (pLoopUnit->AI_getUnitAIType() == eUnitAI)
+		// Combat units such as dogs can also cover the stack.
+		const UnitAITypes role = unit->AI_getUnitAIType();
+		if (eDomain == DOMAIN_LAND)
 		{
-			if (GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK))
+			if (role != UNITAI_SEE_INVISIBLE && role != UNITAI_ATTACK && role != UNITAI_ATTACK_CITY
+				&& role != UNITAI_COUNTER && role != UNITAI_COLLATERAL) continue;
+		}
+		else if (role != UNITAI_SEE_INVISIBLE_SEA && role != UNITAI_ATTACK_SEA && role != UNITAI_CARRIER_SEA
+			&& role != UNITAI_ASSAULT_SEA && role != UNITAI_PIRATE_SEA) continue;
+
+		if (hideSeek)
+		{
+			if (unit->visibilityIntensityTotal(eInvisibleType) > 0) return true;
+		}
+		else
+		{
+			for (int i = 0; i < unit->getNumSeeInvisibleTypes(); ++i)
 			{
-				if (pLoopUnit->visibilityIntensityTotal(eInvisibleType) > 0)
-				{
-					iCount++;
-				}
-			}
-			else
-			{
-				for (int iI = 0; iI < pLoopUnit->getNumSeeInvisibleTypes(); ++iI)
-				{
-					if (pLoopUnit->getSeeInvisibleType(iI) == (int)eInvisibleType)
-					{
-						iCount++;
-					}
-				}
+				if (unit->getSeeInvisibleType(i) == eInvisibleType) return true;
 			}
 		}
 	}
-
-	return iCount;
+	return false;
 }
 
 void CvSelectionGroup::releaseUnitAIs(UnitAITypes eUnitAI)

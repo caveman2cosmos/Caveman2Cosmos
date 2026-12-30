@@ -24,7 +24,7 @@ class CvArmy;
  */
 struct MissionTargetInfo
 {
-	MissionTargetInfo() : iCount(0), iClosest(0), iVolume(0) {}
+	MissionTargetInfo() : iCount(0), iClosest(MAX_INT), iVolume(0) {}
 
 	int	iCount;		//	Num units targeting the mission target
 	int iClosest;	//	How close is the closest
@@ -137,6 +137,7 @@ public:
 	void AI_init();
 	void AI_uninit();
 	void AI_reset(bool bConstructor);
+	void AI_resetRelationsWith(PlayerTypes ePlayer, bool bPlayerReset = false);
 
 	int AI_getFlavorValue(FlavorTypes eFlavor) const;
 
@@ -441,7 +442,7 @@ public:
 	virtual void AI_launch(VictoryTypes eVictory);
 
 	int AI_getCultureVictoryStage() const;
-	int AI_getSpaceVictoryStage() const;
+	int AI_getSpaceVictoryStage(bool bWasSpace3) const;
 	int AI_getConquestVictoryStage() const;
 	int AI_getDominationVictoryStage() const;
 	int AI_getDiplomacyVictoryStage() const;

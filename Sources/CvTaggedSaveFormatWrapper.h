@@ -10,6 +10,8 @@
 
 //	Forward declarations
 class DictionaryEntry;
+class UnitCombatKeyedInfo;
+struct UnitCombatTable;
 namespace AutoSaveUnitCombat { struct Metadata; }
 
 //	Class types we know how to remap on load (so that if new types of this
@@ -136,6 +138,8 @@ public:
 	static CvTaggedSaveFormatWrapper& getSaveFormatWrapper();
 
 	void reset(bool useTaggedFormat);
+	std::vector<UnitCombatKeyedInfo>& beginUnitCombatTable();
+	void shareUnitCombatTable(bst::shared_ptr<UnitCombatTable>& table);
 	inline bool isUsingTaggedFormat() const
 	{
 		return m_useTaggedFormat;
@@ -305,6 +309,11 @@ public:
 	bool		m_requestUseTaggedFormat;
 private:
 	FDataStreamBase*						m_stream;
+	// The scratch rows and the index live only for the duration of a load.
+	std::vector<UnitCombatKeyedInfo> m_unitCombatBuffer;
+	typedef std::multimap<unsigned int, bst::shared_ptr<UnitCombatTable> > UnitCombatIndex;
+	UnitCombatIndex m_unitCombatIndex;
+
 	std::vector<DictionaryEntry>			m_idDictionary;
 	stdext::hash_map<std::string,DictionaryEntry>	m_reverseIdDictionary;
 	bool									m_useTaggedFormat;

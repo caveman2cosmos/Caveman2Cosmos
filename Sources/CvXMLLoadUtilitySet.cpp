@@ -346,6 +346,10 @@ bool CvXMLLoadUtility::SetPostGlobalsGlobalDefines()
 		GC.getDefinesVarSystem()->SetValue("NUKE_FEATURE", idx);
 
 
+		SetGlobalDefine("START_AS_BARBARIANS_MAJOR_TECH", szVal);
+		idx = GetInfoClass(szVal);
+		GC.getDefinesVarSystem()->SetValue("START_AS_BARBARIANS_MAJOR_TECH", idx);
+
 		SetGlobalDefine("STARSIGN_TECH_START", szVal);
 		idx = GetInfoClass(szVal);
 		GC.getDefinesVarSystem()->SetValue("STARSIGN_TECH_START", idx);
@@ -1355,7 +1359,6 @@ void CvXMLLoadUtility::SetGlobalActionInfo()
 	}
 	{
 		// Toffer - Internal sorting in automation actions makes sense
-		int* piIndexList = new int[iNumAutomationInfos];
 		int* piPriorityList = new int[iNumAutomationInfos];
 
 		for (int i = 0; i < iNumAutomationInfos; i++)
@@ -1627,7 +1630,14 @@ void CvXMLLoadUtility::SetGlobalClassInfo(std::vector<T*>& aInfos, const wchar_t
 						{
 							FAssertMsg(pReplacementCondition.get(), CvString::format("No replacement condition for this Replacement ID %s.\r\n\tMake sure it's defined for the first replacement object in the load order.", szTypeReplace.c_str()));
 						}
-						GC.setInfoTypeFromString(szTypeName, uiAppendPosition);
+						// Only register the name->index mapping if an entry was actually appended. The malformed
+						// replacement branch above (ReplacementID with no condition) appends nothing in release
+						// builds, so registering uiAppendPosition here would alias szTypeName to an index aInfos
+						// never grew to - later filled by the next object, or read out of bounds.
+						if (aInfos.size() > uiAppendPosition)
+						{
+							GC.setInfoTypeFromString(szTypeName, uiAppendPosition);
+						}
 					}
 					else
 					{
@@ -1981,16 +1991,13 @@ void CvXMLLoadUtility::orderHotkeyInfo(int** ppiSortedIndex, int* pHotkeyIndex, 
 int CvXMLLoadUtility::SetYields(int** ppiYield)
 {
 	PROFILE_EXTRA_FUNC();
-	int *piYield; // local pointer for the yield memory
-
-	// get the total number of children the current xml node has
-	const int iNumSibs = GetXmlChildrenNumber();
-
 	InitList(ppiYield, NUM_YIELD_TYPES);
+	return ReadYields(*ppiYield);
+}
 
-	// set the local pointer to the memory we just allocated
-	piYield = *ppiYield;
-
+int CvXMLLoadUtility::ReadYields(int* piYield)
+{
+	const int iNumSibs = GetXmlChildrenNumber();
 	if (0 < iNumSibs)
 	{
 		// if the call to the function that sets the current xml node to it's first non-comment
@@ -2004,7 +2011,10 @@ int CvXMLLoadUtility::SetYields(int** ppiYield)
 				gDLL->MessageBox(szMessage, "XML Error");
 			}
 			// loop through all the siblings, we start at 1 since we already have the first value
-			for (int i = 1; i < iNumSibs; i++)
+			// Clamp the loop to the allocated size: iNumSibs can exceed NUM_YIELD_TYPES (the
+			// warning above fires in that case), and writing piYield[i] past NUM_YIELD_TYPES-1
+			// overflows the array. Extra XML entries are ignored; the return value stays iNumSibs.
+			for (int i = 1; i < iNumSibs && i < NUM_YIELD_TYPES; i++)
 			{
 				// if the call to the function that sets the current xml node to it's first non-comment
 				// sibling and sets the parameter with the new node's value does not succeed
@@ -2070,11 +2080,16 @@ void CvXMLLoadUtility::SetFeatureStruct(int** ppiFeatureTech, int** ppiFeatureTi
 					sprintf(szMessage, "iFeatureIndex is -1 inside SetFeatureStruct function \n Current XML file is: %s", GC.getCurrentXMLFile().GetCString());
 					gDLL->MessageBox(szMessage, "XML Error");
 				}
-				GetOptionalChildXmlValByName(szTextVal, L"PrereqTech");
-				paiFeatureTech[iFeatureIndex] = GetInfoClass(szTextVal);
-				GetChildXmlValByName(&paiFeatureTime[iFeatureIndex], L"iTime");
-				GetChildXmlValByName(&paiFeatureProduction[iFeatureIndex], L"iProduction");
-				GetOptionalChildXmlValByName(&pabFeatureRemove[iFeatureIndex], L"bRemove");
+				else
+				{
+					// Only index the arrays with a valid feature; iFeatureIndex == -1 (unknown
+					// FeatureType, e.g. from an unloaded module) would otherwise write to [-1].
+					GetOptionalChildXmlValByName(szTextVal, L"PrereqTech");
+					paiFeatureTech[iFeatureIndex] = GetInfoClass(szTextVal);
+					GetChildXmlValByName(&paiFeatureTime[iFeatureIndex], L"iTime");
+					GetChildXmlValByName(&paiFeatureProduction[iFeatureIndex], L"iProduction");
+					GetOptionalChildXmlValByName(&pabFeatureRemove[iFeatureIndex], L"bRemove");
+				}
 
 				if (!TryMoveToXmlNextSibling()) break;
 			}
@@ -2128,15 +2143,18 @@ void CvXMLLoadUtility::SetImprovementBonuses(CvImprovementBonusInfo** ppImprovem
 					GetOptionalChildXmlValByName(&paImprovementBonus[iBonusIndex].m_iDiscoverRand, L"iDiscoverRand");
 					GetOptionalChildXmlValByName(&paImprovementBonus[iBonusIndex].m_iDepletionRand, L"iDepletionRand");
 
-					SAFE_DELETE_ARRAY(paImprovementBonus[iBonusIndex].m_piYieldChange);	// free memory - MT, since we are about to reallocate
+					int* const yields = paImprovementBonus[iBonusIndex].m_aiYieldChange;
+					// A repeated BonusType replaces all yields, including omitted values.
+					std::fill(yields, yields + NUM_YIELD_TYPES, 0);
 					if (TryMoveToXmlFirstChild(L"YieldChanges"))
 					{
-						SetYields(&paImprovementBonus[iBonusIndex].m_piYieldChange);
+						ReadYields(yields);
 						MoveToXmlParent();
 					}
-					else InitList(&paImprovementBonus[iBonusIndex].m_piYieldChange, NUM_YIELD_TYPES);
 				}
-				else MoveToXmlParent(); // set the current xml node to its parent node
+				// No MoveToXmlParent for an unknown BonusType: GetChildXmlValByName above already
+				// restored the cursor to the BonusTypeStruct node, so the old 'else MoveToXmlParent()'
+				// over-popped above it and misaligned the TryMoveToXmlNextSibling walk below.
 			}
 
 			// if we cannot set the current xml node to it's next sibling then we will break out of the for loop

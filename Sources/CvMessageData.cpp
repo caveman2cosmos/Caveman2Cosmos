@@ -1329,22 +1329,26 @@ void CvGlobalDefineUpdate::Execute()
 		if (m_iValue != -1)
 		{
 			char szDefine[255];
-			sprintf(szDefine,"%S",m_szDefine.c_str());
+			_snprintf(szDefine, sizeof(szDefine), "%S", m_szDefine.c_str());
+			szDefine[sizeof(szDefine) - 1] = '\0'; // network input: bound + terminate (sprintf could overflow)
 			GC.setDefineINT(szDefine, m_iValue, false);
 		}
 		if (m_fValue != -1.0f)
 		{
 			char szDefine[255];
-			sprintf(szDefine,"%S",m_szDefine.c_str());
+			_snprintf(szDefine, sizeof(szDefine), "%S", m_szDefine.c_str());
+			szDefine[sizeof(szDefine) - 1] = '\0'; // network input: bound + terminate (sprintf could overflow)
 			GC.setDefineFLOAT(szDefine, m_fValue, false);
 		}
 		if (!m_szValue.empty())
 		{
 			char szDefine[255];
-			sprintf(szDefine,"%S",m_szDefine.c_str());
+			_snprintf(szDefine, sizeof(szDefine), "%S", m_szDefine.c_str());
+			szDefine[sizeof(szDefine) - 1] = '\0'; // network input: bound + terminate (sprintf could overflow)
 
 			char szValue[255];
-			sprintf(szValue,"%S",m_szValue.c_str());
+			_snprintf(szValue, sizeof(szValue), "%S", m_szValue.c_str());
+			szValue[sizeof(szValue) - 1] = '\0'; // network input: bound + terminate (sprintf could overflow)
 			GC.setDefineSTRING(szDefine, szValue, false);
 		}
 	}
@@ -1595,17 +1599,23 @@ void CvNetChooseBuildUp::Execute()
 {
 	if (m_ePlayer != NO_PLAYER)
 	{
+		// Network input: the unit may be gone by the time this executes (match the other handlers).
+		CvUnit* pUnit = GET_PLAYER(m_ePlayer).getUnit(m_iID);
+		if (pUnit == NULL)
+		{
+			return;
+		}
 		if (m_ePromotionLine != NO_PROMOTIONLINE)
 		{
-			GET_PLAYER(m_ePlayer).getUnit(m_iID)->setBuildUpType(m_ePromotionLine);
+			pUnit->setBuildUpType(m_ePromotionLine);
 		}
 		else
 		{
-			if (GET_PLAYER(m_ePlayer).getUnit(m_iID)->isBuildUp())
+			if (pUnit->isBuildUp())
 			{
-				GET_PLAYER(m_ePlayer).getUnit(m_iID)->clearBuildups();
+				pUnit->clearBuildups();
 			}
-			GET_PLAYER(m_ePlayer).getUnit(m_iID)->getGroup()->setActivityType(ACTIVITY_AWAKE);
+			pUnit->getGroup()->setActivityType(ACTIVITY_AWAKE);
 		}
 	}
 }
@@ -1752,7 +1762,10 @@ void CvNetChooseMergeUnit::Execute()
 		{
 			GET_PLAYER(m_ePlayer).setFirstMergeSelectionUnit(m_iUnitID);
 			CvUnit* pUnit1 = GET_PLAYER(m_ePlayer).getUnit(GET_PLAYER(m_ePlayer).getBaseMergeSelectionUnit());
-			pUnit1->doMerge();
+			if (pUnit1 != NULL)
+			{
+				pUnit1->doMerge();
+			}
 			// go to select second unit
 		}
 
@@ -1762,6 +1775,11 @@ void CvNetChooseMergeUnit::Execute()
 			CvUnit* pUnit1 = GET_PLAYER(m_ePlayer).getUnit(GET_PLAYER(m_ePlayer).getBaseMergeSelectionUnit());
 			CvUnit* pUnit2 = GET_PLAYER(m_ePlayer).getUnit(GET_PLAYER(m_ePlayer).getFirstMergeSelectionUnit());
 			CvUnit* pUnit3 = GET_PLAYER(m_ePlayer).getUnit(GET_PLAYER(m_ePlayer).getSecondMergeSelectionUnit());
+			// Network input: any of the three merge units may be gone by execute time.
+			if (pUnit1 == NULL || pUnit2 == NULL || pUnit3 == NULL)
+			{
+				return;
+			}
 			UnitTypes eUnitType = pUnit1->getUnitType();
 
 			CvUnit* pkMergedUnit = GET_PLAYER(m_ePlayer).initUnit(eUnitType, pUnit1->getX(), pUnit1->getY(), NO_UNITAI, NO_DIRECTION, GC.getGame().getSorenRandNum(10000, "AI Unit Birthmark"));
@@ -1918,6 +1936,7 @@ void CvNetConfirmSplitUnit::Execute()
 		if (GET_PLAYER(m_ePlayer).getSplittingUnit() != FFreeList::INVALID_INDEX && m_bConfirm)
 		{
 			CvUnit* pUnit0 = GET_PLAYER(m_ePlayer).getUnit(GET_PLAYER(m_ePlayer).getSplittingUnit());
+			if (pUnit0 == NULL) return; // network input: the splitting unit may be gone by execute time (match CvNetConfirmAmbush)
 			UnitTypes eUnitType = pUnit0->getUnitType();
 			CvUnit* pUnit1 = GET_PLAYER(m_ePlayer).initUnit(eUnitType, pUnit0->getX(), pUnit0->getY(), NO_UNITAI, NO_DIRECTION, GC.getGame().getSorenRandNum(10000, "AI Unit Birthmark"));
 			CvUnit* pUnit2 = GET_PLAYER(m_ePlayer).initUnit(eUnitType, pUnit0->getX(), pUnit0->getY(), NO_UNITAI, NO_DIRECTION, GC.getGame().getSorenRandNum(10000, "AI Unit Birthmark"));
@@ -2104,7 +2123,19 @@ void CvNetChooseArrestUnit::Debug(char* szAddendum)
 
 void CvNetChooseArrestUnit::Execute()
 {
-	GET_PLAYER(m_eCopPlayer).getUnit(m_iCopID)->attackSamePlotSpecifiedUnit(GET_PLAYER(m_eVictimPlayer).getUnit(m_iVictimID));
+	// Network input: validate before dereferencing. Either player can be NO_PLAYER (OOB in
+	// GET_PLAYER) and either unit can be gone by the time this executes (dead/removed between
+	// send and execute), in which case getUnit returns NULL.
+	if (m_eCopPlayer == NO_PLAYER || m_eVictimPlayer == NO_PLAYER)
+	{
+		return;
+	}
+	CvUnit* pCop = GET_PLAYER(m_eCopPlayer).getUnit(m_iCopID);
+	CvUnit* pVictim = GET_PLAYER(m_eVictimPlayer).getUnit(m_iVictimID);
+	if (pCop != NULL && pVictim != NULL)
+	{
+		pCop->attackSamePlotSpecifiedUnit(pVictim);
+	}
 }
 
 void CvNetChooseArrestUnit::PutInBuffer(FDataStreamBase* pStream)

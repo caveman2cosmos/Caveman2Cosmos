@@ -289,15 +289,24 @@ namespace PeacekeepingMissions
                                         || (second == observer.getTeam() && first == m.aggressor)))
                                         continue;
 
+                                    // Open Borders can sit in either player's trade list depending on
+                                    // how the deal was constructed, so scan both lists, not just the
+                                    // first, and kill once afterwards (killing mid-scan frees the deal).
+                                    bool bHasOpenBorders = false;
                                     for (CLLNode<TradeData>* node = deal.headFirstTradesNode();
-                                        node; node = deal.nextFirstTradesNode(node))
+                                        node && !bHasOpenBorders; node = deal.nextFirstTradesNode(node))
                                     {
                                         if (node->m_data.m_eItemType == TRADE_OPEN_BORDERS)
-                                        {
-                                            deal.kill();
-                                            break;
-                                        }
+                                            bHasOpenBorders = true;
                                     }
+                                    for (CLLNode<TradeData>* node = deal.headSecondTradesNode();
+                                        node && !bHasOpenBorders; node = deal.nextSecondTradesNode(node))
+                                    {
+                                        if (node->m_data.m_eItemType == TRADE_OPEN_BORDERS)
+                                            bHasOpenBorders = true;
+                                    }
+                                    if (bHasOpenBorders)
+                                        deal.kill();
                                 }
                             }
                     }
@@ -570,8 +579,7 @@ namespace PeacekeepingMissions
             if (!ready(m) || unit.plot()->getTeam() != m.host) continue;
             if (supporter(m, unit.getOwner()))
                 text.append(gDLL->getText("TXT_KEY_PEACEKEEPING_MISSIONS_UNIT_HELP", gDLL->getText(missionName(m.source)).c_str(),
-                    GET_TEAM(m.host).getName().GetCString(), GET_TEAM(m.aggressor).getName().GetCString(),
-                    GET_TEAM(m.aggressor).getName().GetCString(), GET_TEAM(m.host).getName().GetCString()));
+                    GET_TEAM(m.host).getName().GetCString(), GET_TEAM(m.aggressor).getName().GetCString()));
             else if (unit.getTeam() == m.aggressor)
                 text.append(gDLL->getText(kind(m.source) == 1 ? "TXT_KEY_PEACEKEEPING_MISSIONS_CONDEMNED"
                     : "TXT_KEY_PEACEKEEPING_MISSIONS_INTERVENTION_TARGET", GC.getVoteSourceInfo(m.source).getDescription()));

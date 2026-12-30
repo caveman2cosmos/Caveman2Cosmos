@@ -249,7 +249,10 @@ const IntExpr* IntExpr::read(CvXMLLoadUtility *pXML)
 		pXML->GetChildXmlValByName(szTextVal, L"RelationType");
 		const RelationTypes eRelation = (RelationTypes) pXML->GetInfoClass(szTextVal);
 		int iData = -1;
-		pXML->GetOptionalChildXmlValByName(&iData, L"iDistance");
+		// Pass the -1 default explicitly: the overload's built-in default is 0, which
+		// would otherwise overwrite the -1 sentinel above when <iDistance> is omitted
+		// (BoolExpr's integrator parser already passes -1 here).
+		pXML->GetOptionalChildXmlValByName(&iData, L"iDistance", -1);
 		pXML->GetChildXmlValByName(szTextVal, L"GameObjectType");
 		const GameObjectTypes eType = (GameObjectTypes) pXML->GetInfoClass(szTextVal);
 
@@ -258,7 +261,10 @@ const IntExpr* IntExpr::read(CvXMLLoadUtility *pXML)
 		// Find the expression and read it
 		if (pXML->TryMoveToXmlFirstChild())
 		{
-			while (pXML->TryMoveToXmlNextSibling())
+			// do/while so the first child is tested too; the original while() advanced
+			// past it before the first check, skipping a child (e.g. the integrated
+			// expression if it is listed before RelationType/iDistance/GameObjectType).
+			do
 			{
 				const wchar_t* szInnerTag = pXML->GetXmlTagName();
 
@@ -274,7 +280,7 @@ const IntExpr* IntExpr::read(CvXMLLoadUtility *pXML)
 
 					break;
 				}
-			}
+			} while (pXML->TryMoveToXmlNextSibling());
 			pXML->MoveToXmlParent();
 			if (wcscmp(szTag, L"IntegrateSum") == 0)
 			{
@@ -597,7 +603,7 @@ int IntExprIntegrateOp::evaluate(const CvGameObject* pObject) const
 {
 	PROFILE_EXTRA_FUNC();
 	int iAcc = 0;
-	pObject->foreachRelated(m_eType, m_eRelation, bind(getOp(), _1, m_pExpr, &iAcc));
+	pObject->foreachRelated(m_eType, m_eRelation, bind(getOp(), _1, m_pExpr, &iAcc), m_iData);
 	return iAcc;
 }
 
@@ -655,7 +661,7 @@ int IntExprIntegrateAvg::evaluate(const CvGameObject* pObject) const
 	PROFILE_EXTRA_FUNC();
 	int iAcc = 0;
 	int iCount = 0;
-	pObject->foreachRelated(m_eType, m_eRelation, bind(evalExprIntegrateAvg, _1, m_pExpr, &iAcc, &iCount));
+	pObject->foreachRelated(m_eType, m_eRelation, bind(evalExprIntegrateAvg, _1, m_pExpr, &iAcc, &iCount), m_iData);
 	return iCount ? iAcc/iCount : 0;
 }
 

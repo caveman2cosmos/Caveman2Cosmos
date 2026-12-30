@@ -241,10 +241,16 @@ void CvMessageControl::sendBuildLists()
 		for (int i=0; i<iNumLists; i++)
 		{
 			int iListSize = kPlayer.m_pBuildLists->getListLength(i);
-			for (int j=0; j<iListSize; j+=100)
+			// Send at least one message per list even when it is empty - an empty (0-order) list
+			// still has to transmit its ID and name, otherwise the receiver only ever materialises
+			// it as default readSubset() padding (ID 0, empty name) and every later ID-targeted
+			// network op on that list silently no-ops on clients.
+			int j = 0;
+			do
 			{
 				gDLL->sendMessageData(new CvNetBuildLists(GC.getGame().getActivePlayer(), i, j, 100));
-			}
+				j += 100;
+			} while (j < iListSize);
 		}
 	}
 }
@@ -324,7 +330,10 @@ void CvMessageControl::sendImprovementUpgrade(ImprovementTypes eImprovement, int
 
 void CvMessageControl::sendArrestUnit(int iCopID, PlayerTypes eCopPlayer, int iVictimID, PlayerTypes eVictimPlayer)
 {
-	gDLL->sendMessageData(new CvNetChooseArrestUnit(iCopID, eCopPlayer, iVictimID, eVictimPlayer));
+	if (NO_PLAYER != GC.getGame().getActivePlayer())
+	{
+		gDLL->sendMessageData(new CvNetChooseArrestUnit(iCopID, eCopPlayer, iVictimID, eVictimPlayer));
+	}
 }
 
 void CvMessageControl::sendAmbushConfirmation(bool bConfirm)

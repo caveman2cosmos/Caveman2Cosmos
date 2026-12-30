@@ -103,7 +103,7 @@ def onCityAcquired(argsList):
 	if iNationhood > -1 and CyPlayerOld.isCivic(iNationhood):
 		nPartisan += 3
 
-	elif nPartisan < 1: return
+	if nPartisan < 1: return
 
 ##########################
 ### set Partisan Units ###

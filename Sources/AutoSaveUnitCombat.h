@@ -41,23 +41,16 @@ inline void endFrame(std::vector<unsigned char>& bytes,unsigned rows) {
     putWord(&bytes[TOKEN_BYTES+4],rows);
 }
 
-// Use the actual sparse map, preserving the side effect of the legacy
-// findUnitCombatKeyedInfo() calls on valid keys in descending order.
-template<class Map> void encodeMap(std::vector<unsigned char>& bytes,const Metadata& m,Map& map) {
+// CvUnit::write has already visited every valid key via getHealAsDamage().
+template<class Map> void encodeMap(std::vector<unsigned char>& bytes,const Metadata& m,const Map& map) {
     const size_t n=map.size()<m.rows?map.size():m.rows;
     bytes.reserve(HEADER_BYTES+36*n);
     beginFrame(bytes,m);
     unsigned overrides=0;
-    typename Map::iterator it=map.end();
-    while(it!=map.begin()){
-        --it;
+    for(typename Map::const_reverse_iterator it=map.rbegin();it!=map.rend();++it){
         const int type=(int)it->first;
         if(type<0||(unsigned)type>=m.rows)continue;
         const typename Map::mapped_type& info=it->second;
-        if(map.size()>32&&info.Empty()){
-            typename Map::iterator empty=it++;
-            map.erase(empty);continue;
-        }
         const int values[FIELDS]={
             info.m_iHealUnitCombatTypeVolume,info.m_iHealUnitCombatTypeAdjacentVolume,
             info.m_iTrapImmunityUnitCombatCount,info.m_iTargetUnitCombatCount,

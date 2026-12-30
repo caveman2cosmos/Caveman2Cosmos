@@ -150,7 +150,10 @@ const wchar_t* CvInfoBase::getHelp() const
 {
 	if (m_szCachedHelp.empty())
 	{
-		m_szCachedHelp = gDLL->getText(m_szHelpKey);
+		if (m_szHelpKey == L"TXT_KEY_GAMEOPTION_START_AS_BARBARIANS_HELP")
+			m_szCachedHelp = gDLL->getText(m_szHelpKey, GC.getTechInfo((TechTypes)GC.getDefineINT("START_AS_BARBARIANS_MAJOR_TECH")).getDescription());
+		else
+			m_szCachedHelp = gDLL->getText(m_szHelpKey);
 	}
 
 	return m_szCachedHelp;
@@ -2511,6 +2514,7 @@ const char* CvPromotionInfo::getSound() const
 bool CvPromotionInfo::changesMoveThroughPlots() const
 {
 	return (isAmphib() ||
+			getDefenseOnlyChange() != 0 ||
 			isCanMovePeaks() ||
 			isCanLeadThroughPeaks() ||
 			m_pbTerrainDoubleMove != NULL ||
@@ -13030,24 +13034,13 @@ void CvRouteInfo::getCheckSum(uint32_t& iSum) const
 //
 //------------------------------------------------------------------------------------------------------
 CvImprovementBonusInfo::CvImprovementBonusInfo() :
-m_iDiscoverRand(0),
-m_bBonusMakesValid(false),
-m_bObsoleteBonusMakesValid(false),
-m_bBonusTrade(false),
-m_piYieldChange(NULL)
-,m_iDepletionRand(0)
-{ }
-
-//------------------------------------------------------------------------------------------------------
-//
-//  FUNCTION:   ~CvImprovementBonusInfo()
-//
-//  PURPOSE :   Default destructor
-//
-//------------------------------------------------------------------------------------------------------
-CvImprovementBonusInfo::~CvImprovementBonusInfo()
+	m_iDiscoverRand(0),
+	m_iDepletionRand(0),
+	m_bBonusMakesValid(false),
+	m_bObsoleteBonusMakesValid(false),
+	m_bBonusTrade(false)
 {
-	SAFE_DELETE_ARRAY(m_piYieldChange);
+	std::fill(m_aiYieldChange, m_aiYieldChange + NUM_YIELD_TYPES, 0);
 }
 
 int CvImprovementBonusInfo::getDiscoverRand() const
@@ -13073,7 +13066,7 @@ bool CvImprovementBonusInfo::isBonusTrade() const
 int CvImprovementBonusInfo::getYieldChange(int i) const
 {
 	FASSERT_BOUNDS(0, NUM_YIELD_TYPES, i);
-	return m_piYieldChange ? m_piYieldChange[i] : 0;
+	return m_aiYieldChange[i];
 }
 
 int CvImprovementBonusInfo::getDepletionRand() const
@@ -13093,7 +13086,7 @@ void CvImprovementBonusInfo::getCheckSum(uint32_t &iSum) const
 
 	// Arrays
 
-	CheckSumI(iSum, NUM_YIELD_TYPES, m_piYieldChange);
+	CheckSumI(iSum, NUM_YIELD_TYPES, m_aiYieldChange);
 }
 
 //======================================================================================================

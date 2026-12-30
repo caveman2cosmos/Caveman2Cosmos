@@ -25,8 +25,13 @@ class CvDiplomacy:
 		# Eliminate previous comments
 		self.diploScreen.clearUserComments()
 
+		if szType == "AI_DIPLOCOMMENT_MINOR_PEACE":
+			self.addUserComment("USER_DIPLOCOMMENT_MINOR_WAR")
+			self.addUserComment("USER_DIPLOCOMMENT_MINOR_PEACE")
+			self.diploScreen.endTrade()
+
 		# If the AI is declaring war
-		if szType == "AI_DIPLOCOMMENT_DECLARE_WAR":
+		elif szType == "AI_DIPLOCOMMENT_DECLARE_WAR":
 			# We respond to their declaration
 			self.addUserComment("USER_DIPLOCOMMENT_WAR_RESPONSE")
 			self.diploScreen.endTrade()
@@ -470,6 +475,11 @@ class CvDiplomacy:
 
 		diploScreen = CyDiplomacy()
 		szType = GC.getDiplomacyInfo(eComment).getType()
+
+		if szType in ("USER_DIPLOCOMMENT_MINOR_WAR", "USER_DIPLOCOMMENT_MINOR_PEACE"):
+			diploScreen.diploEvent(DiploEventTypes.DIPLOEVENT_MINOR_PEACE, int(szType == "USER_DIPLOCOMMENT_MINOR_PEACE"), -1)
+			diploScreen.closeScreen()
+			return
 
 		# If we accept peace
 		if szType == "USER_DIPLOCOMMENT_PEACE":

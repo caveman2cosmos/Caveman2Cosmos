@@ -64,5 +64,12 @@ void OutputRatios::DecraseCommerceWeight(const int commerceWeight)
 
 int OutputRatios::CalculateOutputValue(const int food, const int production, const int commerce) const
 {
-	return (iStaticWeightFood * food) + (iStaticWeightHammer * production) + (iStaticWeightCommerce * commerce);
+	// Weight each yield by the global base weight AND this city's per-yield scarcity ratio
+	// (food_ratio/production_ratio/commerce_ratio - higher when that yield is scarcer in the city),
+	// so a city short on a yield values tile improvements that supply it more. Divide by 100 because
+	// the ratios are percentages; this keeps the value scale close to the old static-weight-only
+	// formula rather than inflating it ~100x (m_aiBestBuildValue downstream is threshold-sensitive).
+	return (iStaticWeightFood * food_ratio * food
+		+ iStaticWeightHammer * production_ratio * production
+		+ iStaticWeightCommerce * commerce_ratio * commerce) / 100;
 }

@@ -57,6 +57,20 @@ namespace
 	// regardless of whether the net effect in a specific city currently rounds down to zero.
 	bool hasIntrinsicCommerce(const CvBuildingInfo& buildingInfo, CommerceTypes eCommerce)
 	{
+		foreach_(const TechCommerceArray& pair, buildingInfo.getTechCommerceChanges100())
+		{
+			if (pair.second[eCommerce] > 0)
+			{
+				return true;
+			}
+		}
+		foreach_(const TechCommerceArray& pair, buildingInfo.getTechCommerceModifiers())
+		{
+			if (pair.second[eCommerce] > 0)
+			{
+				return true;
+			}
+		}
 		return buildingInfo.getCommerceChange(eCommerce) > 0
 			|| buildingInfo.getCommercePerPopChange(eCommerce) > 0
 			|| buildingInfo.getCommerceModifier(eCommerce) > 0
@@ -82,12 +96,28 @@ namespace
 				return true;
 			}
 		}
+		foreach_(const TechArray& pair, info.getTechYieldChanges100())
+		{
+			if (pair.second[eYield] > 0)
+			{
+				return true;
+			}
+		}
+		foreach_(const TechArray& pair, info.getTechYieldModifiers())
+		{
+			if (pair.second[eYield] > 0)
+			{
+				return true;
+			}
+		}
 		return info.getYieldChange(eYield) > 0
 			|| info.getYieldPerPopChange(eYield) > 0
 			|| info.getYieldModifier(eYield) > 0
 			|| info.getAreaYieldModifier(eYield) > 0
 			|| info.getGlobalYieldModifier(eYield) > 0
-			|| info.getGlobalSeaPlotYieldChange(eYield) > 0;
+			|| info.getGlobalSeaPlotYieldChange(eYield) > 0
+			|| info.getPowerYieldModifier(eYield) > 0
+			|| info.getRiverPlotYieldChange(eYield) > 0;
 	}
 }
 

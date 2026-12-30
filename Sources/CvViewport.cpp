@@ -10,8 +10,10 @@
 #include "CvGlobals.h"
 #include "CvInfos.h"
 #include "CvMap.h"
+#include "CvMessageControl.h"
 #include "CvPlot.h"
 #include "CvPython.h"
+#include "CvSelectionGroup.h"
 #include "CvUnit.h"
 #include "CvViewport.h"
 #include "CvPlayerAI.h"
@@ -26,8 +28,9 @@ namespace
 	{
 		const CvViewport* viewport;
 		int turn;
+		bool airlift;
 		std::vector<IDInfo> units;
-		BrowsingSelection() : viewport(NULL), turn(-1) {}
+		BrowsingSelection() : viewport(NULL), turn(-1), airlift(false) {}
 	} browsingSelection;
 
 	bool installViewportIndicatorGuard()
@@ -372,6 +375,7 @@ void CvViewport::clearBrowsingSelection()
 		browsingSelection.viewport = NULL;
 		browsingSelection.units.clear();
 		browsingSelection.turn = -1;
+		browsingSelection.airlift = false;
 	}
 }
 
@@ -379,7 +383,13 @@ void CvViewport::captureBrowsingSelection()
 {
 	CvDLLInterfaceIFaceBase* const ui = gDLL->getInterfaceIFace();
 	const CvUnit* const head = ui->getHeadSelectedUnit();
-	if (!head) return; // A previous transition may already have cleared the UI.
+	if (!head)
+	{
+		// A second jump can start before the next selection update after cancel.
+		if (browsingSelection.viewport == this && ui->getInterfaceMode() != INTERFACEMODE_AIRLIFT)
+			browsingSelection.airlift = false;
+		return;
+	}
 	const CvGame& game = GC.getGame();
 	const PlayerTypes player = game.getActivePlayer();
 	if (player == NO_PLAYER || head->getOwner() != player || head->isDead()
@@ -391,6 +401,7 @@ void CvViewport::captureBrowsingSelection()
 		return;
 	}
 	browsingSelection.viewport = this;
+	browsingSelection.airlift = ui->getInterfaceMode() == INTERFACEMODE_AIRLIFT;
 	browsingSelection.turn = GC.getGame().getGameTurn();
 	browsingSelection.units.clear();
 	browsingSelection.units.push_back(head->getIDInfo());
@@ -405,13 +416,9 @@ void CvViewport::captureBrowsingSelection()
 	}
 }
 
-void CvViewport::restoreBrowsingSelection()
+CvUnit* CvViewport::getBrowsingHead() const
 {
-	if (browsingSelection.viewport != this || browsingSelection.units.empty()
-		|| m_inhibitSelection || m_state != VIEWPORT_ACTION_STATE_NONE)
-	{
-		return;
-	}
+	if (browsingSelection.viewport != this || browsingSelection.units.empty()) return NULL;
 	CvDLLInterfaceIFaceBase* const ui = gDLL->getInterfaceIFace();
 	const CvGame& game = GC.getGame();
 	const PlayerTypes player = game.getActivePlayer();
@@ -421,16 +428,73 @@ void CvViewport::restoreBrowsingSelection()
 		|| !GET_PLAYER(player).isTurnActive() || game.getAIAutoPlay(player) > 0
 		|| browsingSelection.turn != GC.getGame().getGameTurn() || ui->getHeadSelectedUnit() || ui->getHeadSelectedCity())
 	{
+		return NULL;
+	}
+	return head;
+}
+
+CvUnit* CvViewport::getBrowsingAirliftUnit() const
+{
+	return browsingSelection.airlift && m_minimapBrowsing && !m_inhibitSelection
+		&& m_state == VIEWPORT_ACTION_STATE_NONE ? getBrowsingHead() : NULL;
+}
+
+void CvViewport::sendBrowsingAirlift(const CvPlot* target, int flags, bool shift)
+{
+	CvUnit* const head = getBrowsingAirliftUnit();
+	if (!head || !target || !head->canAirliftAt(head->plot(), target->getX(), target->getY())) return;
+
+	// Match the normal UI mission path, including selections that span groups.
+	const std::vector<IDInfo> units = browsingSelection.units;
+	bool regroup = head->getGroup()->getNumUnits() != (int)units.size();
+	foreach_(const IDInfo& id, units)
+	{
+		const CvUnit* unit = ::getUnit(id);
+		if (!unit || unit->isDead() || unit->plot() != head->plot()) return;
+		if (unit->getGroup() != head->getGroup()) regroup = true;
+	}
+	clearBrowsingSelection();
+	stopMinimapBrowsing();
+	CvMessageControl& messages = CvMessageControl::getInstance();
+	if (regroup)
+	{
+		foreach_(const IDInfo& id, units)
+		{
+			messages.sendJoinGroup(id.iID, id == units.front() ? FFreeList::INVALID_INDEX : head->getID());
+		}
+	}
+	messages.sendPushMission(head->getID(), MISSION_AIRLIFT, target->getX(), target->getY(), flags, shift);
+}
+
+void CvViewport::restoreBrowsingSelection(bool finishedJump)
+{
+	if (browsingSelection.viewport != this || m_inhibitSelection || m_state != VIEWPORT_ACTION_STATE_NONE) return;
+	CvDLLInterfaceIFaceBase* const ui = gDLL->getInterfaceIFace();
+	CvUnit* const head = getBrowsingHead();
+	if (!head)
+	{
 		// Never revive a dead selection, another player's unit, or a selection
 		// superseded by a deliberate unit/city click during the transition.
 		clearBrowsingSelection();
 		return;
 	}
-	// Offscreen entities can have a native handle without a scene model, so forcing one
-	// into existence off-viewport is unsafe. Only defer when head actually needs that
-	// forced creation - a unit that already has a real entity (the common case when
-	// browsing away from an on-screen selection) is safe to restore immediately.
-	if (!CvUnit::isRealEntity(head->getEntity()) && !head->isInViewport()) return;
+	// Resume only once per jump. A later mode change is a deliberate cancel.
+	if (!finishedJump && ui->getInterfaceMode() != INTERFACEMODE_AIRLIFT)
+		browsingSelection.airlift = false;
+	const bool airlift = browsingSelection.airlift && m_minimapBrowsing;
+	// Native selection can query a missing viewport plot. Restore only the
+	// targeting mode while the source remains outside the rendered area.
+	if (!head->isInViewport())
+	{
+		if (airlift && finishedJump)
+		{
+			ui->setInterfaceMode(INTERFACEMODE_AIRLIFT);
+			ui->setDirty(ColoredPlots_DIRTY_BIT, true);
+			ui->setDirty(HighlightPlot_DIRTY_BIT, true);
+		}
+		return;
+	}
+	const PlayerTypes player = head->getOwner();
 	const std::vector<IDInfo> units = browsingSelection.units;
 	clearBrowsingSelection(); // Consume before callbacks into the native UI.
 	if (!CvUnit::isRealEntity(head->getEntity())) head->reloadEntity(true);
@@ -466,6 +530,7 @@ void CvViewport::restoreBrowsingSelection()
 	// This can re-assert m_minimapBrowsing after isMinimapBrowsingStale() force-cleared it
 	// mid-transition; refresh the timestamp here too, or the stale check fires again next tick.
 	if (m_minimapBrowsing) m_minimapBrowsingSinceTick = GetTickCount();
+	if (airlift) ui->setInterfaceMode(INTERFACEMODE_AIRLIFT);
 	ui->makeSelectionListDirty();
 	ui->setDirty(ColoredPlots_DIRTY_BIT, true);
 	ui->setDirty(HighlightPlot_DIRTY_BIT, true);
@@ -495,6 +560,16 @@ void CvViewport::centerOnSelection()
 	}
 }
 
+void CvViewport::panToPlot(int x, int y)
+{
+	if (browsingSelection.viewport == this && browsingSelection.airlift && hasPendingAction())
+		navigateFromMinimap(x, y);
+	else if (gDLL->getInterfaceIFace()->getInterfaceMode() == INTERFACEMODE_AIRLIFT)
+		browseToPlot(x, y);
+	else
+		bringIntoView(x, y, NULL, true);
+}
+
 void CvViewport::panLeft()
 {
 	int iNewCenterX = m_iXOffset - m_iXSize/2;
@@ -511,14 +586,14 @@ void CvViewport::panLeft()
 		}
 	}
 
-	bringIntoView(iNewCenterX, m_iYOffset + m_iYSize/2, NULL, true);
+	panToPlot(iNewCenterX, m_iYOffset + m_iYSize/2);
 }
 
 void CvViewport::panRight()
 {
 	int iNewCenterX = m_iXOffset + (3*m_iXSize)/2;
 
-	if ( iNewCenterX > m_pMap->getGridWidth() )
+	if ( iNewCenterX >= m_pMap->getGridWidth() )
 	{
 		if ( !m_pMap->isWrapX() )
 		{
@@ -530,7 +605,7 @@ void CvViewport::panRight()
 		}
 	}
 
-	bringIntoView(iNewCenterX, m_iYOffset + m_iYSize/2, NULL, true);
+	panToPlot(iNewCenterX, m_iYOffset + m_iYSize/2);
 }
 
 void CvViewport::panDown()
@@ -549,14 +624,14 @@ void CvViewport::panDown()
 		}
 	}
 
-	bringIntoView(m_iXOffset + m_iXSize/2, iNewCenterY, NULL, true);
+	panToPlot(m_iXOffset + m_iXSize/2, iNewCenterY);
 }
 
 void CvViewport::panUp()
 {
 	int iNewCenterY = m_iYOffset + (3*m_iYSize)/2;
 
-	if ( iNewCenterY > m_pMap->getGridHeight() )
+	if ( iNewCenterY >= m_pMap->getGridHeight() )
 	{
 		if ( !m_pMap->isWrapY() )
 		{
@@ -568,7 +643,7 @@ void CvViewport::panUp()
 		}
 	}
 
-	bringIntoView(m_iXOffset + m_iXSize/2, iNewCenterY, NULL, true);
+	panToPlot(m_iXOffset + m_iXSize/2, iNewCenterY);
 }
 
 
@@ -655,6 +730,10 @@ void CvViewport::processActionState()
 	// Never mutate the native scene while the render window is resetting.
 	if (GC.IsGraphicsInitialized() && GC.getGame().isFinalInitialized() && !Win32::isRenderWindowReady()) return;
 	PROFILE_EXTRA_FUNC();
+	// The isInViewport() checks below resolve visibility against GC.getCurrentViewport(), not 'this',
+	// so this must only run on the current viewport. The sole caller (CvGame) already guarantees it;
+	// enforce the invariant rather than leaving it implicit (same class as the CvMap current-map default bug).
+	FAssertMsg(this == GC.getCurrentViewport(), "processActionState run on a non-current viewport - isInViewport() checks would resolve against the wrong one");
 	/*
 	if (m_countdown > 0)
 	{
@@ -679,6 +758,7 @@ void CvViewport::processActionState()
 		}
 	}
 
+	const bool finishedJump = m_minimapNavigation && m_state == VIEWPORT_ACTION_STATE_SET_LOOKAT;
 	switch(m_state)
 	{
 	case VIEWPORT_ACTION_STATE_NONE:
@@ -728,8 +808,13 @@ void CvViewport::processActionState()
 
 		m_transformType = VIEWPORT_TRANSFORM_TYPE_WINDOW;
 
-		setMapOffset(range((m_pLookatPlot->getX() - m_iXSize/2 + (m_pMap->isWrapX() ? m_pMap->getGridWidth() : 0))%m_pMap->getGridWidth(), 0, m_pMap->getGridWidth() - (m_pMap->isWrapX() ? 1 : m_iXSize)),
-					 range((m_pLookatPlot->getY() - m_iYSize/2 + (m_pMap->isWrapY() ? m_pMap->getGridHeight() : 0))%m_pMap->getGridHeight(), 0, m_pMap->getGridHeight() - (m_pMap->isWrapY() ? 1 : m_iYSize)));
+		// m_pLookatPlot can be NULL if bringIntoView was handed an off-map coordinate; skip
+		// recentering instead of dereferencing it (the SET_LOOKAT case below guards the same way).
+		if ( m_pLookatPlot != NULL )
+		{
+			setMapOffset(range((m_pLookatPlot->getX() - m_iXSize/2 + (m_pMap->isWrapX() ? m_pMap->getGridWidth() : 0))%m_pMap->getGridWidth(), 0, m_pMap->getGridWidth() - (m_pMap->isWrapX() ? 1 : m_iXSize)),
+						 range((m_pLookatPlot->getY() - m_iYSize/2 + (m_pMap->isWrapY() ? m_pMap->getGridHeight() : 0))%m_pMap->getGridHeight(), 0, m_pMap->getGridHeight() - (m_pMap->isWrapY() ? 1 : m_iYSize)));
+		}
 
 		if ( m_mode == VIEWPORT_MODE_INITIALIZED )
 		{
@@ -844,7 +929,7 @@ void CvViewport::processActionState()
 		setActionState(VIEWPORT_ACTION_STATE_NONE);
 		break;
 	}
-	restoreBrowsingSelection();
+	restoreBrowsingSelection(finishedJump);
 }
 
 //	Transition to a new action state

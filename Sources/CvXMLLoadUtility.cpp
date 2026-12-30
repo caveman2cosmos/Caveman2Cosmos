@@ -132,7 +132,11 @@ void CvXMLLoadUtility::DestroyFXml()
 	PROFILE("DestroyFXML");
 	//	GETXML->DestroyFXml(m_pFXml);
 
+	// setErrorHandler does not take ownership, so free the ParserErrorHandler new'd in CreateFXml
+	// here - the parser's destructor does not delete it. Capture it before deleting the parser.
+	xercesc::ErrorHandler* pErrorHandler = (m_pParser != NULL) ? m_pParser->getErrorHandler() : NULL;
 	delete m_pParser;
+	delete pErrorHandler;
 }
 
 //------------------------------------------------------------------------------------------------------
@@ -676,10 +680,13 @@ bool CvXMLLoadUtility::TryMoveToXmlFirstMatchingElement(const XMLCh* xpath)
 			fileName, xpathStr, toCatch.msg);
 		xercesc::XMLString::release(&xpathStr);
 		xercesc::XMLString::release(&fileName);
+		// An invalid XPath expression is a code bug (bad XPath literal), so assert on it in debug -
+		// but still fall through to the shared logMsg/MessageBox below like every other error path.
+		// (The old FAssert(szLog) tested a stack array - always true - and the early return silently
+		// suppressed the logging and MessageBox for this one case.)
 		if (toCatch.code == xercesc::DOMXPathException::INVALID_EXPRESSION_ERR)
 		{
-			FAssert(szLog);
-			return false;
+			FAssertMsg(false, szLog);
 		}
 	}
 	catch (const xercesc::DOMException & toCatch)

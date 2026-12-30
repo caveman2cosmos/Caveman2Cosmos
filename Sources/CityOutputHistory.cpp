@@ -82,6 +82,7 @@ uint16_t CityOutputHistory::getCityOutputHistoryNumEntries(const uint16_t iHisto
 uint16_t CityOutputHistory::getCityOutputHistoryEntry(const uint16_t iHistory, const uint16_t iEntry, const bool bFirst) const
 {
 	if (notInRange(iHistory)) return NULL;
+	if (iEntry >= recentOutputHistory[iHistory].size()) return NULL; // iEntry is caller-supplied (incl. from Python) and indexes the inner vector unguarded
 
 	if (bFirst)
 	{

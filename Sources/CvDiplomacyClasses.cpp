@@ -407,8 +407,9 @@ void CvDiplomacyInfo::copyNonDefaults(CvXMLLoadUtility* pXML)
 					// Check the Previous Values of this class and copy them to the Diplomacies Response
 					pNewResponse->UpdateDiplomacies(this, iIndex);
 
-					//Delete old vector info(only for this response)
-					//DeleteResponseOnly(m_pResponses, getResponse(iIndex));
+					//Delete old vector info(only for this response). The vector owns these
+					//pointers (uninit() deletes them), so erase() alone would leak the object.
+					SAFE_DELETE(m_pResponses[iIndex]);
 					m_pResponses.erase(m_pResponses.begin() + iIndex);
 				}
 
@@ -453,10 +454,13 @@ bool CvDiplomacyInfo::FindResponseIndex(const CvDiplomacyResponse* pNewResponse,
 	// Text
 	if ( iCase == 1 )
 	{
-		bool bOnlyText = true;
-
 		for ( int i = 0; i < getNumResponses(); ++i )
 		{
+			// Re-arm per response: bOnlyText is only ever cleared (never set back true),
+			// so declaring it outside the loop let one non-text response lock out every
+			// later genuinely text-only response.
+			bool bOnlyText = true;
+
 			for ( int iElement = 0; iElement < GC.getNumLeaderHeadInfos(); ++iElement )
 			{
 				if ( getLeaderHeadTypes(i, iElement) ) bOnlyText = false;

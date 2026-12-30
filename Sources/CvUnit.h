@@ -413,6 +413,8 @@ public:
 			m_iExtraTrapTriggerUnitCombatType == 0);
 	}
 
+	bool operator==(const UnitCombatKeyedInfo& other) const;
+
 	bool m_bHasUnitCombat;
 	int	m_iExtraUnitCombatModifier;
 	int m_iExtraFlankingStrengthbyUnitCombatType;
@@ -436,6 +438,11 @@ public:
 	int	m_iExtraTrapTriggerUnitCombatType;
 };
 // SAVEBREAK@
+
+struct UnitCombatTable
+{
+	std::map<UnitCombatTypes, UnitCombatKeyedInfo> entries;
+};
 
 class CvUnit : public CvDLLEntity
 {
@@ -2090,7 +2097,11 @@ protected:
 	mutable std::map<PromotionLineTypes, PromotionLineKeyedInfo>	m_promotionLineKeyedInfo;
 	mutable std::map<TerrainTypes, TerrainKeyedInfo>		m_terrainKeyedInfo;
 	mutable std::map<FeatureTypes, FeatureKeyedInfo>		m_featureKeyedInfo;
-	mutable std::map<UnitCombatTypes, UnitCombatKeyedInfo>	m_unitCombatKeyedInfo;
+
+private:
+	bst::shared_ptr<UnitCombatTable> m_unitCombatTable;
+
+protected:
 
 	bool canAdvance(const CvPlot* pPlot, int iThreshold) const;
 	void collateralCombat(const CvPlot* pPlot, CvUnit* pSkipUnit = NULL, bool bRangeStrike = false);
@@ -2135,7 +2146,7 @@ protected:
 	const FeatureKeyedInfo*	findFeatureKeyedInfo(FeatureTypes eFeature) const;
 	FeatureKeyedInfo*	findOrCreateFeatureKeyedInfo(FeatureTypes eFeature, bool bCreate = true);
 	const UnitCombatKeyedInfo*	findUnitCombatKeyedInfo(UnitCombatTypes eUnitCombat) const;
-	UnitCombatKeyedInfo*	findOrCreateUnitCombatKeyedInfo(UnitCombatTypes eUnitCombat, bool bCreate = true);
+	UnitCombatKeyedInfo*	findOrCreateUnitCombatKeyedInfo(UnitCombatTypes eUnitCombat);
 
 	// AIAndy: Properties
 	CvProperties m_Properties;
@@ -2161,7 +2172,10 @@ public:
 	static bool isDummyEntity(const CvEntity* entity);
 	static bool isRealEntity(const CvEntity* entity);
 
-	std::map<UnitCombatTypes, UnitCombatKeyedInfo>&  getUnitCombatKeyedInfo() const;
+	const std::map<UnitCombatTypes, UnitCombatKeyedInfo>& getUnitCombatKeyedInfo() const
+	{
+		return m_unitCombatTable->entries;
+	}
 	const std::map<PromotionTypes, PromotionKeyedInfo>& getPromotionKeyedInfo() const;
 	std::map<PromotionLineTypes, PromotionLineKeyedInfo>&  getPromotionLineKeyedInfo() const;
 
@@ -2969,11 +2983,6 @@ private:
 	static int*	g_paiTempAfflictionTurnTypeCount;
 	static int*	g_paiTempAfflictionHitCount;
 	static int*	g_paiTempAfflictionTolerance;
-	static int*	g_paiTempTrapImmunityUnitCombatCount;
-	static int*	g_paiTempTargetUnitCombatCount;
-	static int*	g_paiTempExtraTrapDisableUnitCombatType;
-	static int*	g_paiTempExtraTrapAvoidanceUnitCombatType;
-	static int*	g_paiTempExtraTrapTriggerUnitCombatType;
 	static int*	g_paiTempAfflictionTypeTolerance;
 	static int*	g_paiTempFortitudeModifierTypeAmount;
 	static int*	g_paiTempFortitudeModifierAmount;
@@ -2987,23 +2996,7 @@ private:
 	static int* g_paiTempDistanceAttackCommunicability;
 	static int* g_paiTempAfflictOnAttackTypeMeleeCount;
 	static int* g_paiTempAfflictOnAttackTypeDistanceCount;
-	static int*	g_paiTempExtraUnitCombatModifier;
 	static bool* g_pabTempHasPromotion;
-	static bool* g_pabTempHasUnitCombat;
-	static int* g_paiTempExtraFlankingStrengthbyUnitCombatType;
-	static int* g_paiTempExtraWithdrawVSUnitCombatType;
-	static int* g_paiTempExtraPursuitVSUnitCombatType;
-	static int* g_paiTempExtraRepelVSUnitCombatType;
-	static int* g_paiTempExtraKnockbackVSUnitCombatType;
-	static int* g_paiTempExtraPunctureVSUnitCombatType;
-	static int* g_paiTempExtraArmorVSUnitCombatType;
-	static int* g_paiTempExtraDodgeVSUnitCombatType;
-	static int* g_paiTempExtraPrecisionVSUnitCombatType;
-	static int* g_paiTempExtraCriticalVSUnitCombatType;
-	static int* g_paiTempExtraRoundStunVSUnitCombatType;
-	static int*	g_paiTempHealUnitCombatTypeVolume;
-	static int*	g_paiTempHealUnitCombatTypeAdjacentVolume;
-	static int* g_paiTempHealAsDamage;
 
 	static	bool			m_staticsInitialized;
 

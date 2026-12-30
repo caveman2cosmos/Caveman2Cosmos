@@ -320,15 +320,19 @@ int CvSelectionGroupAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy,
 	static std::map<const CvPlot*, int>*	g_attackOddsCache = NULL;
     static bool g_attackOddsCacheExactAid = true;
 	static const CvSelectionGroupAI*		g_attackOddsCacheGroup = NULL;
+	static int								g_attackOddsCacheThreshold = -1;
 	int iResult;
 	bool bIsWin = false;
 
 	PROFILE_FUNC();
 
-	if ( g_attackOddsCacheGroup != this || g_attackOddsCacheExactAid != StackPromotions::detailed() )
+	// iThreshold changes the computed odds (it can abort the fight simulation early),
+	// so it is part of the cache validity: a different threshold invalidates the cache.
+	if ( g_attackOddsCacheGroup != this || g_attackOddsCacheExactAid != StackPromotions::detailed() || g_attackOddsCacheThreshold != iThreshold )
 	{
 		g_attackOddsCacheGroup = this;
         g_attackOddsCacheExactAid = StackPromotions::detailed();
+		g_attackOddsCacheThreshold = iThreshold;
 
 		if ( g_attackOddsCache == NULL )
 		{
@@ -754,8 +758,10 @@ CvUnit* CvSelectionGroupAI::AI_getBestGroupAttackerWithCache(
 
 		// Recalculate, this time modifying the predicted hitpoints that will result
 		// if the battle occurs.  This will return a better odds estimate than we
-		//	had previously, but should not change the unit choice
-		iBestOdds = pBestUnit->AI_attackOdds(pPlot, bPotentialEnemy, ppDefender);
+		//	had previously, but should not change the unit choice.
+		// Carry bAssassinate/bRangeStrike through so the refined estimate is for the
+		// same attack that was selected, not a melee/non-assassinate recompute.
+		iBestOdds = pBestUnit->AI_attackOdds(pPlot, bPotentialEnemy, ppDefender, bAssassinate, bRangeStrike);
 	}
 	iUnitOdds = iBestOdds;
 	return pBestUnit;
@@ -842,10 +848,17 @@ int CvSelectionGroupAI::AI_compareStacks(const CvPlot* pPlot, StackCompare::flag
 	const bool bPotentialEnemy = flags & StackCompare::PotentialEnemy;
 	const bool bFast = flags & StackCompare::Fast;
 	StrengthFlags::flags strengthFlags = bFast? StrengthFlags::None : StrengthFlags::DefensiveBonuses;
-	if (!bFast && !bPotentialEnemy)
+	if (!bFast)
 	{
-		strengthFlags |= StrengthFlags::TestAtWar;
+		// Count as defenders only units that are, or (pre-war) would become, hostile.
+		// Without this, a non-city potential-enemy plot summed our own escorts, third
+		// parties and neutrals as defenders. Already-at-war additionally requires that
+		// the unit is currently at war with us.
 		strengthFlags |= StrengthFlags::TestPotentialEnemy;
+		if (!bPotentialEnemy)
+		{
+			strengthFlags |= StrengthFlags::TestAtWar;
+		}
 	}
 	// PotentialEnemy permits evaluating a city before declaring war; it must
 	// not turn our own troops or unrelated third parties into its defenders.
@@ -891,8 +904,6 @@ int CvSelectionGroupAI::AI_sumStrength(const CvPlot* pAttackedPlot, DomainTypes 
 	const bool bCheckCanMove = flags & StackCompare::CheckCanMove;
 	const bool bFastMode = flags & StackCompare::Fast;
 
-	const int iNumPotentialDefenders = pAttackedPlot->getNumVisiblePotentialEnemyDefenders(getHeadUnit()) - 1;
-
 	foreach_ (const CvUnit* unit, units() | filtered(!CvUnit::fn::isDead()))
 	{
 		if ((
@@ -912,6 +923,9 @@ int CvSelectionGroupAI::AI_sumStrength(const CvPlot* pAttackedPlot, DomainTypes 
 			// K-Mod estimate the attack power of collateral units
 			if (!bFastMode && unit->collateralDamage() > 0 && pAttackedPlot != plot())
 			{
+				// Per-unit visible defender count: visibility (e.g. see-invisible) can
+				// differ between units, so use this unit's view, not the head unit's.
+				const int iNumPotentialDefenders = pAttackedPlot->getNumVisiblePotentialEnemyDefenders(unit) - 1;
 				const int iPossibleTargets = std::min(iNumPotentialDefenders, unit->collateralDamageMaxUnits());
 
 				if (iPossibleTargets > 0)

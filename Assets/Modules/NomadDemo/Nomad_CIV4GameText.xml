@@ -82,6 +82,10 @@
 		<English>Band Resilience</English>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_PROMOTION_NOMAD_CAN_FIGHT</Tag>
+		<English>Band Readiness</English>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_PROMOTION_NOMAD_FORAGE_CAMP</Tag>
 		<English>Forage Camp</English>
 	</TEXT>

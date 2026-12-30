@@ -6,6 +6,7 @@
 #define CIV4_UNIT_AI_H
 
 #include "CvUnit.h"
+#include "CvPlot.h"
 #include "GroupingParams.h"
 
 typedef enum
@@ -520,6 +521,7 @@ protected:
 	void AI_animalMove();
 	bool AI_SettleFirstCity();
 	void AI_settleMove();
+	void AI_nomadMove();
 	int AI_minSettlerDefense() const;
 	bool IsAbroad();
 	int GetNumberOfUnitsInGroup();
@@ -2867,15 +2869,8 @@ public:
      */
 	bool exposedToDanger(const CvPlot* pPlot, int acceptableOdds, bool bConsiderOnlyWorstThreat = false) const;
 
-    /**
-     * Finds a threatening unit at a plot.
-     * @brief Identifies the most dangerous enemy unit at the plot.
-     * Steps:
-     *   1. Iterates through units at the plot.
-     *   2. Evaluates threat level for each unit.
-     *   3. Returns pointer to the most threatening unit found.
-     */
-	bool getThreateningUnit(const CvPlot* pPlot, CvUnit*& pThreateningUnit, const CvPlot* pAttackPlot, int& iIndex, bool bReturnWorstOfMultiple = false) const;
+	// Consume attackers in plot order, or examine the entire plot for the worst threat.
+	bool getThreateningUnit(const CvPlot* pPlot, CvUnit*& pThreateningUnit, const CvPlot* pAttackPlot, CvPlot::unit_iterator& next, bool bReturnWorstOfMultiple = false) const;
 
     /**
      * Clears static AI caches for all units.

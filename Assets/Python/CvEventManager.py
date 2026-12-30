@@ -14,6 +14,7 @@ import CvScreensInterface
 import CvAdvisorUtils
 import DebugUtils
 import SdToolKit as SDTK
+import ResearchAutoBalance
 
 import WBPlayerScreen
 import WBPlotScreen
@@ -608,14 +609,15 @@ class CvEventManager:
 		CvAdvisorUtils.resetNoLiberateCities()
 
 		self.GO_1_CITY_TILE_FOUNDING	= GAME.isOption(GameOptionTypes.GAMEOPTION_CULTURE_1_CITY_TILE_FOUNDING)
-		self.GO_START_AS_MINORS			= GAME.isOption(GameOptionTypes.GAMEOPTION_UNSUPPORTED_START_AS_MINORS)
+		self.GO_START_AS_BARBARIANS			= GAME.isOption(GameOptionTypes.GAMEOPTION_START_AS_BARBARIANS)
 		self.GO_NO_CITY_RAZING			= GAME.isOption(GameOptionTypes.GAMEOPTION_NO_CITY_RAZING)
 		self.GO_ONE_CITY_CHALLENGE		= GAME.isOption(GameOptionTypes.GAMEOPTION_CHALLENGE_ONE_CITY)
 
-		if bNewGame and self.GO_START_AS_MINORS:
+		self.START_AS_BARBARIANS_MAJOR_TECH = GC.getDefineINT("START_AS_BARBARIANS_MAJOR_TECH")
+		if bNewGame and self.GO_START_AS_BARBARIANS:
 			for iTeam in xrange(GC.getMAX_PC_TEAMS()):
 				CyTeam = GC.getTeam(iTeam)
-				if CyTeam.isAlive() and not CyTeam.isOpenBordersTrading():
+				if CyTeam.isAlive() and not CyTeam.isHasTech(self.START_AS_BARBARIANS_MAJOR_TECH):
 					CyTeam.setIsMinorCiv(True)
 
 		CvGameSpeedInfo = GC.getGameSpeedInfo(GAME.getGameSpeedType())
@@ -800,6 +802,7 @@ class CvEventManager:
 		# The turn is not really handed over to the next player before after onEndPlayerTurn has been called.
 		iGameTurn, iPlayer = argsList
 		CyPlayer = GC.getPlayer(iPlayer)
+		ResearchAutoBalance.doTurn(iPlayer)
 		aWonderTuple = self.aWonderTuple
 		# Self-heal: onTechAcquired only purges a wonder's cached entry when it
 		# personally fires for the wonder's owner with the matching obsolete tech.
@@ -2210,17 +2213,17 @@ class CvEventManager:
 					popupInfo.setText('showTechSplash')
 					popupInfo.addPopup(iPlayer)
 
-		# Start as minor civ, become major.
-		if self.GO_START_AS_MINORS:
+		# Start as Barbarians: become a full civilization.
+		if self.GO_START_AS_BARBARIANS:
 			CyTeam = GC.getTeam(iTeam)
-			bhasTech = CyTeam.isHasTech(GC.getInfoTypeForString("TECH_CONDUCT"))
-			if CyTeam.isMinorCiv() and (CyTeam.isOpenBordersTrading() or bhasTech):
+			if (CyTeam.isMinorCiv() and CyTeam.isHasTech(self.START_AS_BARBARIANS_MAJOR_TECH)
+				and not GC.getPlayer(CyTeam.getLeaderID()).isRebel()):
 				CyTeam.setIsMinorCiv(False)
 				GC.getMap().verifyUnitValidPlot()
-				# Message
-				if iPlayer == GAME.getActivePlayer():
+				iActive = GAME.getActivePlayer()
+				if iActive >= 0 and GC.getPlayer(iActive).getTeam() == iTeam:
 					CvUtil.sendMessage(
-						TRNSLTR.getText("TXT_KEY_BARBCIV_DISCOVER_WRITING", ()), iPlayer, 16,
+						TRNSLTR.getText("TXT_KEY_START_AS_BARBARIANS_MAJOR", ()), iActive, 16,
 						eColor = GC.getInfoTypeForString("COLOR_HIGHLIGHT_TEXT"),
 						eMsgType = InterfaceMessageTypes.MESSAGE_TYPE_MAJOR_EVENT, bForce = False
 					)

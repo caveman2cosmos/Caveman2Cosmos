@@ -29,7 +29,7 @@ struct Reference {
     const UnitCombatKeyedInfo* findUnitCombatKeyedInfo(int key) {
         Map::iterator it=data.find(key);
         if(it==data.end())return NULL;
-        if(data.size()>32 && it->second.Empty()){data.erase(it);return NULL;}
+        if(data.size()>32 && it->second.Empty())return NULL;
         return &it->second;
     }
     void write(int combatRows,const Metadata& m) {
@@ -99,7 +99,7 @@ int main(){
     bad=frame;putWord(&bad[28],128);assert(!check(m,bad,3));
     bad=frame;bad.insert(bad.end(),frame.begin(),frame.end());assert(!check(m,bad,4));
     ++m.frames;assert(!check(m,frame,5));
-    puts("PASS: 128 masks, map cleanup, signed extremes, 4 MiB split, short reads, malformed frames");
+    puts("PASS: 128 masks, read-only map, signed extremes, 4 MiB split, short reads, malformed frames");
 }
 '''.replace('INFO_BODY', info).replace('DENSE_LOOP', dense)
 if __name__ == '__main__':

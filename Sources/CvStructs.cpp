@@ -16,6 +16,7 @@
 
 #include "CvCityAI.h"
 #include "CvGameCoreDLL.h"
+#include "CvUnit.h"
 #include "CvGlobals.h"
 #include "CvMap.h"
 #include "CvPlot.h"
@@ -513,6 +514,7 @@ CvBattleDefinition::CvBattleDefinition( const CvBattleDefinition & kCopy ) :
 	PROFILE_EXTRA_FUNC();
 	m_fMissionTime = kCopy.m_fMissionTime;
 	m_eMissionType = MISSION_BEGIN_COMBAT;
+	m_pPlot = kCopy.m_pPlot;
 	m_iNumMeleeRounds = kCopy.m_iNumMeleeRounds;
 	m_iNumRangedRounds = kCopy.m_iNumRangedRounds;
 
@@ -637,6 +639,11 @@ void CvBattleDefinition::addBattleRound(const CvBattleRound &round)
 
 void CvBattleDefinition::setBattleRound(int index, const CvBattleRound &round)
 {
+	// NOTE: despite the name, this is NOT an indexed element-set. std::vector::assign(count, value)
+	// REPLACES the whole vector with `index` copies of `round`. The sole caller (CvUnit::planBattle)
+	// relies on this: it calls clearBattleRounds() then this to build a fresh list of `index` default
+	// rounds, and then indexes 0..index-1. Do not "fix" it to m_aBattleRounds[index] = round - that
+	// would write out of bounds on the just-cleared (empty) vector.
 	m_aBattleRounds.assign(index, round);
 }
 

@@ -12612,5 +12612,47 @@
 				</Response>
 			</Responses>
 		</DiplomacyInfo>
+		<DiplomacyInfo>
+			<Type>AI_DIPLOCOMMENT_MINOR_PEACE</Type>
+			<Responses>
+				<Response>
+					<Civilizations/>
+					<Leaders/>
+					<Attitudes/>
+					<DiplomacyPowers/>
+					<DiplomacyText>
+						<Text>TXT_KEY_AI_DIPLOCOMMENT_MINOR_PEACE</Text>
+					</DiplomacyText>
+				</Response>
+			</Responses>
+		</DiplomacyInfo>
+		<DiplomacyInfo>
+			<Type>USER_DIPLOCOMMENT_MINOR_WAR</Type>
+			<Responses>
+				<Response>
+					<Civilizations/>
+					<Leaders/>
+					<Attitudes/>
+					<DiplomacyPowers/>
+					<DiplomacyText>
+						<Text>TXT_KEY_USER_DIPLOCOMMENT_MINOR_WAR</Text>
+					</DiplomacyText>
+				</Response>
+			</Responses>
+		</DiplomacyInfo>
+		<DiplomacyInfo>
+			<Type>USER_DIPLOCOMMENT_MINOR_PEACE</Type>
+			<Responses>
+				<Response>
+					<Civilizations/>
+					<Leaders/>
+					<Attitudes/>
+					<DiplomacyPowers/>
+					<DiplomacyText>
+						<Text>TXT_KEY_USER_DIPLOCOMMENT_MINOR_PEACE</Text>
+					</DiplomacyText>
+				</Response>
+			</Responses>
+		</DiplomacyInfo>
 	</DiplomacyInfos>
 </Civ4DiplomacyInfos>

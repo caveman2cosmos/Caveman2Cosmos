@@ -25,6 +25,7 @@ public:
 	void AI_init();
 	void AI_uninit();
 	void AI_reset(bool bConstructor);
+	void AI_forgetMinorRelations(TeamTypes eOther);
 
 	void AI_doTurnPre();
 
@@ -873,6 +874,7 @@ public:
 #endif
 
 protected:
+	void AI_resetRelationsWith(TeamTypes eOther);
 
 	static CvTeamAI* m_aTeams;
 

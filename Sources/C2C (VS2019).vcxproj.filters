@@ -270,9 +270,6 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="FDataIOStream.cpp">
-      <Filter>Source\Infrastructure\DataReading\DataHandling</Filter>
-    </ClCompile>
     <ClCompile Include="CvXMLLoadUtility.cpp">
       <Filter>Source\Infrastructure\DataReading\DataHandling\XML</Filter>
     </ClCompile>
@@ -779,16 +776,10 @@
     <ClInclude Include="CvDLLEntityIFaceBase.h">
       <Filter>Source\Infrastructure\DLLInterface</Filter>
     </ClInclude>
-    <ClInclude Include="CvDLLEventReporterIFaceBase.h">
-      <Filter>Source\Infrastructure\DLLInterface</Filter>
-    </ClInclude>
     <ClInclude Include="CvDLLFAStarIFaceBase.h">
       <Filter>Source\Infrastructure\DLLInterface</Filter>
     </ClInclude>
     <ClInclude Include="CvDLLFlagEntityIFaceBase.h">
-      <Filter>Source\Infrastructure\DLLInterface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDLLIniParserIFaceBase.h">
       <Filter>Source\Infrastructure\DLLInterface</Filter>
     </ClInclude>
     <ClInclude Include="CvDLLInterfaceIFaceBase.h">
@@ -813,9 +804,6 @@
       <Filter>Source\Infrastructure\DLLInterface</Filter>
     </ClInclude>
     <ClInclude Include="CvDLLWidgetData.h">
-      <Filter>Source\Infrastructure\DLLInterface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDLLXMLIFaceBase.h">
       <Filter>Source\Infrastructure\DLLInterface</Filter>
     </ClInclude>
     <ClInclude Include="CvGameCoreDLLUndefNew.h">
@@ -994,9 +982,6 @@
     </ClInclude>
     <ClInclude Include="FFreeListTrashArray.h">
       <Filter>Source\Infrastructure\DataStorage</Filter>
-    </ClInclude>
-    <ClInclude Include="FDataIOStream.h">
-      <Filter>Source\Infrastructure\DataReading</Filter>
     </ClInclude>
     <ClInclude Include="CvTaggedSaveFormatWrapper.h">
       <Filter>Source\Infrastructure\DataReading\SaveGame</Filter>
@@ -1333,9 +1318,6 @@
     <None Include="cpp.hint" />
     <None Include="CvGameCoreDLL.def" />
     <None Include=".editorconfig" />
-    <None Include="interfaceDirtyBits.inl">
-      <Filter>Source\Globals</Filter>
-    </None>
     <None Include="FVariableSystem.inl">
       <Filter>Source\Tools</Filter>
     </None>

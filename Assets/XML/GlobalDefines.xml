@@ -519,6 +519,14 @@
 		<iDefineIntVal>10</iDefineIntVal>
 	</Define>
 	<Define>
+		<DefineName>CITY_BANNER_CRIME_WARNING_THRESHOLD</DefineName>
+		<iDefineIntVal>50</iDefineIntVal>
+	</Define>
+	<Define>
+		<DefineName>CITY_BANNER_DISEASE_WARNING_THRESHOLD</DefineName>
+		<iDefineIntVal>50</iDefineIntVal>
+	</Define>
+	<Define>
 		<DefineName>GREAT_PEOPLE_THRESHOLD_INCREASE</DefineName>
 		<iDefineIntVal>50</iDefineIntVal>
 	</Define>

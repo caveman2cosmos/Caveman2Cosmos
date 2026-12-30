@@ -248,6 +248,7 @@ void CvTeam::reset(TeamTypes eID, bool bConstructorCall)
 		m_aiCounterespionageModAgainstTeam[iI] = 0;
 		m_abHasMet[iI] = false;
 		m_abAtWar[iI] = false;
+		m_abMinorPeacePending[iI] = false;
 		m_abPermanentWarPeace[iI] = false;
 		m_abOpenBorders[iI] = false;
 		m_abLimitedBorders[iI] = false;
@@ -269,6 +270,7 @@ void CvTeam::reset(TeamTypes eID, bool bConstructorCall)
 			kLoopTeam.m_aiCounterespionageModAgainstTeam[getID()] = 0;
 			kLoopTeam.m_abHasMet[getID()] = false;
 			kLoopTeam.m_abAtWar[getID()] = false;
+			kLoopTeam.m_abMinorPeacePending[getID()] = false;
 			kLoopTeam.m_abPermanentWarPeace[getID()] = false;
 			kLoopTeam.m_abOpenBorders[getID()] = false;
 			kLoopTeam.m_abEmbassy[getID()] = false;
@@ -277,6 +279,7 @@ void CvTeam::reset(TeamTypes eID, bool bConstructorCall)
 			kLoopTeam.m_abDefensivePact[getID()] = false;
 			kLoopTeam.m_abForcePeace[getID()] = false;
 			kLoopTeam.m_abVassal[getID()] = false;
+			kLoopTeam.m_abIsRebelAgainst[getID()] = false;
 		}
 	}
 
@@ -635,10 +638,12 @@ void CvTeam::addTeam(TeamTypes eTeam)
 			if (GET_TEAM(eTeam).isPermanentWarPeace((TeamTypes)iI))
 			{
 				setPermanentWarPeace((TeamTypes)iI, true);
+				GET_TEAM((TeamTypes)iI).setPermanentWarPeace(getID(), true);
 			}
 			else if (isPermanentWarPeace((TeamTypes)iI))
 			{
 				GET_TEAM(eTeam).setPermanentWarPeace((TeamTypes)iI, true);
+				GET_TEAM((TeamTypes)iI).setPermanentWarPeace(eTeam, true);
 			}
 
 			if (GET_TEAM(eTeam).isOpenBorders((TeamTypes)iI))
@@ -674,7 +679,7 @@ void CvTeam::addTeam(TeamTypes eTeam)
 				setHasEmbassy(((TeamTypes)iI), true);
 				GET_TEAM((TeamTypes)iI).setHasEmbassy(getID(), true);
 			}
-			else if (isDefensivePact((TeamTypes)iI) || isOpenBorders((TeamTypes)iI))
+			else if (isHasEmbassy((TeamTypes)iI))
 			{
 				GET_TEAM(eTeam).setHasEmbassy((TeamTypes)iI, true);
 				GET_TEAM((TeamTypes)iI).setHasEmbassy(eTeam, true);
@@ -716,7 +721,7 @@ void CvTeam::addTeam(TeamTypes eTeam)
 		{
 			if (GET_TEAM(eTeam).isVassal((TeamTypes)iI))
 			{
-				setVassal((TeamTypes)iI, true, isCapitulated());
+				setVassal((TeamTypes)iI, true, GET_TEAM(eTeam).isCapitulated());
 			}
 			else if (isVassal((TeamTypes)iI))
 			{
@@ -1115,7 +1120,7 @@ bool CvTeam::canChangeWarPeace(TeamTypes eTeam, bool bAllowVassal) const
 		return false;
 	}
 
-	if (isMinorCiv() || GET_TEAM(eTeam).isMinorCiv())
+	if (isMinorCiv() || GET_TEAM(eTeam).isMinorCiv() || isMinorPeacePending(eTeam))
 	{
 		return false; // No dealing with minor civs
 	}
@@ -2104,12 +2109,13 @@ bool CvTeam::isFullMember(VoteSourceTypes eVoteSource) const
 int CvTeam::getAtWarCount(bool bIgnoreMinors, bool bIgnoreVassals) const
 {
 	PROFILE_EXTRA_FUNC();
+	if (bIgnoreMinors && isStartingMinor()) return 0;
 	int iCount = 0;
 
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
 		if (GET_TEAM((TeamTypes)iI).isAlive()
-		&& (!bIgnoreMinors || !GET_TEAM((TeamTypes)iI).isMinorCiv())
+		&& (!bIgnoreMinors || (!GET_TEAM((TeamTypes)iI).isMinorCiv() && !isMinorPeacePending((TeamTypes)iI)))
 		&& (!bIgnoreVassals || !GET_TEAM((TeamTypes)iI).isAVassal())
 		&& isAtWar((TeamTypes)iI))
 		{
@@ -2852,6 +2858,111 @@ bool CvTeam::isMinorCiv() const
 	return bValid;
 }
 
+bool CvTeam::isMinorPeacePending(TeamTypes eOther) const
+{
+	return eOther != NO_TEAM && m_abMinorPeacePending[eOther]
+		&& GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS);
+}
+
+static bool isNonRebelMinor(const CvTeam& team)
+{
+	return team.isMinorCiv() && !team.isRebel();
+}
+
+bool CvTeam::isStartingMinor() const
+{
+	return GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS)
+		&& !isNPC() && isNonRebelMinor(*this);
+}
+
+bool CvTeam::isStartAsBarbariansPair(TeamTypes eOther) const
+{
+	return GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS)
+		&& eOther != NO_TEAM && eOther != getID() && eOther < MAX_PC_TEAMS && !isNPC()
+		&& !isRebelAgainst(eOther) && !GET_TEAM(eOther).isRebelAgainst(getID())
+		&& (m_abMinorPeacePending[eOther] || isNonRebelMinor(*this) || isNonRebelMinor(GET_TEAM(eOther)));
+}
+
+// The second team to graduate starts bilateral diplomacy. Keep map
+// knowledge and actual ownership, but forget events from the tribal period.
+void CvTeam::startMajorRelations(TeamTypes eOther)
+{
+	CvTeamAI& other = GET_TEAM(eOther);
+	if (!canChangeWarPeace(eOther) || isRebelAgainst(eOther) || other.isRebelAgainst(getID())) return;
+
+	setWarWeariness(eOther, 0);
+	other.setWarWeariness(getID(), 0);
+	GET_TEAM(getID()).AI_forgetMinorRelations(eOther);
+	other.AI_forgetMinorRelations(getID());
+	for (int a = 0; a < MAX_PC_PLAYERS; ++a)
+	{
+		CvPlayerAI& player = GET_PLAYER((PlayerTypes)a);
+		if (!player.isAliveAndTeam(getID())) continue;
+		for (int b = 0; b < MAX_PC_PLAYERS; ++b)
+		{
+			CvPlayerAI& peer = GET_PLAYER((PlayerTypes)b);
+			if (!peer.isAliveAndTeam(eOther)) continue;
+			player.AI_resetRelationsWith((PlayerTypes)b);
+			peer.AI_resetRelationsWith((PlayerTypes)a);
+		}
+	}
+
+	if (!isHasMet(eOther) || !isAtWar(eOther)) return;
+	if (isHuman() == other.isHuman())
+	{
+		GET_PLAYER(getLeaderID()).forcePeace(other.getLeaderID());
+	}
+	else
+	{
+		// Keep units in place until the human decides. The pending state is
+		// synchronized and saved; opening the dialog itself is local.
+		m_abMinorPeacePending[eOther] = true;
+		other.m_abMinorPeacePending[getID()] = true;
+	}
+}
+
+void CvTeam::offerMinorPeace(PlayerTypes eHuman) const
+{
+	for (int i = 0; i < MAX_PC_TEAMS; ++i)
+	{
+		if (!m_abMinorPeacePending[i]) continue;
+		const CvTeam& other = GET_TEAM((TeamTypes)i);
+		if (!other.isAlive() || other.isHuman() || !isAtWar((TeamTypes)i)) continue;
+
+		// Only the first active human on a team answers for that team.
+		for (int j = 0; j < eHuman; ++j)
+		{
+			const CvPlayer& member = GET_PLAYER((PlayerTypes)j);
+			if (member.isAliveAndTeam(getID()) && member.isHumanPlayer() && member.isTurnActive()) return;
+		}
+		CvDiploParameters* diplo = new CvDiploParameters(other.getLeaderID());
+		diplo->setDiploComment((DiploCommentTypes)GC.getInfoTypeForString("AI_DIPLOCOMMENT_MINOR_PEACE"));
+		diplo->setAIContact(true);
+		gDLL->beginDiplomacy(diplo, eHuman);
+		return;
+	}
+}
+
+void CvTeam::resolveMinorPeace(TeamTypes eOther, bool bAccept)
+{
+	if (!isMinorPeacePending(eOther)) return;
+	CvTeamAI& other = GET_TEAM(eOther);
+	m_abMinorPeacePending[eOther] = false;
+	other.m_abMinorPeacePending[getID()] = false;
+	if (!isAlive() || !other.isAlive() || !isAtWar(eOther)) return;
+
+	if (bAccept)
+	{
+		GET_PLAYER(getLeaderID()).forcePeace(other.getLeaderID());
+	}
+	else
+	{
+		// No peace/redeclaration cycle: no displacement or declaration memory.
+		AI_setWarPlan(eOther, isHuman() ? WARPLAN_TOTAL : WARPLAN_ATTACKED_RECENT);
+		other.AI_setWarPlan(getID(), other.isHuman() ? WARPLAN_TOTAL : WARPLAN_ATTACKED_RECENT);
+	}
+}
+
 void CvTeam::setIsMinorCiv(bool bNewValue)
 {
 	PROFILE_EXTRA_FUNC();
@@ -2879,12 +2990,32 @@ void CvTeam::setIsMinorCiv(bool bNewValue)
 			logging::logMsg("C2C.log", "Setting non-alive minor team %d to full\n", eTeam);
 		}
 
+		const bool bGraduate = !bNewValue && isStartingMinor();
+		if (bGraduate)
+		{
+			// Resolve unknown pairs silently while still minor. Never reveal them
+			// through the replay, a diplomatic contact or a treaty.
+			for (int i = 0; i < MAX_PC_TEAMS; ++i)
+			{
+				const TeamTypes eOther = (TeamTypes)i;
+				if (eOther != eTeam && GET_TEAM(eOther).isAlive() && !GET_TEAM(eOther).isMinorCiv()
+				&& !isHasMet(eOther) && !isPermanentWarPeace(eOther) && !GET_TEAM(eOther).isPermanentWarPeace(eTeam)
+				&& !isRebelAgainst(eOther) && !GET_TEAM(eOther).isRebelAgainst(eTeam))
+				{
+					makePeace(eOther, false);
+				}
+			}
+		}
+
 		// Convert all team members
+		const bool refreshAppearance = GC.IsGraphicsInitialized() && GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS);
 		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 		{
-			if (GET_PLAYER((PlayerTypes)iI).getTeam() == eTeam)
+			const CvPlayer& player = GET_PLAYER((PlayerTypes)iI);
+			if (player.getTeam() == eTeam)
 			{
 				GC.getInitCore().setMinorNationCiv((PlayerTypes)iI, bNewValue);
+				if (refreshAppearance && player.isAlive()) player.setUnitFlagsDirty();
 			}
 		}
 
@@ -2896,6 +3027,17 @@ void CvTeam::setIsMinorCiv(bool bNewValue)
 		if (bNewValue)
 		{
 			declareWarAsMinor(); // Declare war on all outside teams
+		}
+		else if (bGraduate)
+		{
+			for (int i = 0; i < MAX_PC_TEAMS; ++i)
+			{
+				const TeamTypes eOther = (TeamTypes)i;
+				if (eOther != eTeam && GET_TEAM(eOther).isAlive())
+				{
+					startMajorRelations(eOther);
+				}
+			}
 		}
 		else
 		{
@@ -2971,6 +3113,13 @@ void CvTeam::setIsMinorCiv(bool bNewValue)
 			}
 		}
 		// Update graphics to reflect changes
+		if (refreshAppearance)
+		{
+			if (getNumCities() > 0) GC.getMap().updateMinimapColor();
+			gDLL->getEngineIFace()->SetDirty(CultureBorders_DIRTY_BIT, true);
+			gDLL->getEngineIFace()->SetDirty(MinimapTexture_DIRTY_BIT, true);
+			gDLL->getEngineIFace()->SetDirty(GlobeTexture_DIRTY_BIT, true);
+		}
 		gDLL->getInterfaceIFace()->setDirty(CityInfo_DIRTY_BIT, true);
 		gDLL->getInterfaceIFace()->setDirty(UnitInfo_DIRTY_BIT, true);
 		gDLL->getInterfaceIFace()->setDirty(InfoPane_DIRTY_BIT, true);
@@ -3800,7 +3949,8 @@ void CvTeam::makeHasMet(TeamTypes eIndex, bool bNewDiplo)
 		}
 		// Minors/Barbarians never get a diplo popup (they're already at war and don't negotiate),
 		// so first contact with them would otherwise pass completely silently.
-		else if (bNewDiplo && GC.getGame().isFinalInitialized() && !gDLL->GetWorldBuilderMode() && (isMinorCiv() || isNPC()) && isAtWar(eIndex))
+		else if (bNewDiplo && GC.getGame().isFinalInitialized() && !gDLL->GetWorldBuilderMode() && (isMinorCiv() || isNPC()) && isAtWar(eIndex)
+		&& !isStartAsBarbariansPair(eIndex))
 		{
 			for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 			{
@@ -3831,12 +3981,13 @@ bool CvTeam::isAtWar(TeamTypes eIndex) const
 bool CvTeam::isAtWar(const bool bCountMinors) const
 {
 	PROFILE_EXTRA_FUNC();
+	if (!bCountMinors && isStartingMinor()) return false;
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
 		const TeamTypes eTeamX = (TeamTypes)iI;
 
 		if (isAtWar(eTeamX) && GET_TEAM(eTeamX).isAlive()
-		&& (bCountMinors || !GET_TEAM(eTeamX).isMinorCiv()))
+		&& (bCountMinors || (!GET_TEAM(eTeamX).isMinorCiv() && !isMinorPeacePending(eTeamX))))
 		{
 			FAssert(eTeamX != getID());
 			FAssert(!AI_isSneakAttackPreparing(eTeamX));
@@ -3859,6 +4010,7 @@ void CvTeam::setAtWar(TeamTypes eIndex, bool bNewValue)
 		if (!bNewValue || eIndex != getID())
 		{
 			m_abAtWar[eIndex] = bNewValue;
+			if (!bNewValue) m_abMinorPeacePending[eIndex] = false;
 
 			for (int iI = 0; iI < MAX_PLAYERS; iI++)
 			{
@@ -4510,6 +4662,11 @@ bool CvTeam::isProjectAndArtMaxedOut(ProjectTypes eIndex) const
 	PROFILE_EXTRA_FUNC();
 	FASSERT_BOUNDS(0, GC.getNumProjectInfos(), eIndex);
 
+	if (!isTeamProject(eIndex))
+	{
+		return false;
+	}
+
 	if (getProjectCount(eIndex) >= GC.getProjectInfo(eIndex).getMaxTeamInstances())
 	{
 		int count = getProjectCount(eIndex);
@@ -4634,43 +4791,43 @@ void CvTeam::processProjectChange(ProjectTypes eIndex, int iChange, int iOldProj
 		{
 			GC.getGame().makeSpecialBuildingValid((SpecialBuildingTypes)(kProject.getEveryoneSpecialBuilding()));
 		}
+	}
 
-		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
+	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
+	{
+		CvPlayer& player = GET_PLAYER((PlayerTypes)iI);
+		if (player.isAlive())
 		{
-			CvPlayer& player = GET_PLAYER((PlayerTypes)iI);
-			if (player.isAlive())
+			if (player.getTeam() == getID())
 			{
-				if (player.getTeam() == getID())
+				if (iChange > 0 && !player.isHumanPlayer())
 				{
-					if (!player.isHumanPlayer())
+					for (int iJ = 0; iJ < GC.getNumProjectInfos(); iJ++)
 					{
-						for (int iJ = 0; iJ < GC.getNumProjectInfos(); iJ++)
+						if (getProjectCount(eIndex) >= GC.getProjectInfo((ProjectTypes)iJ).getProjectsNeeded(eIndex)
+						&& iOldProjectCount < GC.getProjectInfo((ProjectTypes)iJ).getProjectsNeeded(eIndex))
 						{
-							if (getProjectCount(eIndex) >= GC.getProjectInfo((ProjectTypes)iJ).getProjectsNeeded(eIndex)
-							&& iOldProjectCount < GC.getProjectInfo((ProjectTypes)iJ).getProjectsNeeded(eIndex))
-							{
-								player.AI_makeProductionDirty();
-								break;
-							}
+							player.AI_makeProductionDirty();
+							break;
 						}
 					}
-					player.changeProjectHappiness(kProject.getGlobalHappiness());
-					player.changeProjectHealth(kProject.getGlobalHealth());
-					player.changeProjectInflation(kProject.getInflationModifier());
-					player.changeMaintenanceModifier(kProject.getGlobalMaintenanceModifier());
-					player.changeDistanceMaintenanceModifier(kProject.getDistanceMaintenanceModifier());
-					player.changeNumCitiesMaintenanceModifier(kProject.getNumCitiesMaintenanceModifier());
-					player.changeConnectedCityMaintenanceModifier(kProject.getConnectedCityMaintenanceModifier());
-
-					for (int iJ = 0; iJ < NUM_COMMERCE_TYPES; iJ++)
-					{
-						player.changeCommerceRateModifierfromBuildings(((CommerceTypes)iJ), kProject.getCommerceModifier(iJ));
-					}
 				}
-				player.changeWorldHappiness(kProject.getWorldHappiness());
-				player.changeWorldHealth(kProject.getWorldHealth());
-				player.changeTradeRoutes(kProject.getWorldTradeRoutes());
+				player.changeProjectHappiness(kProject.getGlobalHappiness() * iChange);
+				player.changeProjectHealth(kProject.getGlobalHealth() * iChange);
+				player.changeProjectInflation(kProject.getInflationModifier() * iChange);
+				player.changeMaintenanceModifier(kProject.getGlobalMaintenanceModifier() * iChange);
+				player.changeDistanceMaintenanceModifier(kProject.getDistanceMaintenanceModifier() * iChange);
+				player.changeNumCitiesMaintenanceModifier(kProject.getNumCitiesMaintenanceModifier() * iChange);
+				player.changeConnectedCityMaintenanceModifier(kProject.getConnectedCityMaintenanceModifier() * iChange);
+
+				for (int iJ = 0; iJ < NUM_COMMERCE_TYPES; iJ++)
+				{
+					player.changeCommerceRateModifierfromBuildings(((CommerceTypes)iJ), kProject.getCommerceModifier(iJ) * iChange);
+				}
 			}
+			player.changeWorldHappiness(kProject.getWorldHappiness() * iChange);
+			player.changeWorldHealth(kProject.getWorldHealth() * iChange);
+			player.changeTradeRoutes(kProject.getWorldTradeRoutes() * iChange);
 		}
 	}
 }
@@ -6656,6 +6813,10 @@ void CvTeam::read(FDataStreamBase* pStream)
 	WRAPPER_READ_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_VOTE_SOURCES, GC.getNumVoteSourceInfos(), m_aiForceTeamVoteEligibilityCount);
 	WRAPPER_READ_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_abHasMet);
 	WRAPPER_READ_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_abAtWar);
+	if (wrapper.isUsingTaggedFormat())
+	{
+		WRAPPER_READ_ARRAY_ALLOW_TRUNCATE(wrapper, "CvTeam", MAX_TEAMS, m_abMinorPeacePending);
+	}
 	//	Koshling - fix bugged state where the ganme thinks a team is at war with itself!
 	if (m_abAtWar[getID()])
 	{
@@ -6872,6 +7033,10 @@ void CvTeam::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvTeam", REMAPPED_CLASS_TYPE_VOTE_SOURCES, GC.getNumVoteSourceInfos(), m_aiForceTeamVoteEligibilityCount);
 	WRAPPER_WRITE_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_abHasMet);
 	WRAPPER_WRITE_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_abAtWar);
+	if (wrapper.isUsingTaggedFormat() && GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS))
+	{
+		WRAPPER_WRITE_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_abMinorPeacePending);
+	}
 	WRAPPER_WRITE_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_abPermanentWarPeace);
 	WRAPPER_WRITE_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_abOpenBorders);
 	WRAPPER_WRITE_ARRAY(wrapper, "CvTeam", MAX_TEAMS, m_abDefensivePact);
@@ -7684,7 +7849,7 @@ void CvTeam::setFreeSpecialistCount(SpecialistTypes eIndex, int iNewValue)
 		{
 			if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 			{
-				algo::for_each(GET_PLAYER((PlayerTypes)iI).cities(), CvCity::fn::changeFreeSpecialistCount(eIndex, 0));
+				algo::for_each(GET_PLAYER((PlayerTypes)iI).cities(), CvCity::fn::changeFreeSpecialistCount(eIndex, iNewValue - iOldValue));
 			}
 		}
 	}
@@ -7831,7 +7996,12 @@ void CvTeam::recalculateModifiers()
 	m_iCorporationRevenueModifier = 0;
 	m_iCorporationMaintenanceModifier = 0;
 	m_iCanFarmDesertCount = 0;
+	m_iMapTradingCount = 0;
+	m_iTechTradingCount = 0;
+	m_iGoldTradingCount = 0;
+	m_iEmbassyTradingCount = 0;
 	m_iOpenBordersTradingCount = 0;
+	m_iLimitedBordersTradingCount = 0;
 	m_iDefensivePactTradingCount = 0;
 	m_iPermanentAllianceTradingCount = 0;
 	m_iVassalTradingCount = 0;
@@ -7883,6 +8053,21 @@ void CvTeam::recalculateModifiers()
 		m_paiRouteChange[iI] = 0;
 	}
 
+	for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
+	{
+		m_aiCommerceFlexibleCount[iI] = 0;
+	}
+
+	for (int iI = 0, num = GC.getNumTerrainInfos(); iI < num; iI++)
+	{
+		m_paiTerrainTradeCount[iI] = 0;
+	}
+
+	for (int iI = 0, num = GC.getNumVoteSourceInfos(); iI < num; iI++)
+	{
+		m_aiForceTeamVoteEligibilityCount[iI] = 0;
+	}
+
 	// Recalculate player modifiers
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
@@ -7910,6 +8095,16 @@ void CvTeam::recalculateModifiers()
 		if (getProjectCount((ProjectTypes)iI) > 0)
 		{
 			processProjectChange((ProjectTypes)iI, getProjectCount((ProjectTypes)iI), getProjectCount((ProjectTypes)iI));
+		}
+	}
+	// Reapply vassal/master power readings
+	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
+	{
+		if (iI != getID() && GET_TEAM((TeamTypes)iI).isAlive() && isVassal((TeamTypes)iI))
+		{
+			setMasterPower(GET_TEAM((TeamTypes)iI).getTotalLand());
+			setVassalPower(getTotalLand(false));
+			break;
 		}
 	}
 }

@@ -24,7 +24,6 @@ public:
 
 	int getYear() const;
 	int getMonth() const;
-	int getWeek() const; // number of the week in a month
 	SeasonTypes getSeason() const;
 	int getDay() const;
 	uint32_t GetTick() const;

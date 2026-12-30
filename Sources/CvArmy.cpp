@@ -45,7 +45,7 @@ void CvArmy::reset(int iID, PlayerTypes eOwner, bool bConstructorCall)
     m_iID = iID;
     m_eOwner = eOwner;
     m_eMission = 0;
-    m_iLeaderGroupID = NULL;
+    m_iLeaderGroupID = NO_INDEX;
     m_pTargetPlot = NULL;
 }
 
@@ -143,13 +143,13 @@ CvSelectionGroup* CvArmy::findNewLeader()
         }
     }
 
-    // 2) If none found, look nearby (e.g. 3 tiles)
+    // 2) If none found among the army's own groups, look nearby for a replacement
+    //    (gate was inverted: it only searched when a leader had already been found).
     CvSelectionGroup* pLeader = NULL;
-    if (iBestGroupID != -1)
+    if (iBestGroupID == -1)
     {
         pLeader = GET_PLAYER(getOwner()).getSelectionGroup(iBestGroupID);
         const int iSearchRange = 2;
-        CvSelectionGroup* pLeader = GET_PLAYER(getOwner()).getSelectionGroup(iBestGroupID);
         for (CvPlayer::group_iterator it = GET_PLAYER(getOwner()).groups().begin();
              it != GET_PLAYER(getOwner()).groups().end(); ++it)
         {
@@ -192,6 +192,17 @@ CvSelectionGroup* CvArmy::findNewLeader()
         m_iLeaderGroupID = iBestGroupID;
         pLeader = GET_PLAYER(getOwner()).getSelectionGroup(iBestGroupID);
         FAssert(pLeader);
+        if (pLeader != NULL)
+        {
+            // Claim the chosen leader for this army, and add it as a member if it was a
+            // newly recruited nearby group (phase 2). Without this the group stays
+            // unclaimed (armyID -1) and another army can double-recruit it.
+            pLeader->setArmyID(m_iID);
+            if (std::find(m_groupIDs.begin(), m_groupIDs.end(), iBestGroupID) == m_groupIDs.end())
+            {
+                m_groupIDs.push_back(iBestGroupID);
+            }
+        }
         CvUnit * pLeaderUnit = pLeader->getHeadUnit();
         if (pLeaderUnit != NULL)
         {
@@ -345,9 +356,18 @@ void CvArmy::doTurn()
             if (distToTarget <= 20)
             {
                 CvPlayer& player = GET_PLAYER(pLeaderGroup->getOwner());
+                // Snapshot the group ids first: the body kill()s / incorporates groups,
+                // which would invalidate a live player.groups() iterator mid-loop (the
+                // other group loops in this file snapshot for the same reason).
+                std::vector<int> groupIDsSnapshot;
                 for (CvPlayer::group_iterator it = player.groups().begin(); it != player.groups().end(); ++it)
                 {
-                    CvSelectionGroup* pGroup = *it;
+                    if (*it != NULL)
+                        groupIDsSnapshot.push_back((*it)->getID());
+                }
+                for (std::vector<int>::const_iterator it = groupIDsSnapshot.begin(); it != groupIDsSnapshot.end(); ++it)
+                {
+                    CvSelectionGroup* pGroup = player.getSelectionGroup(*it);
                     if (pGroup == NULL || pGroup == pLeaderGroup)
                         continue;
                     if (pGroup->getHeadUnit() == NULL)
@@ -373,6 +393,7 @@ void CvArmy::doTurn()
                         if (pLeaderUnit == NULL)
                         {
                             removeGroup(pGroup);
+                            continue;
                         }
                         UnitAITypes eUnitAi = pLeaderUnit->AI_getUnitAIType();
 
@@ -485,6 +506,15 @@ void CvArmy::doTurn()
         {
             CheckTargetDefendPlot();
         }
+
+        // CheckTargetDefendPlot has no working target lookup yet (it is commented out),
+        // so m_pTargetPlot can still be NULL here; bail rather than dereferencing it in
+        // the move logic below, which would crash. Once a real defend-target lookup is
+        // added this guard simply stops firing.
+        if (m_pTargetPlot == NULL)
+        {
+            break;
+        }
         
         // Leader et suiveurs vont défendre la case cible
         if (pLeaderGroup->plot() != m_pTargetPlot)
@@ -547,7 +577,7 @@ void CvArmy::disband()
         }
     }
     m_groupIDs.clear();
-    m_iLeaderGroupID = NULL;
+    m_iLeaderGroupID = NO_INDEX;
 }
 
 CvSelectionGroup* CvArmy::getGroupByIndex(int iIndex) const

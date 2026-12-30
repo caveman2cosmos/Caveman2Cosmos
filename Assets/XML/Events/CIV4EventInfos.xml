@@ -5225,7 +5225,7 @@
 		<EventInfo>
 			<Type>EVENT_FRIENDLY_LOCALS_2</Type>
 			<Description>TXT_KEY_EVENT_FRIENDLY_LOCALS_2</Description>
-			<iGold>-25</iGold>
+			<iGold>-12</iGold>
             <bGameSpeedScale>1</bGameSpeedScale>
 			<iUnitExperience>4</iUnitExperience>
 			<Button>,Art/Interface/Buttons/Process/Blank.dds,Art/Interface/Buttons/Beyond_the_Sword_Atlas.dds,8,5</Button>

@@ -68,6 +68,7 @@ CvImprovementInfo::CvImprovementInfo() :
 
 	, m_bPeakMakesValid(false)
 	, m_iHealthPercent(0)
+	, m_iDepletionRand(0)
 	, m_iPrereqTech(NO_TECH)
 	//,m_ppiTraitYieldChanges(NULL)
 
@@ -110,7 +111,6 @@ CvImprovementInfo::~CvImprovementInfo()
 	GC.removeDelayedResolution((int*)&m_iImprovementUpgrade);
 	GC.removeDelayedResolution((int*)&m_iBonusChange);
 	GC.removeDelayedResolutionVector(m_aiAlternativeImprovementUpgradeTypes);
-	GC.removeDelayedResolutionVector(m_aiFeatureChangeTypes);
 }
 
 int CvImprovementInfo::getAdvancedStartCost() const
@@ -360,7 +360,7 @@ int CvImprovementInfo::getImprovementBonusYield(int i, int j) const
 {
 	FASSERT_BOUNDS(0, GC.getNumBonusInfos(), i);
 	FASSERT_BOUNDS(0, NUM_YIELD_TYPES, j);
-	return m_paImprovementBonus[i].m_piYieldChange ? m_paImprovementBonus[i].getYieldChange(j) : 0;
+	return m_paImprovementBonus[i].getYieldChange(j);
 }
 
 bool CvImprovementInfo::isImprovementBonusMakesValid(int i) const
@@ -1053,6 +1053,10 @@ void CvImprovementInfo::copyNonDefaults(const CvImprovementInfo* pClassInfo)
 		{
 			m_paImprovementBonus[i].m_bObsoleteBonusMakesValid = pClassInfo->isImprovementObsoleteBonusMakesValid(i);
 		}
+		// NOTE: reads the OR'd isImprovementBonusTrade() (not the raw field) as shipped. This inflates
+		// the stored flag when the source is a universal-trade provider, but every consumer ORs the
+		// same way so gameplay is unaffected - and m_bBonusTrade IS checksummed, so switching to the
+		// raw field would change the asset checksum for no behavioural gain. Left as-is deliberately.
 		if (m_paImprovementBonus[i].m_bBonusTrade == bDefault)
 		{
 			m_paImprovementBonus[i].m_bBonusTrade = pClassInfo->isImprovementBonusTrade(i);
@@ -1068,9 +1072,9 @@ void CvImprovementInfo::copyNonDefaults(const CvImprovementInfo* pClassInfo)
 
 		for (int j = 0; j < NUM_YIELD_TYPES; j++)
 		{
-			if (m_paImprovementBonus[i].m_piYieldChange[j] == iDefault)
+			if (m_paImprovementBonus[i].m_aiYieldChange[j] == iDefault)
 			{
-				m_paImprovementBonus[i].m_piYieldChange[j] = pClassInfo->getImprovementBonusYield(i, j);
+				m_paImprovementBonus[i].m_aiYieldChange[j] = pClassInfo->getImprovementBonusYield(i, j);
 			}
 		}
 	}
@@ -1115,6 +1119,7 @@ void CvImprovementInfo::copyNonDefaults(const CvImprovementInfo* pClassInfo)
 
 	if (isPeakMakesValid() == bDefault) m_bPeakMakesValid = pClassInfo->isPeakMakesValid();
 	if (getHealthPercent() == iDefault) m_iHealthPercent = pClassInfo->getHealthPercent();
+	if (m_iDepletionRand == iDefault) m_iDepletionRand = pClassInfo->m_iDepletionRand; // was read()/checksummed but never merged
 	if (getPrereqTech() == NO_TECH) m_iPrereqTech = pClassInfo->getPrereqTech();
 
 	//for ( int i = 0; i < GC.getNumTraitInfos(); i++)

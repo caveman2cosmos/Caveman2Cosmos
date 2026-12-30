@@ -1322,7 +1322,7 @@ void CvMap::recalculateAreas()
 
 void CvMap::resetPathDistance()
 {
-	gDLL->getFAStarIFace()->ForceReset(&GC.getStepFinder());
+	gDLL->getFAStarIFace()->ForceReset(&GC.getStepFinder(m_eType));
 }
 
 
@@ -1341,10 +1341,10 @@ int CvMap::calculatePathDistance(const CvPlot* pSource, const CvPlot* pDest, con
 	// 1 must be added because 0 is already being used as the default value for iInfo in GeneratePath()
 	const int iInvalidPlot = (pInvalidPlot == NULL) ? 0 : plotNum(pInvalidPlot->getX(), pInvalidPlot->getY()) + 1;
 
-	if (gDLL->getFAStarIFace()->GeneratePath(&GC.getStepFinder(), pSource->getX(), pSource->getY(), pDest->getX(), pDest->getY(), false, iInvalidPlot, true))
+	if (gDLL->getFAStarIFace()->GeneratePath(&GC.getStepFinder(m_eType), pSource->getX(), pSource->getY(), pDest->getX(), pDest->getY(), false, iInvalidPlot, true))
 	// Super Forts end
 	{
-		const FAStarNode* pNode = gDLL->getFAStarIFace()->GetLastNode(&GC.getStepFinder());
+		const FAStarNode* pNode = gDLL->getFAStarIFace()->GetLastNode(&GC.getStepFinder(m_eType));
 
 		if (pNode != NULL)
 		{
@@ -1786,7 +1786,7 @@ void CvMap::calculateAreas()
 
 			pLoopPlot->setArea(iArea);
 
-			gDLL->getFAStarIFace()->GeneratePath(&GC.getAreaFinder(), pLoopPlot->getX(), pLoopPlot->getY(), -1, -1, pLoopPlot->isWater(), iArea);
+			gDLL->getFAStarIFace()->GeneratePath(&GC.getAreaFinder(m_eType), pLoopPlot->getX(), pLoopPlot->getY(), -1, -1, pLoopPlot->isWater(), iArea);
 		}
 	}
 }

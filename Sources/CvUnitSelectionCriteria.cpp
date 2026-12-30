@@ -10,6 +10,7 @@
 #include "CvString.h"
 #include "CvGlobals.h"
 #include "CvInfos.h"
+#include "CvUnitCombatInfo.h"
 #include "CvUnitSelectionCriteria.h"
 
 
@@ -56,7 +57,7 @@
 		// Flags booléens
 		if (m_bIgnoreNotUnitAIs)   buffer.append(L"IgnoreNotUnitAIs; ");
 		if (m_bIgnoreGrowth)       buffer.append(L"IgnoreGrowth; ");
-		if (!m_bPropertyBeneficial) buffer.append(L"PropertyNotBeneficial; ");
+		if (m_eProperty != NO_PROPERTY && !m_bPropertyBeneficial) buffer.append(L"PropertyNotBeneficial; "); // gate on a set property like getHash() - the flag is meaningless without one
 		if (m_bNoNegativeProperties) buffer.append(L"NoNegativeProperties; ");
 		if (m_bIsHealer)           buffer.append(L"Healer; ");
 		if (m_bIsCommander)        buffer.append(L"Commander; ");

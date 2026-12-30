@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+	Research Auto-Balance
+
+	Keeps the Research commerce slider as high as possible each turn while
+	keeping the player's projected Gold rate at or above zero, so the human
+	player doesn't have to manually re-tune the slider every time their
+	income situation changes.
+-->
+<mod id="ResearchAutoBalance" module="ResearchAutoBalance"
+	name="Research Auto-Balance" author="SimoCvijic0"
+	version="1.0" date="2026-12-20" url="">
+
+	<options id="ResearchAutoBalance" file="ResearchAutoBalance.ini">
+		<section id="ResearchAutoBalance">
+			<option id="Enabled" key="Enabled" type="boolean" default="True"
+					get="isEnabled" set="setEnabled"
+					label="Keep Research Balanced"
+					help="Each turn, automatically push the Research slider as high as possible while keeping projected Gold income at or above zero."/>
+		</section>
+	</options>
+</mod>

@@ -9,13 +9,31 @@
 			<Type>PROMOTION_NOMAD_SELF_HEAL</Type>
 			<Description>TXT_KEY_PROMOTION_NOMAD_SELF_HEAL</Description>
 			<Sound>AS2D_IF_LEVELUP</Sound>
-			<PromotionLine>PROMOTIONLINE_SELF_HEAL</PromotionLine>
+			<!-- No PromotionLine: PROMOTIONLINE_SELF_HEAL's NotOnUnitCombatTypes excludes
+			     UNITCOMBAT_CIVILIAN/PACIFIST, both of which UNIT_BAND has, so reusing that
+			     line made canKeepPromotion() unconditionally reject this free grant. -->
 			<OnGameOptions>
 				<GameOptionType>GAMEOPTION_NOMADIC_START</GameOptionType>
 			</OnGameOptions>
 			<bAlwaysHeal>1</bAlwaysHeal>
 			<iSelfHealModifier>1</iSelfHealModifier>
 			<Button>Art/Interface/Buttons/Promotions/Nomad_Dilly_Bags.dds</Button>
+		</PromotionInfo>
+		<PromotionInfo>
+			<!-- Cancels the base UNIT_BAND's inherited bOnlyDefensive (set for its normal, non-Nomadic
+			     role) so the Band can actually initiate combat - e.g. against wild animals - while
+			     Nomadic Start is active. iDefenseOnlyChange=-1 exactly offsets the single +1 that
+			     bOnlyDefensive contributes to CvUnit::isOnlyDefensive()'s internal counter; do not
+			     grant this promotion to any unit whose base isOnlyDefensive() is false, since the
+			     counter would go negative and (per C++ bool-from-int truthiness) still read as true. -->
+			<Type>PROMOTION_NOMAD_CAN_FIGHT</Type>
+			<Description>TXT_KEY_PROMOTION_NOMAD_CAN_FIGHT</Description>
+			<Sound>AS2D_IF_LEVELUP</Sound>
+			<OnGameOptions>
+				<GameOptionType>GAMEOPTION_NOMADIC_START</GameOptionType>
+			</OnGameOptions>
+			<iDefenseOnlyChange>-1</iDefenseOnlyChange>
+			<Button>Art/Interface/Buttons/Promotions/Nomad_Axes_1.dds</Button>
 		</PromotionInfo>
 		<PromotionInfo>
 			<Type>PROMOTION_NOMAD_AXES</Type>

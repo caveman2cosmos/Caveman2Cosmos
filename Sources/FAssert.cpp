@@ -36,6 +36,7 @@ namespace detail
 		std::string szPythonCallstack;
 		std::string szDLLCallstack;
 		std::string szFileName;
+		std::string szFunction;
 		unsigned int line;
 
 		// EIP / EBP / ESP
@@ -47,6 +48,23 @@ namespace detail
 	// be such a hot idea
 	const unsigned int MAX_ASSERT_TEXT = 65536;
 	char g_AssertText[MAX_ASSERT_TEXT];
+
+	// Serialise assert handling across threads. Now that AutoSaveWorker runs on a background thread, two
+	// threads could assert near-simultaneously and race on g_AssertInfo / g_AssertText / the stack-walker
+	// singleton (corrupting or swapping which assertion is shown). This guard, held for all of FAssertDlg,
+	// prevents that. CRITICAL_SECTION is recursive, so a same-thread re-entrant assert won't deadlock.
+	struct AssertGuard
+	{
+		static CRITICAL_SECTION& section()
+		{
+			static CRITICAL_SECTION cs;
+			static bool bInit = (InitializeCriticalSection(&cs), true); // magic static: initialised once, thread-safe
+			(void)bInit;
+			return cs;
+		}
+		AssertGuard()  { EnterCriticalSection(&section()); }
+		~AssertGuard() { LeaveCriticalSection(&section()); }
+	};
 
 	std::string section(const char* title, const std::string& details)
 	{
@@ -76,20 +94,26 @@ namespace detail
 			sprintf(title, "Assert Failed: %s", moduleName);
 			SetWindowText(hDlg, title);
 
-			sprintf(g_AssertText,
+			// Bounded write: the Python/DLL callstacks are unbounded (deep/recursive stacks are exactly
+			// what trips asserts), so an unchecked sprintf could overrun g_AssertText. _snprintf doesn't
+			// guarantee a terminator on truncation, so force one.
+			_snprintf(g_AssertText, MAX_ASSERT_TEXT,
 				"ASSERT FAILED\r\n"
 				LINE_SEP2
 				"File:        %s\r\n"
+				"Function:    %s\r\n"
 				"Line:        %u\r\n"
 				"Expression:  %s\r\n"
 				"%s%s%s",
 				g_AssertInfo.szFileName.c_str(),
+				g_AssertInfo.szFunction.c_str(),
 				g_AssertInfo.line,
 				g_AssertInfo.szExpression.c_str(),
 				section("MESSAGE:", g_AssertInfo.szMessage).c_str(),
 				section("PYTHON CALLSTACK:", g_AssertInfo.szPythonCallstack).c_str(),
 				section("DLL CALLSTACK:", g_AssertInfo.szDLLCallstack).c_str()
 			);
+			g_AssertText[MAX_ASSERT_TEXT - 1] = '\0';
 
 			::SetWindowText(::GetDlgItem(hDlg, IDC_ASSERTION_TEXT), g_AssertText);
 			::SetFocus(::GetDlgItem(hDlg, IDC_DEBUG));
@@ -114,6 +138,12 @@ namespace detail
 
 			case IDC_ABORT:
 				EndDialog(hDlg, ASSERT_DLG_EXIT);
+				return TRUE;
+
+			case IDCANCEL: // Escape key / window close button. Handle it explicitly as "Ignore Once"
+				// instead of letting the default dialog proc end with IDCANCEL(2), which only happens to
+				// equal ASSERT_DLG_IGNORE by numeric accident (a reorder of the enum would silently change it).
+				EndDialog(hDlg, ASSERT_DLG_IGNORE);
 				return TRUE;
 			}
 		}
@@ -241,6 +271,7 @@ namespace detail
 
 bool FAssertDlg( const char* szExpr, const char* szMsg, const char* szFile, unsigned int line, const char* szFunction, bool& bIgnoreAlways )
 {
+	detail::AssertGuard assertGuard; // serialise concurrent asserts (main thread vs AutoSaveWorker background thread)
 //	FILL_CONTEXT( g_AssertInfo.context );
 
 	std::string pyTrace = detail::getPyTrace();
@@ -283,6 +314,7 @@ bool FAssertDlg( const char* szExpr, const char* szMsg, const char* szFile, unsi
 	detail::g_AssertInfo.szPythonCallstack = pyTrace;
 	detail::g_AssertInfo.szDLLCallstack = dllTrace;
 	detail::g_AssertInfo.szFileName = szFile ? szFile : "";
+	detail::g_AssertInfo.szFunction = szFunction ? szFunction : "";
 	detail::g_AssertInfo.line = line;
 
 	DWORD dwResult = detail::DisplayAssertDialog();

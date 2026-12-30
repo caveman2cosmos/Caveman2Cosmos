@@ -22,7 +22,7 @@
 			<list id="ShowUnharmedOdds" key="Show Unharmed Odds" type="int" default="2" listType="string" values="ACO__ShowBasicInfo"/>
 			<list id="ShowAverageHealth" key="Show Average Health" type="int" default="2" listType="string" values="ACO__ShowBasicInfo"/>
 			<list id="ShowAttackerHealthBars" key="Show Attacker Health Bars" type="int" default="2" listType="string" values="ACO__ShowBasicInfo"/>
-			<list id="ShowDedenderHealthBars" key="Show Dedender Health Bars" type="int" default="2" listType="string" values="ACO__ShowBasicInfo"/>
+			<list id="ShowDefenderHealthBars" key="Show Defender Health Bars" type="int" default="2" listType="string" values="ACO__ShowBasicInfo"/>
 
 			<list id="ShowUnroundedExperience" key="Show Unrounded Experience" type="int" default="1" listType="string" values="ACO__ShowBasicInfo"/>
 			<list id="ShowExperienceRange" key="Show Experience Range" type="int" default="2" listType="string" values="ACO__ShowBasicInfo"/>

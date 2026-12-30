@@ -481,6 +481,7 @@ public:
 
 	int getNumInvisibleInfos() const;
 	CvInvisibleInfo& getInvisibleInfo(InvisibleTypes e) const;
+	const std::vector<UnitTypes>& getSeeInvisibleUnits(InvisibleTypes eType) const;
 
 	int getNumCategoryInfos() const;
 	CvCategoryInfo& getCategoryInfo(CategoryTypes e) const;
@@ -693,7 +694,7 @@ public:
 	CvString& getAutomateTypes(AutomateTypes e);
 
 	CvString*& getDirectionTypes();
-	CvString& getDirectionTypes(AutomateTypes e);
+	CvString& getDirectionTypes(DirectionTypes e);
 
 	CvString*& getBuildingCostSizeTypes();
 	CvString& getBuildingCostSizeTypes(BuildingCostSizeTypes e);
@@ -872,6 +873,7 @@ protected:
 
 	std::vector<BuildingTypes>* m_ppbBonusAssociatedBuildings;
 	mutable std::vector<std::vector<UnitTypes> > m_bonusAssociatedUnits;
+	mutable std::vector<std::vector<UnitTypes> > m_seeInvisibleUnits;
 
 	/***********************************************************************************************************************
 	Globals loaded from XML

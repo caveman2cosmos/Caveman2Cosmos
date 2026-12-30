@@ -378,13 +378,6 @@
             <bDefault>0</bDefault>
             <bVisible>1</bVisible>
         </GameOptionInfo>
-        <GameOptionInfo>
-            <Type>GAMEOPTION_EXP_STRICT_VICINITY</Type>
-            <Description>TXT_KEY_GAMEOPTION_EXP_STRICT_VICINITY</Description>
-            <Help>TXT_KEY_GAMEOPTION_EXP_STRICT_VICINITY_HELP</Help>
-            <bDefault>0</bDefault>
-            <bVisible>1</bVisible>
-        </GameOptionInfo>
         <!-- Map -->
         <GameOptionInfo>
             <Type>GAMEOPTION_MAP_CULTURALLY_LINKED_STARTS</Type>
@@ -694,14 +687,14 @@
             <bDefault>0</bDefault>
             <bVisible>1</bVisible>
         </GameOptionInfo>
-        <!-- Unsupported -->
         <GameOptionInfo>
             <Type>GAMEOPTION_UNSUPPORTED_START_AS_MINORS</Type>
-            <Description>TXT_KEY_GAMEOPTION_UNSUPPORTED_START_AS_MINORS</Description>
-            <Help>TXT_KEY_GAMEOPTION_UNSUPPORTED_START_AS_MINORS_HELP</Help>
+            <Description>TXT_KEY_GAMEOPTION_START_AS_BARBARIANS</Description>
+            <Help>TXT_KEY_GAMEOPTION_START_AS_BARBARIANS_HELP</Help>
             <bDefault>0</bDefault>
             <bVisible>1</bVisible>
         </GameOptionInfo>
+        <!-- Unsupported -->
         <GameOptionInfo>
             <Type>GAMEOPTION_UNSUPPORTED_ZONE_OF_CONTROL</Type>
             <Description>TXT_KEY_GAMEOPTION_UNSUPPORTED_ZONE_OF_CONTROL</Description>

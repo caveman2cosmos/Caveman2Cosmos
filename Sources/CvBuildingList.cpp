@@ -226,7 +226,7 @@ int CvBuildingList::getWonderSelectionRow()
 	{
 		for (int j = 0; j < static_cast<int>(m_aaiGroupedBuildingList[i].size()); j++)
 		{
-			if (!isLimitedWonder(static_cast<BuildingTypes>(m_aaiGroupedBuildingList[i][j])))
+			if (isLimitedWonder(static_cast<BuildingTypes>(m_aaiGroupedBuildingList[i][j])))
 				return i;
 		}
 	}

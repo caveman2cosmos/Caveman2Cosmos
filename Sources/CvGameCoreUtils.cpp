@@ -536,6 +536,27 @@ int getCombatOdds(const CvUnit* pAttacker, const CvUnit* pDefender)
 	int iDefenderStrength = pDefender->currCombatStr(pDefender->plot(), pAttacker);
 	int iDefenderFirepower = pDefender->currFirepower(pDefender->plot(), pAttacker);
 
+	// Power Shots aren't active outside of combat (getCombatPowerShots() is only
+	// set once a fight starts), so use the static potential (powerShotsTotal())
+	// the same way first strikes use firstStrikes()/chanceFirstStrikes() below
+	// rather than the live per-combat counter, to get a representative preview.
+	const int iAttackerPowerShotPrecision = pAttacker->powerShotsTotal() > 0 ? pAttacker->powerShotPrecisionModifierTotal() : 0;
+	const int iDefenderPowerShotPrecision = pDefender->powerShotsTotal() > 0 ? pDefender->powerShotPrecisionModifierTotal() : 0;
+	const int iAttackerPowerShotPuncture = pAttacker->powerShotsTotal() > 0 ? pAttacker->powerShotPunctureModifierTotal() : 0;
+	const int iDefenderPowerShotPuncture = pDefender->powerShotsTotal() > 0 ? pDefender->powerShotPunctureModifierTotal() : 0;
+	if (pAttacker->powerShotsTotal() > 0)
+	{
+		const int iAttackerPowerShotCombat = pAttacker->powerShotCombatModifierTotal();
+		iAttackerStrength += (iAttackerStrength * iAttackerPowerShotCombat) / 100;
+		iAttackerFirepower += (iAttackerFirepower * iAttackerPowerShotCombat) / 100;
+	}
+	if (pDefender->powerShotsTotal() > 0)
+	{
+		const int iDefenderPowerShotCombat = pDefender->powerShotCombatModifierTotal();
+		iDefenderStrength += (iDefenderStrength * iDefenderPowerShotCombat) / 100;
+		iDefenderFirepower += (iDefenderFirepower * iDefenderPowerShotCombat) / 100;
+	}
+
 #ifdef STRENGTH_IN_NUMBERS
 	if (GC.getGame().isOption(GAMEOPTION_COMBAT_STRENGTH_IN_NUMBERS))
 	{
@@ -559,7 +580,7 @@ int getCombatOdds(const CvUnit* pAttacker, const CvUnit* pDefender)
 			+
 			iDefenderInitialOdds
 			*
-			(pDefender->precisionVSOpponentProbTotal(pAttacker) - pAttacker->dodgeVSOpponentProbTotal(pDefender))
+			(pDefender->precisionVSOpponentProbTotal(pAttacker) + iDefenderPowerShotPrecision - pAttacker->dodgeVSOpponentProbTotal(pDefender))
 			/
 			100
 		)
@@ -572,7 +593,7 @@ int getCombatOdds(const CvUnit* pAttacker, const CvUnit* pDefender)
 			+
 			iAttackerInitialOdds
 			*
-			(pAttacker->precisionVSOpponentProbTotal(pDefender) - pDefender->dodgeVSOpponentProbTotal(pAttacker))
+			(pAttacker->precisionVSOpponentProbTotal(pDefender) + iAttackerPowerShotPrecision - pDefender->dodgeVSOpponentProbTotal(pAttacker))
 			/
 			100
 		)
@@ -612,7 +633,7 @@ int getCombatOdds(const CvUnit* pAttacker, const CvUnit* pDefender)
 				range(
 					pAttacker->armorVSOpponentProbTotal(pDefender)
 					-
-					pDefender->punctureVSOpponentProbTotal(pAttacker)
+					(pDefender->punctureVSOpponentProbTotal(pAttacker) + iDefenderPowerShotPuncture)
 					, 0
 					, 95
 				)
@@ -637,7 +658,7 @@ int getCombatOdds(const CvUnit* pAttacker, const CvUnit* pDefender)
 				range(
 					pDefender->armorVSOpponentProbTotal(pAttacker)
 					-
-					pAttacker->punctureVSOpponentProbTotal(pDefender)
+					(pAttacker->punctureVSOpponentProbTotal(pDefender) + iAttackerPowerShotPuncture)
 					, 0
 					, 95
 				)
@@ -845,7 +866,7 @@ float getCombatOddsSpecific(const CvUnit* pAttacker, const CvUnit* pDefender, in
 
 	//TB Combat Mods begin (Dodge/Precision)
 
-	const int iDefenderInitialOdds = GC.getCOMBAT_DIE_SIDES() * iDefenderStrength / (iAttackerStrength + iDefenderStrength);
+	const int iDefenderInitialOdds = GC.getCOMBAT_DIE_SIDES() * iDefenderStrength / std::max(1, iAttackerStrength + iDefenderStrength);
 	const int iAttackerInitialOdds = GC.getCOMBAT_DIE_SIDES() - iDefenderInitialOdds;
 
 	const int iDefenderHitOdds = (
@@ -2613,6 +2634,7 @@ int	NewPathCostFunc(const CvPathGeneratorBase* generator, const CvSelectionGroup
 	static bool bHasCanFightUnit;
 	static bool bHasCanAttackUnit;
 	static bool bHasDefensiveBonusUnit;
+	static bool bHasNonRiverUnit;
 	static int iMaxMovement;
 	bool bHasVisibleEnemy = false;
 #define	MAX_UNIQUE_UNIT_CATEGORIES_CONSIDERED	3
@@ -2773,6 +2795,7 @@ int	NewPathCostFunc(const CvPathGeneratorBase* generator, const CvSelectionGroup
 				bHasCanFightUnit = false;
 				bHasCanAttackUnit = false;
 				bHasDefensiveBonusUnit = false;
+				bHasNonRiverUnit = false;
 				iMaxMovement = MAX_INT;
 				bNeedMaxMovement = true;
 
@@ -2843,6 +2866,11 @@ int	NewPathCostFunc(const CvPathGeneratorBase* generator, const CvSelectionGroup
 					if (!bHasDefensiveBonusUnit && !pLoopUnit->noDefensiveBonus())
 					{
 						bHasDefensiveBonusUnit = true;
+					}
+
+					if (!bHasNonRiverUnit && !pLoopUnit->isRiver())
+					{
+						bHasNonRiverUnit = true;
 					}
 
 					{
@@ -3112,7 +3140,7 @@ int	NewPathCostFunc(const CvPathGeneratorBase* generator, const CvSelectionGroup
 					iExtraEdgeCost += PATH_CITY_WEIGHT;
 				}
 
-				if (pFromPlot->isRiverCrossing(directionXY(pFromPlot, pToPlot)) && !pLoopUnit->isRiver())
+				if (pFromPlot->isRiverCrossing(directionXY(pFromPlot, pToPlot)) && bHasNonRiverUnit)
 				{
 					iExtraEdgeCost += PATH_RIVER_WEIGHT * -GC.getRIVER_ATTACK_MODIFIER() / 100;
 					// AIAndy: This might be reachable without iMovesLeft initialised. Check needed.
@@ -3802,12 +3830,6 @@ int baseYieldToSymbol(int iNumYieldTypes, int iYieldStack)
 }
 
 
-bool isPickableName(const char* szName)
-{
-	return !szName || _tcsicmp(&szName[_tcslen(szName)-6], "NOPICK");
-}
-
-
 // create an array of shuffled numbers
 int* shuffle(int iNum, CvRandom& rand)
 {
@@ -3935,7 +3957,10 @@ void calculateTotalInfluence(double totalInfluences[NUM_ERAS], double weight[NUM
                 TechTypes eTech = (TechTypes)iTech;
                 EraTypes eEra = (EraTypes)GC.getTechInfo(eTech).getEra();
 
-                if (eEra >= 0 && eEra < GC.getNumEraInfos())
+                // eEra indexes the NUM_ERAS-sized stack arrays below, so it must stay
+                // within NUM_ERAS as well as the real era count; without the NUM_ERAS
+                // cap, defining more than NUM_ERAS eras in XML would overflow the stack.
+                if (eEra >= 0 && eEra < NUM_ERAS && eEra < GC.getNumEraInfos())
                 {
 					CvTeam& team = GET_TEAM(player.getTeam());
 					totalTechsInEra[eEra] += team.getResearchCost(eTech);
@@ -3972,8 +3997,8 @@ void calculateTotalInfluence(double totalInfluences[NUM_ERAS], double weight[NUM
 
     for (int iEra = 0; iEra < NUM_ERAS; ++iEra)
     {
-        totalInfluences[iEra] /= numPlayers; 
-        weight[iEra] = totalInfluences[iEra] * pow(5.0, iEra); 
+        totalInfluences[iEra] /= std::max(1, numPlayers);
+        weight[iEra] = totalInfluences[iEra] * pow(5.0, iEra);
         //logging::logMsg("C2C.log", "[CALENDAR] Era %d: Total Influence = %f, Weight = %f", iEra, totalInfluences[iEra], weight[iEra]);
     }
 }
@@ -4562,7 +4587,7 @@ void AddDLLMessage(
 
 
 // Toffer - If a value with decimals can be negative, it needs to be handled something like this to get the minus sign correctly in text.
-void makeValueString(CvWString& szValue, const int iValue, const bool bWholeNumberCutDecimals, int iNumDecimals)
+void makeValueString(CvWString& szValue, const int iValue, const bool bWholeNumberCutDecimals)
 {
 	if (bWholeNumberCutDecimals && iValue % 100 == 0)
 	{
@@ -4570,7 +4595,6 @@ void makeValueString(CvWString& szValue, const int iValue, const bool bWholeNumb
 	}
 	else
 	{
-		//iNumDecimals = range(iNumDecimals, 0, 9);
 		if (iValue < 0)
 		{
 			if (iValue / 100 == 0)
@@ -4639,8 +4663,12 @@ int applyDistanceScoringFactor(int score, const CvPlot* sourcePlot, const CvPlot
 // === Partie 1 : encodage bitwise (a ∈ [1,100000], b ∈ [0,9999]) ===
 //
 int encodeACDateturn(int decodeda, int b) {
-	
-	if (decodeda < -400000 || decodeda > 7000) throw std::out_of_range("a hors limites [-400000,6000]");
+
+	// This runs during city founding/acquisition under the Accurate Calendar
+	// option, a path with no exception handler, so clamp an out-of-range year
+	// instead of throwing (matches the clamping already done for a and b below).
+	if (decodeda < -400000) decodeda = -400000;
+	if (decodeda > 7000) decodeda = 7000;
 	int a = inverseMapValue(decodeda * -1);
 	if (a < 1) a = 1;
 	if (a > 100000) a = 100000;// throw std::out_of_range("a hors limites [1,100000]");
@@ -4852,41 +4880,4 @@ CvString AutomateTypeToDescription(AutomateTypes eAutomateAI)
 	case AUTOMATE_HERD:            return "Seek pasture to build a herd";
 	default:                       return "---";
 	}
-}
-
-char remove_diacritic_char(unsigned char c) {
-	// Preserve VC71's values for the original UTF-8 multibyte literals.
-	// Changing character normalization is separate from compiler compatibility.
-	switch (c) {
-	case 0xC3A0: case 0xC3A1: case 0xC3A2: case 0xC3A3: case 0xC3A4: case 0xC3A5:
-	case 0xC380: case 0xC381: case 0xC382: case 0xC383: case 0xC384: case 0xC385:
-		return 'a';
-	case 0xC3A8: case 0xC3A9: case 0xC3AA: case 0xC3AB:
-	case 0xC388: case 0xC389: case 0xC38A: case 0xC38B:
-		return 'e';
-	case 0xC3AC: case 0xC3AD: case 0xC3AE: case 0xC3AF:
-	case 0xC38C: case 0xC38D: case 0xC38E: case 0xC38F:
-		return 'i';
-	case 0xC3B2: case 0xC3B3: case 0xC3B4: case 0xC3B5: case 0xC3B6:
-	case 0xC392: case 0xC393: case 0xC394: case 0xC395: case 0xC396:
-		return 'o';
-	case 0xC3B9: case 0xC3BA: case 0xC3BB: case 0xC3BC:
-	case 0xC399: case 0xC39A: case 0xC39B: case 0xC39C:
-		return 'u';
-	case 0xC3A7: case 0xC387:
-		return 'c';
-	case 0xC3B1: case 0xC391:
-		return 'n';
-	default:
-		return c;
-	}
-}
-
-CvString remove_diacritics(const CvString& input) {
-	CvString output;
-	for (CvString::const_iterator it = input.begin(); it != input.end(); ++it) {
-		unsigned char c = *it;
-		output += remove_diacritic_char(c);
-	}
-	return output;
 }

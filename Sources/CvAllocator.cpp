@@ -123,7 +123,10 @@ void CvFree(void* p)
 		if (gDLL)
 		{
 #ifdef _DEBUG
-			memset(p, 0xFA, gDLL->memSize(raw));
+			// memSize(raw) is the whole allocation (header + user data), so poison from
+			// raw, not from the user pointer p - starting at p would run memSize bytes
+			// from p and overrun the block by ALLOC_HEADER_SIZE. The tag was already read.
+			memset(raw, 0xFA, gDLL->memSize(raw));
 #endif
 			gDLL->delMem(raw, __FILE__, __LINE__);
 		}

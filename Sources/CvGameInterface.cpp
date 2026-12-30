@@ -2,6 +2,8 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "ViewportUnitCycle.h"
+#include <algorithm>
 #include "TerritoryIncursions.h"
 #include "PeacekeepingMissions.h"
 #include "CvBuildingInfo.h"
@@ -134,6 +136,9 @@ void CvGame::updateColoredPlots()
 
 	const CvCity* pHeadSelectedCity = gDLL->getInterfaceIFace()->getHeadSelectedCity();
 	CvUnit* pHeadSelectedUnit = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
+
+	if (!pHeadSelectedUnit && gDLL->getInterfaceIFace()->getInterfaceMode() == INTERFACEMODE_AIRLIFT)
+		pHeadSelectedUnit = GC.getCurrentViewport()->getBrowsingAirliftUnit();
 
 	if (pHeadSelectedCity)
 	{
@@ -453,6 +458,32 @@ void CvGame::updateColoredPlots()
 		const PlayerTypes eOwner = pHeadSelectedUnit->getOwner();
 		const CvPlot* pPlot = pHeadSelectedUnit->plot();
 
+		if (gDLL->getInterfaceIFace()->getInterfaceMode() == INTERFACEMODE_AIRLIFT)
+		{
+			const CvViewport* viewport = GC.getCurrentViewport();
+			CvSelectionGroup* selection = gDLL->getInterfaceIFace()->getSelectionList();
+			const TeamTypes team = getActiveTeam();
+			const NiColorA yellow(GC.getColorInfo(GC.getCOLOR_YELLOW()).getColor());
+			const NiColorA grey(GC.getColorInfo(GC.getCOLOR_GREY()).getColor());
+			for (int i = viewport->numPlots() - 1; i >= 0; --i)
+			{
+				CvPlot* target = viewport->plotByIndex(i);
+				if (!target || target == pPlot || !target->isRevealed(team, false)) continue;
+
+				// Show only cities and city-like improvements known to the player.
+				const CvCity* city = target->getPlotCity();
+				if (!city || !city->isRevealed(team, false))
+				{
+					const ImprovementTypes improvement = target->getRevealedImprovementType(team, false);
+					if (improvement == NO_IMPROVEMENT || !GC.getImprovementInfo(improvement).isActsAsCity()) continue;
+				}
+				const bool available = selection->canDoInterfaceModeAt(INTERFACEMODE_AIRLIFT, target);
+				gDLL->getEngineIFace()->fillAreaBorderPlot(target->getViewportX(), target->getViewportY(),
+					available ? yellow : grey, AREA_BORDER_LAYER_RANGED);
+			}
+			return;
+		}
+
 		if (gDLL->getGraphicOption(GRAPHICOPTION_CITY_RADIUS) && gDLL->getInterfaceIFace()->canSelectionListFound())
 		{
 			for (int iI = GC.getMap().numPlots() - 1; iI > -1; iI--)
@@ -552,11 +583,12 @@ void CvGame::updateColoredPlots()
 			{
 				foreach_(const CvPlot* plotX, pPlot->rect(iMaxAirRange, iMaxAirRange))
 				{
-					if (plotDistance(pHeadSelectedUnit->getX(), pHeadSelectedUnit->getY(), plotX->getX(), plotX->getY()) <= iMaxAirRange)
+					if (plotX->isInViewport()
+					&& plotDistance(pHeadSelectedUnit->getX(), pHeadSelectedUnit->getY(), plotX->getX(), plotX->getY()) <= iMaxAirRange)
 					{
 						NiColorA color(GC.getColorInfo(GC.getCOLOR_YELLOW()).getColor()); color.a = 0.5f;
 
-						gDLL->getEngineIFace()->fillAreaBorderPlot(plotX->getX(), plotX->getY(), color, AREA_BORDER_LAYER_RANGED);
+						gDLL->getEngineIFace()->fillAreaBorderPlot(plotX->getViewportX(), plotX->getViewportY(), color, AREA_BORDER_LAYER_RANGED);
 					}
 				}
 			}
@@ -915,6 +947,70 @@ void CvGame::cycleCities(bool bForward, bool bAdd) const
 }
 
 
+namespace ViewportUnitCycle
+{
+	Round& state()
+	{
+		static Round round;
+		return round;
+	}
+}
+
+void CvGame::cycleViewportSelectionGroups() const
+{
+	CvViewport* viewport = GC.getCurrentViewport();
+	if (viewport->hasPendingAction() || viewport->isSelectionInhibitted()) return;
+	CvPlayer& player = GET_PLAYER(getActivePlayer());
+	if (player.hasIdleCity() && player.isForcedCityCycle())
+	{
+		player.setForcedCityCycle(false);
+		return;
+	}
+	CvUnit* previous = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
+	const int current = previous && previous->getOwner() == getActivePlayer() ? previous->getGroupID() : -1;
+	std::vector<ViewportUnitCycle::Candidate> candidates;
+	size_t afterCurrent = 0;
+	for (CLLNode<int>* node = player.headGroupCycleNode(); node; node = player.nextGroupCycleNode(node))
+	{
+		CvSelectionGroup* group = player.getSelectionGroup(node->m_data);
+		if (!group) continue;
+		if (group->readyToSelect())
+		{
+			candidates.push_back(ViewportUnitCycle::Candidate(group->getID(),
+				viewport->isInViewport(group->getX(), group->getY())));
+		}
+		if (group->getID() == current) afterCurrent = candidates.size();
+	}
+	if (candidates.empty())
+	{
+		cycleSelectionGroups();
+		return;
+	}
+	if (afterCurrent < candidates.size()) std::rotate(candidates.begin(), candidates.begin() + afterCurrent, candidates.end());
+	bool wrapped;
+	const int id = ViewportUnitCycle::state().choose(getActivePlayer(), GC.getGame().getGameTurn(), GC.getMap().getType(), current, candidates, wrapped);
+	CvSelectionGroup* next = player.getSelectionGroup(id);
+	if (wrapped && player.hasAutoUnit()) CvMessageControl::getInstance().sendAutoMoves();
+	if (!next) return;
+	// Keep the local-first order. Only the chosen group needs HUD clearance.
+	int left, bottom;
+	viewport->getMapOffset(left, bottom);
+	const CvMap& map = GC.getMap();
+	const int margin = GC.getVIEWPORT_FOCUS_BORDER();
+	if (!viewport->isInViewport(next->getX(), next->getY())
+		|| ViewportUnitCycle::needsRecenter(next->getX(), left, viewport->getGridWidth(), map.getGridWidth(), map.isWrapX(), margin)
+		|| ViewportUnitCycle::needsRecenter(next->getY(), bottom, viewport->getGridHeight(), map.getGridHeight(), map.isWrapY(), margin))
+	{
+		viewport->bringIntoView(next->getX(), next->getY(), next->getHeadUnit(), true);
+		return;
+	}
+	gDLL->getInterfaceIFace()->selectUnit(next->getHeadUnit(), true);
+	if (previous != gDLL->getInterfaceIFace()->getHeadSelectedUnit()
+		|| (previous && previous->getGroup()->readyToSelect()))
+		gDLL->getInterfaceIFace()->lookAtSelectionPlot();
+}
+
+
 void CvGame::cycleSelectionGroups(bool bClear, bool bForward, bool bWorkers, bool bSetCamera, bool bAllowViewportSwitch) const
 {
 	CvPlayer& activePlayer = GET_PLAYER(getActivePlayer());
@@ -1175,6 +1271,12 @@ void CvGame::selectionListMove(CvPlot* pPlot, bool bAlt, bool bShift, bool bCtrl
 
 void CvGame::selectionListGameNetMessage(int eMessage, int iData2, int iData3, int iData4, int iFlags, bool bAlt, bool bShift) const
 {
+	if (eMessage == GAMEMESSAGE_PUSH_MISSION && iData2 == MISSION_AIRLIFT && !gDLL->getInterfaceIFace()->getHeadSelectedUnit())
+	{
+		CvViewport* viewport = GC.getCurrentViewport();
+		viewport->sendBrowsingAirlift(viewport->plot(iData3, iData4), iFlags, bShift);
+		return;
+	}
 	selectionListGameNetMessageInternal(eMessage, iData2, iData3, iData4, iFlags, bAlt, bShift, true);
 }
 
@@ -1881,7 +1983,8 @@ void CvGame::doControl(ControlTypes eControl)
 		{
 			GC.getCurrentViewport()->stopMinimapBrowsing();
 			const CvUnit* prevUnit = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
-			cycleSelectionGroups();
+			if (eControl == CONTROL_CYCLEUNIT_ALT && GC.viewportsEnabled()) cycleViewportSelectionGroups();
+			else cycleSelectionGroups();
 			if (prevUnit && prevUnit == gDLL->getInterfaceIFace()->getHeadSelectedUnit() && prevUnit->getGroup()->getActivityType() != ACTIVITY_AWAKE)
 			{
 				gDLL->getInterfaceIFace()->clearSelectionList();
@@ -2573,6 +2676,15 @@ void CvGame::applyFlyoutMenu(const CvFlyoutMenuData& kItem)
 
 CvPlot* CvGame::getNewHighlightPlot() const
 {
+	// The EXE refreshes the cursor on mode changes, but not the range overlay.
+	static bool wasAirlifting = false;
+	const bool airlifting = gDLL->getInterfaceIFace()->getInterfaceMode() == INTERFACEMODE_AIRLIFT;
+	if (wasAirlifting != airlifting)
+	{
+		wasAirlifting = airlifting;
+		gDLL->getInterfaceIFace()->setDirty(ColoredPlots_DIRTY_BIT, true);
+	}
+
 	if (gDLL->GetWorldBuilderMode())
 	{
 		bool bOK = false;

@@ -62,7 +62,7 @@ static BoolExprChange getChange(bool before, bool after)
 	{
 		return after ? BOOLEXPR_CHANGE_REMAINS_TRUE : BOOLEXPR_CHANGE_BECOMES_FALSE;
 	}
-	return after ? BOOLEXPR_CHANGE_REMAINS_FALSE : BOOLEXPR_CHANGE_BECOMES_TRUE;
+	return after ? BOOLEXPR_CHANGE_BECOMES_TRUE : BOOLEXPR_CHANGE_REMAINS_FALSE;
 }
 
 
@@ -98,10 +98,12 @@ const BoolExpr* BoolExpr::read(CvXMLLoadUtility *pXML)
 			pXML->MoveToXmlParent();
 			return new BoolExprNot(pExpr);
 		}
-		// constant, no need to generate a real Not
+		// Constant child, but this is still a Not, so the constant must be negated.
+		// (The And/Or single-operand case returns the constant unchanged because those
+		// are identities; Not is not, so wrap the constant in a BoolExprNot.)
 		BoolExprConstant* pExpr = new BoolExprConstant();
 		pExpr->readConstant(pXML);
-		return pExpr;
+		return new BoolExprNot(pExpr);
 	}
 
 	//swprintf(szLog, 1000, L"BoolExp '%s' ?= 'And' is %i", pXML->GetXmlTagName(),
@@ -970,7 +972,7 @@ bool BoolExprIntegrateOr::evaluate(const CvGameObject* pObject) const
 {
 	PROFILE_EXTRA_FUNC();
 	bool bAcc = false;
-	pObject->foreachRelated(m_eType, m_eRelation, bind(evalExprIntegrateOr, _1, m_pExpr, &bAcc));
+	pObject->foreachRelated(m_eType, m_eRelation, bind(evalExprIntegrateOr, _1, m_pExpr, &bAcc), m_iData);
 	return bAcc;
 }
 
@@ -986,25 +988,25 @@ void evalExprChangeIntegrateOr(const CvGameObject* pObject, const BoolExpr* pExp
 		*bAcc = BOOLEXPR_CHANGE_REMAINS_TRUE;
 		return;
 	}
-	switch (*bAcc)
-	{
-	case BOOLEXPR_CHANGE_REMAINS_FALSE:
-		*bAcc = change;
-		return;
-
-	case BOOLEXPR_CHANGE_BECOMES_FALSE:
-		if (change == BOOLEXPR_CHANGE_BECOMES_TRUE)
-		{
-			*bAcc = BOOLEXPR_CHANGE_BECOMES_TRUE;
-		}
-	}
+	// OR-merge the accumulated change with this element's change on the (before, after)
+	// bits: the OR is true-before if either operand was true before, and true-after if
+	// either is true after. The old switch mishandled BECOMES_FALSE + BECOMES_TRUE (gave
+	// BECOMES_TRUE instead of REMAINS_TRUE) and had no case for an accumulator already at
+	// BECOMES_TRUE (so BECOMES_TRUE + BECOMES_FALSE wrongly stayed BECOMES_TRUE).
+	const bool bBefore =
+		*bAcc == BOOLEXPR_CHANGE_REMAINS_TRUE || *bAcc == BOOLEXPR_CHANGE_BECOMES_FALSE
+		|| change == BOOLEXPR_CHANGE_REMAINS_TRUE || change == BOOLEXPR_CHANGE_BECOMES_FALSE;
+	const bool bAfter =
+		*bAcc == BOOLEXPR_CHANGE_REMAINS_TRUE || *bAcc == BOOLEXPR_CHANGE_BECOMES_TRUE
+		|| change == BOOLEXPR_CHANGE_REMAINS_TRUE || change == BOOLEXPR_CHANGE_BECOMES_TRUE;
+	*bAcc = getChange(bBefore, bAfter);
 }
 
 BoolExprChange BoolExprIntegrateOr::evaluateChange(const CvGameObject* pObject, const std::vector<GOMOverride>& overrides) const
 {
 	PROFILE_EXTRA_FUNC();
 	BoolExprChange bAcc = BOOLEXPR_CHANGE_REMAINS_FALSE;
-	pObject->foreachRelated(m_eType, m_eRelation, bind(evalExprChangeIntegrateOr, _1, m_pExpr, &bAcc, overrides));
+	pObject->foreachRelated(m_eType, m_eRelation, bind(evalExprChangeIntegrateOr, _1, m_pExpr, &bAcc, overrides), m_iData);
 	return bAcc;
 }
 

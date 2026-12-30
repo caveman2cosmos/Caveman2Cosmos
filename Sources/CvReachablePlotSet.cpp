@@ -72,6 +72,15 @@ int CvReachablePlotSet::const_iterator::outsideBorderDistance() const
 	return m_itr->second.iOutsideOwnedDistance;
 }
 
+bool CvReachablePlotSet::const_iterator::isExpandable() const
+{
+	if (m_itr == m_parent->end().m_itr)
+	{
+		return false;
+	}
+	return m_itr->second.bExpandable;
+}
+
 int CvReachablePlotSet::const_iterator::getOpaqueInfo(int iActivityId) const
 {
 	if (m_itr == m_parent->end().m_itr)
@@ -141,7 +150,10 @@ CvReachablePlotSet::const_iterator CvReachablePlotSet::find(CvPlot* plot) const
 
 	if (result.stepDistance() <= m_iRange)
 	{
-		return result;
+		// Re-wrap with 'this' as the parent instead of the cache root (m_proxyTo) that
+		// produced result, so the iterator clips against this set's range if it is ever
+		// incremented, consistent with begin()/end().
+		return CvReachablePlotSet::const_iterator(this, result.m_itr);
 	}
 	return end();
 }
@@ -229,9 +241,17 @@ CvReachablePlotSet* CvReachablePlotSet::findCachedPlotSet(const CvSelectionGroup
 		}
 	}
 
+	// ARCHITECTURAL NOTE: evicting the LRU root frees it even if some live wrapper's m_proxyTo
+	// still points at it, which would dangle that proxy (use-after-free). This is safe only
+	// because cachable wrappers are short-lived stack locals: none stays alive across the
+	// PLOT_SET_CACHE_SIZE distinct-key lookups it would take to evict its own root. If that ever
+	// stops holding (deeper nesting of cachable sets in one scope), this needs pinning/refcounting.
 	SAFE_DELETE(pLRUEntry->plotSet);
 
-	pLRUEntry->plotSet = new CvReachablePlotSet(pGroup, iFlags);
+	// Must pass iOutsideOwnedRange through: it is part of the cache key (above), so
+	// defaulting it to -1 here both computes the set unconstrained and guarantees the
+	// cached entry can never match a real requested border range on a later lookup.
+	pLRUEntry->plotSet = new CvReachablePlotSet(pGroup, iFlags, -1, true, iOutsideOwnedRange);
 	pLRUEntry->plotSet->m_reachablePlots = new ReachablePlotMap();
 	pLRUEntry->iLRUSeq = CachedPlotSets->iNextLRU++;
 
@@ -267,6 +287,7 @@ void CvReachablePlotSet::Populate(int iRange)
 			CvReachablePlotInfo	info;
 
 			memset(&info, 0, sizeof(info));
+			info.bExpandable = true; // the origin is always a valid expansion seed
 
 			(*reachablePlots)[m_group->plot()] = info;
 			seedPlots.push_back(std::make_pair(m_group->plot(),0));
@@ -278,7 +299,9 @@ void CvReachablePlotSet::Populate(int iRange)
 		{
 			for(CvReachablePlotSet::const_iterator itr = begin(), itrend = end(); itr != itrend; ++itr)
 			{
-				if ( itr.stepDistance() == m_iRange )
+				// Only reseed from boundary plots that were actual expansion seeds; a
+				// terminus-only or unrevealed boundary plot was deliberately not expanded.
+				if ( itr.stepDistance() == m_iRange && itr.isExpandable() )
 				{
 					seedPlots.push_back(std::make_pair(itr.plot(), itr.outsideBorderDistance()));
 				}
@@ -379,6 +402,18 @@ void CvReachablePlotSet::enumerateReachablePlotsInternal(int iRange, int iDepth,
 						bValidAsTerminus |= NewPathDestValid(m_group, pAdjacentPlot->getX(), pAdjacentPlot->getY(), m_iFlags, bDummy);
 					}
 
+					// With MOVE_ALLOW_ADJACENT_COASTAL a sea group's water -> adjacent coastal
+					// land step is a valid landing-site terminus (amphibious assault / coastal
+					// drop-off). It stays a terminus (bValid false) so the search does not
+					// continue overland from it. This restores the effect that used to live in
+					// canMoveBetweenWithFlags(), whose only call site just below is commented out.
+					if ((m_iFlags & MOVE_ALLOW_ADJACENT_COASTAL) != 0
+					&& m_group->getDomainType() == DOMAIN_SEA
+					&& (*itr).first->isWater() && pAdjacentPlot->isCoastalLand())
+					{
+						bValidAsTerminus = true;
+					}
+
 					//if ( canMoveBetweenWithFlags(m_group, (*itr), pAdjacentPlot, m_iFlags) )
 					if ( bValid || bValidAsTerminus )
 					{
@@ -387,7 +422,10 @@ void CvReachablePlotSet::enumerateReachablePlotsInternal(int iRange, int iDepth,
 						memset(&info, 0, sizeof(info));
 						info.iStepDistance = iDepth;
 
-						if ((*itr).first->getTeam() != m_group->getTeam())
+						// Border distance is a property of the destination plot (pAdjacentPlot),
+						// not the predecessor ((*itr).first); testing the predecessor's team made
+						// every outside-owned distance lag one tile.
+						if (pAdjacentPlot->getTeam() != m_group->getTeam())
 						{
 							info.iOutsideOwnedDistance = (*itr).second + 1;
 
@@ -401,9 +439,14 @@ void CvReachablePlotSet::enumerateReachablePlotsInternal(int iRange, int iDepth,
 							info.iOutsideOwnedDistance = 0;
 						}
 
+						// Only revealed, still-valid (not terminus-only) plots are expanded from.
+						// Record that so a warm-cache range extension reseeds from the same set.
+						const bool bExpand = bValid && pAdjacentPlot->isRevealed(m_group->getTeam(), false);
+						info.bExpandable = bExpand;
+
 						(*reachablePlots)[pAdjacentPlot] = info;
 
-						if (bValid && pAdjacentPlot->isRevealed(m_group->getTeam(), false))
+						if (bExpand)
 						{
 							nextRing.push_back(std::make_pair(pAdjacentPlot, info.iOutsideOwnedDistance));
 						}

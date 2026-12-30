@@ -170,8 +170,8 @@ int CvBuildLists::addList(const CvString szName, int iID)
 	m_Lists.push_back(new BuildList());
 	m_Lists[iLast]->iID = iID;
 	m_Lists[iLast]->szName = szName;
-	m_iCurrentList = m_iMaxID;
-	return m_iMaxID;
+	m_iCurrentList = iID; // the just-created list's id, not the stale m_iMaxID (differ for a non-monotonic explicit iID)
+	return iID;
 }
 
 void CvBuildLists::removeList(int iID)
@@ -302,45 +302,6 @@ void CvBuildLists::writeToFile()
 	stream.close();
 }
 
-void CvBuildLists::read(FDataStreamBase *pStream)
-{
-	PROFILE_EXTRA_FUNC();
-	int iNum = 0;
-	pStream->Read(&m_iMaxID);
-	pStream->Read(&iNum);
-	m_Lists.resize(iNum);
-	for (int i=0; i<iNum; i++)
-	{
-		m_Lists[i] = new BuildList();
-		pStream->Read(&(m_Lists[i]->iID));
-		pStream->ReadString(m_Lists[i]->szName);
-		m_Lists[i]->orderQueue.ReadNonWrapper(pStream);
-	}
-	// Update current list
-	if (iNum > 0)
-	{
-		m_iCurrentList = getID(0);
-	}
-	else
-	{
-		m_iCurrentList = -1;
-	}
-}
-
-void CvBuildLists::write(FDataStreamBase *pStream)
-{
-	PROFILE_EXTRA_FUNC();
-	pStream->Write(m_iMaxID);
-	const int iNum = getNumLists();
-	pStream->Write(iNum);
-	for (int i=0; i<iNum; i++)
-	{
-		pStream->Write(m_Lists[i]->iID);
-		pStream->WriteString(m_Lists[i]->szName);
-		m_Lists[i]->orderQueue.WriteNonWrapper(pStream);
-	}
-}
-
 void CvBuildLists::readSubset(FDataStreamBase *pStream)
 {
 	PROFILE_EXTRA_FUNC();
@@ -359,13 +320,12 @@ void CvBuildLists::readSubset(FDataStreamBase *pStream)
 	m_Lists[iList]->orderQueue.ReadNonWrapperSubset(pStream);
 
 	// Update current list
-	if (iList >= 0)
+	// Only initialise the current list if none is selected yet; a partial (chunked) sync must not
+	// reset the player's selection. The old 'if (iList >= 0)' was a copy-paste of read()'s
+	// 'if (iNum > 0)' with the wrong variable - always true, so it wiped the selection every chunk.
+	if (m_iCurrentList == -1 && getNumLists() > 0)
 	{
 		m_iCurrentList = getID(0);
-	}
-	else
-	{
-		m_iCurrentList = -1;
 	}
 }
 

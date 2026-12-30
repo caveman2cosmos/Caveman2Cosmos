@@ -139,7 +139,7 @@ void CyInfoPythonInterface2()
 		.def("getPrereqOrBonuses", &CvRouteInfo::getPrereqOrBonuses, python::return_value_policy<python::reference_existing_object>())
 	;
 
-	python::class_<CvImprovementBonusInfo, python::bases<CvInfoBase>, boost::noncopyable>("CvImprovementBonusInfo", python::no_init)
+	python::class_<CvImprovementBonusInfo, boost::noncopyable>("CvImprovementBonusInfo", python::no_init)
 		.def("getYieldChange", &CvImprovementBonusInfo::getYieldChange, "int (int i)")
 	;
 

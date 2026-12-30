@@ -102,6 +102,11 @@ CvCity::CvCity()
 	m_paiUnitCombatFreeExperience = NULL;
 	m_bPropertyControlBuildingQueued = false;
 
+	m_aiCachedBestSeeInvisibleUnit = NULL;
+	m_abCachedBestSeeInvisibleUnit = NULL;
+	m_aiCachedBestSeeInvisibleUnitSea = NULL;
+	m_abCachedBestSeeInvisibleUnitSea = NULL;
+
 	m_pabWorkingPlot = NULL;
 	m_pabHasReligion = NULL;
 	m_pabHasCorporation = NULL;
@@ -448,6 +453,10 @@ void CvCity::uninit()
 	SAFE_DELETE_ARRAY(m_paiNewAfflictionTypeCount);
 	SAFE_DELETE_ARRAY(m_paiAidRate);
 	SAFE_DELETE_ARRAY2(m_ppaaiExtraBonusAidModifier, GC.getNumBonusInfos());
+	SAFE_DELETE_ARRAY(m_aiCachedBestSeeInvisibleUnit);
+	SAFE_DELETE_ARRAY(m_abCachedBestSeeInvisibleUnit);
+	SAFE_DELETE_ARRAY(m_aiCachedBestSeeInvisibleUnitSea);
+	SAFE_DELETE_ARRAY(m_abCachedBestSeeInvisibleUnitSea);
 	SAFE_DELETE_ARRAY(m_paiNewExtraAfflictionOutbreakLevelChange);
 	SAFE_DELETE_ARRAY(m_paiNewAfflictionToleranceChange);
 	SAFE_DELETE_ARRAY(m_paiNewCurrentOvercomeChange);
@@ -1891,6 +1900,12 @@ void CvCity::verifyWorkingPlots()
 
 void CvCity::clearWorkingOverride(int iIndex)
 {
+	FASSERT_BOUNDS(0, NUM_CITY_PLOTS_4, iIndex);
+	if (iIndex < 0 || iIndex >= NUM_CITY_PLOTS_4)
+	{
+		return;
+	}
+
 	CvPlot* pPlot = getCityIndexPlot(iIndex);
 
 	if (pPlot != NULL)
@@ -2180,7 +2195,7 @@ UnitTypes CvCity::allUpgradesAvailable(UnitTypes eUnit, int iUpgradeCount) const
 			}
 			else
 			{
-				if (bUpgradeFound && !bUpgradeUnavailable)
+				if (bUpgradeFound && bUpgradeAvailable)
 				{
 					eResult = eUpgradeUnit;
 				}
@@ -3807,9 +3822,15 @@ int CvCity::getTotalProductionQueueTurnsLeft() const
 	}
 
 	int turns = 1;
+	bool bFirst = true;
 	foreach_ (const OrderData & order, m_orderQueue)
 	{
 		int productionNeeded = getProductionNeeded(order);
+		if (bFirst)
+		{
+			productionNeeded = std::max(0, productionNeeded - getProductionProgress());
+			bFirst = false;
+		}
 		if (productionNeeded > 999)
 		{
 			return 999;
@@ -4132,7 +4153,7 @@ int CvCity::getCurrentProductionDifference(ProductionCalc::flags flags) const
 }
 
 
-bool CvCity::canHurryInternal(const HurryTypes eHurry) const
+bool CvCity::canHurryInternal(const HurryTypes eHurry, int iHurryCost) const
 {
 	if (!GET_PLAYER(getOwner()).canHurry(eHurry))
 	{
@@ -4144,7 +4165,12 @@ bool CvCity::canHurryInternal(const HurryTypes eHurry) const
 		return false;
 	}
 
-	if (getPopulation() <= hurryPopulation(eHurry))
+	if (iHurryCost < 0)
+	{
+		iHurryCost = hurryCost();
+	}
+
+	if (getPopulation() <= getHurryPopulation(eHurry, iHurryCost))
 	{
 		return false;
 	}
@@ -4185,7 +4211,7 @@ bool CvCity::canHurry(const HurryTypes eHurry, const bool bTestVisible) const
 
 bool CvCity::canHurryUnit(HurryTypes eHurry, UnitTypes eUnit) const
 {
-	if (!canHurryInternal(eHurry))
+	if (!canHurryInternal(eHurry, getHurryCost(eUnit)))
 	{
 		return false;
 	}
@@ -4209,7 +4235,7 @@ bool CvCity::canHurryUnit(HurryTypes eHurry, UnitTypes eUnit) const
 
 bool CvCity::canHurryBuilding(HurryTypes eHurry, BuildingTypes eBuilding) const
 {
-	if (!canHurryInternal(eHurry))
+	if (!canHurryInternal(eHurry, getHurryCost(eBuilding)))
 	{
 		return false;
 	}
@@ -4957,7 +4983,7 @@ void CvCity::processBuilding(const BuildingTypes eBuilding, const int iChange, c
 		BonusTypes eBonus = kBuilding.getBonusAidModifier(iI).eBonusType;
 		PropertyTypes ePropertyType = kBuilding.getBonusAidModifier(iI).ePropertyType;
 
-		changeExtraBonusAidModifier(eBonus, ePropertyType, kBuilding.getBonusAidModifier(iI).iModifier);
+		changeExtraBonusAidModifier(eBonus, ePropertyType, kBuilding.getBonusAidModifier(iI).iModifier * iChange);
 	}
 
 
@@ -5162,7 +5188,7 @@ void CvCity::processBuilding(const BuildingTypes eBuilding, const int iChange, c
 				{
 					iBonusChange += kBuilding.getVicinityBonusYieldChanges(iI, iJ);
 				}
-				updateYieldRate(eBuilding, (YieldTypes)iJ, (getBuildingYieldChange(eBuilding, (YieldTypes)iJ) + iBonusChange) * iChange);
+				updateYieldRate(eBuilding, (YieldTypes)iJ, getBuildingYieldChange(eBuilding, (YieldTypes)iJ) + iBonusChange * iChange);
 			}
 			for (int iJ = 0; iJ < NUM_COMMERCE_TYPES; iJ++)
 			{
@@ -6125,7 +6151,7 @@ int CvCity::getFoodConsumedPerPopulation100(const int iExtra) const
 
 int CvCity::getFoodConsumedByPopulation(const int iExtra) const
 {
-	return getPopulationPlusProgress100(iExtra) * getFoodConsumedPerPopulation100() / 10000;
+	return getPopulationPlusProgress100(iExtra) * getFoodConsumedPerPopulation100(iExtra) / 10000;
 }
 
 int CvCity::foodConsumption(const bool bNoAngry, const int iExtra, const bool bIncludeWastage) const
@@ -7286,7 +7312,7 @@ int64_t CvCity::getRealPopulation() const
 	{
 		return realPopulationTable[getPopulation()];
 	}
-	return realPopulationTable[NUM_POP_TABLE_ENTRIES - 1] + ((realPopulationTable[NUM_POP_TABLE_ENTRIES - 1] - realPopulationTable[NUM_POP_TABLE_ENTRIES - 2]) * (getPopulation() - NUM_POP_TABLE_ENTRIES));
+	return realPopulationTable[NUM_POP_TABLE_ENTRIES - 1] + ((realPopulationTable[NUM_POP_TABLE_ENTRIES - 1] - realPopulationTable[NUM_POP_TABLE_ENTRIES - 2]) * (getPopulation() - (NUM_POP_TABLE_ENTRIES - 1)));
 }
 
 int CvCity::getHighestPopulation() const
@@ -8433,8 +8459,8 @@ int CvCity::getAdditionalHealth(int iGoodPercent, int iBadPercent, int& iGood, i
 	calculateFeatureHealthPercent(iGoodPercent, iBadPercent);
 
 	// Delta
-	iGood += (iGoodPercent / 100) + getFeatureGoodHealth();
-	iBad += (iBadPercent / 100) - getFeatureBadHealth();
+	iGood += (iGoodPercent / 100) - getFeatureGoodHealth();
+	iBad += (iBadPercent / 100) + getFeatureBadHealth();
 
 	return iGood - iBad - iStarting;
 }
@@ -8683,6 +8709,48 @@ int CvCity::getBuildingHappiness(BuildingTypes eBuilding) const
 	return iHappiness;
 }
 
+int CvCity::getBuildingGoodHappiness(BuildingTypes eBuilding) const
+{
+	const CvBuildingInfo& info = GC.getBuildingInfo(eBuilding);
+	int iHappiness = std::max(0, info.getHappiness());
+	iHappiness += std::max(0, info.getHappinessPercentPerPopulation() * getPopulation() / 100);
+	iHappiness += std::max(0, getBuildingHappyChange(eBuilding));
+	iHappiness += std::max(0, GET_PLAYER(getOwner()).getExtraBuildingHappiness(eBuilding));
+
+	if (info.getReligionType() != NO_RELIGION && info.getReligionType() == GET_PLAYER(getOwner()).getStateReligion())
+	{
+		iHappiness += std::max(0, info.getStateReligionHappiness());
+	}
+
+	for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
+	{
+		iHappiness += std::max(0, info.getCommerceHappiness(iI) * GET_PLAYER(getOwner()).getCommercePercent((CommerceTypes)iI) / 100);
+	}
+
+	return iHappiness;
+}
+
+int CvCity::getBuildingBadHappiness(BuildingTypes eBuilding) const
+{
+	const CvBuildingInfo& info = GC.getBuildingInfo(eBuilding);
+	int iHappiness = std::min(0, info.getHappiness());
+	iHappiness += std::min(0, info.getHappinessPercentPerPopulation() * getPopulation() / 100);
+	iHappiness += std::min(0, getBuildingHappyChange(eBuilding));
+	iHappiness += std::min(0, GET_PLAYER(getOwner()).getExtraBuildingHappiness(eBuilding));
+
+	if (info.getReligionType() != NO_RELIGION && info.getReligionType() == GET_PLAYER(getOwner()).getStateReligion())
+	{
+		iHappiness += std::min(0, info.getStateReligionHappiness());
+	}
+
+	for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
+	{
+		iHappiness += std::min(0, info.getCommerceHappiness(iI) * GET_PLAYER(getOwner()).getCommercePercent((CommerceTypes)iI) / 100);
+	}
+
+	return iHappiness;
+}
+
 
 void CvCity::changeBuildingGoodHappiness(int iChange)
 {
@@ -8843,7 +8911,11 @@ int CvCity::getAdditionalHappinessByCivic(CivicTypes eCivic, bool bDifferenceToC
 		}
 
 		int iUnhappinessNow = ((iAngerPercent * (getPopulation() + iExtraPop)) / GC.getPERCENT_ANGER_DIVISOR());
-		iAngerPercent -= kOwner.getCivicPercentAnger(eCivic);
+		if (!bCivicOptionVacuum)
+		{
+			iAngerPercent -= kOwner.getCivicPercentAnger(kOwner.getCivics((CivicOptionTypes)(kCivic.getCivicOptionType())));
+		}
+		iAngerPercent += kCivic.getCivicPercentAnger() * 10;
 
 		if (kOwner.getWarWearinessPercentAnger() != 0 && kCivic.getWarWearinessModifier() != 0)
 		{
@@ -9227,9 +9299,13 @@ int CvCity::getAdditionalHappinessByBuilding(BuildingTypes eBuilding, int& iGood
 	{
 		const BuildingTypes eBuildingX = static_cast<BuildingTypes>(kBuilding.getReplacedBuilding(iI));
 
-		if (isActiveBuilding(eBuildingX))
+		if (hasFullyActiveBuilding(eBuildingX))
 		{
-			addGoodOrBad(-getBuildingHappiness(eBuildingX), iGood, iBad);
+			// Cancel the old building's good/bad happiness against the matching bucket rather than
+			// through addGoodOrBad(), which would route the negated net value by its own sign and
+			// turn e.g. -1 unhappy vs -1 unhappy into a phantom +1 good / +1 bad display pair.
+			iGood -= getBuildingGoodHappiness(eBuildingX);
+			iBad += getBuildingBadHappiness(eBuildingX);
 		}
 	}
 
@@ -9979,7 +10055,7 @@ void CvCity::changeFood(int iChange, const bool bHandleGrowth)
 				int iGrowthThreshold = growthThreshold();
 				if (m_iFood >= iGrowthThreshold)
 				{
-					if (isHuman() && AI_avoidGrowth() || AI_isEmphasizeAvoidGrowth())
+					if (AI_avoidGrowth() || AI_isEmphasizeAvoidGrowth())
 					{
 						m_iFood = iGrowthThreshold;
 					}
@@ -10200,8 +10276,7 @@ int CvCity::getAdditionalBombardDefenseByBuilding(BuildingTypes eBuilding) const
 
 	const int iBaseDefense = getBuildingBombardDefense();
 
-	// cap total bombard defense at 100
-	return std::min(GC.getBuildingInfo(eBuilding).getBombardDefenseModifier() + iBaseDefense, 100) - iBaseDefense;
+	return std::min(GC.getBuildingInfo(eBuilding).getBombardDefenseModifier() + iBaseDefense, GC.getGame().getModderGameOption(MODDERGAMEOPTION_MAX_BOMBARD_DEFENSE)) - iBaseDefense;
 }
 // BUG - Building Additional Bombard Defense - end
 
@@ -12057,7 +12132,7 @@ int CvCity::calculateTotalTradeYield(YieldTypes eIndex, PlayerTypes eWithPlayer,
 	int iForeignRoutes = 0;
 
 	calculateTradeTotals(eIndex, iDomesticYield, iDomesticRoutes, iForeignYield, iForeignRoutes, eWithPlayer, bRound, bBase);
-	return iDomesticYield + iForeignRoutes;
+	return iDomesticYield + iForeignYield;
 }
 // BUG - Trade Totals - end
 
@@ -13339,7 +13414,7 @@ void CvCity::setCultureTimes100(PlayerTypes eIndex, int iNewValue, bool bPlots, 
 
 	if (!bNationalSet && iOldCulture < iNewValue)
 	{
-		GET_PLAYER(getOwner()).changeCulture((iNewValue - iOldCulture) / 100);
+		GET_PLAYER(eIndex).changeCulture((iNewValue - iOldCulture) / 100);
 	}
 }
 
@@ -13357,7 +13432,7 @@ void CvCity::changeCultureTimes100(PlayerTypes eIndex, int iChange, bool bPlots,
 
 	if (iChange > 99)
 	{
-		GET_PLAYER(getOwner()).changeCulture(iChange / 100);
+		GET_PLAYER(eIndex).changeCulture(iChange / 100);
 	}
 
 	int iNew;
@@ -14575,6 +14650,10 @@ void CvCity::changeEspionageDefenseModifier(int iChange)
 bool CvCity::isWorkingPlot(int iIndex) const
 {
 	FASSERT_BOUNDS(0, NUM_CITY_PLOTS_4, iIndex);
+	if (iIndex < 0 || iIndex >= NUM_CITY_PLOTS_4)
+	{
+		return false;
+	}
 
 	return (m_bPlotWorkingMasked ? 0 : m_pabWorkingPlot[iIndex]);
 }
@@ -14633,6 +14712,10 @@ void CvCity::processWorkingPlot(int iPlot, int iChange, bool yieldsOnly)
 void CvCity::setWorkingPlot(int iIndex, bool bNewValue)
 {
 	FASSERT_BOUNDS(0, NUM_CITY_PLOTS_4, iIndex);
+	if (iIndex < 0 || iIndex >= NUM_CITY_PLOTS_4)
+	{
+		return;
+	}
 
 	if (isWorkingPlot(iIndex) != bNewValue)
 	{
@@ -16126,12 +16209,17 @@ void CvCity::popOrder(int orderIndex, bool bFinish, bool bChoose, bool bResolveL
 {
 	PROFILE_FUNC();
 
-	if (m_orderQueue.empty() || m_orderQueue.size() <= static_cast<size_t>(orderIndex))
+	if (m_orderQueue.empty())
 	{
 		return;
 	}
 
 	if (orderIndex == -1) orderIndex = m_orderQueue.size() - 1;
+
+	if (m_orderQueue.size() <= static_cast<size_t>(orderIndex))
+	{
+		return;
+	}
 
 	FAssertMsg(orderIndex >= 0 && orderIndex < static_cast<int>(m_orderQueue.size()), "Order index out of bounds");
 
@@ -19173,9 +19261,14 @@ bool CvCity::canApplyEvent(EventTypes eEvent, const EventTriggeredData& kTrigger
 	{
 		int iNumImprovements = 0;
 
-		foreach_(const CvPlot* pPlot, plots(true))
+		for (int iPlot = 0; iPlot < NUM_CITY_PLOTS_4; ++iPlot)
 		{
-			if (pPlot->getOwner() == getOwner() && pPlot->isImprovementDestructible())
+			if (CITY_HOME_PLOT == iPlot)
+			{
+				continue;
+			}
+			const CvPlot* pPlot = getCityIndexPlot(iPlot);
+			if (pPlot != NULL && pPlot->getOwner() == getOwner() && pPlot->isImprovementDestructible())
 			{
 				++iNumImprovements;
 			}
@@ -20916,7 +21009,6 @@ bool CvCity::isValidTerrainForBuildings(BuildingTypes eBuilding) const
 
 	bool bRequiresOrFeature = false;
 	bool bHasValidFeature = false;
-	// Feature checks require owned tile unless strict vicinity off; then, neutral OK too
 	for (int iI = 0; iI < GC.getNumFeatureInfos(); iI++)
 	{
 		if (kBuilding.isPrereqOrFeature(iI))
@@ -20927,12 +21019,6 @@ bool CvCity::isValidTerrainForBuildings(BuildingTypes eBuilding) const
 				if (plotX->getFeatureType() == iI)
 				{
 					if (plotX->getTeam() == getTeam())
-					{
-						bHasValidFeature = true;
-						break;
-					}
-					// Features are allowed from neutral territory with Strict Vicinity OFF
-					else if (!GC.getGame().isOption(GAMEOPTION_EXP_STRICT_VICINITY) && plotX->getTeam() == NO_TEAM)
 					{
 						bHasValidFeature = true;
 						break;
@@ -22343,17 +22429,7 @@ int CvCity::getMinimumDefenseLevel() const
 		return 0;
 	}
 
-	if (m_iMinimumDefenseLevel == 0)
-	{
-		return m_iMinimumDefenseLevel;
-	}
-
-	if (getExtraMinDefense() > m_iMinimumDefenseLevel)
-	{
-		return getExtraMinDefense();
-	}
-
-	return m_iMinimumDefenseLevel;
+	return std::max(m_iMinimumDefenseLevel, getExtraMinDefense());
 }
 
 void CvCity::setMinimumDefenseLevel(int iNewValue)
@@ -22415,7 +22491,7 @@ void CvCity::removeWorstCitizenActualEffects(int iNumCitizens, int& iGreatPeople
 		SpecialistTypes eWorstSpecialist = NO_SPECIALIST;
 
 		// if we are using more specialists than the free ones we get
-		if (getAssignedSpecialistCount() < iNumSpecialistsRemoved)
+		if (getAssignedSpecialistCount() > totalFreeSpecialists())
 		{
 			for (int iI = 0; iI < GC.getNumSpecialistInfos(); iI++)
 			{
@@ -22798,7 +22874,6 @@ void CvCity::clearModifierTotals()
 	m_iExtraBuildingHappinessFromTech = 0;
 	m_iExtraTechSpecialistHealth = 0;
 	m_iExtraBuildingHealthFromTech = 0;
-	m_iPrioritySpecialist = NO_SPECIALIST;
 	m_iExtraInsidiousness = 0;
 	m_iExtraInvestigation = 0;
 
@@ -22808,7 +22883,6 @@ void CvCity::clearModifierTotals()
 		{
 			m_ppaaiLocalSpecialistExtraYield[iI][iJ] = 0;
 		}
-		m_paiSpecialistBannedCount[iI] = 0;
 		for (int iJ = 0; iJ < NUM_COMMERCE_TYPES; iJ++)
 		{
 			m_ppaaiLocalSpecialistExtraCommerce[iI][iJ] = 0;
@@ -23714,7 +23788,7 @@ void CvCity::doOvercomeCheck(PromotionLineTypes eAfflictionLine)
 	const PropertyTypes ePropertyType = GC.getPromotionLineInfo(eAfflictionLine).getPropertyType();
 	const CvPromotionLineInfo& kAffliction = GC.getPromotionLineInfo(eAfflictionLine);
 	int iHighestLinePriority = 0;
-	BuildingTypes eBuilding;
+	BuildingTypes eBuilding = NO_BUILDING;
 
 	for (int iI = 0; iI < kAffliction.getNumBuildings(); iI++)
 	{
@@ -23727,6 +23801,11 @@ void CvCity::doOvercomeCheck(PromotionLineTypes eAfflictionLine)
 				eBuilding = (BuildingTypes)kAffliction.getBuilding(iI);
 			}
 		}
+	}
+
+	if (eBuilding == NO_BUILDING)
+	{
+		return;
 	}
 
 	const CvBuildingInfo& kBuilding = GC.getBuildingInfo(eBuilding);

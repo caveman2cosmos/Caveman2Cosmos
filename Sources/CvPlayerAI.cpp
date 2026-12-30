@@ -1,6 +1,7 @@
 // playerAI.cpp
 
 #include "CvGameCoreDLL.h"
+#include "CvHeritageInfo.h"
 #include "PeacekeepingMissions.h"
 #include <limits.h>
 #include "TerritoryIncursions.h"
@@ -213,6 +214,34 @@ void CvPlayerAI::AI_uninit()
 }
 
 
+void CvPlayerAI::AI_resetRelationsWith(PlayerTypes ePlayer, bool bPlayerReset)
+{
+	m_aiSameReligionCounter[ePlayer] = 0;
+	m_aiDifferentReligionCounter[ePlayer] = 0;
+	m_aiFavoriteCivicCounter[ePlayer] = 0;
+	m_aiBonusTradeCounter[ePlayer] = 0;
+	m_aiPeacetimeTradeValue[ePlayer] = 0;
+	m_aiPeacetimeGrantValue[ePlayer] = 0;
+	m_aiGoldTradedTo[ePlayer] = 0;
+	m_aiAttitudeExtra[ePlayer] = 0;
+	m_territoryIncursions[ePlayer] = TerritoryIncursions::State();
+	m_abFirstContact[ePlayer] = false;
+	for (int iJ = 0; iJ < NUM_CONTACT_TYPES; iJ++)
+	{
+		m_aaiContactTimer[ePlayer][iJ] = 0;
+	}
+	if (ePlayer < MAX_PC_PLAYERS)
+	{
+		for (int iJ = 0; iJ < NUM_MEMORY_TYPES; iJ++)
+		{
+			m_aaiMemoryCount[ePlayer][iJ] = 0;
+		}
+	}
+	// A player reset starts at zero. Existing borders need a fresh evaluation.
+	m_aiCloseBordersAttitudeCache[ePlayer] = bPlayerReset ? 0 : MAX_INT;
+	AI_invalidateAttitudeCache(ePlayer);
+}
+
 void CvPlayerAI::AI_reset(bool bConstructor)
 {
 	PROFILE_EXTRA_FUNC();
@@ -254,53 +283,11 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 	for (int iTeam = 0; iTeam < MAX_TEAMS; ++iTeam) m_abBorderDecisionPending[iTeam] = false;
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
-		m_aiSameReligionCounter[iI] = 0;
-		m_aiDifferentReligionCounter[iI] = 0;
-		m_aiFavoriteCivicCounter[iI] = 0;
-		m_aiBonusTradeCounter[iI] = 0;
-		m_aiPeacetimeTradeValue[iI] = 0;
-		m_aiPeacetimeGrantValue[iI] = 0;
-		m_aiGoldTradedTo[iI] = 0;
-		m_aiAttitudeExtra[iI] = 0;
-		m_territoryIncursions[iI] = TerritoryIncursions::State();
-		m_abFirstContact[iI] = false;
-		for (int iJ = 0; iJ < NUM_CONTACT_TYPES; iJ++)
-		{
-			m_aaiContactTimer[iI][iJ] = 0;
-		}
-		if (iI < MAX_PC_PLAYERS)
-		{
-			for (int iJ = 0; iJ < NUM_MEMORY_TYPES; iJ++)
-			{
-				m_aaiMemoryCount[iI][iJ] = 0;
-			}
-		}
+		AI_resetRelationsWith((PlayerTypes)iI, true);
 
 		if (!bConstructor && getID() != NO_PLAYER)
 		{
-			PlayerTypes eLoopPlayer = (PlayerTypes)iI;
-			CvPlayerAI& kLoopPlayer = GET_PLAYER(eLoopPlayer);
-			kLoopPlayer.m_aiSameReligionCounter[getID()] = 0;
-			kLoopPlayer.m_aiDifferentReligionCounter[getID()] = 0;
-			kLoopPlayer.m_aiFavoriteCivicCounter[getID()] = 0;
-			kLoopPlayer.m_aiBonusTradeCounter[getID()] = 0;
-			kLoopPlayer.m_aiPeacetimeTradeValue[getID()] = 0;
-			kLoopPlayer.m_aiPeacetimeGrantValue[getID()] = 0;
-			kLoopPlayer.m_aiGoldTradedTo[getID()] = 0;
-			kLoopPlayer.m_aiAttitudeExtra[getID()] = 0;
-			kLoopPlayer.m_territoryIncursions[getID()] = TerritoryIncursions::State();
-			kLoopPlayer.m_abFirstContact[getID()] = false;
-			for (int iJ = 0; iJ < NUM_CONTACT_TYPES; iJ++)
-			{
-				kLoopPlayer.m_aaiContactTimer[getID()][iJ] = 0;
-			}
-			if (getID() < MAX_PC_PLAYERS)
-			{
-				for (int iJ = 0; iJ < NUM_MEMORY_TYPES; iJ++)
-				{
-					kLoopPlayer.m_aaiMemoryCount[getID()][iJ] = 0;
-				}
-			}
+			GET_PLAYER((PlayerTypes)iI).AI_resetRelationsWith(getID(), true);
 		}
 	}
 
@@ -374,21 +361,6 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 		m_aiUnitCombatWeights[iI] = 0;
 	}
 
-	for (int iI = 0; iI < MAX_PLAYERS; iI++)
-	{
-		m_aiCloseBordersAttitudeCache[iI] = 0;
-
-		if (!bConstructor && getID() != NO_PLAYER)
-		{
-			GET_PLAYER((PlayerTypes)iI).m_aiCloseBordersAttitudeCache[getID()] = 0;
-		}
-		m_aiAttitudeCache[iI] = MAX_INT;
-
-		if (!bConstructor && getID() != NO_PLAYER)
-		{
-			GET_PLAYER((PlayerTypes)iI).m_aiAttitudeCache[getID()] = MAX_INT;
-		}
-	}
 	m_missionTargetCache.clear();
 
 	if (!bConstructor && m_bonusClassRevealed == NULL)
@@ -941,6 +913,7 @@ void CvPlayerAI::AI_doPeace()
 		&& (GET_PLAYER((PlayerTypes)iI).isHumanPlayer() || !GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).isHuman())
 		&& GET_TEAM(getTeam()).isAtWar(GET_PLAYER((PlayerTypes)iI).getTeam())
 		&& (!GET_PLAYER((PlayerTypes)iI).isHumanPlayer() || (GET_TEAM(getTeam()).getLeaderID() == getID()))
+		&& !GET_TEAM(getTeam()).isMinorPeacePending(GET_PLAYER((PlayerTypes)iI).getTeam())
 		&& AI_getContactTimer((PlayerTypes)iI, CONTACT_PEACE_TREATY) == 0)
 		{
 			FAssertMsg(!(GET_PLAYER((PlayerTypes)iI).isNPC()), "(GET_PLAYER((PlayerTypes)iI).isNPC()) did not return false as expected");
@@ -2373,7 +2346,7 @@ int CvPlayerAI::AI_commerceWeight(CommerceTypes eCommerce, const CvCity* pCity) 
 				// if one of the currently best cities, then focus hard, *4 or more
 				if (iCultureRateRank <= iCulturalVictoryNumCultureCities)
 				{
-					iWeight *= (3 + iCultureRateRank);
+					iWeight *= (4 + iCulturalVictoryNumCultureCities - iCultureRateRank);
 				}
 				// if one of the 3 close to the top, then still emphasize culture some, *2
 				else if (iCultureRateRank <= iCulturalVictoryNumCultureCities + 3)
@@ -2928,6 +2901,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 					iHealth += GC.getFeatureInfo(eFeature).getHealthPercent();
 
 					iSpecialFoodPlus += std::max(0, aiYield[YIELD_FOOD] - GC.getFOOD_CONSUMPTION_PER_POPULATION());
+					iSpecialFoodMinus += std::max(0, GC.getFOOD_CONSUMPTION_PER_POPULATION() - aiYield[YIELD_FOOD]);
 				}
 
 				if (eBonus != NO_BONUS
@@ -2956,6 +2930,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 					}
 
 					iValue += (iTempValue + 10);
+					iResourceValue += iTempValue;
 
 					if (iI != CITY_HOME_PLOT && eFeature != NO_FEATURE && GC.getFeatureInfo(eFeature).getYieldChange(YIELD_FOOD) < 0)
 					{
@@ -3750,8 +3725,8 @@ bool CvPlayerAI::AI_getAnyPlotDanger(const CvPlot* pPlot, int iRange, bool bTest
 			}
 		}
 	}
-	// Exclude cities and defended plots from the hostile border proximity check.
-	const bool bCheckBorder = !bResult && !bDefendedPlot && !pPlot->isCity();
+	// Exclude cities, forts, and defended plots from the hostile border proximity check.
+	const bool bCheckBorder = !bResult && !bDefendedPlot && !bCityOrFort;
 
 	if (bCheckBorder && iRange >= 2 && pPlot->getBorderDangerCache(eTeam))
 	{
@@ -3822,7 +3797,7 @@ bool CvPlayerAI::AI_getAnyPlotDanger(const CvPlot* pPlot, int iRange, bool bTest
 				pPlot->setActivePlayerHasDangerCache(true, bTestMoves);
 			}
 		}
-		else if (iRange < pPlot->getActivePlayerSafeRangeCache(bTestMoves))
+		else if (iRange > pPlot->getActivePlayerSafeRangeCache(bTestMoves))
 		{
 			pPlot->setActivePlayerSafeRangeCache(iRange, bTestMoves);
 		}
@@ -3886,21 +3861,9 @@ int CvPlayerAI::AI_getPlotDangerInternal(const CvPlot* pPlot, int iRange, bool b
 		iCount += (1 + iBorderDanger) / 2;
 	}
 
-	if (isTurnActive() && !PeacekeepingMissions::theatre(pPlot->getTeam(), getTeam())
-        && !GC.getGame().isMPOption(MPOPTION_SIMULTANEOUS_TURNS))
-	{
-		if (iCount > 0)
-		{
-			if (iRange <= DANGER_RANGE)
-			{
-				pPlot->setActivePlayerHasDangerCache(true, bTestMoves);
-			}
-		}
-		else if (iRange < pPlot->getActivePlayerSafeRangeCache(bTestMoves))
-		{
-			pPlot->setActivePlayerSafeRangeCache(iRange, bTestMoves);
-		}
-	}
+	// The numeric result can be negative (friendly defenders outweighing nearby
+	// enemies). It neither reads nor populates the boolean safety cache, since
+	// a non-positive count doesn't mean the range is actually free of threats.
 	return iCount;
 }
 
@@ -4413,6 +4376,7 @@ TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bIgnoreCost, bool bAs
 					LOG_BBAI_PLAYER(2, ("  Player %d (%S) continues toward tech %S, start tech NONE", getID(), getCivilizationDescription(0), GC.getTechInfo(m_eBestResearchTarget).getDescription()));
 				}
 			}
+			delete path;
 			return eFirstTech;
 		}
 	}
@@ -4423,7 +4387,6 @@ TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bIgnoreCost, bool bAs
 #endif
 
 	bool beeLine = false;
-	int beeLineThreshold;
 
 	do
 	{
@@ -4493,7 +4456,6 @@ TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bIgnoreCost, bool bAs
 		{
 			LOG_BBAI_PLAYER(3, ("Non - beeline tech choice is % S with value / cost % d - checking beeline possibilities...", GC.getTechInfo(eBestTech).getDescription(), iBestValue));
 		}
-		beeLineThreshold = iBestValue;
 		beeLine = !beeLine;
 	} while (beeLine);
 
@@ -4908,11 +4870,12 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 		{
 			iValue += 400;
 		}
+	}
 
-		if (isMinorCiv() && GC.getGame().isOption(GAMEOPTION_UNSUPPORTED_START_AS_MINORS))
-		{
-			iValue += 250 + 120 * iHasMetCount;
-		}
+	if (GC.getGame().isOption(GAMEOPTION_START_AS_BARBARIANS)
+	&& isMinorCiv() && !isRebel() && eTech == GC.getDefineINT("START_AS_BARBARIANS_MAJOR_TECH"))
+	{
+		iValue += 250 + 120 * kTeam.getHasMetCivCount(false);
 	}
 
 	if (kTech.isDefensivePactTrading())
@@ -5276,7 +5239,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 							}
 							if (iCityRadiusBonusCount > 1)
 							{
-								iTempValue *= 3 + iCityRadiusBonusCount - getNumCities();
+								iBonusValue *= 3 + iCityRadiusBonusCount - getNumCities();
 							}
 							iBonusValue /= kImprovement.isWaterImprovement() ? 4 : 3; // water resources are worthless
 
@@ -7006,6 +6969,11 @@ int CvPlayerAI::AI_getAttitudeVal(PlayerTypes ePlayer, bool bForced) const
 		return 100;
 	}
 
+	if (GET_TEAM(getTeam()).isStartAsBarbariansPair(GET_PLAYER(ePlayer).getTeam()))
+	{
+		return 0;
+	}
+
 	if (m_aiAttitudeCache[ePlayer] != MAX_INT)
 	{
 		return m_aiAttitudeCache[ePlayer];
@@ -7014,8 +6982,6 @@ int CvPlayerAI::AI_getAttitudeVal(PlayerTypes ePlayer, bool bForced) const
 	int iAttitude = GC.getLeaderHeadInfo(getPersonalityType()).getBaseAttitude();
 
 	iAttitude += GC.getHandicapInfo(GET_PLAYER(ePlayer).getHandicapType()).getAttitudeChange();
-
-	iAttitude += GET_PLAYER(ePlayer).getAIAttitudeModifier();
 
 	if (!GET_PLAYER(ePlayer).isHumanPlayer())
 	{
@@ -7115,8 +7081,7 @@ int CvPlayerAI::AI_getFirstImpressionAttitude(PlayerTypes ePlayer) const
 	CvPlayerAI& kPlayer = GET_PLAYER(ePlayer);
 	int iAttitude = GC.getHandicapInfo(kPlayer.getHandicapType()).getAttitudeChange();
 
-	//ls612: If you Start as Minors the first impression is not important
-	if (GC.getGame().isOption(GAMEOPTION_UNSUPPORTED_START_AS_MINORS))
+	if (GET_TEAM(getTeam()).isStartAsBarbariansPair(kPlayer.getTeam()))
 	{
 		return 0;
 	}
@@ -7196,6 +7161,7 @@ int CvPlayerAI::AI_getTraitAttitude(PlayerTypes ePlayer) const
 			if (GC.getTraitInfo(eTrait).getAttitudeModifier() < 0 && kPlayer.hasTrait(eTrait) && GET_PLAYER(getID()).hasTrait(eTrait))
 			{
 				iAttitude *= -1;
+				break;
 			}
 		}
 	}
@@ -7348,7 +7314,7 @@ int CvPlayerAI::AI_getCloseBordersAttitude(PlayerTypes ePlayer) const
 			iPercent += 40;
 		}
 
-		if (AI_isDoStrategy(AI_VICTORY_CONQUEST3))
+		if (AI_isDoVictoryStrategy(AI_VICTORY_CONQUEST3))
 		{
 			iPercent = std::min(120, (3 * iPercent) / 2);
 		}
@@ -7365,6 +7331,11 @@ int CvPlayerAI::AI_getCloseBordersAttitude(PlayerTypes ePlayer) const
 
 int CvPlayerAI::AI_getWarAttitude(PlayerTypes ePlayer) const
 {
+	if (GET_TEAM(getTeam()).isStartAsBarbariansPair(GET_PLAYER(ePlayer).getTeam()))
+	{
+		return 0;
+	}
+
 	int iAttitude = 0;
 
 	if (atWar(getTeam(), GET_PLAYER(ePlayer).getTeam()))
@@ -8567,15 +8538,6 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 	pOurCounter->clear();
 
 	bool bOfferingCity = false;
-	bool bReceivingCity = false;
-	for (pNode = pTheirList->head(); pNode; pNode = pTheirList->next(pNode))
-	{
-		if (pNode->m_data.m_eItemType == TRADE_CITIES)
-		{
-			bReceivingCity = true;
-			break;
-		}
-	}
 	for (pNode = pOurList->head(); pNode; pNode = pOurList->next(pNode))
 	{
 		if (pNode->m_data.m_eItemType == TRADE_CITIES)
@@ -8788,10 +8750,10 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 
 				if (getTradeDenial(ePlayer, pNode->m_data) == NO_DENIAL)
 				{
-					CvUnit* pUnit = getUnit(pNode->m_data.m_iData);
+					CvUnit* pUnit = GET_PLAYER(ePlayer).getUnit(pNode->m_data.m_iData);
 					if (pUnit)
 					{
-						const int iWeight = std::max(GET_PLAYER(ePlayer).AI_militaryUnitTradeVal(pUnit), GET_PLAYER(ePlayer).AI_workerTradeVal(pUnit));
+						const int iWeight = std::max(AI_militaryUnitTradeVal(pUnit), AI_workerTradeVal(pUnit));
 						if (iWeight > 0)
 						{
 							iHumanDealWeight += iWeight;
@@ -9142,7 +9104,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 					CvUnit* pUnit = getUnit(pNode->m_data.m_iData);
 					if (pUnit)
 					{
-						const int iWeight = AI_militaryUnitTradeVal(pUnit);
+						const int iWeight = GET_PLAYER(ePlayer).AI_militaryUnitTradeVal(pUnit);
 						if (iWeight > 0 && iHumanDealWeight >= iAIDealWeight + iWeight)
 						{
 							iAIDealWeight += iWeight;
@@ -9289,11 +9251,11 @@ int CvPlayerAI::AI_maxGoldPerTurnTrade(PlayerTypes ePlayer) const
 // Toffer - Gold 2 Value & Value 2 Gold
 int CvPlayerAI::AI_getGoldValue(const int iGold, const int iValuePercent) const
 {
-	return static_cast<int>(std::min<uint64_t>(iGold * iValuePercent / GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getSpeedPercent(), MAX_INT));
+	return static_cast<int>(std::min<uint64_t>((uint64_t)iGold * iValuePercent / GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getSpeedPercent(), MAX_INT));
 }
 int CvPlayerAI::AI_getGoldFromValue(const int iValue, const int iValuePercent) const
 {
-	return static_cast<int>(std::min<uint64_t>(iValue * GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getSpeedPercent() / iValuePercent, MAX_INT));
+	return static_cast<int>(std::min<uint64_t>((uint64_t)iValue * GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getSpeedPercent() / iValuePercent, MAX_INT));
 }
 // ! Toffer
 
@@ -10338,7 +10300,8 @@ int CvPlayerAI::AI_stopTradingTradeVal(TeamTypes eTradeTeam, PlayerTypes ePlayer
 	{
 		if (kLoopDeal.isCancelable(getID()) && !kLoopDeal.isPeaceDeal())
 		{
-			if (GET_PLAYER(kLoopDeal.getFirstPlayer()).getTeam() == GET_PLAYER(ePlayer).getTeam())
+			if (GET_PLAYER(kLoopDeal.getFirstPlayer()).getTeam() == GET_PLAYER(ePlayer).getTeam()
+			&& GET_PLAYER(kLoopDeal.getSecondPlayer()).getTeam() == eTradeTeam)
 			{
 				if (kLoopDeal.getLengthSecondTrades() > 0)
 				{
@@ -10346,7 +10309,8 @@ int CvPlayerAI::AI_stopTradingTradeVal(TeamTypes eTradeTeam, PlayerTypes ePlayer
 				}
 			}
 
-			if (GET_PLAYER(kLoopDeal.getSecondPlayer()).getTeam() == GET_PLAYER(ePlayer).getTeam())
+			if (GET_PLAYER(kLoopDeal.getSecondPlayer()).getTeam() == GET_PLAYER(ePlayer).getTeam()
+			&& GET_PLAYER(kLoopDeal.getFirstPlayer()).getTeam() == eTradeTeam)
 			{
 				if (kLoopDeal.getLengthFirstTrades() > 0)
 				{
@@ -11326,7 +11290,10 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 
 					//modified AI_calculateTotalBombard(DOMAIN_LAND) code
 					int iTotalBombard = 0;
-					int iThisBombard = kUnitInfo.getBombardRate();
+					// Only the candidate contributes to its own bombard strength.
+					const int iThisBombard = kUnitInfo.getBombardRate()
+						+ std::max(0, kUnitInfo.getBreakdownChance() * kUnitInfo.getBreakdownDamage() / 10)
+						+ std::max(0, kUnitInfo.getBombRate());
 					int iSiegeUnits = 0;
 					int iSiegeImmune = 0;
 					int iTotalSiegeMaxUnits = 0;
@@ -11348,14 +11315,12 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 							}
 							if (iBreakdown > 0)
 							{
-								iThisBombard += iBreakdown;
 								iTotalBombard += ((iBreakdown * iUnitCount * ((GC.getUnitInfo(eLoopUnit).isIgnoreNoEntryLevel()) ? 4 : 2)) / 2);
 							}
 
 							int iBombRate = GC.getUnitInfo(eLoopUnit).getBombRate();
 							if (iBombRate > 0)
 							{
-								iThisBombard += iBombRate;
 								iTotalBombard += iBombRate * iUnitCount;
 							}
 
@@ -11365,7 +11330,8 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 								iTotalSiegeMaxUnits += iCollateralDamageMaxUnits * iUnitCount;
 								iSiegeUnits += iUnitCount;
 							}
-							else if (GC.getUnitInfo(eLoopUnit).getUnitCombatCollateralImmune((UnitCombatTypes)kUnitInfo.getUnitCombatType()))
+							else if (kUnitInfo.getUnitCombatType() != NO_UNITCOMBAT
+							&& GC.getUnitInfo(eLoopUnit).getUnitCombatCollateralImmune((UnitCombatTypes)kUnitInfo.getUnitCombatType()))
 							{
 								iSiegeImmune += iUnitCount;
 							}
@@ -11429,7 +11395,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 						}
 						else
 						{
-							iTempBombardValue *= iGoalTotalBombard;
+							iTempBombardValue = iBombardValue * iGoalTotalBombard;
 							iTempBombardValue /= std::min(2 * iGoalTotalBombard, 2 * iTotalBombard - iGoalTotalBombard);
 						}
 
@@ -11737,7 +11703,10 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 					iValue += iPropertyValue * 10 + iCombatValue;
 				}
 				//	For now the AI cannot cope with bad property values on anything but hunter or pillage units
-				else iValue = 0;
+				else if (iPropertyValue < 0)
+				{
+					iValue = 0;
+				}
 
 				break;
 			}
@@ -12288,12 +12257,11 @@ int CvPlayerAI::AI_neededHunters(const CvArea* pArea) const
 	WorldSizeTypes eWorldSize = GC.getMap().getWorldSize();
 	int iWorldSize = (int)eWorldSize;
 	int iMaxhunters = 4 + int(NB_MAX_HUNTERS * pow((iWorldSize + 1) / 6.0, 0.8));
-	return std::min(iHuntersneeded, iMaxhunters);
 	if (gPlayerLogLevel > 2)
 	{
 		int iNumUnowned = pArea->getNumUnownedTiles();
 		logAiEvaluations(2, "	Player %S Estimated number of hunters needed %d (num Cities : %d, num unowned Tiles : %d, value1 : %d, value2 : %d)",
-				this->getPlayer,
+				getCivilizationDescription(0),
 				iHuntersneeded,
 				getNumCities(),
 				iNumUnowned,
@@ -12301,7 +12269,7 @@ int CvPlayerAI::AI_neededHunters(const CvArea* pArea) const
 				getNumCities() + pArea->getNumUnownedTiles() / 64
 			);
 	}
-	return (iHuntersneeded);
+	return std::min(iHuntersneeded, iMaxhunters);
 }
 
 
@@ -12792,11 +12760,11 @@ int CvPlayerAI::AI_executiveValue(const CvArea* pArea, CorporationTypes eCorpora
 		{
 			if (NULL == pArea)
 			{
-				iOurCitiesHave += kTeam.getHasCorporationCount(eCorporation);
+				iOurCitiesHave += kTeam.getHasCorporationCount((CorporationTypes)iCorp);
 			}
 			else
 			{
-				iOurCitiesHave += pArea->countHasCorporation(eCorporation, getID());
+				iOurCitiesHave += pArea->countHasCorporation((CorporationTypes)iCorp, getID());
 			}
 		}
 	}
@@ -13699,7 +13667,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 	{
 		LOG_BBAI_PLAYER(2, ("Civic %S GG modifier value %d", kCivic.getDescription(), iTempValue));
 	}
-	iValue += iTempValue / (bWarPlan || isMinorCiv() ? 3 : 1);
+	iValue += iTempValue / (bWarPlan || (isMinorCiv() && !pTeam.isStartingMinor()) ? 3 : 1);
 	iTempValue = -(kCivic.getDistanceMaintenanceModifier() * std::max(0, getNumCities() - 3) / 8);
 
 	if (gPlayerLogLevel > 2 && iTempValue != 0)
@@ -14189,12 +14157,12 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 		//negative values are good, positive ones, bad
 		if (kCivic.getDistantUnitSupportCostModifier() < 0)
 		{
-			iTempValue = (-kCivic.getDistantUnitSupportCostModifier() * 2);
+			iTempValue += (-kCivic.getDistantUnitSupportCostModifier() * 2);
 		}
 		//if we are going to war soon, we can't afford high costs
 		else if (kCivic.getDistantUnitSupportCostModifier() > 0)
 		{
-			iTempValue = (-kCivic.getDistantUnitSupportCostModifier() * 3);
+			iTempValue += (-kCivic.getDistantUnitSupportCostModifier() * 3);
 		}
 		//City defense is good, especially during wars
 		if (kCivic.getExtraCityDefense() > 0)
@@ -14204,7 +14172,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 		//Negative city defense would be really bad in a war, avoid at all costs
 		else if (kCivic.getExtraCityDefense() < 0)
 		{
-			iTempValue -= (kCivic.getExtraCityDefense() * 4);
+			iTempValue += (kCivic.getExtraCityDefense() * 4);
 		}
 		if (gPlayerLogLevel > 2 && iTempValue != 0)
 		{
@@ -14237,7 +14205,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 
 	if (kCivic.getTaxRateUnhappiness() != 0)
 	{
-		int iNewAnger = (getCommercePercent(COMMERCE_GOLD) * getTaxRateUnhappiness() / 100);
+		int iNewAnger = (getCommercePercent(COMMERCE_GOLD) * kCivic.getTaxRateUnhappiness() / 100);
 
 		iTempValue = (12 * getNumCities() * AI_getHappinessWeight(-iNewAnger, 0)) / 100;
 		if (gPlayerLogLevel > 2 && iTempValue != 0)
@@ -14489,6 +14457,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 											iTempValue));
 									}
 								}
+								iValue += iTempValue;
 							}
 						}
 					}
@@ -14625,7 +14594,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 	iTempValue = 0;
 	for (int iI = 0; iI < GC.getNumFlavorTypes(); iI++)
 	{
-		iValue += AI_getFlavorValue((FlavorTypes)iI) * kCivic.getFlavorValue((FlavorTypes)iI);
+		iTempValue += AI_getFlavorValue((FlavorTypes)iI) * kCivic.getFlavorValue((FlavorTypes)iI);
 	}
 	if (gPlayerLogLevel > 2 && iTempValue != 0)
 	{
@@ -14661,7 +14630,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 				//we aren't friends
 				else
 				{//if we aren't gearing up for a war yet...
-					if (pTeam.AI_getWarPlan((TeamTypes)iI) != NO_WARPLAN)
+					if (pTeam.AI_getWarPlan(GET_PLAYER((PlayerTypes)iI).getTeam()) != NO_WARPLAN)
 					{//Then we would welcome some diplomatic improvements
 						iPlayerValue += iAttitudeChange * 3;
 						iPlayerValue /= 2;
@@ -15120,7 +15089,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 				if (kCivic.getCivicOptionType() == iI)
 					continue;
 				CivicTypes eOtherCivic = ((paeSelectedCivics == NULL) ? getCivics((CivicOptionTypes)iI) : paeSelectedCivics[iI]);
-				if (eOtherCivic != NULL && eOtherCivic != NO_CIVIC)
+				if (eOtherCivic != NO_CIVIC)
 				{
 					//iGood = 0; iBad = 0; iBadBuilding = 0;
 					//int iTempHealth = pLoopCity->getAdditionalHealthByCivic(eOtherCivic, iGood, iBad, iBadBuilding, false, iExtraPop, /* bCivicOptionVacuum */ true, iIgnoreNoUnhealthyPopulationCount, iIgnoreBuildingOnlyHealthyCount);
@@ -15222,7 +15191,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 					iTempValueFromBuildingOnlyHealthy = (iTempValue * iGoodFromBuildingOnlyHealthy) / (iCivicsBuildingOnlyHealthyCountThen * iGoodTotal);
 					iGoodFromRest -= iGoodFromBuildingOnlyHealthy;
 				}
-				iTempValueFromRest = (iTempValue * iGood) / iGoodTotal;
+				iTempValueFromRest = (iTempValue * iGoodFromRest) / iGoodTotal;
 
 				iTempValue = iTempValueFromNoUnhealthyPopulation + iTempValueFromBuildingOnlyHealthy + iTempValueFromRest;
 
@@ -15728,7 +15697,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 		}
 		iTempSpecialistValidCount = std::max(0, iTempSpecialistValidCount);
 
-		iValue += (iTempValue / 2) / (1 + iTempSpecialistValidCount);
+		iTempSpecialistValue += (iTempValue / 2) / (1 + iTempSpecialistValidCount);
 	}
 	if (gPlayerLogLevel > 2 && iTempSpecialistValue != 0)
 	{
@@ -16642,7 +16611,7 @@ int CvPlayerAI::AI_espionageVal(PlayerTypes eTargetPlayer, EspionageMissionTypes
 					iScale = 1000;
 				}
 
-				int iCultureAmount = GC.getEspionageMissionInfo(eMission).getCityInsertCultureAmountFactor() * pPlot->getCulture(getID());
+				int iCultureAmount = GC.getEspionageMissionInfo(eMission).getCityInsertCultureAmountFactor() * iPlotCulture;
 				iCultureAmount /= 100;
 				iCultureAmount *= iScale;
 				if (pCity->calculateCulturePercent(getID()) > 40)
@@ -17384,7 +17353,9 @@ void CvPlayerAI::AI_doMilitary()
 	{
 		const short iSafePercent = AI_safeFunding();
 		int64_t iNetIncome = getCommerceRate(COMMERCE_GOLD) + std::max(0, getGoldPerTurn());
-		int64_t iNetExpenses;
+		// getProfitMargin() leaves this unset when isAnarchy() is true (it returns early),
+		// but the while condition below reads it unconditionally - give it a defined value.
+		int64_t iNetExpenses = 0;
 
 		for (int iPass = 0; iPass < 4; iPass++)
 		{
@@ -17442,7 +17413,9 @@ void CvPlayerAI::AI_doCommerce()
 
 		// If we can finish the current research without spending a third of our gold, lower gold target by a third.
 		const int iGoldRate = calculateGoldRate();
-		if (iGoldRate < 0 && getGold() / 3 >= getResearchTurnsLeft(eCurrentResearch, true) * iGoldRate)
+		// iGoldRate is negative here, so the true cost to finish is turnsLeft * -iGoldRate (a positive
+		// amount) - comparing against the raw negative product made this always look affordable.
+		if (iGoldRate < 0 && getGold() / 3 >= getResearchTurnsLeft(eCurrentResearch, true) * -iGoldRate)
 		{
 			iGoldTarget *= 2;
 			iGoldTarget /= 3;
@@ -18622,7 +18595,7 @@ void CvPlayerAI::AI_doDiplo()
 								{
 									if (GET_PLAYER((PlayerTypes)iJ).isAlive() && getTeam() == GET_PLAYER((PlayerTypes)iJ).getTeam())
 									{
-										GET_PLAYER((PlayerTypes)iJ).AI_changeMemoryCount(((PlayerTypes)iI), MEMORY_RECALLED_AMBASSADOR, -AI_getMemoryCount(((PlayerTypes)iI), MEMORY_RECALLED_AMBASSADOR));
+										GET_PLAYER((PlayerTypes)iJ).AI_changeMemoryCount(((PlayerTypes)iI), MEMORY_RECALLED_AMBASSADOR, -GET_PLAYER((PlayerTypes)iJ).AI_getMemoryCount(((PlayerTypes)iI), MEMORY_RECALLED_AMBASSADOR));
 									}
 								}
 							}
@@ -19882,7 +19855,7 @@ void CvPlayerAI::AI_doDiplo()
 							{
 								if (AI_getContactTimer(((PlayerTypes)iI), CONTACT_TRADE_STOP_TRADING) == 0)
 								{
-									if (GC.getGame().getSorenRandNum(GC.getLeaderHeadInfo(getPersonalityType()).getContactRand(CONTACT_TRADE_JOIN_WAR), "AI Diplo Trade War") == 0)
+									if (GC.getGame().getSorenRandNum(GC.getLeaderHeadInfo(getPersonalityType()).getContactRand(CONTACT_TRADE_STOP_TRADING), "AI Diplo Trade War") == 0)
 									{
 										const TeamTypes eBestStopTradeTeam = AI_bestStopTradeTeam((PlayerTypes)iI);
 
@@ -22435,7 +22408,7 @@ int CvPlayerAI::AI_getCultureVictoryStage() const
 	return 1;
 }
 
-int CvPlayerAI::AI_getSpaceVictoryStage() const
+int CvPlayerAI::AI_getSpaceVictoryStage(bool bWasSpace3) const
 {
 	PROFILE_EXTRA_FUNC();
 	int iValue;
@@ -22547,7 +22520,7 @@ int CvPlayerAI::AI_getSpaceVictoryStage() const
 			return 3;
 		}
 
-		if (GET_TEAM(getTeam()).getBestKnownTechScorePercent() > (m_iVictoryStrategyHash & AI_VICTORY_SPACE3 ? 80 : 85))
+		if (GET_TEAM(getTeam()).getBestKnownTechScorePercent() > (bWasSpace3 ? 80 : 85))
 		{
 			return 3;
 		}
@@ -22707,7 +22680,7 @@ int CvPlayerAI::AI_getConquestVictoryStage() const
 
 		if (iValue >= 100)
 		{
-			if (m_iStrategyHash & AI_STRATEGY_GET_BETTER_UNITS)
+			if (AI_getStrategyHash() & AI_STRATEGY_GET_BETTER_UNITS)
 			{
 				if ((getNumCities() > 3) && (4 * iOurPower > 5 * iAverageOtherPower))
 				{
@@ -22990,6 +22963,8 @@ int CvPlayerAI::AI_getVictoryStrategyHash() const
 		return m_iVictoryStrategyHash;
 	}
 
+	const bool bWasSpace3 = (m_iVictoryStrategyHash & AI_VICTORY_SPACE3) != 0;
+
 	m_iVictoryStrategyHash = AI_DEFAULT_VICTORY_STRATEGY;
 	m_iVictoryStrategyHashCacheTurn = GC.getGame().getGameTurn();
 
@@ -23002,7 +22977,7 @@ int CvPlayerAI::AI_getVictoryStrategyHash() const
 	bool bStartedOtherLevel4 = false;
 
 	// Space victory
-	int iVictoryStage = AI_getSpaceVictoryStage();
+	int iVictoryStage = AI_getSpaceVictoryStage(bWasSpace3);
 
 	if (iVictoryStage >= 1)
 	{
@@ -23152,7 +23127,12 @@ int CvPlayerAI::AI_getStrategyRand(int iShift) const
 		m_iStrategyRand = GC.getGame().getSorenRandNum((1 << (iBits + 1)) - 1, "AI Strategy Rand");
 	}
 
-	return (m_iStrategyRand << iShift) + (m_iStrategyRand >> (iBits - iShift));
+	// Rotate using unsigned arithmetic so a set high bit can't land on the sign
+	// bit and turn this "random" value negative, then mask back to the same
+	// range it was generated in.
+	const unsigned int uMask = (1u << (iBits + 1)) - 1;
+	const unsigned int uStrategyRand = static_cast<unsigned int>(m_iStrategyRand);
+	return static_cast<int>(((uStrategyRand << iShift) + (uStrategyRand >> (iBits - iShift))) & uMask);
 }
 
 bool CvPlayerAI::AI_isDoStrategy(int iStrategy) const
@@ -23904,7 +23884,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 				}
 				else if (kVictory.getCityCulture() > 0)
 				{
-					if (m_iStrategyHash & AI_VICTORY_CULTURE1)
+					if (AI_isDoVictoryStrategy(AI_VICTORY_CULTURE1))
 					{
 						iAchieveVictories++;
 					}
@@ -25776,9 +25756,17 @@ int CvPlayerAI::AI_bestCityUnitAIValue(UnitAITypes eUnitAI, const CvCity* pCity,
 
 	int iBestValue = 0;
 
-	for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
+	const std::vector<UnitTypes>* detectors = NULL;
+	if (criteria && criteria->m_eVisibility != NO_INVISIBLE
+		&& (eUnitAI == UNITAI_SEE_INVISIBLE || eUnitAI == UNITAI_SEE_INVISIBLE_SEA)
+		&& !GC.getGame().isOption(GAMEOPTION_COMBAT_HIDE_SEEK))
 	{
-		const UnitTypes eLoopUnit = (UnitTypes)iI;
+		detectors = &GC.getSeeInvisibleUnits(criteria->m_eVisibility);
+	}
+	const int count = detectors ? (int)detectors->size() : GC.getNumUnitInfos();
+	for (int iI = 0; iI < count; ++iI)
+	{
+		const UnitTypes eLoopUnit = detectors ? (*detectors)[iI] : (UnitTypes)iI;
 
 		if (!isHumanPlayer() || (GC.getUnitInfo(eLoopUnit).getDefaultUnitAIType() == eUnitAI))
 		{
@@ -26699,6 +26687,11 @@ void CvPlayerAI::AI_invalidateAttitudeCache()
 
 void CvPlayerAI::AI_changeAttitudeCache(const PlayerTypes ePlayer, const int iChange)
 {
+	// Nothing valid to adjust; leave it invalid so it gets fully recomputed next read.
+	if (m_aiAttitudeCache[ePlayer] == MAX_INT)
+	{
+		return;
+	}
 	if (m_aiAttitudeCache[ePlayer] == 100 && iChange < 0
 	|| m_aiAttitudeCache[ePlayer] == -100 && iChange > 0)
 	{
@@ -26719,7 +26712,7 @@ CvCity* CvPlayerAI::getInquisitionRevoltCity(const CvUnit* pUnit, const bool bNo
 
 	CvCity* pBestCity = NULL;
 	const CvPlot* pUnitPlot = pUnit->plot();
-	int iBestRevoltIndex = 100;
+	int iBestRevoltIndex = iRevIndexThreshold;
 
 	foreach_(CvCity * pLoopCity, cities())
 	{
@@ -26756,7 +26749,7 @@ CvCity* CvPlayerAI::getTeamInquisitionRevoltCity(const CvUnit* pUnit, const bool
 
 	CvCity* pBestCity = NULL;
 	const CvPlot* pUnitPlot = pUnit->plot();
-	int iBestRevoltIndex = 100;
+	int iBestRevoltIndex = iRevIndexThreshold;
 
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
@@ -27558,7 +27551,10 @@ int CvPlayerAI::AI_secretaryGeneralTradeVal(VoteSourceTypes eVoteSource, PlayerT
 					}
 				}
 			}
-			aiVotes[eBestTeam] += teamI.getVotes(NO_VOTE, eVoteSource);
+			if (eBestTeam != NO_TEAM)
+			{
+				aiVotes[eBestTeam] += teamI.getVotes(NO_VOTE, eVoteSource);
+			}
 		}
 	}
 
@@ -27829,8 +27825,7 @@ int CvPlayerAI::AI_militaryBonusVal(BonusTypes eBonus)
 			}
 			if (bFound)
 			{
-				iValue += 300;
-				iValue /= std::max(1, iHasOrBonusCount);
+				iValue += 300 / std::max(1, iHasOrBonusCount);
 			}
 		}
 	}
@@ -27857,16 +27852,13 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 	}
 
 	//#1 Analyze basic promotion effects
-	if (pUnit)
+	for (int iI = 0; iI < kPromotion.getNumAIWeightbyUnitCombatTypes(); iI++)
 	{
-		for (int iI = 0; iI < kPromotion.getNumAIWeightbyUnitCombatTypes(); iI++)
+		if (kPromotion.getAIWeightbyUnitCombatType(iI).iModifier != 0)
 		{
-			if (kPromotion.getAIWeightbyUnitCombatType(iI).iModifier != 0)
+			if ((pUnit && pUnit->isHasUnitCombat(kPromotion.getAIWeightbyUnitCombatType(iI).eUnitCombat)) || (kUnit.hasUnitCombat(kPromotion.getAIWeightbyUnitCombatType(iI).eUnitCombat)))
 			{
-				if ((pUnit->isHasUnitCombat(kPromotion.getAIWeightbyUnitCombatType(iI).eUnitCombat)) || (kUnit.hasUnitCombat(kPromotion.getAIWeightbyUnitCombatType(iI).eUnitCombat)))
-				{
-					iValue += kPromotion.getAIWeightbyUnitCombatType(iI).iModifier;
-				}
+				iValue += kPromotion.getAIWeightbyUnitCombatType(iI).iModifier;
 			}
 		}
 	}
@@ -28359,10 +28351,6 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 			}
 			else iTemp += 2;
 		}
-		if (iMoves > 1)
-		{
-			iTemp *= 100;
-		}
 		iValue += iTemp;
 	}
 
@@ -28446,7 +28434,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 			}
 			else
 			{
-				int iCombatLimitValueProcessed = std::min(iTemp, pUnit->combatLimit() - 100) * 3;
+				int iCombatLimitValueProcessed = std::min(iTemp, 100 - pUnit->combatLimit()) * 3;
 				if (eUnitAI != UNITAI_COLLATERAL)
 				{
 					iCombatLimitValueProcessed /= 4;
@@ -28993,7 +28981,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 		if (bForBuildUp && pPlot != NULL && pUnit != NULL)
 		{
 			UnitCombatTypes eUnitCombat = pUnit->getBestHealingTypeConst();
-			if (eUnitCombat != NULL)
+			if (eUnitCombat != NO_UNITCOMBAT)
 			{
 				DomainTypes eDomain = pUnit->getDomainType();
 				int iInjured = pPlot->plotCount(PUF_isInjuredUnitCombatType, eUnitCombat, eDomain, NULL, pUnit->getOwner());
@@ -29868,7 +29856,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 	iTemp = kPromotion.getEnduranceChange();
 	if (iTemp != 0)
 	{
-		iValue += (iTemp + (100 + 2*(pUnit ? pUnit->enduranceTotal() : kUnit.getEndurance()))) / 10;
+		iValue += (iTemp + (100 + 2*(pUnit ? pUnit->enduranceTotal() : kUnit.getEndurance()))) * 10;
 	}
 
 	iTemp = kPromotion.getOverrunChange();
@@ -29917,7 +29905,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 			||	eUnitAI == UNITAI_RESERVE)
 			{
 				iExtra = kUnit.getFortRepel() + (pUnit ? pUnit->getExtraFortRepel() * 2 : 0);
-				iValue += iTemp * (100 + iExtra) / 110;
+				iValue += iTemp * (100 + iExtra) / 100;
 			}
 			else
 			{
@@ -32474,12 +32462,12 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 	if (pUnit != NULL && !bForBuildUp && gUnitLogLevel > 3)
 	{
 		CvWString StrunitAIType = GC.getUnitAIInfo(pUnit->AI_getUnitAIType()).getType();
-		logAiEvaluations(2, "	Player %S, PromotionEval for Unit %S of type %S - %S : Value : %d, Random %d", this->getPlayer, pUnit->getName(0).GetCString(), StrunitAIType.GetCString(), GC.getPromotionInfo(ePromotion).getDescription(), iValue, iRandom);
+		logAiEvaluations(2, "	Player %S, PromotionEval for Unit %S of type %S - %S : Value : %d, Random %d", getCivilizationDescription(0), pUnit->getName(0).GetCString(), StrunitAIType.GetCString(), GC.getPromotionInfo(ePromotion).getDescription(), iValue, iRandom);
 	}
 	else if ((pUnit != NULL && bForBuildUp && gUnitLogLevel > 3))
 	{
 		CvWString StrunitAIType = GC.getUnitAIInfo(pUnit->AI_getUnitAIType()).getType();
-		logAiEvaluations(2, "	Player %S, BuildUpEval for Unit %S of type %S - %S : Value : %d, Random %d", this->getPlayer, pUnit->getName(0).GetCString(), StrunitAIType.GetCString(), GC.getPromotionInfo(ePromotion).getDescription(), iValue, iRandom);
+		logAiEvaluations(2, "	Player %S, BuildUpEval for Unit %S of type %S - %S : Value : %d, Random %d", getCivilizationDescription(0), pUnit->getName(0).GetCString(), StrunitAIType.GetCString(), GC.getPromotionInfo(ePromotion).getDescription(), iValue, iRandom);
 	}
 
 	iValue += iRandom;
@@ -32847,12 +32835,12 @@ int CvPlayerAI::AI_unitCombatValue(UnitCombatTypes eUnitCombat, UnitTypes eUnit,
 			}
 			else
 			{
-				iTempTemp /= 100;
+				iTempTemp = iTemp / 100;
 			}
 		}
 		else
 		{
-			iTempTemp /= 100;
+			iTempTemp = iTemp / 100;
 		}
 		iValue += iTempTemp;
 	}
@@ -34102,6 +34090,7 @@ int CvPlayerAI::AI_unitCombatValue(UnitCombatTypes eUnitCombat, UnitTypes eUnit,
 		iExtra += kUnitCombat.getPowerShotPunctureModifierChange() == 0 ? 0 : kUnitCombat.getPowerShotPunctureModifierChange();
 		iExtra += kUnitCombat.getPowerShotPrecisionModifierChange() == 0 ? 0 : kUnitCombat.getPowerShotPrecisionModifierChange();
 		iTemp *= (100 + iExtra);
+		iTemp /= 100;
 		iValue += iTemp;
 	}
 
@@ -36276,7 +36265,7 @@ void CvPlayerAI::AI_formArmies()
 				break;
 
 			CvArmy* pArmy = NULL;
-			if (m_armies.getCount() == 0 || bArmyGrouped)
+			if (m_armies.getCount() == 0 || !bArmyGrouped)
 			{
 				if (m_armies.getCurrentID() == 8192) //Cavltix - if not init
 				{
@@ -36320,12 +36309,17 @@ void CvPlayerAI::AI_formArmies()
 							{
 								pArmy->disband();
 								m_armies.remove(pArmy);
-								return;
+								pBestLeader = NULL;
+								continue;
 							}
 						}
 						break;
 					}
 				}
+			}
+			if (pBestLeader == NULL || pBestLeader->getHeadUnit() == NULL)
+			{
+				continue;
 			}
 			// Assign the target city
 			CvPlot* pLeaderPlot = pBestLeader->getHeadUnit()->plot();

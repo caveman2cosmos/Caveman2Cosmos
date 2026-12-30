@@ -119,10 +119,10 @@ class CityOptions:
 			if NAME == "CO_IconSize":
 				mainInterface.updateTooltip(screen, self.TRNSLTR.getText("TXT_OPTION_CITY_ICON_SIZE_HELP", ()))
 
-			elif NAME == "HideUnconstructableBuildings":
+			elif NAME in ("HideUnconstructableBuildings0", "HideUnconstructableBuildings1"):
 				mainInterface.updateTooltip(screen, self.TRNSLTR.getText("TXT_OPTION_CITY_HIDE_UNCONSTRUCTABLE_BUILDINGS_HELP", ()))
 
-			elif NAME == "HideUntrainableUnits":
+			elif NAME in ("HideUntrainableUnits0", "HideUntrainableUnits1"):
 				mainInterface.updateTooltip(screen, self.TRNSLTR.getText("TXT_OPTION_CITY_HIDE_UNTRAINABLE_UNITS_HELP", ()))
 
 			elif NAME == "FullCityScreenBuildPrompt":
@@ -142,7 +142,7 @@ class CityOptions:
 				popup.createSpinBox(0, "", mainInterface.CityOpt.getBuildIconSize(), 4, 128, 32)
 				popup.launch(True, PopupStates.POPUPSTATE_IMMEDIATE)
 
-			elif NAME == "HideUnconstructableBuildings":
+			elif NAME in ("HideUnconstructableBuildings0", "HideUnconstructableBuildings1"):
 				bNewState = not self.bHideUnconstructableBuildings
 				self.bHideUnconstructableBuildings = bNewState
 				mainInterface.CityOpt.setHideUnconstructableBuildings(bNewState)
@@ -151,7 +151,7 @@ class CityOptions:
 				else: img = self.artPathCheckbox0
 				screen.setImageButtonAt("HideUnconstructableBuildings0", "ScrollCO", img, 0, self.yHideUnconstructableBuildings, self.iSizeCB, self.iSizeCB, WidgetTypes.WIDGET_GENERAL, 1, 2)
 
-			elif NAME == "HideUntrainableUnits":
+			elif NAME in ("HideUntrainableUnits0", "HideUntrainableUnits1"):
 				bNewState = not self.bHideUntrainableUnits
 				self.bHideUntrainableUnits = bNewState
 				mainInterface.CityOpt.setHideUntrainableUnits(bNewState)

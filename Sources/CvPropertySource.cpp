@@ -8,6 +8,7 @@
 //------------------------------------------------------------------------------------------------
 
 #include "CvGameCoreDLL.h"
+#include "CvGameAI.h"
 #include "CvGameTextMgr.h"
 #include "CvGameObject.h"
 #include "CvGlobals.h"
@@ -257,6 +258,10 @@ CvPropertySourceConstantLimited::CvPropertySourceConstantLimited(PropertyTypes e
 
 int CvPropertySourceConstantLimited::getSourcePredict(const CvGameObject* pObject, int iCurrentAmount, PropertySourceContext* pContext) const
 {
+	// Ceiling-only: assumes m_iAmountPerTurn >= 0 and m_iLimit is an upper cap. A negative
+	// amount (draining toward a floor) is NOT handled - it would overshoot past m_iLimit because
+	// the clamp only guards the > m_iLimit side (getSourceCorrect is ceiling-shaped too). No XML
+	// uses this source type; supporting a floor needs bidirectional clamping here and in correct.
 	return m_iAmountPerTurn + iCurrentAmount > m_iLimit  ?  std::max(m_iLimit - iCurrentAmount, 0)  :  m_iAmountPerTurn;
 }
 
@@ -374,8 +379,10 @@ int CvPropertySourceDecay::getSourceCorrect(const CvGameObject* pObject, int iCu
 	}
 	const int iPredicted = iCurrentAmount + (iDiff * m_iPercent) / 100;
 	const int iExtra = iPredictedAmount - iPredicted;
-	//use half of extra to base decay on
-	iDiff += iExtra / 2;
+	//use half of extra to base decay on. iDiff here is a magnitude (how far the negative
+	//value is past the threshold) while iExtra is a signed value-space difference, so
+	//subtract it - the positive branch adds because there magnitude and value agree.
+	iDiff -= iExtra / 2;
 	return std::max(0, (iDiff * m_iPercent) / 100);
 }
 

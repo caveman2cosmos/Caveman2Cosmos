@@ -755,6 +755,7 @@ private:
 //---------------------------------------PRIVATE INTERFACE---------------------------------
 private:
 	void UpdateProgressCB(const char* szMessage=NULL);
+	int ReadYields(int* piYield);
 
 /************************************************************************************************/
 /* MODULAR_LOADING_CONTROL                 10/24/07                                MRGENIE      */
@@ -893,7 +894,9 @@ void CvXMLLoadUtility::set(bst::array<T, Size>& array, const wchar_t* tag)
 
 			if (GetChildXmlVal(&array[0]))
 			{
-				for (int i = 1; i < iNumSibs; i++)
+				// Clamp to the array's fixed Size: iNumSibs can exceed Size (the FAssert above only
+				// warns and compiles out in release), and array[i] past Size-1 overflows a fixed-size array.
+				for (int i = 1; i < iNumSibs && i < (int)Size; i++)
 				{
 					if (!GetNextXmlVal(&array[i]))
 					{

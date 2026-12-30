@@ -95,6 +95,19 @@ bool CvOutcomeMission::isPossible(const CvUnit* pUnit, bool bTestVisible) const
 			"MISSION_NOMAD_BUILD_DRUM_CIRCLE",
 			"MISSION_NOMAD_BUILD_RITUAL_SITE",
 			"MISSION_NOMAD_BUILD_COOKING_PIT",
+			"MISSION_NOMAD_BUILD_AXES",
+			"MISSION_NOMAD_BUILD_CLUBS",
+			"MISSION_NOMAD_BUILD_CLUBS_WITH_STONE",
+			"MISSION_NOMAD_BUILD_STONE_MACE",
+			"MISSION_NOMAD_BUILD_SPEAR_WOOD",
+			"MISSION_NOMAD_BUILD_SPEAR_HARDENED_WOOD",
+			"MISSION_NOMAD_BUILD_SPEAR_STONE",
+			"MISSION_NOMAD_BUILD_SPEAR_OBSIDIAN",
+			"MISSION_NOMAD_BUILD_FIRE_STICK",
+			"MISSION_NOMAD_BUILD_BURINS",
+			"MISSION_NOMAD_BUILD_AWLS",
+			"MISSION_NOMAD_BUILD_SCRAPER",
+			"MISSION_NOMAD_BUILD_DILLY_BAG",
 		};
 		static std::vector<MissionTypes> aeNomadMissions;
 		if (aeNomadMissions.empty())
@@ -154,7 +167,7 @@ bool CvOutcomeMission::isPossible(const CvUnit* pUnit, bool bTestVisible) const
 				return false;
 			}
 
-			if (! (*(pPayer->getProperties()) > m_PropertyCost ))
+			if (! (*(pPayer->getProperties()) >= m_PropertyCost ))
 			{
 				return false;
 			}
@@ -283,6 +296,12 @@ void CvOutcomeMission::copyNonDefaults(CvOutcomeMission* pOutcomeMission)
 	//	m_eMission = pOutcomeMission->getMission();
 	//}
 
+	// m_bKill defaults to true here (unlike CvOutcome's bKill, which defaults false), so
+	// "inherit the base value while still at default" is the if-true form below, not if-false.
+	// Do NOT flip this to !m_bKill - that would invert inheritance. A module that explicitly sets
+	// bKill true over a base of false can't be told apart from the default and still inherits;
+	// that ambiguity is inherent to value-based copyNonDefaults and is not fixable without a
+	// tri-state flag.
 	if (m_bKill)
 	{
 		m_bKill = pOutcomeMission->isKill();

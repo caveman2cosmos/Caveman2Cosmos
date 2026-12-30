@@ -29,6 +29,11 @@ int CvXMLLoadUtility::GetNumProgressSteps()
 // TO DO : method like this should take maximal number of characters to read
 bool CvXMLLoadUtility::GetXmlVal(char* pszVal, char* pszDefault)
 {
+	// NOTE: the string GetXmlVal overloads intentionally return true even when the element has no
+	// text node (pszVal is left at the default) - unlike the numeric GetXmlVal<T> template, which
+	// returns false in that case. Callers that must tell present-empty from present-with-text check
+	// the length themselves (e.g. "&& szVal.size()"); flipping the return here would ripple through
+	// every string XML read, so it is left as-is deliberately.
 	if (pszDefault)
 	{
 		strcpy(pszVal, pszDefault);

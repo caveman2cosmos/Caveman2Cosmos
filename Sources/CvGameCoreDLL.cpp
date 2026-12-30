@@ -187,11 +187,10 @@ void IFPBeginSample(ProfileLinkageInfo* linkageInfo, bool bAsConditional)
 		bMainThreadSeen = true;
 		bIsMainThread = true;
 
-		for(int iI = 0; iI < MAX_PROFILED_THREADS; iI++)
-		{
-			bThreadSlotOccupied[iI] = false;
-		}
-
+		// Do NOT re-zero bThreadSlotOccupied[] here. It is static-zero-initialised already, and because
+		// g_bTraceBackgroundThreads is on a background thread may have claimed a slot via IFPProfileThread
+		// before the main thread's first sample. Wiping the table would drop that claim and let the main
+		// thread grab the same slot - a double-slot assignment. IFPProfileThread already honours existing claims.
 		IFPProfileThread();
 	}
 
@@ -205,12 +204,13 @@ void IFPBeginSample(ProfileLinkageInfo* linkageInfo, bool bAsConditional)
 			{
 				dumpProfileStack();
 				::MessageBox(NULL,"Profile sample limit exceeded","CvGameCore",MB_OK);
+				LeaveCriticalSection(&cSampleSection);
 				return;
 			}
 			sample->Parent = -1;
 			sample->IsInAlternateSet = (stricmp(sample->Name,GC.alternateProfileSampleName())==0);
-			sampleList[numSamples++] = sample;
 			sample->Id = numSamples;
+			sampleList[numSamples++] = sample;
 
 			for(int iI = 0; iI <= MAX_PROFILED_THREADS; iI++)
 			{
@@ -613,7 +613,7 @@ void stopProfilingDLL(bool longLived)
 }
 
 // Toffer - Square root with integer math.
-int intSqrt(unsigned int iValue, const bool bTreatNegAsPos)
+int intSqrt(unsigned int iValue)
 {
 	unsigned int iRem = 0;
 	unsigned int iRoot = 0;
@@ -682,6 +682,9 @@ int intPow(const int x, const int p)
 {
 	const int64_t iResult = intPow64(x, p);
 
+	// Clamp overflow to MAX_INT. The iResult < 0 case is an int64 overflow wraparound (e.g. 3^40): every
+	// caller uses a positive base, so a real result is never negative. A future negative-base caller would
+	// need to revisit this - it would wrongly clamp a legitimately negative power result to MAX_INT.
 	if (iResult > MAX_INT || iResult < 0)
 	{
 		return MAX_INT;
@@ -728,7 +731,7 @@ const std::string getModDir()
 int applySMRank(int value, int rankChange, int rankMultiplier)
 {
 	FAssertMsg(rankMultiplier > 0, "rankMultiplier must be greater than 0");
-	int64_t lvalue = 100 * value;
+	int64_t lvalue = static_cast<int64_t>(value) * 100; // widen before multiplying so 100 * value doesn't overflow 32-bit (value > ~21.47M) before the int64_t assignment
 	if (rankChange > 0)
 	{
 		for (int iI = 0; iI < rankChange; iI++)

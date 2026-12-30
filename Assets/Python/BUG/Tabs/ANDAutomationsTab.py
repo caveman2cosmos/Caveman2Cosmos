@@ -179,12 +179,12 @@ class ANDAutomationsTab(BugOptionsTab.BugOptionsTab):
 		if self.buildNames is None:
 			iNumBuilds = GC.getNumBuildInfos()
 			self.buildNames = [(0,0)] * iNumBuilds
-			# Strip the <link="IMPROVEMENT_FOOBAR"> and </link> pair from the description while retaining the bit between them
+			# Strip the <link=IMPROVEMENT_FOOBAR> and </link> pair from the description while retaining the bit between them
 			for iI in range(iNumBuilds):
 				szDescription = TextUtil.convertToAscii(GC.getBuildInfo(iI).getDescription())
 				iStartIndex = szDescription.rfind("<link")
-				iEndIndex = szDescription.rfind("'>") + 2
 				if iStartIndex > -1:
+					iEndIndex = szDescription.find(">", iStartIndex) + 1
 					szNewDescription = szDescription[0:iStartIndex] + szDescription[iEndIndex:len(szDescription)]
 					iStartIndex2 = szNewDescription.rfind("</link>")
 

@@ -556,7 +556,7 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_COMBAT_HIDE_SEEK_HELP</Tag>
-		<English>Adds new layers of invisibility. Units can have more than one type and intensity of invisibility (and can also have multiple vision types and intensities) and it requires the opponent to have vision of all types and intensity on a plot to see the unit. (Forces Without Warning ON)</English>
+		<English>[BOLD]Performance warning[\BOLD][NEWLINE]This option is computationally expensive and may add several seconds to each turn in the late game, especially on large maps with many units.[NEWLINE][NEWLINE]Adds new layers of invisibility. Units can have more than one type and intensity of invisibility (and can also have multiple vision types and intensities) and it requires the opponent to have vision of all types and intensity on a plot to see the unit. (Forces Without Warning ON)</English>
 		<French>Ajoute plusieurs types d'invisibilité. Les unités peuvent avoir plusieurs niveaux et types d'invisibilité, et il est nécessaire d'avoir un mode de détection compatible pour les repérer.</French>
 		<German>Statt simpler Standardunsichtbarkeit und entsprechenden Abwehrmechanismen gibt es nun feinere Unterteilungen. Mehrere Typen und Stärken von Unsichtbarkeit sorgen dafür, dass versteckte Einheiten nur entdeckt werden können, wenn der Gegner entsprechend geschulte Einheiten besitzt. (Die Mod Ohne Vorwarnung muss ebenfalls aktiviert sein.)</German>
 		<Russian>Добавить новые уровни невидимости. Подразделения могут иметь несколько типов и степеней невидимости (а также несколько типов и степеней зрения), и это потребует от противника наличия зрения всех типов и степеней на клетке, чтобы видеть подразделение. (активированы «Силы без предупреждения»)</Russian>
@@ -1382,24 +1382,24 @@
 		<Russian>Подразделения получат атрибуты, соответсвующие размеру, численности и боевым свойствам. (Примечание: ИИ в стадии разработки).</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_GAMEOPTION_UNSUPPORTED_START_AS_MINORS</Tag>
-		<English>Start as minor civs</English>
-		<French>Civs mineures au départ</French>
-		<German>Start als unbedeutende Zivilisation</German>
-		<Italian>Inizio come civiltà minore</Italian>
-		<Spanish>Empezar como civilizaciones menores</Spanish>
-		<Polish>Podrz&#234;dna cywilizacja</Polish>
-		<Russian>Начать за малую цивилизацию</Russian>
+		<Tag>TXT_KEY_GAMEOPTION_START_AS_BARBARIANS</Tag>
+		<English>Start as Barbarians</English>
+		<French>Départ en barbares</French>
+		<German>Als Barbaren starten</German>
+		<Italian>Inizia come barbaro</Italian>
+		<Spanish>Empezar como bárbaros</Spanish>
+		<Polish>Zacznij jako barbarzy&#241;cy</Polish>
+		<Russian>Начать за варваров</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_GAMEOPTION_UNSUPPORTED_START_AS_MINORS_HELP</Tag>
-		<English>Not recommended.[NEWLINE]All players start as Minor Civs, meaning they are at war with everyone. Your Civ will settle into a full Civ and you'll be able to conduct Diplomacy after you discover Writing.[NEWLINE]The AI performs badly in such a scenario!!</English>
-		<French>Not recommended.[NEWLINE]Tous les joueurs commencent en tant que civilisations mineures, et sont automatique en guerre contre tous les autres. Votre civilisation sortira de la barbarie et pourra conduire des actions diplomatiques après la découverte de l'écriture.[NEWLINE]The AI performs badly in such a scenario!!</French>
-		<German>Not recommended.[NEWLINE]Alle Spieler befinden sich zu Beginn des Spiels mit allen anderen Zivilisationen im permanenten Kriegszustand. Erst mit der Entdeckung der Schrift wird Diplomatie ermöglicht und die jeweilige Nation steigt zu einer vollwertigen Zivilisation auf.[NEWLINE]The AI performs badly in such a scenario!!</German>
-		<Italian>Tutti i giocatori cominciano come civiltà minori, il che significa che sono in guerra con tutti, diventeranno una vera civiltà e saranno in grado di condurre la diplomazia dopo che scopriranno la scrittura (L'IA si comporta male in uno scenario del genere)</Italian>
-		<Spanish>Not recommended.[NEWLINE]Todos los jugadores empiezan como civilizaciones menores, lo que significa que están en guerra con todos los demás. Tu civilización podrá convertirse en una civilización completa y usar la diplomacia después del descubrimiento de la escritura.[NEWLINE]The AI performs badly in such a scenario!!</Spanish>
-		<Polish>Not recommended.[NEWLINE]Wszyscy gracze rozpoczynaj&#185; jako podrz&#234;dne cywilizacje i s&#185; w stanie wojny z pozosta&#179;ymi. Twoja cywilizacja stanie si&#234; g&#179;&#243;wn&#185; cywilizacj&#185; mog&#185;c&#185; zawiera&#230; stosunki dyplomatyczne dopiero po odkryciu Pisma.[NEWLINE]The AI performs badly in such a scenario!!</Polish>
-		<Russian>Не рекомендуется.[NEWLINE]Все игроки начнут как малые цивилизации, то есть все воюют со всеми. Ваша цивилизация станет полноценной, и вы сможете вести дипломатию, только когда откроете письменность.[NEWLINE]В таких условиях ИИ работает плохо.</Russian>
+		<Tag>TXT_KEY_GAMEOPTION_START_AS_BARBARIANS_HELP</Tag>
+		<English>All civilizations start as barbarians at war with everyone. Discover %s1_Tech to become a full civilization and make peace with others who have done the same.[NEWLINE](Formerly Start as Minors)</English>
+		<French>Toutes les civilisations commencent en tant que barbares, en guerre contre tous. Découvrez %s1_Tech pour devenir une civilisation à part entière et pouvoir faire la paix avec celles qui ont fait de même.[NEWLINE](Anciennement Civs mineures au départ)</French>
+		<German>Alle Zivilisationen beginnen als Barbaren im Krieg mit allen anderen. Erforscht %s1_Tech, um eine vollwertige Zivilisation zu werden und mit anderen vollwertigen Zivilisationen Frieden schließen zu können.[NEWLINE](Früher Start als unbedeutende Zivilisation)</German>
+		<Italian>Tutte le civiltà iniziano come barbari in guerra con tutti. Scopri %s1_Tech per diventare una civiltà a pieno titolo e poter fare pace con chi ha fatto lo stesso.[NEWLINE](Prima Inizio come civiltà minore)</Italian>
+		<Spanish>Todas las civilizaciones empiezan como bárbaros en guerra con todos. Descubre %s1_Tech para convertirte en una civilización de pleno derecho y poder firmar la paz con quienes también la hayan descubierto.[NEWLINE](Antes Empezar como civilizaciones menores)</Spanish>
+		<Polish>Wszystkie cywilizacje zaczynaj&#185; jako barbarzy&#241;cy w stanie wojny ze wszystkimi. Odkryj %s1_Tech, aby sta&#230; si&#234; pe&#179;noprawn&#185; cywilizacj&#185; i m&#243;c zawrze&#230; pok&#243;j z innymi, kt&#243;rzy te&#191; j&#185; odkryli.[NEWLINE](Dawniej Podrz&#234;dna cywilizacja)</Polish>
+		<Russian>Все цивилизации начинают игру варварами и воюют со всеми. Откройте %s1_Tech, чтобы стать полноценной цивилизацией и получить возможность заключить мир с теми, кто уже сделал это.[NEWLINE](Ранее Начать за малую цивилизацию)</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_LEADER_START_NO_POSITIVE_TRAITS</Tag>
@@ -1658,20 +1658,6 @@
 		<French>La Culture décroît sur toutes les cases, pas seulement celles non possédées. Cela signifie que les guerres culturelles dépendent des ~100 derniers tours de production culturelle (ajustés selon la vitesse du jeu) plutôt que de toute la Culture produite par la ville. Les cases qui perdent l'influence culturelle la perdent progressivement par décroissance, et non immédiatement.</French>
 		<Italian>La cultura decade su tutte le caselle, non solo su quelle senza possesso (ciò significa che le guerre culturali dipendono dagli ultimi circa 100 turni di produzione culturale adattati alla velocità di gioco piuttosto che da tutta la cultura mai prodotta da una città e che le caselle che perdono l'input culturale perdono il controllo tramite il decadimento invece che immediatamente)</Italian>
 		<Russian>Культура будет исчезать со всех клеток, а не только бесхозных. Это означает, что культурные войны зависят от примерно сотни последних ходов (с поправкой на длительность игры) создания культуры, а не от всей культуры, когда-либо произведенной городом. Клетки, лишившиеся вливания культуры, будут уходить из под контроля постепенно, а не моментально.</Russian>
-	</TEXT>
-	<TEXT>
-		<Tag>TXT_KEY_GAMEOPTION_EXP_STRICT_VICINITY</Tag>
-		<English>Expansion - Strict Vicinity</English>
-		<French>Expansion - Proximité stricte</French>
-		<Italian>Stretta vicinanza</Italian>
-		<Russian>Затрудненное получение</Russian>
-	</TEXT>
-	<TEXT>
-		<Tag>TXT_KEY_GAMEOPTION_EXP_STRICT_VICINITY_HELP</Tag>
-		<English>Buildings and Wonders that require a terrain type, feature, or improvement in city vicinity also require that tile to be Culturally owned instead of being in neutral terrain. Works best when combined with the Culture options of 1 Tile Start and/or Realistic Spread.</English>
-		<French>Les bâtiments et merveilles nécessitant un type de terrain, caractéristique ou amélioration dans la proximité de la ville requièrent également que cette case soit culturellement possédée, et non simplement neutre. Fonctionne mieux combiné avec les options Culture 1 case de départ et/ou Propagation réaliste.</French>
-		<Italian>Gli edifici e le meraviglie che richiedono un tipo di terreno, una caratteristica o un miglioramento nelle vicinanze della città richiedono anche che quella casella sia di proprietà culturale invece che su un terreno neutrale (funziona meglio se combinato con le opzioni le città iniziano con una sola casella e/o diffusione culturale realistica)</Italian>
-		<Russian>Зданиям и чудесам, которым необходимы определенные типы местности, особенности ландшафта и/или надстройки в окрестностях города, также потребуется чтобы нужные клетки были под контролем вашей культуры, а не находились на нейтральной территории. Лучше всего работает в сочетании с опциями «Города появляются с одной клеткой» и/или «Правдободобное распространение культуры».</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_UNSUPPORTED_MULTIMAPS_HELP</Tag>
