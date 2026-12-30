@@ -158,7 +158,9 @@ class AIAutoPlay :
 					if bCanCancelAuto:
 						if self.refortify:
 							RevUtils.doRefortify(iPlayer)
-							self.disableMultiCheck(iPlayer)
+						# disableMultiCheck is the actual "turn auto-play off" call - it must run on every
+						# cancel, not only when the unrelated cosmetic Refortify option is on.
+						self.disableMultiCheck(iPlayer)
 						self.checkPlayer(iPlayer)
 				else:
 					self.toAIChooser()
