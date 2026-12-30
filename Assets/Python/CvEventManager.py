@@ -1959,7 +1959,7 @@ class CvEventManager:
 			for x in xrange(iX - 50, iX + 50, 1):
 				for y in xrange(iY - 50, iY + 50, 1):
 					CyPlot = MAP.plot(x, y)
-					if CyPlot.getTeam() == iTeam:
+					if CyPlot is not None and CyPlot.getTeam() == iTeam:
 						iTerrain = CyPlot.getTerrainType()
 						if iTerrain == GRASS:
 							i = CyPlot.getImprovementType()
@@ -2660,6 +2660,8 @@ class CvEventManager:
 			for x in xrange(iX - 1, iX + 2):
 				for y in xrange(iY - 1, iY + 2):
 					CyPlot = GC.getMap().plot(x, y)
+					if CyPlot is None:
+						continue
 					iCulture = CyPlot.getCulture(iOwnerOld) / 10
 					CyPlot.changeCulture(iOwnerOld,-iCulture, True)
 					CyPlot.changeCulture(iOwnerNew, iCulture, True)
