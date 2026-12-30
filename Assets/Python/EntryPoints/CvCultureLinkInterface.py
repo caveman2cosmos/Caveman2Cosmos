@@ -370,8 +370,8 @@ class CultureLink:
 			if eCivilization in CoordinatesDictionary:
 				pCoordinate = CoordinatesDictionary[eCivilization]
 			else:
-				print "[ERROR] Culturally Linked Starts: civilization %s (%d) not defined:" % (GC.getCivilizationInfo(eCivilization).getDescription(), eCivilization)
-				pCoordinate = CoordinatesDictionary[eCivilization]
+				print "[ERROR] Culturally Linked Starts: civilization %s (%d) not defined; using (0,0) fallback" % (GC.getCivilizationInfo(eCivilization).getDescription(), eCivilization)
+				pCoordinate = GeographicalCoordinate(GC.getCivilizationInfo(eCivilization).getType(), 0.0, 0.0)
 			CultureLink.pRWCoordinatesList.append(pCoordinate)
 
 	def assignStartingPlots(self):
@@ -529,7 +529,7 @@ def MaxPossibleStepDistance():
 			return (CyMap().getGridWidth() + 1) // 2
 		return CyMap().getGridWidth()
 	if CyMap().isWrapY():
-		return (CyMap().getGridHeigth() + 1) // 2
+		return (CyMap().getGridHeight() + 1) // 2
 	return CyMap().getGridHeight()
 
 def ScaleList(xList):
@@ -546,7 +546,8 @@ def ScaleMatrix(matrix, absmin = None, absmax = None):
 	if maxValue == None:
 		maxValue = max([max(row) for row in matrix])
 	if minValue == maxValue:
-		return "geht nicht"
+		# all distances equal (e.g. a solo game) - normalized distance is a constant, return a same-shape zero matrix instead of a sentinel string the callers can't consume
+		return [[0.0 for xElement in row] for row in matrix]
 	return [map(lambda x: (x - minValue) / (maxValue - minValue), row) for row in matrix]
 
 def FormatMatrix(matrix, description = None, rownames = None):
