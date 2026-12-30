@@ -709,7 +709,7 @@ def canBuildLlamaBonus(argsList):
 	# Check if Feature or Terrain makes invalid.
 	if pPlot.getTerrainType() not in (
 		GC.getInfoTypeForString("TERRAIN_BARREN"),	GC.getTERRAIN_DESERT(),	GC.getInfoTypeForString("TERRAIN_SCRUB"),
-		GC.getInfoTypeForString("TERRAIN_ROCKEY"),	GC.getInfoTypeForString("TERRAIN_BADLAND")
+		GC.getInfoTypeForString("TERRAIN_ROCKY"),	GC.getInfoTypeForString("TERRAIN_BADLAND")
 		): return 0
 	return 1
 
@@ -733,7 +733,7 @@ def canBuildLlamaBonusAndPasture(argsList):
 	# Check if Feature or Terrain makes invalid.
 	if pPlot.getTerrainType() not in (
 		GC.getInfoTypeForString("TERRAIN_BARREN"),	GC.getTERRAIN_DESERT(),	GC.getInfoTypeForString("TERRAIN_SCRUB"),
-		GC.getInfoTypeForString("TERRAIN_ROCKEY"),	GC.getInfoTypeForString("TERRAIN_BADLAND")
+		GC.getInfoTypeForString("TERRAIN_ROCKY"),	GC.getInfoTypeForString("TERRAIN_BADLAND")
 		): return 0
 	return 1
 
