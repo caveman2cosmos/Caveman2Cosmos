@@ -15770,7 +15770,7 @@ bool CvUnitAI::AI_outcomeMission()
 	}
 
 	// check the unit combat types for outcome missions
-	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = m_unitCombatKeyedInfo.begin(), end = m_unitCombatKeyedInfo.end(); it != end; ++it)
+	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = getUnitCombatKeyedInfo().begin(), end = getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
 		if (it->second.m_bHasUnitCombat)
 		{

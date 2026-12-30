@@ -12,6 +12,7 @@
 #include "CvInfos.h"
 #include "CvTraitInfo.h"
 #include "CvUnitCombatInfo.h"
+#include "CvUnit.h"
 #include "CvPopupInfo.h"
 #include "CvHeritageInfo.h"
 
@@ -532,6 +533,60 @@ CvTaggedSaveFormatWrapper::~CvTaggedSaveFormatWrapper()
 {
 }
 
+std::vector<UnitCombatKeyedInfo>& CvTaggedSaveFormatWrapper::beginUnitCombatTable()
+{
+	// Optional fields omitted from the save must start at their defaults for each unit.
+	m_unitCombatBuffer.assign(GC.getNumUnitCombatInfos(), UnitCombatKeyedInfo());
+	return m_unitCombatBuffer;
+}
+
+void CvTaggedSaveFormatWrapper::shareUnitCombatTable(bst::shared_ptr<UnitCombatTable>& table)
+{
+	// Hash only the common fields. A matching hash still requires full equality.
+	unsigned int hash = 0;
+	size_t count = 0;
+	for (size_t i = 0; i < m_unitCombatBuffer.size(); ++i)
+	{
+		const UnitCombatKeyedInfo& info = m_unitCombatBuffer[i];
+		if (info.Empty()) continue;
+		++count;
+		hash = hash * 31u + i;
+		hash = hash * 31u + info.m_bHasUnitCombat;
+		hash = hash * 31u + info.m_iExtraUnitCombatModifier;
+	}
+
+	typedef std::map<UnitCombatTypes, UnitCombatKeyedInfo> Entries;
+	const std::pair<UnitCombatIndex::iterator, UnitCombatIndex::iterator> range = m_unitCombatIndex.equal_range(hash);
+	for (UnitCombatIndex::iterator it = range.first; it != range.second; ++it)
+	{
+		const Entries& entries = it->second->entries;
+		if (entries.size() != count) continue;
+
+		Entries::const_iterator entry = entries.begin();
+		while (entry != entries.end() && entry->second == m_unitCombatBuffer[entry->first])
+		{
+			++entry;
+		}
+		if (entry == entries.end())
+		{
+			table = it->second;
+			return;
+		}
+	}
+
+	// CvUnit::reset supplies an empty, private table. Only distinct tables need nodes.
+	FAssert(table.unique() && table->entries.empty());
+	for (size_t i = 0; i < m_unitCombatBuffer.size(); ++i)
+	{
+		const UnitCombatKeyedInfo& info = m_unitCombatBuffer[i];
+		if (!info.Empty())
+		{
+			table->entries.insert(table->entries.end(), std::make_pair(static_cast<UnitCombatTypes>(i), info));
+		}
+	}
+	m_unitCombatIndex.insert(std::make_pair(hash, table));
+}
+
 void
 CvTaggedSaveFormatWrapper::reset(bool useTaggedFormat)
 {
@@ -540,6 +595,8 @@ CvTaggedSaveFormatWrapper::reset(bool useTaggedFormat)
 	lastIdMatch = -1;
 	m_idDictionary.clear();
 	m_reverseIdDictionary.clear();
+	m_unitCombatIndex.clear();
+	std::vector<UnitCombatKeyedInfo>().swap(m_unitCombatBuffer);
 
 	for(int i = 0; i < NUM_REMAPPED_TYPES; i++)
 	{
