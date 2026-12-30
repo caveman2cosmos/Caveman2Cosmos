@@ -1248,7 +1248,7 @@ def applyEarthDay2(argsList):
   listPlayers.sort()
 
   if len(listPlayers) > 3:
-    listPlayers = listPlayers[:2]
+    listPlayers = listPlayers[:3]
 
   for (iValue, iPlayer) in listPlayers:
     GC.getPlayer(iPlayer).setCivics(iCivicOption, iCivic)
