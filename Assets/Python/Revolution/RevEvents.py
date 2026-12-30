@@ -43,6 +43,14 @@ def init(newCustomEM, RevOptHandle):
 
 	global revCultureModifier, cityLostModifier, cityAcquiredModifier, acquiredTurns, LOG_DEBUG, centerPopups, RevOpt, customEM
 	global endWarsOnDeath, allowAssimilation, bSmallRevolts, MAX_PC_PLAYERS, MAX_PC_TEAMS
+	global noAssimilateList
+
+	# Reset per-game state: noAssimilateList is a bare module-level list, not persisted via SdToolKit,
+	# so clear it here (init runs on every new game and load) to avoid leaking the previous game's human
+	# assimilation rejections into a new game started in the same process - a new civ reusing an old
+	# player-slot ID would otherwise inherit a stale "do not assimilate" flag. (Caveat: because it is not
+	# persisted, a rejection made before a save is still forgotten across save/reload.)
+	noAssimilateList = []
 
 	MAX_PC_PLAYERS = GC.getMAX_PC_PLAYERS()
 	MAX_PC_TEAMS = GC.getMAX_PC_TEAMS()

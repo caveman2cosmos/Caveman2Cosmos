@@ -266,6 +266,12 @@ class Revolution:
 			lCity.reverse()
 
 			popup = CyPopup(RevDefs.pickCityPopup, EventContextTypes.EVENTCONTEXT_ALL, False)
+			caesiumtR = CyUserProfile().getResolutionString(CyUserProfile().getResolution())
+			caesiumtextResolution = caesiumtR.split('x')
+			caesiumpasx = int(caesiumtextResolution[0])/10
+			caesiumpasy = int(caesiumtextResolution[1])/10
+			if self.centerPopups:
+				popup.setPosition(3*caesiumpasx, 3*caesiumpasy)
 			popup.setBodyString(TRNSLTR.getText("TXT_KEY_REV_BRIBE_CITY_WHICH",()), 1<<0)
 			popup.addSeparator()
 
@@ -294,6 +300,13 @@ class Revolution:
 
 	def showBribeCityPopup(self, pCity):
 		popup = CyPopup(RevDefs.bribeCityPopup, EventContextTypes.EVENTCONTEXT_ALL, True)
+
+		caesiumtR = CyUserProfile().getResolutionString(CyUserProfile().getResolution())
+		caesiumtextResolution = caesiumtR.split('x')
+		caesiumpasx = int(caesiumtextResolution[0])/10
+		caesiumpasy = int(caesiumtextResolution[1])/10
+		if self.centerPopups:
+			popup.setPosition(3*caesiumpasx, 3*caesiumpasy)
 
 		popupData = {'City' : pCity.getID(), 'Buttons' : []}
 
@@ -3828,7 +3841,11 @@ class Revolution:
 ##--- Revolution decision functions ------------------------------------------
 
 	def makeRevolutionDecision( self, pPlayer, iRevoltIdx, cityList, revType, bPeaceful, bodStr ) :
-		revData = RevData.revObjectGetVal( pPlayer, 'RevoltDict' )[iRevoltIdx]
+		try:
+			revData = RevData.revObjectGetVal( pPlayer, 'RevoltDict' )[iRevoltIdx]
+		except KeyError:
+			print "[REV] Error! Player %d does not have a revolt of index %d"%(pPlayer.getID(), iRevoltIdx)
+			return
 
 #-------------------------------------------------------------------------------------------------
 # Lemmy101 RevolutionMP edit
@@ -4548,7 +4565,11 @@ class Revolution:
 		else: buttonLabel = 'reject'
 
 		pPlayer = GC.getPlayer(iPlayer)
-		revData = RevData.revObjectGetVal(pPlayer, 'RevoltDict')[iRevoltIdx]
+		try:
+			revData = RevData.revObjectGetVal(pPlayer, 'RevoltDict')[iRevoltIdx]
+		except KeyError:
+			print "[REV] Error! Player %d does not have a revolt of index %d"%(iPlayer, iRevoltIdx)
+			return
 
 		if self.LOG_DEBUG:
 			print "[REV] Button %s pressed by playerID = %d" % (buttonLabel, iPlayer)
@@ -4650,7 +4671,11 @@ class Revolution:
 		if not pPlayer.isAlive() or not pPlayer.getNumCities() > 0:
 			return
 
-		revData = RevData.revObjectGetVal(pPlayer, 'RevoltDict')[iRevoltIdx]
+		try:
+			revData = RevData.revObjectGetVal(pPlayer, 'RevoltDict')[iRevoltIdx]
+		except KeyError:
+			print "[REV] Error! Player %d does not have a revolt of index %d"%(pPlayer.getID(), iRevoltIdx)
+			return
 
 		pTeam = GC.getTeam(pPlayer.getTeam())
 
@@ -5263,6 +5288,13 @@ class Revolution:
 						# Offer human the option of accepting the cities
 						popup = CyPopup(RevDefs.joinHumanPopup, EventContextTypes.EVENTCONTEXT_ALL, False)
 
+						caesiumtR = CyUserProfile().getResolutionString(CyUserProfile().getResolution())
+						caesiumtextResolution = caesiumtR.split('x')
+						caesiumpasx = int(caesiumtextResolution[0])/10
+						caesiumpasy = int(caesiumtextResolution[1])/10
+						if self.centerPopups:
+							popup.setPosition(3*caesiumpasx, 3*caesiumpasy)
+
 						popup.setHeaderString(TRNSLTR.getText("TXT_KEY_REV_TITLE_GOOD_NEWS",()), 1<<2)
 
 						bodStr = RevUtils.getCityTextList(cityList, bPreCitizens = True)
@@ -5522,8 +5554,11 @@ class Revolution:
 				cityStr2 = TRNSLTR.getText("TXT_KEY_REV_CITIES", ())
 			else:
 				cityStr2 = TRNSLTR.getText("TXT_WORD_CITY", ())
-		except:
-			if self.LOG_DEBUG: print "[REV] city strings ERROR!"
+		except Exception, e:
+			# The revolution's real state changes are already committed by this point; this only builds
+			# the "inform other players" report. Log unconditionally (not just in debug) so a real bug
+			# here leaves a trace instead of the report silently vanishing.
+			print "[REV] Error building revolt report strings at end of processRevolution: %s" % (e,)
 			return
 
 
@@ -5609,7 +5644,11 @@ class Revolution:
 		iPlayer = netUserData[1]
 		pPlayer = GC.getPlayer(iPlayer)
 		iRevoltIdx = netUserData[2]
-		revData = RevData.revObjectGetVal(pPlayer, 'RevoltDict')[iRevoltIdx]
+		try:
+			revData = RevData.revObjectGetVal(pPlayer, 'RevoltDict')[iRevoltIdx]
+		except KeyError:
+			print "[REV] Error! Player %d does not have a revolt of index %d"%(iPlayer, iRevoltIdx)
+			return
 
 		cityList = []
 		for iCity in revData.cityList:
