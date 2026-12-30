@@ -22,6 +22,9 @@
 			<Description>TXT_KEY_OUTCOME_NOMAD_BREAKTHROUGH</Description>
 			<Message>TXT_KEY_OUTCOME_NOMAD_BREAKTHROUGH_MESSAGE</Message>
 			<PrereqTech>TECH_ORAL_TRADITION</PrereqTech>
+			<ReplaceOutcomes>
+				<OutcomeType>OUTCOME_NOMAD_RESEARCH</OutcomeType>
+			</ReplaceOutcomes>
 		</OutcomeInfo>
 		<OutcomeInfo>
 			<Type>OUTCOME_NOMAD_RECON</Type>
