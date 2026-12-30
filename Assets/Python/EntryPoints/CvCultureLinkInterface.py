@@ -22,13 +22,13 @@ def InitCoordinatesDictionary():
 	if (GC.getInfoTypeForString("CIVILIZATION_AUSTRALIA", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_AUSTRALIA", -25.585, 134.504))
 	if (GC.getInfoTypeForString("CIVILIZATION_NEWZEALAND", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_NEWZEALAND", -44.056, 70.354))
+		coords.append(GeographicalCoordinate("CIVILIZATION_NEWZEALAND", -44.056, 170.354))
 	if (GC.getInfoTypeForString("CIVILIZATION_MAORI", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_MAORI", -35.442, 173.820))
 	if (GC.getInfoTypeForString("CIVILIZATION_POLYNESIA", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_POLYNESIA", -14.209, -169.553))
 	if (GC.getInfoTypeForString("CIVILIZATION_DENE", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_DENE", 39.898, 5.040))
+		coords.append(GeographicalCoordinate("CIVILIZATION_DENE", 62.454, -114.372))
 	if (GC.getInfoTypeForString("CIVILIZATION_UPAAJUT", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_UPAAJUT", 63.747, -68.522))
 	if (GC.getInfoTypeForString("CIVILIZATION_CANADA", True) > -1):
@@ -40,13 +40,13 @@ def InitCoordinatesDictionary():
 	if (GC.getInfoTypeForString("CIVILIZATION_CUBA", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_CUBA", 23.132, -82.367))
 	if (GC.getInfoTypeForString("CIVILIZATION_HAITI", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_HAITI", 39.893, 5.035))
+		coords.append(GeographicalCoordinate("CIVILIZATION_HAITI", 18.594, -72.307))
 	if (GC.getInfoTypeForString("CIVILIZATION_MEXICO", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_MEXICO", 19.431, -99.133))
 	if (GC.getInfoTypeForString("CIVILIZATION_OLMEC", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_OLMEC", 37.680, -122.127))
+		coords.append(GeographicalCoordinate("CIVILIZATION_OLMEC", 17.906, -94.732))
 	if (GC.getInfoTypeForString("CIVILIZATION_PALEO", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_PALEO", 33.425, -111.937))
+		coords.append(GeographicalCoordinate("CIVILIZATION_PALEO", 34.405, -103.205))
 	if (GC.getInfoTypeForString("CIVILIZATION_WESTINDIES", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_WESTINDIES", 14.525, -75.818))
 	if (GC.getInfoTypeForString("CIVILIZATION_CHILE", True) > -1):
@@ -70,8 +70,6 @@ def InitCoordinatesDictionary():
 	if (GC.getInfoTypeForString("CIVILIZATION_ZAPOTEC", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_ZAPOTEC", 17.036, -96.784))
 	if (GC.getInfoTypeForString("CIVILIZATION_SIOUX", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_SIOUX", 39.883, 5.025))
-	if (GC.getInfoTypeForString("CIVILIZATION_SIOUX", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_SIOUX", 43.75, -102.5))
 	if (GC.getInfoTypeForString("CIVILIZATION_LOWER_SIOUX", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_LOWER_SIOUX", 44.550, -94.987))
@@ -90,7 +88,7 @@ def InitCoordinatesDictionary():
 	if (GC.getInfoTypeForString("CIVILIZATION_MAYA", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_MAYA", 14.632, -90.549))
 	if (GC.getInfoTypeForString("CIVILIZATION_JIVARO", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_JIVARO", 20.468, -89.213))
+		coords.append(GeographicalCoordinate("CIVILIZATION_JIVARO", -3.000, -78.000))
 	if (GC.getInfoTypeForString("CIVILIZATION_APACHE", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_APACHE", 32.769, -108.275))
 	if (GC.getInfoTypeForString("CIVILIZATION_CHEROKEE", True) > -1):
@@ -122,29 +120,29 @@ def InitCoordinatesDictionary():
 	if (GC.getInfoTypeForString("CIVILIZATION_NETHERLANDS", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_NETHERLANDS", 52.330, 4.864))
 	if (GC.getInfoTypeForString("CIVILIZATION_ICELAND", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_ICELAND", 49.554, 20.125))
+		coords.append(GeographicalCoordinate("CIVILIZATION_ICELAND", 64.147, -21.940))
 	if (GC.getInfoTypeForString("CIVILIZATION_IRELAND", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_IRELAND", 49.553, 20.126))
+		coords.append(GeographicalCoordinate("CIVILIZATION_IRELAND", 53.350, -6.260))
 	if (GC.getInfoTypeForString("CIVILIZATION_WALES", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_WALES", 49.552, 20.127))
+		coords.append(GeographicalCoordinate("CIVILIZATION_WALES", 51.483, -3.179))
 	if (GC.getInfoTypeForString("CIVILIZATION_SCOTLAND", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_SCOTLAND", 49.551, 20.128))
+		coords.append(GeographicalCoordinate("CIVILIZATION_SCOTLAND", 55.953, -3.188))
 	if (GC.getInfoTypeForString("CIVILIZATION_ENGLAND", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_ENGLAND", 51.508, -0.128))
 	if (GC.getInfoTypeForString("CIVILIZATION_BELGIUM", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_BELGIUM", 49.549, 20.130))
+		coords.append(GeographicalCoordinate("CIVILIZATION_BELGIUM", 50.850, 4.351))
 	if (GC.getInfoTypeForString("CIVILIZATION_BULGARIA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_BULGARIA", 49.548, 20.131))
+		coords.append(GeographicalCoordinate("CIVILIZATION_BULGARIA", 42.698, 23.319))
 	if (GC.getInfoTypeForString("CIVILIZATION_SWEDEN", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_SWEDEN", 49.547, 20.132))
+		coords.append(GeographicalCoordinate("CIVILIZATION_SWEDEN", 59.329, 18.069))
 	if (GC.getInfoTypeForString("CIVILIZATION_SWISS_CONFEDERACY", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_SWISS_CONFEDERACY", 49.546, 20.133))
+		coords.append(GeographicalCoordinate("CIVILIZATION_SWISS_CONFEDERACY", 46.948, 7.447))
 	if (GC.getInfoTypeForString("CIVILIZATION_LITHUANIA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_LITHUANIA", 49.545, 20.134))
+		coords.append(GeographicalCoordinate("CIVILIZATION_LITHUANIA", 54.687, 25.280))
 	if (GC.getInfoTypeForString("CIVILIZATION_LATVIA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_LATVIA", 49.544, 20.135))
+		coords.append(GeographicalCoordinate("CIVILIZATION_LATVIA", 56.949, 24.105))
 	if (GC.getInfoTypeForString("CIVILIZATION_MAGYAR", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_MAGYAR", 49.543, 20.136))
+		coords.append(GeographicalCoordinate("CIVILIZATION_MAGYAR", 47.497, 19.040))
 	if (GC.getInfoTypeForString("CIVILIZATION_FRANCE", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_FRANCE", 48.856, 2.341))
 	if (GC.getInfoTypeForString("CIVILIZATION_SPAIN", True) > -1):
@@ -154,43 +152,43 @@ def InitCoordinatesDictionary():
 	if (GC.getInfoTypeForString("CIVILIZATION_ITALY", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_ITALY", 41.895, 12.476))
 	if (GC.getInfoTypeForString("CIVILIZATION_PAPAL", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_PAPAL", 49.538, 20.145))
+		coords.append(GeographicalCoordinate("CIVILIZATION_PAPAL", 41.902, 12.453))
 	if (GC.getInfoTypeForString("CIVILIZATION_GREECE", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_GREECE", 37.731, 22.756))
 	if (GC.getInfoTypeForString("CIVILIZATION_MINOANS", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_MINOANS", 35.299, 25.170))
 	if (GC.getInfoTypeForString("CIVILIZATION_MICROSTATESEUR", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_MICROSTATESEUR", 49.536, 20.146))
+		coords.append(GeographicalCoordinate("CIVILIZATION_MICROSTATESEUR", 43.942, 12.458))
 	if (GC.getInfoTypeForString("CIVILIZATION_ROMANIA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_ROMANIA", 49.535, 20.147))
+		coords.append(GeographicalCoordinate("CIVILIZATION_ROMANIA", 44.439, 26.096))
 	if (GC.getInfoTypeForString("CIVILIZATION_CROATIA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_CROATIA", 49.534, 20.148))
+		coords.append(GeographicalCoordinate("CIVILIZATION_CROATIA", 45.815, 15.982))
 	if (GC.getInfoTypeForString("CIVILIZATION_SLOVENIA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_SLOVENIA", 49.533, 20.149))
+		coords.append(GeographicalCoordinate("CIVILIZATION_SLOVENIA", 46.056, 14.508))
 	if (GC.getInfoTypeForString("CIVILIZATION_CZECH", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_CZECH", 49.532, 20.150))
+		coords.append(GeographicalCoordinate("CIVILIZATION_CZECH", 50.075, 14.437))
 	if (GC.getInfoTypeForString("CIVILIZATION_SLOVAKIA", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_SLOVAKIA", 48.149, 17.106))
 	if (GC.getInfoTypeForString("CIVILIZATION_BIH", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_BIH", 49.563, 20.151))
+		coords.append(GeographicalCoordinate("CIVILIZATION_BIH", 43.857, 18.413))
 	if (GC.getInfoTypeForString("CIVILIZATION_SERBIA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_SERBIA", 49.564, 20.152))
+		coords.append(GeographicalCoordinate("CIVILIZATION_SERBIA", 44.787, 20.449))
 	if (GC.getInfoTypeForString("CIVILIZATION_ARMENIA", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_ARMENIA", 40.207, 44.556))
 	if (GC.getInfoTypeForString("CIVILIZATION_KOSOVO", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_KOSOVO", 49.565, 20.153))
+		coords.append(GeographicalCoordinate("CIVILIZATION_KOSOVO", 42.663, 21.162))
 	if (GC.getInfoTypeForString("CIVILIZATION_UKRAINE", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_UKRAINE", 49.566, 20.154))
+		coords.append(GeographicalCoordinate("CIVILIZATION_UKRAINE", 50.450, 30.523))
 	if (GC.getInfoTypeForString("CIVILIZATION_RUSSIA", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_RUSSIA", 55.756, 37.615))
 	if (GC.getInfoTypeForString("CIVILIZATION_GEORGIA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_GEORGIA", 49.568, 20.156))
+		coords.append(GeographicalCoordinate("CIVILIZATION_GEORGIA", 41.716, 44.783))
 	if (GC.getInfoTypeForString("CIVILIZATION_CHECHNYA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_CHECHNYA", 49.569, 20.157))
+		coords.append(GeographicalCoordinate("CIVILIZATION_CHECHNYA", 43.318, 45.698))
 	if (GC.getInfoTypeForString("CIVILIZATION_ROME", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_ROME", 41.883, 12.483))
 	if (GC.getInfoTypeForString("CIVILIZATION_BAKTRIA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_BAKTRIA", 49.529, 20.159))
+		coords.append(GeographicalCoordinate("CIVILIZATION_BAKTRIA", 36.758, 66.897))
 	if (GC.getInfoTypeForString("CIVILIZATION_KAZAKH", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_KAZAKH", 45.046, 45.752))
 	if (GC.getInfoTypeForString("CIVILIZATION_UZBEK", True) > -1):
@@ -202,19 +200,19 @@ def InitCoordinatesDictionary():
 	if (GC.getInfoTypeForString("CIVILIZATION_MANCHURIA", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_MANCHURIA", 41.787, 123.404))
 	if (GC.getInfoTypeForString("CIVILIZATION_AFGHANISTAN", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_AFGHANISTAN", 45.044, 45.754))
+		coords.append(GeographicalCoordinate("CIVILIZATION_AFGHANISTAN", 34.555, 69.207))
 	if (GC.getInfoTypeForString("CIVILIZATION_CENTRALASUN", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_CENTRALASUN", 45.043, 45.755))
+		coords.append(GeographicalCoordinate("CIVILIZATION_CENTRALASUN", 37.960, 58.326))
 	if (GC.getInfoTypeForString("CIVILIZATION_UYGHUR", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_UYGHUR", 45.042, 45.756))
+		coords.append(GeographicalCoordinate("CIVILIZATION_UYGHUR", 43.825, 87.616))
 	if (GC.getInfoTypeForString("CIVILIZATION_MONGOL", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_MONGOL", 47.198, 102.821))
 	if (GC.getInfoTypeForString("CIVILIZATION_HUNS", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_HUNS", 45.041, 45.758))
+		coords.append(GeographicalCoordinate("CIVILIZATION_HUNS", 48.700, 44.517))
 	if (GC.getInfoTypeForString("CIVILIZATION_JAPAN", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_JAPAN", 35.017, 135.767))
 	if (GC.getInfoTypeForString("CIVILIZATION_AINU", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_AINU", 45.040, 45.771))
+		coords.append(GeographicalCoordinate("CIVILIZATION_AINU", 43.067, 141.350))
 	if (GC.getInfoTypeForString("CIVILIZATION_KOREA", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_KOREA", 39.019, 125.738))
 	if (GC.getInfoTypeForString("CIVILIZATION_CHINA", True) > -1):
@@ -226,45 +224,43 @@ def InitCoordinatesDictionary():
 	if (GC.getInfoTypeForString("CIVILIZATION_KHMER", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_KHMER", 13.433, 103.833))
 	if (GC.getInfoTypeForString("CIVILIZATION_BURMA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_BURMA", 45.034, 45.761))
+		coords.append(GeographicalCoordinate("CIVILIZATION_BURMA", 16.866, 96.195))
 	if (GC.getInfoTypeForString("CIVILIZATION_BANGLADESH", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_BANGLADESH", 45.033, 45.760))
+		coords.append(GeographicalCoordinate("CIVILIZATION_BANGLADESH", 23.810, 90.412))
 	if (GC.getInfoTypeForString("CIVILIZATION_INDIA", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_INDIA", 25.611, 85.144))
 	if (GC.getInfoTypeForString("CIVILIZATION_PAKISTAN", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_PAKISTAN", 45.031, 45.758))
+		coords.append(GeographicalCoordinate("CIVILIZATION_PAKISTAN", 33.684, 73.048))
 	if (GC.getInfoTypeForString("CIVILIZATION_SIAM", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_SIAM", 17.021, 99.704))
 	if (GC.getInfoTypeForString("CIVILIZATION_MALAYSIA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_MALAYSIA", 45.029, 45.768))
+		coords.append(GeographicalCoordinate("CIVILIZATION_MALAYSIA", 3.139, 101.687))
 	if (GC.getInfoTypeForString("CIVILIZATION_MICROSTATESA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_MICROSTATESA", 45.028, 45.769))
+		coords.append(GeographicalCoordinate("CIVILIZATION_MICROSTATESA", 1.352, 103.820))
 	if (GC.getInfoTypeForString("CIVILIZATION_INDONESIA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_INDONESIA", 45.027, 45.770))
+		coords.append(GeographicalCoordinate("CIVILIZATION_INDONESIA", -6.208, 106.846))
 	if (GC.getInfoTypeForString("CIVILIZATION_PHILIPPINES", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_PHILIPPINES", 45.026, 45.771))
+		coords.append(GeographicalCoordinate("CIVILIZATION_PHILIPPINES", 14.600, 120.980))
 	if (GC.getInfoTypeForString("CIVILIZATION_ASSYRIA", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_ASSYRIA", 35.457, 43.263))
-	if (GC.getInfoTypeForString("CIVILIZATION_ARMENIA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_ARMENIA", 21.433, 39.837))
 	if (GC.getInfoTypeForString("CIVILIZATION_ALBANIA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_ALBANIA", 21.432, 39.836))
+		coords.append(GeographicalCoordinate("CIVILIZATION_ALBANIA", 41.327, 19.819))
 	if (GC.getInfoTypeForString("CIVILIZATION_OTTOMAN", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_OTTOMAN", 21.431, 39.835))
+		coords.append(GeographicalCoordinate("CIVILIZATION_OTTOMAN", 41.008, 28.978))
 	if (GC.getInfoTypeForString("CIVILIZATION_LEBANON", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_LEBANON", 21.430, 39.834))
+		coords.append(GeographicalCoordinate("CIVILIZATION_LEBANON", 33.889, 35.495))
 	if (GC.getInfoTypeForString("CIVILIZATION_ISRAEL", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_ISRAEL", 31.783, 35.216))
 	if (GC.getInfoTypeForString("CIVILIZATION_PALMYRA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_PALMYRA", 21.428, 39.832))
+		coords.append(GeographicalCoordinate("CIVILIZATION_PALMYRA", 34.557, 38.284))
 	if (GC.getInfoTypeForString("CIVILIZATION_IRAQ", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_IRAQ", 21.427, 39.831))
+		coords.append(GeographicalCoordinate("CIVILIZATION_IRAQ", 33.312, 44.361))
 	if (GC.getInfoTypeForString("CIVILIZATION_IRAN", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_IRAN", 21.426, 39.830))
+		coords.append(GeographicalCoordinate("CIVILIZATION_IRAN", 35.689, 51.389))
 	if (GC.getInfoTypeForString("CIVILIZATION_SOMALIA", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_SOMALIA", 2.033, 45.333))
 	if (GC.getInfoTypeForString("CIVILIZATION_YEMEN", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_YEMEN", 21.424, 39.828))
+		coords.append(GeographicalCoordinate("CIVILIZATION_YEMEN", 15.369, 44.191))
 	if (GC.getInfoTypeForString("CIVILIZATION_ETHIOPIA", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_ETHIOPIA", 14.117, 38.733))
 	if (GC.getInfoTypeForString("CIVILIZATION_EGYPT", True) > -1):
@@ -272,41 +268,41 @@ def InitCoordinatesDictionary():
 	if (GC.getInfoTypeForString("CIVILIZATION_PHOENICIA", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_PHOENICIA", 35.602, 35.782))
 	if (GC.getInfoTypeForString("CIVILIZATION_SUDAN", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_SUDAN", 21.420, 39.824))
+		coords.append(GeographicalCoordinate("CIVILIZATION_SUDAN", 15.500, 32.560))
 	if (GC.getInfoTypeForString("CIVILIZATION_GARAMANTES", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_GARAMANTES", 21.419, 39.823))
+		coords.append(GeographicalCoordinate("CIVILIZATION_GARAMANTES", 26.500, 13.070))
 	if (GC.getInfoTypeForString("CIVILIZATION_ABYSSINIANS", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_ABYSSINIANS", 21.418, 39.822))
+		coords.append(GeographicalCoordinate("CIVILIZATION_ABYSSINIANS", 12.600, 37.466))
 	if (GC.getInfoTypeForString("CIVILIZATION_MORROCO", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_MORROCO", 21.417, 39.821))
+		coords.append(GeographicalCoordinate("CIVILIZATION_MORROCO", 34.020, -6.841))
 	if (GC.getInfoTypeForString("CIVILIZATION_KANEMBORNU", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_KANEMBORNU", 10.418, 29.825))
+		coords.append(GeographicalCoordinate("CIVILIZATION_KANEMBORNU", 12.134, 15.055))
 	if (GC.getInfoTypeForString("CIVILIZATION_MALI", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_MALI", 13.890, -4.540))
 	if (GC.getInfoTypeForString("CIVILIZATION_BENIN", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_BENIN", 10.416, 29.823))
+		coords.append(GeographicalCoordinate("CIVILIZATION_BENIN", 6.335, 5.627))
 	if (GC.getInfoTypeForString("CIVILIZATION_NIGERIA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_NIGERIA", 10.415, 29.822))
+		coords.append(GeographicalCoordinate("CIVILIZATION_NIGERIA", 9.057, 7.495))
 	if (GC.getInfoTypeForString("CIVILIZATION_MANDE", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_MANDE", 10.414, 29.821))
+		coords.append(GeographicalCoordinate("CIVILIZATION_MANDE", 12.639, -8.003))
 	if (GC.getInfoTypeForString("CIVILIZATION_GHANA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_GHANA", 10.413, 29.820))
+		coords.append(GeographicalCoordinate("CIVILIZATION_GHANA", 5.603, -0.187))
 	if (GC.getInfoTypeForString("CIVILIZATION_CONGO", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_CONGO", -6.267, 14.250))
 	if (GC.getInfoTypeForString("CIVILIZATION_TOGO", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_TOGO", 10.411, 29.818))
+		coords.append(GeographicalCoordinate("CIVILIZATION_TOGO", 6.137, 1.212))
 	if (GC.getInfoTypeForString("CIVILIZATION_KITARA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_KITARA", 10.410, 29.817))
+		coords.append(GeographicalCoordinate("CIVILIZATION_KITARA", 0.347, 32.582))
 	if (GC.getInfoTypeForString("CIVILIZATION_MAASAI", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_MAASAI", 10.409, 29.816))
+		coords.append(GeographicalCoordinate("CIVILIZATION_MAASAI", -2.333, 34.833))
 	if (GC.getInfoTypeForString("CIVILIZATION_MUTAPA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_MUTAPA", 10.408, 29.815))
+		coords.append(GeographicalCoordinate("CIVILIZATION_MUTAPA", -20.267, 30.933))
 	if (GC.getInfoTypeForString("CIVILIZATION_SOUTH_AFRICA", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_SOUTH_AFRICA", 10.407, 29.814))
+		coords.append(GeographicalCoordinate("CIVILIZATION_SOUTH_AFRICA", -25.746, 28.188))
 	if (GC.getInfoTypeForString("CIVILIZATION_KHOISAN", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_KHOISAN", 10.406, 29.813))
+		coords.append(GeographicalCoordinate("CIVILIZATION_KHOISAN", -23.656, 20.000))
 	if (GC.getInfoTypeForString("CIVILIZATION_MALAGASY", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_MALAGASY", 10.405, 29.812))
+		coords.append(GeographicalCoordinate("CIVILIZATION_MALAGASY", -18.879, 47.508))
 	if (GC.getInfoTypeForString("CIVILIZATION_ZULU", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_ZULU", -28.317, 31.417))
 	if (GC.getInfoTypeForString("CIVILIZATION_BABYLON", True) > -1):
@@ -318,9 +314,9 @@ def InitCoordinatesDictionary():
 	if (GC.getInfoTypeForString("CIVILIZATION_CELT", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_CELT", 46.923, 4.038))
 	if (GC.getInfoTypeForString("CIVILIZATION_PICTS", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_PICTS", 46.923, 4.037))
+		coords.append(GeographicalCoordinate("CIVILIZATION_PICTS", 57.478, -4.224))
 	if (GC.getInfoTypeForString("CIVILIZATION_HITTITES", True) > -1):
-		coords.append(GeographicalCoordinate("CIVILIZATION_HITTITES", 41.016, 28.966))
+		coords.append(GeographicalCoordinate("CIVILIZATION_HITTITES", 40.019, 34.615))
 	if (GC.getInfoTypeForString("CIVILIZATION_HOLY_ROMAN", True) > -1):
 		coords.append(GeographicalCoordinate("CIVILIZATION_HOLY_ROMAN", 50.775, 6.084))
 	if (GC.getInfoTypeForString("CIVILIZATION_PERSIA", True) > -1):
