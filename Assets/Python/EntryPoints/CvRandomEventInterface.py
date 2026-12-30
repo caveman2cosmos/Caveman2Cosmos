@@ -5197,7 +5197,7 @@ def applyEarthquake1(argsList):
 	for iDX in xrange(-1, 2):
 		for iDY in xrange(-1, 2):
 			plotX = plotXY(data.iPlotX, data.iPlotY, iDX, iDY)
-			if plotX and plotX.getImprovementType() > 1:
+			if plotX and not plotX.isWater() and plotX.getImprovementType() > 1:
 				plots.append((plotX, plotX.getImprovementType()))
 				iPlots += 1
 
