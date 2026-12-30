@@ -3578,7 +3578,7 @@ class TestCode:
 				aTechList.append(GC.getTechInfo(iTechType).getType())
 				aTechXY.append(100*GC.getTechInfo(iTechType).getGridX()+GC.getTechInfo(iTechType).getGridY())
 
-			if len(aTechXY) > 1 and 100*iTechMainLoc+iTechMainRow != max(aTechXY):
+			if iTechMainReq != -1 and len(aTechXY) > 1 and 100*iTechMainLoc+iTechMainRow != max(aTechXY):
 				self.log(CvBuildingInfo.getType()+" Main tech isn't most advanced, switch it to "+str(aTechList[aTechXY.index(max(aTechXY))]))
 
 		for iUnit in xrange(GC.getNumUnitInfos()):
@@ -3599,7 +3599,7 @@ class TestCode:
 				aTechList.append(GC.getTechInfo(iTechType).getType())
 				aTechXY.append(100*GC.getTechInfo(iTechType).getGridX()+GC.getTechInfo(iTechType).getGridY())
 
-			if len(aTechXY) > 1 and 100*iTechMainLoc+iTechMainRow != max(aTechXY):
+			if iTechMainReq != -1 and len(aTechXY) > 1 and 100*iTechMainLoc+iTechMainRow != max(aTechXY):
 				self.log(CvUnitInfo.getType()+" Main tech isn't most advanced, switch it to "+str(aTechList[aTechXY.index(max(aTechXY))]))
 
 	#Building - list buildings, that are stand-alone
