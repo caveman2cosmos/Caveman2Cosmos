@@ -1531,10 +1531,10 @@ class CvEventManager:
 						print "CvEventManager\onBuildingBuilt", ("CyUnit.isDead()", CyUnit.isDead())
 					elif CyUnit.nukeRange() > -1:
 						CyUnit.kill(0, -1)
-				# Global message
-				iPlayerAct = GAME.getActivePlayer()
-				if iPlayerAct > -1:
-					CvUtil.sendMessage(TRNSLTR.getText("TXT_KEY_NANITE_DEFUSER_PYTHON",()), iPlayerAct, 24, 'art/interface/buttons/great_wonders/nanite_defuser.dds', ColorTypes(44), bForce=False)
+			# Global message
+			iPlayerAct = GAME.getActivePlayer()
+			if iPlayerAct > -1:
+				CvUtil.sendMessage(TRNSLTR.getText("TXT_KEY_NANITE_DEFUSER_PYTHON",()), iPlayerAct, 24, 'art/interface/buttons/great_wonders/nanite_defuser.dds', ColorTypes(44), bForce=False)
 		# Machu Picchu
 		elif iBuilding == mapBuildingType["MACHU_PICCHU"]:
 			iImprovement = GC.getInfoTypeForString("IMPROVEMENT_MACHU_PICCHU")
