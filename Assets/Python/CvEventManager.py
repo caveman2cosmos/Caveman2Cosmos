@@ -2507,19 +2507,22 @@ class CvEventManager:
 				if ID != iCityID: continue
 				idx = i - n
 				KEY = aWonderTuple[0][idx]
+				# Effects hit the wonder's tracked owner (who loses it), not iPlayer - here that's the
+				# conqueror doing the razing. Only reachable via ALWAYS_RAZE_CITIES / BARBARIAN_ALWAYS_RAZE,
+				# since wonder cities are normally immune to auto-raze.
+				iOwner = aWonderTuple[4][idx]
 				if KEY == "TAIPEI_101":
-					CyPlayer = GC.getPlayer(iPlayer)
+					CyPlayer = GC.getPlayer(iOwner)
 					if not CyPlayer.isNPC():
-						iTeam = CyPlayer.getTeam()
 						for iPlayerX in xrange(self.MAX_PC_PLAYERS):
-							if iPlayerX == iPlayer:
+							if iPlayerX == iOwner:
 								continue
 							CyPlayerX = GC.getPlayer(iPlayerX)
 							if not CyPlayerX.isAlive() or CyPlayerX.isHuman():
 								continue
-							CyPlayerX.AI_changeAttitudeExtra(iPlayer, -2)
+							CyPlayerX.AI_changeAttitudeExtra(iOwner, -2)
 				elif KEY == "TSUKIJI":
-					CyPlayer = GC.getPlayer(iPlayer)
+					CyPlayer = GC.getPlayer(iOwner)
 					IMP = GC.getInfoTypeForString('IMPROVEMENT_FISHING_BOATS')
 					CyTeam = GC.getTeam(CyPlayer.getTeam())
 					CyTeam.changeImprovementYieldChange(IMP, 0, -1)
