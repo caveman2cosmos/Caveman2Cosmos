@@ -6212,15 +6212,16 @@ def triggerNewWorldCities(argsList):
 					pBestPlot = CyPlot
 					iBestValue = iValue
 		if pBestPlot is None:
-			raise "Error in TriggerNewWorldCities - No City Created!"
-			return
+			# Founding an earlier city can trip the min-distance rule and invalidate a plot that
+			# canDoNewWorldTrigger counted as available, so stop gracefully instead of crashing a
+			# half-applied event (population is already docked above).
+			break
 
 		CyPlayer.found(pBestPlot.getX(), pBestPlot.getY())
 
 		CyCity = pBestPlot.getPlotCity()
 		if not CyCity:
-			raise "Error in TriggerNewWorldCities - No City Created!"
-			return
+			break
 
 		if iEvent == GC.getInfoTypeForString("EVENT_NEW_WORLD_2"):
 			CyCity.changePopulation(1)
