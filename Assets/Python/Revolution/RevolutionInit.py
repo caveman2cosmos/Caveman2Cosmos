@@ -58,7 +58,10 @@ class RevolutionInit:
 	def onGameLoad(self, argsList = None, bForceReinit = False, bShowPopup = True):
 		# Remove any running mod components
 		bDoUnInit = bForceReinit or RevInstances.bIsInitialized
-		bDoInit = bDoUnInit or not RevInstances.bIsInitialized
+		# Always (re)build on every new game / load. The old "bDoUnInit or not bIsInitialized" expression
+		# reduced to a tautology (always True) anyway; the teardown above plus this rebuild refresh the
+		# components and their event handlers for the loaded game and avoid stale or duplicate registrations.
+		bDoInit = True
 		if bDoUnInit:
 			if not RevInstances.BarbarianCivInst == None:
 				RevInstances.BarbarianCivInst.removeEventHandlers()
@@ -75,6 +78,11 @@ class RevolutionInit:
 				RevInstances.ChangePlayerInst = None
 
 			RevInstances.bIsInitialized = False
+
+			# This is a new game/load entry (we just tore down the previous one), so re-arm the once-per-game
+			# options-summary popup. self.bFirst persists for the whole process, so without this reset it only
+			# ever showed for the first game started or loaded in a session.
+			self.bFirst = True
 
 		# Initialize mod components
 		if bDoInit:
