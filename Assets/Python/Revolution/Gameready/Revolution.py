@@ -416,7 +416,11 @@ class Revolution:
 		scoreList.reverse()
 		bLog = self.LOG_DEBUG and not (GAME.getGameTurn() % 25)
 
-		iNumTopPlayers = (GAME.countCivPlayersAlive() - 4) / 3
+		# Python's / floors toward negative infinity (unlike C's truncation-toward-zero), so with 1-3
+		# civs alive this went to -1 instead of the intended 0 (skip the top-tier adjustment entirely):
+		# powerList[0:-1] then sliced nearly the whole list instead of none, and dividing by -1 flipped
+		# the effect's sign so the penalty grew with rank instead of shrinking. Clamp to never go negative.
+		iNumTopPlayers = max(0, (GAME.countCivPlayersAlive() - 4) / 3)
 		if bLog: print "[REV] Revolt: Adjustments for top %d players" % iNumTopPlayers
 
 		for [iRank, listElement] in enumerate(powerList[0:iNumTopPlayers]):
@@ -5827,7 +5831,9 @@ class Revolution:
 			print "[REV] Error: attempted spawning of revs for NPC player"
 			return
 
-		if pRevPlayer.isNPC() and not pRevPlayer.isNPC():
+		# isBarbarian() exists on CvPlayer but is not exposed to Python; getID() == GC.getBARBARIAN_PLAYER()
+		# is the established idiom elsewhere in this file for identifying the barbarian player specifically.
+		if pRevPlayer.isNPC() and pRevPlayer.getID() != GC.getBARBARIAN_PLAYER():
 			print "[REV] Error: attempted to spawn non barbarian NPC revolutionaries!"
 			return
 
