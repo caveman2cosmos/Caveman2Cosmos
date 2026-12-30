@@ -324,7 +324,7 @@ public:
 
 	int AI_neededExplorers(const CvArea* pArea) const;
 	int AI_neededHunters(const CvArea* pArea) const;
-	int AI_neededWorkers(const CvArea* pArea) const;
+	int AI_neededWorkers(const CvArea* pArea, int iLimit = MAX_INT) const;
 	int AI_neededMissionaries(const CvArea* pArea, ReligionTypes eReligion) const;
 	int AI_neededExecutives(const CvArea* pArea, CorporationTypes eCorporation) const;
 

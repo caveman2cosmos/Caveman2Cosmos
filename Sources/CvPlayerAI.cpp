@@ -8170,6 +8170,74 @@ PlayerVoteTypes CvPlayerAI::AI_diploVote(const VoteSelectionSubData& kVoteData, 
 }
 
 
+namespace
+{
+	// One quote per deal. Count earlier workers in the same offer before pricing the next.
+	class WorkerPurchases
+	{
+	public:
+		explicit WorkerPurchases(const CvPlayerAI& buyer)
+			: m_buyer(buyer), m_target(-1), m_workers(0), m_count(0), m_gold(0) {}
+
+		bool wanted(bool bSingleWorker)
+		{
+			if (m_target < 0)
+			{
+				m_target = 0;
+				// A traded land worker arrives in the capital.
+				const CvCity* pCapital = m_buyer.getCapitalCity();
+				if (!pCapital) return false;
+				const CvArea* pArea = pCapital->area();
+				m_workers = m_buyer.AI_totalAreaUnitAIs(pArea, UNITAI_WORKER);
+
+				// For one worker, further demand cannot raise the price beyond this threshold.
+				const int iLimit = bSingleWorker ? std::max(1, 2 * m_workers) : MAX_INT;
+				const int iTarget = m_buyer.AI_neededWorkers(pArea, iLimit);
+				if (iTarget <= m_workers) return false;
+
+				// Any trainable worker suffices, even outside the capital's area.
+				for (int i = 0; i < GC.getNumUnitInfos(); ++i)
+				{
+					const UnitTypes eWorker = static_cast<UnitTypes>(i);
+					if (GC.getUnitInfo(eWorker).getUnitAIType(UNITAI_WORKER) && m_buyer.canTrain(eWorker)
+					&& algo::any_of(m_buyer.cities(), CvCity::fn::canTrain(eWorker)))
+					{
+						return false;
+					}
+				}
+				m_target = iTarget;
+			}
+			return m_workers < m_target;
+		}
+
+		int add(const CvUnit* pWorker, bool bSingleWorker = false)
+		{
+			if (!pWorker || !pWorker->getUnitInfo().isWorkerTrade() || !wanted(bSingleWorker)) return 0;
+			const int iCost = m_buyer.getProductionNeeded(pWorker->getUnitType());
+			if (iCost <= 0) return 0;
+
+			// The buyer's production cost already includes game speed and AI modifiers.
+			const int iPercent = m_workers == 0 ? 100 : 2 * m_workers <= m_target ? 75 : 50;
+			const int iPrice = static_cast<int>((static_cast<int64_t>(iCost) * iPercent + 50) / 100);
+			if (iPrice > MAX_INT - m_gold) return 0;
+			++m_workers;
+			++m_count;
+			m_gold += iPrice;
+			return iPrice;
+		}
+
+		int gold() const { return m_gold; }
+		bool onlyWorkers(const CLinkList<TradeData>* pList) const { return m_count > 0 && m_count == pList->getLength(); }
+
+	private:
+		const CvPlayerAI& m_buyer;
+		int m_target;
+		int m_workers;
+		int m_count;
+		int m_gold;
+	};
+}
+
 int CvPlayerAI::AI_dealVal(PlayerTypes ePlayer, const CLinkList<TradeData>* pList, bool bIgnoreAnnual, int iChange) const
 {
 	PROFILE_EXTRA_FUNC();
@@ -8177,6 +8245,7 @@ int CvPlayerAI::AI_dealVal(PlayerTypes ePlayer, const CLinkList<TradeData>* pLis
 
 	FAssertMsg(ePlayer != getID(), "shouldn't call this function on ourselves");
 
+	WorkerPurchases purchases(*this);
 	int iValue = 0;
 
 	if (atWar(getTeam(), GET_PLAYER(ePlayer).getTeam()))
@@ -8330,7 +8399,9 @@ int CvPlayerAI::AI_dealVal(PlayerTypes ePlayer, const CLinkList<TradeData>* pLis
 				const CvUnit* pUnit = GET_PLAYER(ePlayer).getUnit(pNode->m_data.m_iData);
 				if (pUnit)
 				{
-					iValue += AI_workerTradeVal(pUnit);
+					// Human buyers retain the existing sale valuation.
+					iValue += isHumanPlayer() ? AI_workerTradeVal(pUnit)
+						: AI_getGoldValue(purchases.add(pUnit, pList->getLength() == 1), AI_goldTradeValuePercent());
 				}
 				break;
 			}
@@ -8413,9 +8484,17 @@ bool CvPlayerAI::AI_considerOffer(PlayerTypes ePlayer, const CLinkList<TradeData
 	const CvTeamAI& myTeam = GET_TEAM(getTeam());
 
 	// Don't always accept giving deals, TRADE_VASSAL and TRADE_SURRENDER come with strings attached
+	WorkerPurchases purchases(*this);
 	bool bVassalTrade = false;
 	for (pNode = pTheirList->head(); pNode; pNode = pTheirList->next(pNode))
 	{
+		if (pNode->m_data.m_eItemType == TRADE_WORKER && pOurList->getLength() > 0)
+		{
+			if (!purchases.add(dealer.getUnit(pNode->m_data.m_iData), pTheirList->getLength() == 1))
+			{
+				return false;
+			}
+		}
 		if (pNode->m_data.m_eItemType == TRADE_VASSAL)
 		{
 			bVassalTrade = true;
@@ -8443,6 +8522,13 @@ bool CvPlayerAI::AI_considerOffer(PlayerTypes ePlayer, const CLinkList<TradeData
 	if (!bVassalTrade && pOurList->getLength() == 0 && pTheirList->getLength() > 0)
 	{
 		return true;
+	}
+
+	// Compare cash offers in gold, without rounding through diplomatic value.
+	if (purchases.onlyWorkers(pTheirList)
+	&& pOurList->getLength() == 1 && pOurList->head()->m_data.m_eItemType == TRADE_GOLD)
+	{
+		return pOurList->head()->m_data.m_iData <= std::min(purchases.gold(), AI_maxGoldTrade(ePlayer));
 	}
 
 	int iOurValue = dealer.AI_dealVal(getID(), pOurList, false, iChange);
@@ -8521,6 +8607,19 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 	{
 		return false;
 	}
+	WorkerPurchases purchases(*this);
+	for (CLLNode<TradeData>* p = pTheirList->head(); p; p = pTheirList->next(p))
+	{
+		if (p->m_data.m_eItemType == TRADE_WORKER)
+		{
+			const bool bSingleWorker = pTheirList->getLength() == 1 && pOurList->getLength() == 0;
+			if (!purchases.add(GET_PLAYER(ePlayer).getUnit(p->m_data.m_iData), bSingleWorker)) return false;
+		}
+	}
+	const bool bQuoteWorkers = purchases.onlyWorkers(pTheirList) && pOurList->getLength() == 0
+		&& !atWar(getTeam(), GET_PLAYER(ePlayer).getTeam());
+	if (bQuoteWorkers && purchases.gold() > AI_maxGoldTrade(ePlayer)) return false;
+
 	bool* pabBonusDeal = new bool[GC.getNumBonusInfos()];
 
 	for (int iI = 0; iI < GC.getNumBonusInfos(); iI++)
@@ -8531,7 +8630,8 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 	CLLNode<TradeData>* pGoldPerTurnNode = NULL;
 	CLLNode<TradeData>* pGoldNode = NULL;
 
-	int iHumanDealWeight = AI_dealVal(ePlayer, pTheirList);
+	int iHumanDealWeight = bQuoteWorkers
+		? AI_getGoldValue(purchases.gold(), AI_goldTradeValuePercent()) : AI_dealVal(ePlayer, pTheirList);
 	int iAIDealWeight = GET_PLAYER(ePlayer).AI_dealVal(getID(), pOurList);
 
 	pTheirCounter->clear();
@@ -8743,8 +8843,22 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 		}
 		for (pNode = pTheirInventory->head(); pNode && iAIDealWeight > iHumanDealWeight; pNode = pTheirInventory->next(pNode))
 		{
-			if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden
-			&& (pNode->m_data.m_eItemType == TRADE_MILITARY_UNIT || pNode->m_data.m_eItemType == TRADE_WORKER))
+			if (pNode->m_data.m_bOffering || pNode->m_data.m_bHidden) continue;
+			if (pNode->m_data.m_eItemType == TRADE_WORKER)
+			{
+				const CvPlayerAI& seller = GET_PLAYER(ePlayer);
+				if (purchases.wanted(false) && seller.canTradeItem(getID(), pNode->m_data, true))
+				{
+					const int iGold = purchases.add(seller.getUnit(pNode->m_data.m_iData));
+					const int iWeight = AI_getGoldValue(iGold, AI_goldTradeValuePercent());
+					if (iWeight > 0)
+					{
+						iHumanDealWeight += iWeight;
+						pTheirCounter->insertAtEnd(pNode->m_data);
+					}
+				}
+			}
+			else if (pNode->m_data.m_eItemType == TRADE_MILITARY_UNIT)
 			{
 				FAssert(canTradeItem(ePlayer, pNode->m_data));
 
@@ -8978,7 +9092,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 			if (iValueDiff > 0)
 			{
 				const int iGoldValuePercent = AI_goldTradeValuePercent();
-				int iGoldData = AI_getGoldFromValue(iValueDiff, iGoldValuePercent);
+				int iGoldData = bQuoteWorkers ? purchases.gold() : AI_getGoldFromValue(iValueDiff, iGoldValuePercent);
 				if (iGoldData > 0)
 				{
 					const int iMaxTrade = AI_maxGoldTrade(ePlayer);
@@ -12273,24 +12387,15 @@ int CvPlayerAI::AI_neededHunters(const CvArea* pArea) const
 }
 
 
-int CvPlayerAI::AI_neededWorkers(const CvArea* pArea) const
+int CvPlayerAI::AI_neededWorkers(const CvArea* pArea, int iLimit) const
 {
 	PROFILE_EXTRA_FUNC();
-	int iNeeded = 0;
-	int iCities = 0;
-	foreach_(const CvCity * pLoopCity, cities())
-	{
-		if (pLoopCity->getArea() == pArea->getID())
-		{
-			iNeeded += pLoopCity->AI_getWorkersNeeded();
-			iCities++;
-		}
-	}
+	const int iCities = pArea->getCitiesPerPlayer(getID());
 	if (iCities == 0)
 	{
 		return 0;
 	}
-	iNeeded = std::min(iNeeded, 1 + intSqrt(iCities) * 2); // max 1 + 1 worker per city squared in area.  Calvitix Reduce to 1 workers per city suqared in area
+	iLimit = std::min(iLimit, 1 + intSqrt(iCities) * 2);
 
 	// Budget cap: Civ4 doesn't track upkeep per unit type, so civilian unit upkeep (which
 	// workers are normally the bulk of) is used as a proxy. Once it already exceeds the
@@ -12299,7 +12404,20 @@ int CvPlayerAI::AI_neededWorkers(const CvArea* pArea) const
 	const int64_t iBudget = iIncome * GC.getAI_WORKER_BUDGET_PERCENT_OF_INCOME() / 100;
 	if (getUnitUpkeepCivilianNet() > iBudget)
 	{
-		iNeeded = std::min(iNeeded, AI_totalAreaUnitAIs(pArea, UNITAI_WORKER));
+		iLimit = std::min(iLimit, AI_totalAreaUnitAIs(pArea, UNITAI_WORKER));
+	}
+
+	int iNeeded = 0;
+	if (iLimit <= 0) return 0;
+	foreach_(const CvCity* pLoopCity, cities())
+	{
+		if (pLoopCity->getArea() != pArea->getID()) continue;
+		iNeeded += pLoopCity->AI_getWorkersNeeded();
+		if (iNeeded >= iLimit)
+		{
+			iNeeded = iLimit;
+			break;
+		}
 	}
 
 	if (gPlayerLogLevel > 2)
@@ -20252,18 +20370,8 @@ void CvPlayerAI::AI_doDiplo()
 										if (GET_TEAM(getTeam()).isHasEmbassy(GET_PLAYER((PlayerTypes)iI).getTeam()))
 										{
 											CvUnit* pWorker = NULL;
-											int iNeededWorkers = 0;
-
-											//figure out if we need workers or not
-											foreach_(CvArea * pLoopArea, GC.getMap().areas())
-											{
-												if (pLoopArea->getCitiesPerPlayer(getID()) > 0)
-												{
-													iNeededWorkers += AI_neededWorkers(pLoopArea);
-												}
-											}
-											//if we need workers
-											if (iNeededWorkers > 0)
+											WorkerPurchases purchases(*this);
+											if (purchases.wanted(true))
 											{
 												foreach_(CvUnit * pLoopUnit, GET_PLAYER((PlayerTypes)iI).units())
 												{
@@ -20281,7 +20389,7 @@ void CvPlayerAI::AI_doDiplo()
 											}
 											if (pWorker != NULL)
 											{
-												const int iGold = AI_getGoldFromValue(GET_PLAYER((PlayerTypes)iI).AI_workerTradeVal(pWorker), AI_goldTradeValuePercent());
+												const int iGold = purchases.add(pWorker);
 
 												if (iGold > 0 && AI_maxGoldTrade((PlayerTypes)iI) >= iGold)
 												{
