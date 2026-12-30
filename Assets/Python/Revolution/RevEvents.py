@@ -169,10 +169,12 @@ def onEndPlayerTurn(argsList):
 				doSmallRevolts(iNextPlayer, CyPlayer)
 			return
 		iNextPlayer += 1
-		if iNextPlayer == iMax:
-			if iPlayer == iBarb:
-				return
-			iNextPlayer = 0
+		if iNextPlayer >= iMax:
+			# Ran off the top of the PC slots: stop. Wrapping a non-barbarian player around to player 0
+			# would re-run recordCivics/doSmallRevolts for player 0, which the barbarian's own end-turn
+			# already handles - the double-process that occurred when the last PC slot is dead (so the
+			# "iPlayer + 1 >= iMax" guard above never fires) and the wrap happened from a lower alive slot.
+			return
 
 
 ########################## Diplomatic events ###############################
@@ -278,7 +280,8 @@ def onSetPlayerAlive(argsList):
 		try:
 			GAME.setAIAutoPlay(iPlayerID, 1)
 			#ChangePlayer.changeHumanPopup(True)
-		except Exception: pass
+		except Exception, e:
+			print "[REV] Could not flip dead active player %d to AI auto-play: %s" % (iPlayerID, e)
 
 
 def onChangeWar(argsList):
@@ -707,7 +710,15 @@ def onBuildingBuilt(argsList):
 		if LOG_DEBUG:
 			print"[REV] World wonder %s build in %s"%(buildingInfo.getDescription(), pCity.getName())
 		curRevIdx = pCity.getRevolutionIndex()
-		pCity.changeRevolutionIndex(-max([150, curRevIdx / 4]))
+		iWonderIdxChange = -max([150, curRevIdx / 4])
+		pCity.changeRevolutionIndex(iWonderIdxChange)
+		# Record the focal wonder city's dedicated reduction in its own RevIdxHistory. The owner-wide loop
+		# below records only each city's ripple share, so without this the RevWatch trend under-reports the
+		# wonder city's actual index drop. (The focal city is reduced twice - dedicated plus ripple - which
+		# is left as-is on the assumption it is intended, the wonder city benefiting most.)
+		revIdxHist = RevData.getCityVal(pCity, 'RevIdxHistory')
+		revIdxHist['Events'][0] += iWonderIdxChange
+		RevData.updateCityVal(pCity, 'RevIdxHistory', revIdxHist)
 
 		for cityX in GC.getPlayer(pCity.getOwner()).cities():
 			curRevIdx = cityX.getRevolutionIndex()
@@ -721,7 +732,14 @@ def onBuildingBuilt(argsList):
 		if LOG_DEBUG:
 			print "[REV] National wonder %s build in %s"%(buildingInfo.getDescription(), pCity.getName())
 		curRevIdx = pCity.getRevolutionIndex()
-		pCity.changeRevolutionIndex(-max([80, curRevIdx * 12/100]))
+		iWonderIdxChange = -max([80, curRevIdx * 12/100])
+		pCity.changeRevolutionIndex(iWonderIdxChange)
+		# Record the focal national-wonder city's dedicated reduction in its own RevIdxHistory; as in the
+		# world-wonder branch above, the owner-wide loop records only the ripple share, so the RevWatch
+		# trend would otherwise under-report the focal city's drop. Double reduction left as-is.
+		revIdxHist = RevData.getCityVal(pCity, 'RevIdxHistory')
+		revIdxHist['Events'][0] += iWonderIdxChange
+		RevData.updateCityVal(pCity, 'RevIdxHistory', revIdxHist)
 
 		for cityX in GC.getPlayer(pCity.getOwner()).cities():
 			curRevIdx = cityX.getRevolutionIndex()
@@ -983,10 +1001,12 @@ def checkForAssimilation():
 									CyPlayerCult2 = CyPlayerY
 									iMaxCult2 = iCulture
 
-							if iMaxCult2 < 1:
-								raise "city plot unexpectedly owned by no one, logical error in dll code dealing with culture on city plots"
-
-							else:
+							# iMaxCult2 < 1 just means no third player has culture on this plot - the common case on
+							# a clean 1v1 border, where only iPlayerX and iPlayerCult (both excluded above) contribute.
+							# There is simply no second-place culture to assimilate to, so skip rather than raising:
+							# the old bare raise wrongly blamed a DLL error and, though caught by BugEventManager's
+							# handler wrapper, aborted the rest of that turn's assimilation checks for every later rebel.
+							if iMaxCult2 >= 1:
 								iTotalCulture = 1.0 * CyPlot0.countTotalCulture()
 								if iMaxCult2 / iTotalCulture > .2:
 									relations = CyPlayerX.AI_getAttitude(iPlayerCult2)

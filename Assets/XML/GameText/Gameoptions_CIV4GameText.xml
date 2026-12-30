@@ -1305,8 +1305,8 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_UNSUPPORTED_REVOLUTION</Tag>
-		<English>Unsupported - Revolutions</English>
-		<French>Non supporté - Révolutions</French>
+		<English>Revolutions</English>
+		<French>Révolutions</French>
 		<German>Revolutionen</German>
 		<Italian>Rivoluzioni</Italian>
 		<Spanish>Revoluciones</Spanish>
