@@ -943,7 +943,7 @@ def applyInfluenza2(argsList):
 
 
 def getHelpInfluenza2(argsList):
-	return TRNSLTR.getText("TXT_KEY_EVENT_INFLUENZA_HELP_2", (2, ))
+	return TRNSLTR.getText("TXT_KEY_EVENT_INFLUENZA_HELP_2", (1, ))
 
 ######## SOLO FLIGHT ###########
 
@@ -5490,7 +5490,7 @@ def applySmallpox2(argsList):
 
 
 def getHelpSmallpox2(argsList):
-	return TRNSLTR.getText("TXT_KEY_EVENT_SMALLPOX_HELP_2", (2, ))
+	return TRNSLTR.getText("TXT_KEY_EVENT_SMALLPOX_HELP_2", (1, ))
 
 
 ####### Measles ########
