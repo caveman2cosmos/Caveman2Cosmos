@@ -286,7 +286,7 @@ class BarbarianCiv:
 		# Units
 		iNumBarbDefenders = GC.getHandicapInfo(GAME.getHandicapType()).getBarbarianInitialDefenders()
 
-		iDefender, iCounter, iAttack, iMobile, iAttackCity, iWorker, iSettler, iExplorer, iMerchant = self.getUnitsForPlayer(iPlayer, CyTeam)
+		iDefender, iCounter, iAttack, iAttackCity, iMobile, iWorker, iSettler, iExplorer, iMerchant = self.getUnitsForPlayer(iPlayer, CyTeam)
 
 		# Put stuff in city
 		fMilitaryMod = self.RevOpt.getMilitaryStrength()
@@ -647,10 +647,12 @@ class BarbarianCiv:
 		if not bNewWorld:
 			iScoreSum = 0
 			iMinScore = ""
-			iPlayerX = -1
 			iCount = 0
-			while iPlayerX < MAX_PC_PLAYERS:
-				iPlayerX += 1
+			# range(MAX_PC_PLAYERS) covers only the real PC slots (0..MAX_PC_PLAYERS-1). The old
+			# "iPlayerX = -1 / while iPlayerX < MAX_PC_PLAYERS / iPlayerX += 1" pre-increment loop ran the
+			# body one slot past the end (index MAX_PC_PLAYERS == BEAST_PLAYER), whose near-zero score
+			# corrupted this weakest-rival average that gates the newly-promoted BarbCiv's bonus package.
+			for iPlayerX in range(MAX_PC_PLAYERS):
 				if iPlayerX == iPlayer: continue
 				CyPlayerX = GC.getPlayer(iPlayerX)
 				if not CyPlayerX.isAlive() or CyPlayerX.isMinorCiv(): continue
@@ -666,7 +668,7 @@ class BarbarianCiv:
 		iX = CyCity1.getX(); iY = CyCity1.getY()
 		if bNewWorld or bLowScore:
 
-			iDefender, iCounter, iAttack, iMobile, iAttackCity, iWorker, iSettler, iExplorer, iMerchant = self.getUnitsForPlayer(iPlayer, CyTeam)
+			iDefender, iCounter, iAttack, iAttackCity, iMobile, iWorker, iSettler, iExplorer, iMerchant = self.getUnitsForPlayer(iPlayer, CyTeam)
 			iEra = CyPlayer.getCurrentEra()
 			iHighestEra = GAME.getHighestEra()
 
