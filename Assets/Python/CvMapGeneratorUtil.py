@@ -1683,6 +1683,10 @@ def placeC2CBonuses():
 				elif iTerrain == terrainSea:
 					plot.setTerrainType(terrainTropicalSea, False, False)
 
+			# Re-read the terrain: the Polar/Tropical reclassification above may have turned a Coast into a
+			# Polar/Tropical Coast (or a Sea into a Polar/Tropical Sea). Goody Islands are only valid on plain
+			# Coast/Lake Shore per XML, so the check must see the current terrain, not the stale pre-reclass value.
+			iTerrain = plot.getTerrainType()
 			if bGoodyHuts and iFeature == -1 and (iTerrain == terrainCoast or iTerrain == terrainSea) and not mapRand.get(19, 'GoodyIsland'):
 				plot.setImprovementType(improvementGoodyIsland)
 
