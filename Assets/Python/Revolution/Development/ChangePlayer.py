@@ -109,13 +109,13 @@ def updateGraphics():
 	if iSwitchTo < 0:
 		iSwitchTo = 1 + GAME.getSorenRandNum(GC.getMAX_PC_PLAYERS() - 1, 'ChangePlayer')
 
-	GAME.setForcedAIAutoPlay(iHuman, 3, True)
-
+	# Just swap human control away and straight back to force the unit-flag redraw. No AI auto-play here:
+	# the old setForcedAIAutoPlay(iHuman, 3, True) put the dev's own civ on forced AI control for 3 turns
+	# and was never cleared (its reset was commented out, and even that used the wrong call), so pressing
+	# this cosmetic hotkey cost 3 turns of control. changeHuman only calls changeHumanPlayer, which
+	# doesn't need auto-play.
 	RevUtils.changeHuman(iSwitchTo, iHuman)
-
 	RevUtils.changeHuman(iHuman, iSwitchTo)
-
-	#GAME.setAIAutoPlay(0)
 
 # Chooser window for switching human player
 def changeHumanPopup(bDied=False):
