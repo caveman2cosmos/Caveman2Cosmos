@@ -701,16 +701,19 @@ def changeCiv(playerIdx, newCivType = -1, newLeaderType = -1):
 	player = GC.getPlayer(playerIdx)
 	oldCivType = player.getCivilizationType()
 	oldLeaderType = player.getLeaderType()
+	bChanged = False
 	if newCivType >= 0 and newCivType != oldCivType:
 		player.changeCiv(newCivType)
 		if RevDCMOpt.isDYNAMIC_CIV_NAMES():
 			DynamicCivNames.resetName(playerIdx)
 			DynamicCivNames.setNewNameByCivics(playerIdx)
+		bChanged = True
 	if newLeaderType >= 0 and newLeaderType != oldLeaderType:
 		player.setName("")
 		player.changeLeader(newLeaderType)
+		bChanged = True
 
-	return True
+	return bChanged # True only if the civ or leader actually changed
 
 # Changes leader personality of this civ
 def changePersonality(playerIdx, newPersonality = -1):

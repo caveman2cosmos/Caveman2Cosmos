@@ -158,7 +158,6 @@ pickHumanPopup = 7052
 # ChangePlayer
 changeCivPopup = 7060
 changeHumanPopup = 7061
-updateGraphicsPopup = 7062
 
 #RevolutionDCM
 ## ---------- RevWatch defines ---------- ##

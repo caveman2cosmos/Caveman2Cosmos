@@ -25,14 +25,12 @@ class ChangePlayer:
 
 		self.customEM.setPopupHandler(RevDefs.changeCivPopup, ["changeCivPopup",changeCivHandler,self.blankHandler])
 		self.customEM.setPopupHandler(RevDefs.changeHumanPopup, ["changeHumanPopup",changeHumanHandler,self.blankHandler])
-		self.customEM.setPopupHandler(RevDefs.updateGraphicsPopup, ["updateGraphicsPopup",updateGraphicsHandler,self.blankHandler])
 
 	def removeEventHandlers(self):
 		print "Removing event handlers from ChangePlayer"
 
 		self.customEM.setPopupHandler(RevDefs.changeCivPopup, ["changeCivPopup",self.blankHandler,self.blankHandler])
 		self.customEM.setPopupHandler(RevDefs.changeHumanPopup, ["changeHumanPopup",self.blankHandler,self.blankHandler])
-		self.customEM.setPopupHandler(RevDefs.updateGraphicsPopup, ["updateGraphicsPopup",self.blankHandler,self.blankHandler])
 
 	# Dummy handler to take the second event for popup
 	def blankHandler(self, playerID, netUserData, popupReturn): return
@@ -86,14 +84,9 @@ def changeCivHandler(playerID, netUserData, popupReturn):
 		CyInterface().addImmediateMessage("Player %d has been changed"%(iPlayer),"")
 		print "	CP: Player change completed"
 	else:
-		CyInterface().addImmediateMessage("An error occured in changeCiv.","")
-		print "	CP: Error on changeCiv"
+		CyInterface().addImmediateMessage("Player %d: nothing to change"%(iPlayer),"")
+		print "	CP: Player change - nothing to do"
 
-
-def updateGraphicsHandler( playerID, netUserData, popupReturn ):
-
-	if( popupReturn.getButtonClicked() == 0 ):  # if you pressed update now
-		updateGraphics( )
 
 def updateGraphics():
 	# Switch human player around to force a redraw of unit flags
