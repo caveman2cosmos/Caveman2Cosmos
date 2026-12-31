@@ -1255,10 +1255,15 @@ def findStartingPlot(playerID, validFn = None):
 
 	player.AI_updateFoundValues(True)
 
-	iRange = player.startingPlotRange()
 	iPass = 0
 
-	while (True):
+	# Bounded, relaxing search so map generation can't hang. The loop body is identical every pass (found
+	# values are computed once, above), so a plain "while True" spins forever whenever no valid plot has a
+	# found value > 0. Pass 0 keeps the original rule (best plot with a positive found value); a failed
+	# pass 0 relaxes to accept any plot that satisfies validFn, even one whose found value is 0. Only if NO
+	# valid plot exists at all do we fall through and return -1, which the DLL caller handles by falling
+	# back to its own native starting-plot finder. validFn is never relaxed - it's a hard constraint.
+	while (iPass < 2):
 		iBestValue = 0
 		pBestPlot = None
 		for iX in range(MAP.getGridWidth()):
@@ -1267,7 +1272,7 @@ def findStartingPlot(playerID, validFn = None):
 					continue
 				pLoopPlot = MAP.plot(iX, iY)
 				val = pLoopPlot.getFoundValue(playerID)
-				if val > iBestValue:
+				if val > iBestValue or (iPass > 0 and pBestPlot == None):
 					iBestValue = val
 					pBestPlot = pLoopPlot
 
