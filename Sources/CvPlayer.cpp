@@ -28369,7 +28369,10 @@ int CvPlayer::getScoreComponent(int iRawScore, int iInitial, int iMax, int iFact
 		if (bExponential && (iInitial != 0))
 		{
 			float fRatio = float(iMax) / float(iInitial);
-			iMax = iInitial * int(pow(fRatio, fTurnRatio));
+			// Truncate the whole interpolated product, not pow() alone. fRatio is commonly in [1,2) and
+			// fTurnRatio in [0,1], so int(pow(...)) floors to 1 and pins iMax to iInitial, freezing the
+			// exponential score components (pop/land/tech) for the whole game. Matches the original BtS formula.
+			iMax = int(float(iInitial) * pow(fRatio, fTurnRatio));
 		}
 		else
 		{
