@@ -18,6 +18,7 @@ import AIAutoPlay
 import ChangePlayer
 import Revolution
 import RevInstances
+import RevUtils
 import BugCore
 
 GC = CyGlobalContext()
@@ -87,6 +88,12 @@ class RevolutionInit:
 		# Initialize mod components
 		if bDoInit:
 			RevInstances.bIsInitialized = True
+
+			# Refresh RevUtils per game: reset its cached gameSpeedMod (otherwise stale across
+			# sequential same-process games with different game speeds) and re-read the DeniedTurns
+			# option. RevUtils.init() has no other call site, so without this these stayed stuck at
+			# their module-load defaults (gameSpeedMod from the first game, deniedTurns = 5).
+			RevUtils.init()
 
 			bAIAutoPlay = RevOpt.isAIAutoPlayEnable()
 			if bAIAutoPlay:
