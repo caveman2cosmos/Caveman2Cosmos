@@ -4536,8 +4536,13 @@ class Revolution:
 
 		if (pPlayer.isHuman() and isRevType) :
 			if( not pRevPlayer == None ) :
-				# Claim slot so it's not taken while waiting for response to popup (local or network)
-				RevData.revObjectInit( pRevPlayer )
+				# Claim slot so it's not taken while waiting for response to popup (local or network).
+				# Init with the full player template, not revObjectInit's empty {} default: a brand-new rebel
+				# pRevPlayer would otherwise get an empty-but-existing Revolution object, and because it now
+				# "exists" revObjectGetVal skips its auto-init - so prepareRevolution's revObjectGetVal(
+				# pRevPlayer, 'SpawnList') returns None and the following .append() crashes. sdObjectInit
+				# only applies this template when the player has no data yet, so existing rebels are untouched.
+				RevData.revObjectInit( pRevPlayer, RevDefs.playerData )
 
 
 ##--- Revolution processing functions ----------------------------------------
