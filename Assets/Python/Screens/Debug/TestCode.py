@@ -951,7 +951,7 @@ class TestCode:
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have Air Unit Capacity "+str(aAirUnitCapacity[BASE])+"/"+str(aAirUnitCapacity[REPLACED]))
 				if aAirlift[BASE] < aAirlift[REPLACED]:
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have Airlift "+str(aAirlift[BASE])+"/"+str(aAirlift[REPLACED]))
-				if aAnarchyModifier[BASE] < aAnarchyModifier[REPLACED]:
+				if aAnarchyModifier[BASE] > aAnarchyModifier[REPLACED]: #iAnarchyModifier - lower value is better, as a higher value lengthens anarchy
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have Anarchy Modifier "+str(aAnarchyModifier[BASE])+"/"+str(aAnarchyModifier[REPLACED]))
 				if aAreaHappiness[BASE] < aAreaHappiness[REPLACED]:
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have Area Happiness "+str(aAreaHappiness[BASE])+"/"+str(aAreaHappiness[REPLACED]))
@@ -961,7 +961,7 @@ class TestCode:
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have Damage Attacker Chance "+str(aDamageAttackerChance[BASE])+"/"+str(aDamageAttackerChance[REPLACED]))
 				if aDamageToAttacker[BASE] < aDamageToAttacker[REPLACED]:
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have Damage To Attacker "+str(aDamageToAttacker[BASE])+"/"+str(aDamageToAttacker[REPLACED]))
-				if aDistanceMaintenanceModifier[BASE] < aDistanceMaintenanceModifier[REPLACED]:
+				if aDistanceMaintenanceModifier[BASE] > aDistanceMaintenanceModifier[REPLACED]: #iDistanceMaintenanceModifier - lower value is better, as it increases distance maintenance cost
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have Distance Maintenance Modifier "+str(aDistanceMaintenanceModifier[BASE])+"/"+str(aDistanceMaintenanceModifier[REPLACED]))
 				if aDomesticGreatGeneralRateModifier[BASE] < aDomesticGreatGeneralRateModifier[REPLACED]:
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have Domestic Great General Rate Modifier "+str(aDomesticGreatGeneralRateModifier[BASE])+"/"+str(aDomesticGreatGeneralRateModifier[REPLACED]))
@@ -971,7 +971,7 @@ class TestCode:
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have Global Happiness "+str(aGlobalHappiness[BASE])+"/"+str(aGlobalHappiness[REPLACED]))
 				if aGlobalHealth[BASE] < aGlobalHealth[REPLACED]:
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have Global Health "+str(aGlobalHealth[BASE])+"/"+str(aGlobalHealth[REPLACED]))
-				if aGlobalMaintenanceModifier[BASE] < aGlobalMaintenanceModifier[REPLACED]:
+				if aGlobalMaintenanceModifier[BASE] > aGlobalMaintenanceModifier[REPLACED]: #iGlobalMaintenanceModifier - lower value is better, as it increases global maintenance cost
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have Global Maintenance Modifier "+str(aGlobalMaintenanceModifier[BASE])+"/"+str(aGlobalMaintenanceModifier[REPLACED]))
 				if aGlobalSpaceProductionModifier[BASE] < aGlobalSpaceProductionModifier[REPLACED]:
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have Global Space Production Modifier "+str(aGlobalSpaceProductionModifier[BASE])+"/"+str(aGlobalSpaceProductionModifier[REPLACED]))
@@ -1005,7 +1005,7 @@ class TestCode:
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have Space Production Modifier "+str(aSpaceProductionModifier[BASE])+"/"+str(aSpaceProductionModifier[REPLACED]))
 				if aStateReligionHappiness[BASE] < aStateReligionHappiness[REPLACED]:
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have State Religion Happiness "+str(aStateReligionHappiness[BASE])+"/"+str(aStateReligionHappiness[REPLACED]))
-				if aUnitUpgradePriceModifier[BASE] < aUnitUpgradePriceModifier[REPLACED]:
+				if aUnitUpgradePriceModifier[BASE] > aUnitUpgradePriceModifier[REPLACED]: #iUnitUpgradePriceModifier - lower value is better, as it increases unit upgrade cost
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have Unit Upgrade Price Modifier "+str(aUnitUpgradePriceModifier[BASE])+"/"+str(aUnitUpgradePriceModifier[REPLACED]))
 				if aWorkerSpeedModifier[BASE] < aWorkerSpeedModifier[REPLACED]:
 					self.log(str(iTechID)+" "+CvBuildingInfo.getType()+" should have Worker Speed Modifier "+str(aWorkerSpeedModifier[BASE])+"/"+str(aWorkerSpeedModifier[REPLACED]))
@@ -2489,8 +2489,8 @@ class TestCode:
 
 				#Check if Specialist Changes techs don't appear before building can be unlocked or after is obsoleted
 				if CvBuildingInfo.isAnyTechSpecialistChanges():
-					for iTech in xrange(GC.getNumSpecialistInfos()):
-						for iSpecialist in xrange(CommerceTypes.NUM_COMMERCE_TYPES):
+					for iTech in xrange(GC.getNumTechInfos()):
+						for iSpecialist in xrange(GC.getNumSpecialistInfos()):
 							if CvBuildingInfo.getTechSpecialistChange(iTech, iSpecialist):
 								iTechMLoc = GC.getTechInfo(iTech).getGridX()
 								if iTechMLoc <= iTechLoc:

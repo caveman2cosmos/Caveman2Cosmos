@@ -68,6 +68,12 @@ def revObjectSetVal(object, var, val):
 			# SDTK will fail
 			print "ERROR:  Not recognized: ", object
 
+	#TODO: remove this once all have been put into data structure defs
+	if isinstance(object, CvPythonExtensions.CyPlayer) and not var in RevDefs.playerData.keys():
+		print "WARNING:  Unrecognized player variable ", var
+	elif isinstance(object, CvPythonExtensions.CyCity) and not var in RevDefs.cityData.keys():
+		print "WARNING:  Unrecognized city variable ", var
+
 	return SdToolKit.sdObjectSetVal( 'Revolution', object, var, val )
 
 #   revObjectChangeVal( object, 'VariableName', change_in_value )
@@ -117,11 +123,20 @@ def getCityVal(pCity, var):
 			revIdxHist = RevDefs.initRevIdxHistory()
 			setCityVal(pCity, 'RevIdxHistory', revIdxHist)
 			return revIdxHist
-		if len(val.keys()) < len(RevDefs.revIdxHistKeyList):
-			for key in RevDefs.revIdxHistKeyList:
-				if not val.has_key(key):
-					print "Warning!  RevIdxHistory missing key ", key, ", initializing it"
-					val[key] = [0]
+		# Backfill any missing keys. Gate on key membership (the has_key check below), not key count: a
+		# same-count-but-different-membership dict - e.g. an old save after a future rename in
+		# revIdxHistKeyList - would pass a "len <" check yet still lack the current keys, and the many
+		# call sites index these directly with no guard.
+		bChanged = False
+		for key in RevDefs.revIdxHistKeyList:
+			if not val.has_key(key):
+				print "Warning!  RevIdxHistory missing key ", key, ", initializing it"
+				val[key] = [0]
+				bChanged = True
+		# Persist the backfill: val is a fresh unpickled copy, so mutating it alone doesn't stick -
+		# write it back like the val == None branch above, or every read re-warns and re-patches.
+		if bChanged:
+			setCityVal(pCity, 'RevIdxHistory', val)
 
 	return val
 
