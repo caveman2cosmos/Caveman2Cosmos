@@ -1483,6 +1483,8 @@ class TestCode:
 						for iSpecialist in xrange(GC.getNumSpecialistInfos()):
 							if CvBuildingInfo.getTechSpecialistChange(iTech, iSpecialist) != 0:
 								aTechSpecialistChanges[BASE][iTech][iSpecialist] += CvBuildingInfo.getTechSpecialistChange(iTech, iSpecialist)
+								if GC.getTechInfo(iTech).getGridX() <= iTechBase:
+									aFreeSpecialistCounts[BASE][iSpecialist] += CvBuildingInfo.getTechSpecialistChange(iTech, iSpecialist)
 
 				#Analyze replacements by tag
 				for i in xrange(len(aImmediateReplacedList)):
@@ -1512,7 +1514,7 @@ class TestCode:
 								if CvReplacedBuildingInfo.getTechSpecialistChange(iTech, iSpecialist) != 0:
 									aTechSpecialistChanges[REPLACED][iTech][iSpecialist] += CvReplacedBuildingInfo.getTechSpecialistChange(iTech, iSpecialist)
 									if GC.getTechInfo(iTech).getGridX() <= iTechBase:
-										aFreeSpecialistCounts[REPLACED][iTech][iSpecialist] += CvReplacedBuildingInfo.getTechSpecialistChange(iTech, iSpecialist)
+										aFreeSpecialistCounts[REPLACED][iSpecialist] += CvReplacedBuildingInfo.getTechSpecialistChange(iTech, iSpecialist)
 
 				#Building shouldn't be worse than replaced one!
 				for iTech in xrange(GC.getNumTechInfos()):
