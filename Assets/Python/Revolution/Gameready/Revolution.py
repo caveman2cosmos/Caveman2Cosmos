@@ -664,7 +664,9 @@ class Revolution:
 
 
 
-		spawnablePlots = RevUtils.getSpawnablePlots(ix, iy, pRevPlayer, bLand = True, bIncludePlot = False, bIncludeCities = False, bSameArea = True, iRange = 1, iSpawnPlotOwner = iRevPlayer, bCheckForEnemy = True)
+		# First look just for rebel, homeland, or unowned territory, like spawnRevolutionaries does; the
+		# wider-range fallbacks below are what fall back onto at-war / open-borders neighbours' land.
+		spawnablePlots = RevUtils.getSpawnablePlots(ix, iy, pRevPlayer, bLand = True, bIncludePlot = False, bIncludeCities = False, bSameArea = True, iRange = 1, iSpawnPlotOwner = iRevPlayer, bCheckForEnemy = True, bAtWarPlots = False, bOpenBordersPlots = False)
 		if not spawnablePlots:
 			spawnablePlots = RevUtils.getSpawnablePlots(ix, iy, pRevPlayer, bLand = True, bIncludePlot = False, bIncludeCities = False, bSameArea = True, iRange = 2, iSpawnPlotOwner = iRevPlayer, bCheckForEnemy = True)
 		if not spawnablePlots:

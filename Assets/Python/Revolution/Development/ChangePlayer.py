@@ -42,7 +42,7 @@ def changeCivPopup():
 	iNumCivs = GC.getMAX_PC_PLAYERS()
 	popup = CyPopup(RevDefs.changeCivPopup, EventContextTypes.EVENTCONTEXT_ALL, True)
 	popup.setHeaderString('Change a civ?', 1<<2)
-	popup.setBodyString('Which civ to change, to which civ and leader and what team?', 1<<0)
+	popup.setBodyString('Which civ to change, to which civ and which leader?', 1<<0)
 	popup.addSeparator()
 
 	popup.createPythonPullDown('Switch this civ ...', 1)
@@ -66,14 +66,8 @@ def changeCivPopup():
 
 	popup.setSelectedPulldownID(CyPlayer.getLeaderType(), 3)
 
-	popup.createPythonPullDown(' ... on this team', 4)
-	popup.addPullDownString("Keep current team", -1, 4)  # Team idx of -1 maintains current team setting
-	for iPlayerX in xrange(iNumCivs):
-		CyPlayerX = GC.getPlayer(iPlayerX)
-		if CyPlayerX.isAlive():
-			popup.addPullDownString("Team with the " + CyPlayerX.getCivilizationShortDescription(0), iPlayerX, 4)
-
-	popup.setSelectedPulldownID(-1, 4)
+	# No team-reassignment dropdown: CvPlayer::setTeam is not exposed to Python, so changeCiv could never
+	# honour it - the old 4th "... on this team" dropdown was built and read but had zero effect.
 	popup.addSeparator()
 	popup.addButton('Cancel')
 	popup.launch(True, PopupStates.POPUPSTATE_IMMEDIATE)
@@ -87,9 +81,8 @@ def changeCivHandler(playerID, netUserData, popupReturn):
 	iPlayer = popupReturn.getSelectedPullDownValue(1)
 	newCivType = popupReturn.getSelectedPullDownValue(2)
 	newLeaderType = popupReturn.getSelectedPullDownValue(3)
-	iTeam = popupReturn.getSelectedPullDownValue(4)
 
-	if RevUtils.changeCiv(iPlayer, newCivType, newLeaderType, iTeam):
+	if RevUtils.changeCiv(iPlayer, newCivType, newLeaderType):
 		CyInterface().addImmediateMessage("Player %d has been changed"%(iPlayer),"")
 		print "	CP: Player change completed"
 	else:

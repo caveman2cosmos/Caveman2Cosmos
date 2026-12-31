@@ -185,7 +185,10 @@ def getSpawnablePlots( iPlotX, iPlotY, pSpawnPlayer, bLand = True, bIncludePlot 
 			or not bIncludeForts and iFort != -1 and pPlot.getImprovementType() == iFort
 			): continue
 
-			# When iSpawnPlotOwner > -1, plot owner must be either iSpawnPlotOwner, iBasePlotOwner, or no one
+			# When iSpawnPlotOwner > -1 the plot owner must be iSpawnPlotOwner, iBasePlotOwner or no one -
+			# UNLESS a permissive flag widens it: bAtWarPlots (default True) also accepts any owner the spawn
+			# player is at war with, and bOpenBordersPlots (default True) any owner it has open borders with.
+			# Callers wanting the strict ownership restriction must pass both flags False.
 			if (iSpawnPlotOwner < 0 or pPlot.getOwner() in (iSpawnPlotOwner, iBasePlotOwner, -1)
 			or
 				bAtWarPlots and GC.getTeam(pSpawnPlayer.getTeam()).isAtWarWith(GC.getPlayer(pPlot.getOwner()).getTeam())
@@ -689,7 +692,7 @@ def computeCivSize(player):
 ########################## Player modification functions ###########################################
 
 # Changes specified players civ, leader. Does not change isHuman setting
-def changeCiv(playerIdx, newCivType = -1, newLeaderType = -1, teamIdx = -1):
+def changeCiv(playerIdx, newCivType = -1, newLeaderType = -1):
 
 	player = GC.getPlayer(playerIdx)
 	oldCivType = player.getCivilizationType()
