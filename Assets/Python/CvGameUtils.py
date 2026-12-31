@@ -173,7 +173,9 @@ class CvGameUtils:
 		gold = GAME.getSorenRandNum(iTemp, "Pillage Gold 1")
 		gold += GAME.getSorenRandNum(iTemp, "Pillage Gold 2")
 
-		gold += CyUnit.getPillageChange() * gold / 100.0
+		# Do NOT apply the pillage-promotion bonus (getPillageChange) here: CvUnit::pillage applies it in
+		# the DLL right after this handler returns, just before crediting the gold. Applying it in both
+		# places compounds it as (1+x)^2 (e.g. a +50% promo would pay ~125% instead of 50%).
 
 		if GC.getPlayer(CyUnit.getOwner()).hasBuilding(self.iHimejiCastle):
 			gold *= 2
