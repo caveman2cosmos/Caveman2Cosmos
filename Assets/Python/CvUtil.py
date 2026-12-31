@@ -205,7 +205,9 @@ def combatMessageBuilder(cdAttacker, cdDefender, iCombatOdds):
 
 # Centralized function for displaying messages in the message box.
 def sendMessage(szTxt, iPlayer=None, iTime=16, szIcon=None, eColor=-1, iMapX=-1, iMapY=-1, bOffArrow=False, bOnArrow=False, eMsgType=0, szSound=None, bForce=True):
-	if szTxt:
+	# Proceed when there's anything to show, not just text: an icon/sound/arrow with empty text is a
+	# valid map notification (e.g. Partisan.py flashes a unit icon + arrow + sound with no log line).
+	if szTxt or szIcon is not None or szSound is not None or bOffArrow or bOnArrow:
 		if iPlayer is None:
 			iPlayer = GC.getGame().getActivePlayer()
 		if iPlayer == -1: return

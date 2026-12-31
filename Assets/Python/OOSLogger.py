@@ -9,6 +9,12 @@ def writeLog():
 	GAME = GC.getGame()
 	iPlayer = GAME.getActivePlayer()
 	szName = TextUtil.convertToStr(GC.getActivePlayer().getName())
+	# convertToStr maps any non-Latin-1 character (routine in non-English MP names) to a literal '?',
+	# which is illegal in a Windows filename. open() below sits outside the try, so an unsanitized name
+	# makes it throw and we get no OOS log at all - exactly the case this tool exists to capture. Strip
+	# the Windows-reserved filename characters so the log can actually be written.
+	for szBadChar in '<>:"/\\|?*':
+		szName = szName.replace(szBadChar, '_')
 	szName = SP.userDir + "\\Logs\\%s - Player %d - Turn %d OOSLog.txt" % (szName, iPlayer, GAME.getGameTurn())
 	pFile = open(szName, "w")
 
@@ -185,8 +191,10 @@ def writeLog():
 				# Space at end of player's info
 				pFile.write("\n\n")
 	finally:
-		# Close file
-		pFile.close()
-
-		# Restore current language
-		GAME.setCurrentLanguage(iLanguage)
+		try:
+			# Close file (flushing the log can raise on a full disk, locked file, etc.)
+			pFile.close()
+		finally:
+			# Always restore the language, even if close() above raised, or the game stays forced to
+			# English (set to 0 earlier) for the rest of the session.
+			GAME.setCurrentLanguage(iLanguage)
