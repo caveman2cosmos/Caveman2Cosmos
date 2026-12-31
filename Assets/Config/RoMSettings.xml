@@ -201,9 +201,7 @@ values="Current Color|Black|Blue|Brown|Cyan|Dark Blue|Dark Cyan|Dark Green|Dark 
 				<change module="ANewDawnSettings" function="changedTerrainDamage"/>
 			</option>
 
-			<option id="FogWarDecay" key="FogWarDecay" type="boolean" default="False" get="isFogWarDecay" set="setFogWarDecay">
-				<change module="ANewDawnSettings" function="changedFogWarDecay"/>
-			</option>
+			<option id="FogWarDecay" key="FogWarDecay" type="boolean" default="False" get="isFogWarDecay" set="setFogWarDecay"/>
 			<list id="FogWarNbTurns" key="FogWarNbTurns" type="int" default="0" listType="string"
 				values="0|1|2|3|4|5|10|20|-1" get="getFogWarNbTurns" set="setFogWarNbTurns">
 				<change module="ANewDawnSettings" function="changedFogWarNbTurns"/>

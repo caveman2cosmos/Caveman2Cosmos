@@ -4673,9 +4673,11 @@ void CvGame::setActivePlayer(PlayerTypes eNewValue, bool bForceHotSeat)
 
 			GC.getCurrentViewport()->stopMinimapBrowsing();
 #ifdef ENABLE_FOGWAR_DECAY
-			GC.getMap().InitFogDecay(true);
-			if (GC.getGame().isModderGameOption(MODDERGAMEOPTION_FOGWAR_DECAY))
+			if (isModderGameOption(MODDERGAMEOPTION_FOGWAR_DECAY))
+			{
+				GC.getMap().InitFogDecay(true);
 				GC.getMap().updateFog(true);
+			}
 #else
 			GC.getMap().updateFog();
 #endif
@@ -8467,6 +8469,8 @@ void CvGame::read(FDataStreamBase* pStream)
     // 0 fallback instead of the player's chosen value (#156). Tag-based wrapper: absent in old saves,
     // in which case the array keeps its reset default of 0 and the Python push still fills it.
     WRAPPER_READ_ARRAY(wrapper,"CvGame",NUM_MODDERGAMEOPTION_TYPES, m_aiModderGameOption);
+    // Wait for BUG's startup setting before allocating transient fog counters for this save.
+    m_aiModderGameOption[MODDERGAMEOPTION_FOGWAR_DECAY] = 0;
 
 	// Super forts adaptation to C2C - has this game state had its choke points calculated?
 	WRAPPER_READ(wrapper,"CvGame", &m_iChokePointCalculationVersion);
@@ -11217,7 +11221,22 @@ int CvGame::getModderGameOption(ModderGameOptionTypes eIndex) const
 void CvGame::setModderGameOption(ModderGameOptionTypes eIndex, int iNewValue)
 {
 	FASSERT_BOUNDS(0, NUM_MODDERGAMEOPTION_TYPES, eIndex);
+#ifdef ENABLE_FOGWAR_DECAY
+	const bool bInitFogDecay = eIndex == MODDERGAMEOPTION_FOGWAR_DECAY && iNewValue > 0 && !isModderGameOption(eIndex);
+#endif
 	m_aiModderGameOption[eIndex] = iNewValue;
+#ifdef ENABLE_FOGWAR_DECAY
+	if (bInitFogDecay)
+	{
+		foreach_(CvMap* map, GC.getMaps())
+		{
+			if (map->plotsInitialized())
+			{
+				map->InitFogDecay(true);
+			}
+		}
+	}
+#endif
 }
 
 void CvGame::doFoundCorporations()
@@ -11865,9 +11884,11 @@ void CvGame::recalculateModifiers()
 	GC.getMap().setupGraphical();
 	GC.getMap().updateVisibility();
 #ifdef ENABLE_FOGWAR_DECAY
-	GC.getMap().InitFogDecay(true);
-	if (GC.getGame().isModderGameOption(MODDERGAMEOPTION_FOGWAR_DECAY))
+	if (isModderGameOption(MODDERGAMEOPTION_FOGWAR_DECAY))
+	{
+		GC.getMap().InitFogDecay(true);
 		GC.getMap().updateFog(true);
+	}
 #else
 	GC.getMap().updateFog();
 #endif

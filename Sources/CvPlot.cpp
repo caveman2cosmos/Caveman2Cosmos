@@ -1216,10 +1216,11 @@ void CvPlot::updateFog(const bool bApplyDecay)
 		return;
 	}
 	const TeamTypes &team = GC.getGame().getActiveTeam();
-	const PlayerTypes myID = GC.getGame().getActivePlayer();
-	const bool bIsHuman = GET_TEAM(team).isHuman() || GC.getGame().getAIAutoPlay(myID) > 0 || gDLL->GetAutorun();
-	const bool bOptionDecay = GC.getGame().isModderGameOption(MODDERGAMEOPTION_FOGWAR_DECAY);
 	FAssert(team != NO_TEAM);
+#ifdef ENABLE_FOGWAR_DECAY
+	const bool bDecay = GC.getGame().isModderGameOption(MODDERGAMEOPTION_FOGWAR_DECAY)
+		&& (GET_TEAM(team).isHuman() || GC.getGame().getAIAutoPlay(GC.getGame().getActivePlayer()) > 0 || gDLL->GetAutorun());
+#endif
 
 	if (isRevealed(team, false))
 	{
@@ -1239,7 +1240,7 @@ void CvPlot::updateFog(const bool bApplyDecay)
 		)
 		{
 #ifdef ENABLE_FOGWAR_DECAY
-			if (bIsHuman && (bApplyDecay || !bOptionDecay))
+			if (bDecay && bApplyDecay)
 			{
 				bool bSeaPlot = isWater() && !isCoastal();
 				short iDecay = GET_TEAM(team).getVisibilityDecay(bSeaPlot);
@@ -1255,8 +1256,8 @@ void CvPlot::updateFog(const bool bApplyDecay)
 		else
 		{
 #ifdef ENABLE_FOGWAR_DECAY
-			const short iDecay = getVisibilityDecay(team);
-			if (!bIsHuman || iDecay == NO_DECAY || !bOptionDecay)
+			const short iDecay = bDecay ? getVisibilityDecay(team) : NO_DECAY;
+			if (iDecay == NO_DECAY)
 			{
 #endif
 				gDLL->getEngineIFace()->DarkenVisibility(getFOWIndex());
@@ -1317,7 +1318,7 @@ void CvPlot::updateVisibility()
 void CvPlot::InitFogDecay(CvRandom* pFogRandom)
 {
 	const TeamTypes& team = GC.getGame().getActiveTeam();
-	if (team == NO_TEAM)
+	if (team == NO_TEAM || !GC.getGame().isModderGameOption(MODDERGAMEOPTION_FOGWAR_DECAY))
 	{
 		return;
 	}

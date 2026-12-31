@@ -14,6 +14,7 @@ CANBUILD_EVENT_ID = CvUtil.getNewEventID()
 
 class ANewDawnSettings:
 	def __init__(self, eventManager):
+		self.fogWarDecayAtStartup = None
 		eventManager.addEventHandler("OnLoad", self.onLoadGame)
 		eventManager.addEventHandler("GameStart", self.onGameStart)
 		eventManager.addEventHandler("ModNetMessage", self.onModNetMessage)
@@ -29,6 +30,29 @@ class ANewDawnSettings:
 			resetOptions()
 		else:
 			setXMLOptionsfromIniFile()
+
+		# Reuse the first BUG setting across loads. Checkbox edits take effect on restart.
+		if self.fogWarDecayAtStartup is None:
+			self.fogWarDecayAtStartup = ANewDawnOpt.isFogWarDecay()
+		game = GC.getGame()
+		option = ModderGameOptionTypes.MODDERGAMEOPTION_FOGWAR_DECAY
+		if not game.isNetworkMultiPlayer():
+			game.setModderGameOption(option, self.fogWarDecayAtStartup)
+		else:
+			# RoMOptionsTab lets player 0 edit the option. Fall back to the first human if slot 0 is AI.
+			for iPlayer in xrange(GC.getMAX_PC_PLAYERS()):
+				player = GC.getPlayer(iPlayer)
+				if player.isHuman() or player.isHumanDisabled():
+					# A joining client needs the same value even if the other players aren't loading.
+					if game.getActivePlayer() == iPlayer:
+						self.sendFogWarDecay(iPlayer)
+					else:
+						CyMessageControl().sendModNetMessage(MODDERGAMEOPTION_EVENT_ID, iPlayer, int(option), 0, 1)
+					break
+
+	def sendFogWarDecay(self, iPlayer):
+		option = ModderGameOptionTypes.MODDERGAMEOPTION_FOGWAR_DECAY
+		CyMessageControl().sendModNetMessage(MODDERGAMEOPTION_EVENT_ID, iPlayer, int(option), int(self.fogWarDecayAtStartup), 0)
 
 	def onModNetMessage(self, argsList):
 		protocol, data1, data2, data3, data4 = argsList
@@ -73,7 +97,11 @@ class ANewDawnSettings:
 			elif data2 == int(ModderGameOptionTypes.MODDERGAMEOPTION_TERRAIN_DAMAGE):
 				ANewDawnOpt.setTerrainDamage(data3)
 			elif data2 == int(ModderGameOptionTypes.MODDERGAMEOPTION_FOGWAR_DECAY):
-				ANewDawnOpt.setFogWarDecay(data3)
+				if data4:
+					if GC.getGame().getActivePlayer() == data1 and self.fogWarDecayAtStartup is not None:
+						self.sendFogWarDecay(data1)
+				else:
+					GC.getGame().setModderGameOption(ModderGameOptionTypes.MODDERGAMEOPTION_FOGWAR_DECAY, data3)
 			elif data2 == int(ModderGameOptionTypes.MODDERGAMEOPTION_FOGWAR_NBTURNS):
 				ANewDawnOpt.setFogWarNbTurns(data3)
 			elif data2 == int(ModderGameOptionTypes.MODDERGAMEOPTION_MINORCIV_TECH):
@@ -303,10 +331,6 @@ def changedInfrastructureIgnoresImprovements(option, value):
 	GC.getActivePlayer().setModderOption(ModderOptionTypes.MODDEROPTION_INFRASTRUCTURE_IGNORES_IMPROVEMENTS, value)
 	CyMessageControl().sendModNetMessage(MODDEROPTION_EVENT_ID, GC.getGame().getActivePlayer(), int(ModderOptionTypes.MODDEROPTION_INFRASTRUCTURE_IGNORES_IMPROVEMENTS), int(value), 0)
 
-def changedFogWarDecay(option, value):
-	GC.getGame().setModderGameOption(ModderGameOptionTypes.MODDERGAMEOPTION_FOGWAR_DECAY, value)
-	CyMessageControl().sendModNetMessage(MODDERGAMEOPTION_EVENT_ID, GC.getGame().getActivePlayer(), int(ModderGameOptionTypes.MODDERGAMEOPTION_FOGWAR_DECAY), int(value), 0)
-
 def changedFogWarNbTurns(option, value):
 	GC.getGame().setModderGameOption(ModderGameOptionTypes.MODDERGAMEOPTION_FOGWAR_NBTURNS, value)
 	CyMessageControl().sendModNetMessage(MODDERGAMEOPTION_EVENT_ID, GC.getGame().getActivePlayer(), int(ModderGameOptionTypes.MODDERGAMEOPTION_FOGWAR_NBTURNS), int(value), 0)
@@ -368,7 +392,6 @@ def setXMLOptionsfromIniFile():
 	changedFlexibleDifficultyAI(ANewDawnOpt, ANewDawnOpt.isFlexibleDifficultyAI())
 	changedHistoricalAccurateCalendar(ANewDawnOpt, ANewDawnOpt.isHistoricalAccurateCalendar())
 	changedInfrastructureIgnoresImprovements(ANewDawnOpt, ANewDawnOpt.isInfrastructureIgnoresImprovements())
-	changedFogWarDecay(ANewDawnOpt, ANewDawnOpt.isFogWarDecay())
 	changedFogWarNbTurns(ANewDawnOpt, ANewDawnOpt.getFogWarNbTurns())
 	changedMinorCivTech(ANewDawnOpt, ANewDawnOpt.getMinorCivTech())
 	changedAssassinateMinimal(ANewDawnOpt, ANewDawnOpt.isAssassinateMinimal())
