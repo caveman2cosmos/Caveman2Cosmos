@@ -2747,8 +2747,6 @@ class TestCode:
 						for iTech in xrange(GC.getNumTechInfos()):
 							if CvBuildingInfo.getTechSpecialistChange(iTech, iSpecialist) > 0:
 								iBuildingValue += 5*CvBuildingInfo.getTechSpecialistChange(iTech, iSpecialist)
-					else:
-						break
 
 				iBuildingValue += CvBuildingInfo.getHappiness()
 				iBuildingValue += CvBuildingInfo.getHealth()
