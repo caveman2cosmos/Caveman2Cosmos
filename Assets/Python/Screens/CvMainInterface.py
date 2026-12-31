@@ -1472,6 +1472,10 @@ class CvMainInterface:
 				self.bCityChange = True
 				self.bBuildWorkQueue = True
 				self.bUpdateCityTab = True
+				# Drop any per-row "turns left" value cached for the previous city. It's only valid for the
+				# city it was queued in; left set across a switch, a later redraw would apply the old city's
+				# (iType, iNode) to this city's matching queue-row index and show a bogus turns-left number.
+				self.NewQueueRowTime = []
 
 				self.InCity = City(city, iCityID)
 
