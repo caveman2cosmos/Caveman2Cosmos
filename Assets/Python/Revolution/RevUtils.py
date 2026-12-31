@@ -410,6 +410,7 @@ def computeWarOdds(CyPlayerA, CyPlayerB, CyArea, allowAttackerVassal=True, allow
 						iTeamA = iTeam
 						CyTeamA = GC.getTeam(iTeam)
 						CyPlayerA = GC.getPlayer(CyTeamA.getLeaderID())
+						break # resolve exactly one level up, like the de facto victim loop below
 
 		if CyTeamB.isAVassal():
 			if not allowVictimVassal:
