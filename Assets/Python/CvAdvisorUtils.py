@@ -413,6 +413,7 @@ def cityAdvise(CyCity, iPlayer):
 
 								for iUnitX in xrange(GC.getNumUnitInfos()):
 
+									if isLimitedUnit(iUnitX): continue
 									CvUnitInfoX = GC.getUnitInfo(iUnitX)
 									if CvUnitInfoX.getDomainType() != DomainTypes.DOMAIN_LAND: continue
 									if not CvUnitInfoX.getReligionSpreads(eStateReligion): continue
