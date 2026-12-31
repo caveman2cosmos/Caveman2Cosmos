@@ -100,7 +100,12 @@ def updateGraphics():
 			break
 
 	if iSwitchTo < 0:
-		iSwitchTo = 1 + GAME.getSorenRandNum(GC.getMAX_PC_PLAYERS() - 1, 'ChangePlayer')
+		# No eliminated slot to borrow as a scratch player; pick any other live player index, excluding
+		# the active human's own. The old "1 + rand(MAX-1)" only avoided player 0, so it could draw iHuman
+		# itself whenever the human wasn't player 0, making both changeHuman calls a no-op self-swap.
+		iSwitchTo = GAME.getSorenRandNum(GC.getMAX_PC_PLAYERS() - 1, 'ChangePlayer')
+		if iSwitchTo >= iHuman:
+			iSwitchTo += 1
 
 	# Just swap human control away and straight back to force the unit-flag redraw. No AI auto-play here:
 	# the old setForcedAIAutoPlay(iHuman, 3, True) put the dev's own civ on forced AI control for 3 turns
