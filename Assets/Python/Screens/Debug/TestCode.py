@@ -3512,15 +3512,16 @@ class TestCode:
 
 				#Main upgrade
 				CvImprovementUpgradeInfo = GC.getImprovementInfo(CvImprovementInfo.getImprovementUpgrade())
-				aUpgradeBonusChance = [iNoDiscovery]*GC.getNumBonusInfos()
-				for jBonus in xrange(GC.getNumBonusInfos()):
-					if CvImprovementUpgradeInfo.getImprovementBonusDiscoverRand(jBonus) != 0:
-						aUpgradeBonusChance[jBonus] = CvImprovementUpgradeInfo.getImprovementBonusDiscoverRand(jBonus)
+				if CvImprovementUpgradeInfo != None: # None for an alt-only improvement (no main upgrade)
+					aUpgradeBonusChance = [iNoDiscovery]*GC.getNumBonusInfos()
+					for jBonus in xrange(GC.getNumBonusInfos()):
+						if CvImprovementUpgradeInfo.getImprovementBonusDiscoverRand(jBonus) != 0:
+							aUpgradeBonusChance[jBonus] = CvImprovementUpgradeInfo.getImprovementBonusDiscoverRand(jBonus)
 
-				#Compare rand chances of improvement and main upgrade
-				for i in xrange(len(aBaseBonusChance)):
-					if aBaseBonusChance[i] < aUpgradeBonusChance[i] or aBaseBonusChance[i] != 2*aUpgradeBonusChance[i] and aBaseBonusChance[i] != iNoDiscovery:
-						self.log(CvImprovementInfo.getType()+" -> "+CvImprovementUpgradeInfo.getType()+" Bonus: "+GC.getBonusInfo(i).getType()+" Rand: "+str(aBaseBonusChance[i])+"->"+str(aUpgradeBonusChance[i]))
+					#Compare rand chances of improvement and main upgrade
+					for i in xrange(len(aBaseBonusChance)):
+						if aBaseBonusChance[i] < aUpgradeBonusChance[i] or aBaseBonusChance[i] != 2*aUpgradeBonusChance[i] and aBaseBonusChance[i] != iNoDiscovery:
+							self.log(CvImprovementInfo.getType()+" -> "+CvImprovementUpgradeInfo.getType()+" Bonus: "+GC.getBonusInfo(i).getType()+" Rand: "+str(aBaseBonusChance[i])+"->"+str(aUpgradeBonusChance[i]))
 
 				#Alt upgrades
 				for iImprovementUpgrade in xrange(CvImprovementInfo.getNumAlternativeImprovementUpgradeTypes()):
