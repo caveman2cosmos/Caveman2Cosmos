@@ -28,6 +28,7 @@ class CvEventManager:
 	def __init__(self):
 		self.bNotReady = True
 		self.bNetworkMP = False
+		self.bOOSLogged = False
 		self.bCtrl = False
 		self.bShift = False
 		self.bAlt = False
@@ -2848,11 +2849,13 @@ class CvEventManager:
 		CvScreensInterface.mainInterface.viewportMinimap.updateSelectionCursor()
 		CvScreensInterface.mainInterface.viewportMinimap.sampleCamera()
 		# OOS Logger
-		if self.bNetworkMP and CyInterface().isOOSVisible():
-			# Flip the flag before attempting the log write so a failure inside writeLog()
-			# can't leave isOOSVisible() + bNetworkMP both true, which would otherwise
-			# retry (and fail) on every subsequent turn slice forever.
-			self.bNetworkMP = False
+		if self.bNetworkMP and not self.bOOSLogged and CyInterface().isOOSVisible():
+			# Flip a dedicated one-shot flag before attempting the log write so a failure inside
+			# writeLog() can't leave isOOSVisible() true and retry (and fail) on every turn slice
+			# forever. Must NOT reuse bNetworkMP for this: it gates single-player-only behavior all
+			# over this file (cheats, advisor popups, movies, world-builder checks), and clobbering it
+			# here would silently switch all of those on mid-game after the first OOS warning.
+			self.bOOSLogged = True
 			import OOSLogger
 			OOSLogger.writeLog()
 
