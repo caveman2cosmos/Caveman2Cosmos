@@ -179,7 +179,7 @@ def endTurnFeats(iPlayer):
 	for item in lBonus:
 		if CyPlayer.isFeatAccomplished(item[0]): continue
 		for iBonus in item[1]:
-			if CyCity0.hasBonus(iBonus):
+			if CyPlayer.hasBonus(iBonus):
 				CyPlayer.setFeatAccomplished(item[0], True)
 				if not GAME.isNetworkMultiPlayer() and iPlayer == GAME.getActivePlayer() and CyPlayer.isOption(PlayerOptionTypes.PLAYEROPTION_ADVISOR_POPUPS):
 					popupInfo = CyPopupInfo()
