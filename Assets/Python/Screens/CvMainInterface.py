@@ -5005,7 +5005,7 @@ class CvMainInterface:
 			# set up toggle button
 			screen.setState("GlobeToggle", True)
 			# Set GlobeLayer indicators correctly
-			for szButtonID in aGlobeLayerList:
+			for i, szButtonID in enumerate(aGlobeLayerList):
 				screen.setState(szButtonID, iCurrentLayerID == i)
 			# Set up options pane
 			if iCurrentLayerID != -1 and iNumOptions != 0:
