@@ -5435,10 +5435,12 @@ class CvMainInterface:
 		if self.cityOptions:
 			return self.cityOptions.handleInput(screen, inputClass, self)
 
-		# self.InputData.getModifierKeys() relies on a wx event loop that never actually receives
-		# Civ4's real key events, so its cached key state is stale/unreliable - use the DLL-native
-		# reads instead, same as CvDomesticAdvisor.py.
-		bAlt, bCtrl, bShift = GC.getGame().isAltKeyDown(), GC.getGame().isCtrlKeyDown(), GC.getGame().isShiftKeyDown()
+		# The game's own key state can miss a held Shift or Ctrl, e.g. on clicks in the city build list,
+		# so ask the keyboard state too.
+		aKeys = self.InputData.getModifierKeys()
+		bAlt = bool(GC.getGame().isAltKeyDown() or aKeys[0])
+		bCtrl = bool(GC.getGame().isCtrlKeyDown() or aKeys[1])
+		bShift = bool(GC.getGame().isShiftKeyDown() or aKeys[2])
 		iCode	= inputClass.eNotifyCode
 		iData	= inputClass.iData
 		ID		= inputClass.iItemID
