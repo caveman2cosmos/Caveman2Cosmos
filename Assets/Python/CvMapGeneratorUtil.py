@@ -392,10 +392,17 @@ class HintedWorld(FractalWorld):
 		val = self.getValue(x,y)
 		if val != None:
 			return False
+		# Fold the continent's own blocks to their wrap-normalized coords before the neighbour test below.
+		# cont.blocks can hold raw, out-of-range coords (added while expanding across a seam) while getValue()
+		# always looks up the wrap-normalized grid, so without normalizing both sides a seam-wrapped part of
+		# the continent reads as foreign land and wrongly blocks it from growing across the seam.
+		ownBlocks = None
+		if cont:
+			ownBlocks = [self.normalizeBlock(bx, by) for (bx, by) in cont.blocks]
 		for dx in range(-1,2):
 			for dy in range(-1,2):
 				val = self.getValue(x+dx, y+dy)
-				if val != None and val >= 192 and ((not cont) or (x+dx, y+dy) not in cont.blocks):
+				if val != None and val >= 192 and ((not cont) or self.normalizeBlock(x+dx, y+dy) not in ownBlocks):
 					return False
 		return True
 
@@ -420,7 +427,9 @@ class HintedWorld(FractalWorld):
 		shuffleList(iSize, self.mapRand, plotOrder)
 		for plotIndex in plotOrder:
 			tryx, tryy = plots[plotIndex]
-			if self.isValid(tryx, tryy): return tryx, tryy
+			# Return the wrap-normalized (always in-range, non-negative) coord so a legitimate wrap-corner
+			# find can't come back as (-1,-1) - which addContinent reads as the "nothing found" sentinel.
+			if self.isValid(tryx, tryy): return self.normalizeBlock(tryx, tryy)
 
 		return -1, -1
 
