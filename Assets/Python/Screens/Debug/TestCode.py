@@ -1571,15 +1571,15 @@ class TestCode:
 				for i in xrange(len(aImmediateReplacedList)):
 					CvReplacedBuildingInfo = GC.getBuildingInfo(aImmediateReplacedList[i])
 					#<SpecialistYieldChanges>, <LocalSpecialistCommerceChanges>, <SpecialistCommerceChanges>
-					if CvBuildingInfo.isAnySpecialistYieldChanges():
+					if CvReplacedBuildingInfo.isAnySpecialistYieldChanges():
 						for iSpecialist in xrange(GC.getNumSpecialistInfos()):
 							for iYield in xrange(YieldTypes.NUM_YIELD_TYPES):
 								aSpecialistYieldChanges[REPLACED][iSpecialist][iYield] += CvReplacedBuildingInfo.getSpecialistYieldChange(iSpecialist, iYield)
-					if CvBuildingInfo.isAnySpecialistCommerceChanges():
+					if CvReplacedBuildingInfo.isAnySpecialistCommerceChanges():
 						for iSpecialist in xrange(GC.getNumSpecialistInfos()):
 							for iCommerce in xrange(CommerceTypes.NUM_COMMERCE_TYPES):
 								aSpecialistCommerceChanges[REPLACED][iSpecialist][iCommerce] += CvReplacedBuildingInfo.getSpecialistCommerceChange(iSpecialist, iCommerce)
-					if CvBuildingInfo.isAnyLocalSpecialistCommerceChanges():
+					if CvReplacedBuildingInfo.isAnyLocalSpecialistCommerceChanges():
 						for iSpecialist in xrange(GC.getNumSpecialistInfos()):
 							for iCommerce in xrange(CommerceTypes.NUM_COMMERCE_TYPES):
 								aLocalSpecialistCommerceChanges[REPLACED][iSpecialist][iCommerce] += CvReplacedBuildingInfo.getLocalSpecialistCommerceChange(iSpecialist, iCommerce)
