@@ -546,7 +546,7 @@
 			<Description>Laser Effect for a Blocked ICBM</Description>
 			<fScale>1.0</fScale>
 			<fUpdateRate>1.0</fUpdateRate>
-			<Path>Art/Effects/ICBM_Laser/ICBM_Laser.nif</Path>
+			<Path>Art/Effects/ICBM Laser/ICBM_Laser.nif</Path>
 			<bIsProjectile>0</bIsProjectile>
 		</EffectInfo>
 		<EffectInfo>
@@ -2424,7 +2424,7 @@
 			<Description>Pulsing glow for irradiated citees</Description>
 			<fScale>1.0</fScale>
 			<fUpdateRate>1.0</fUpdateRate>
-			<Path>Art/Effects/cities_irradiated/fx_cities_irradiated.nif</Path>
+			<Path>Art/Effects/cities_irradiated/fx_cities_iradiated.nif</Path>
 			<bIsProjectile>0</bIsProjectile>
 		</EffectInfo>
 		<!--Prototype Unit Effects:-->
@@ -2530,7 +2530,7 @@
 			<Description>Smaller laser effect</Description>
 			<fScale>0.6</fScale>
 			<fUpdateRate>1.0</fUpdateRate>
-			<Path>Art/Effects/FF_Laser_Fire/fx_laser_fire_small.nif</Path>
+			<Path>Art/Effects/FF_Laser_Fire/fx_laser_fire.nif</Path>
 			<bIsProjectile>0</bIsProjectile>
 		</EffectInfo>
 		<EffectInfo>
@@ -2571,7 +2571,7 @@
 			<Description>Hellhound Flamethrower</Description>
 			<fScale>2.0</fScale>
 			<fUpdateRate>0.4</fUpdateRate>
-			<Path>Art/Units/Tanks/cyborgtank/fx_fire_afterburn.nif</Path>
+			<Path>Art/Units/Tanks/plasma_armor/fx_fire_afterburn.nif</Path>
 			<bIsProjectile>0</bIsProjectile>
 		</EffectInfo>
 		<EffectInfo>
@@ -2579,7 +2579,7 @@
 			<Description>C.Cyborgt Flamethrower</Description>
 			<fScale>2.0</fScale>
 			<fUpdateRate>1.0</fUpdateRate>
-			<Path>Art/Units/Tanks/cyborgtank/LaserHit.nif</Path>
+			<Path>Art/Units/Tanks/plasma_armor/LaserHit.nif</Path>
 			<bIsProjectile>0</bIsProjectile>
 		</EffectInfo>
 		<EffectInfo>
@@ -2611,7 +2611,7 @@
 			<Description>Activation effect for Toltec missionary</Description>
 			<fScale>1.3</fScale>
 			<fUpdateRate>1.0</fUpdateRate>
-			<Path>Effects/fx_missionary_activate_toltec.nif</Path>
+			<Path>Art/Effects/fx_missionary_activate_toltec.nif</Path>
 			<bIsProjectile>0</bIsProjectile>
 		</EffectInfo>
 		<EffectInfo>
@@ -2619,7 +2619,7 @@
 			<Description>Activation effect for Zoro missionary</Description>
 			<fScale>1.3</fScale>
 			<fUpdateRate>1.0</fUpdateRate>
-			<Path>Effects/fx_missionary_activate_zoro.nif</Path>
+			<Path>Art/Effects/fx_missionary_activate_zoro.nif</Path>
 			<bIsProjectile>0</bIsProjectile>
 		</EffectInfo>
 		<EffectInfo>
