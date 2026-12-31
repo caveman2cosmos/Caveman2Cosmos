@@ -513,19 +513,24 @@ class BarbarianCiv:
 				# Get raw radius
 				iRadX = X - iX
 				iRadY = Y - iY
-				# Check if coordinates are valid and translate wrap edge crossing.
-				if iX < 0 or iX >= iWidth:
+				# Check if coordinates are valid and translate wrap edge crossing. Wrap a separate pair of
+				# plot coordinates, never the loop variables: iX is the OUTER loop variable, so correcting
+				# it in place leaked the wrapped value into the remaining inner (iY) iterations of the same
+				# outer pass, making iRadX = X - iX above compute a bogus radius for plots past the X-wrap seam.
+				iPlotX = iX
+				iPlotY = iY
+				if iPlotX < 0 or iPlotX >= iWidth:
 					if bWrapX:
-						if iX < 0:
-							iX += iWidth
-						else: iX -= iWidth
+						if iPlotX < 0:
+							iPlotX += iWidth
+						else: iPlotX -= iWidth
 					else: continue
 
-				if iY < 0 or iY >= iHeight:
+				if iPlotY < 0 or iPlotY >= iHeight:
 					if bWrapY:
-						if iY < 0:
-							iY += iHeight
-						else: iY -= iHeight
+						if iPlotY < 0:
+							iPlotY += iHeight
+						else: iPlotY -= iHeight
 					else : continue
 				# Get efective radius
 				if iRadX < 0:
@@ -536,7 +541,7 @@ class BarbarianCiv:
 					iRadius = iRadX
 				else: iRadius = iRadY
 
-				aList.append([iRadius, MAP.plot(iX, iY)])
+				aList.append([iRadius, MAP.plot(iPlotX, iPlotY)])
 		# Convert nearby barbarian
 		iPlayerBarb = self.BARBARIAN_PLAYER
 
