@@ -279,7 +279,11 @@ def moveEnemyUnits2( iPlotX, iPlotY, iEnemyOfPlayer, iMoveToX, iMoveToY, iInjure
 				if pPlot.isCity() or pUnit.canEnterPlot(pPlot,False,False,True):
 					pUnit.setXY( iMoveToX, iMoveToY, False, False, False )
 
-			else: pUnit.setXY( iMoveToX, iMoveToY, False, False, False )
+			# Land units: validate legality before the teleport, like the air branch above and the
+			# sibling moveEnemyUnits do. Without this a retreating land unit could be setXY'd straight
+			# onto a plot it cannot legally enter.
+			elif pUnit.canEnterPlot(pPlot,False,False,True):
+				pUnit.setXY( iMoveToX, iMoveToY, False, False, False )
 
 
 def clearOutCity( pCity, pPlayer, pEnemyPlayer ) :
