@@ -17291,6 +17291,14 @@ bool CvUnitAI::AI_hide()
 // Returns true if a mission was pushed...
 bool CvUnitAI::AI_goody(int iRange)
 {
+	// Stop dedicated hut/island searches from Industrial onward, including
+	// scouts and explorers. Ordinary exploration keeps its existing behavior.
+	const int industrialEra = GC.getInfoTypeForString("C2C_ERA_INDUSTRIAL");
+	if (industrialEra >= 0 && GET_PLAYER(getOwner()).getCurrentEra() >= industrialEra)
+	{
+		return false;
+	}
+
 	PROFILE_FUNC();
 
 	CvPlot* pLoopPlot;
