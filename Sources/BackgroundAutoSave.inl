@@ -73,6 +73,9 @@ namespace {
         return false;
     }
 }
+AutoSaveUnitCombat::Metadata* unitCombatCapture(const void* stream,int seq,int rows){
+    return AutoSaveCapture::unit_combat(stream,seq,rows);
+}
 void poll(){if(pending&&worker.complete())collect();}
 void request(bool initial){
     collect();

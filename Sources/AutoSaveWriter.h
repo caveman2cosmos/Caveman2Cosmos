@@ -4,6 +4,7 @@
 #include <wincrypt.h>
 #include <string.h>
 #include <wchar.h>
+#include "AutoSaveUnitCombat.h"
 #pragma comment(lib, "advapi32.lib")
 
 namespace AutoSaveWriter {
@@ -53,6 +54,7 @@ struct Snapshot {
     DWORD shellBytes,checksumBytes,keep;
     unsigned __int64 rawBytes;
     int level;
+    AutoSaveUnitCombat::Metadata unitCombat;
 };
 inline int digest(HCRYPTPROV provider, const void* data, DWORD size, char out[32])
 {
@@ -104,7 +106,50 @@ inline int block(HANDLE output,HCRYPTHASH hash,const unsigned char* data,DWORD s
 {
     return write_all(output,&size,4) && write_all(output,data,size) && CryptHashData(hash,data,size,0);
 }
-inline int compress_body(const Codec& codec,HCRYPTPROV provider,HANDLE input,HANDLE output,int level,unsigned __int64 expected,char md5[32])
+// Read the compact spool without loading it into the x86 address space.
+struct RawSource {
+    HANDLE input;
+    unsigned __int64 left;
+    RawSource(HANDLE f,unsigned __int64 size):input(f),left(size){}
+    bool read(unsigned char* data,unsigned capacity,unsigned& got) {
+        got=left>capacity?capacity:(unsigned)left;
+        if(got&&!read_all(input,data,got))return false;
+        left-=got;return true;
+    }
+};
+inline bool compress_chunk(const Codec& codec,HANDLE output,HCRYPTHASH hash,ZStream& stream,
+                           unsigned char* out,unsigned outSize,const unsigned char* data,unsigned n){
+    stream.next_in=data;stream.avail_in=n;
+    while(stream.avail_in){
+        if(codec.deflate(&stream,0)!=0)return false;
+        if(!stream.avail_out){
+            if(!block(output,hash,out,outSize))return false;
+            stream.next_out=out;stream.avail_out=outSize;
+        }
+    }
+    return true;
+}
+// Reassemble the original 64 KiB input chunks as the expander emits segments.
+struct SparseSink {
+    const Codec& codec;HANDLE output;HCRYPTHASH hash;ZStream& stream;
+    unsigned char *in,*out;unsigned capacity,used;
+    SparseSink(const Codec& c,HANDLE f,HCRYPTHASH h,ZStream& s,unsigned char* i,unsigned char* o,unsigned cap)
+        :codec(c),output(f),hash(h),stream(s),in(i),out(o),capacity(cap),used(0){}
+    bool flush(){
+        if(used&&!compress_chunk(codec,output,hash,stream,out,capacity,in,used))return false;
+        used=0;return true;
+    }
+    bool write(const unsigned char* data,unsigned n){
+        while(n){
+            unsigned copy=capacity-used;if(copy>n)copy=n;
+            memcpy(in+used,data,copy);used+=copy;data+=copy;n-=copy;
+            if(used==capacity&&!flush())return false;
+        }
+        return true;
+    }
+};
+inline int compress_body(const Codec& codec,HCRYPTPROV provider,HANDLE input,HANDLE output,int level,unsigned __int64 expected,char md5[32],
+                         const AutoSaveUnitCombat::Metadata* sparse=NULL)
 {
     unsigned char in[65536],out[65536];
     HCRYPTHASH hash=0;
@@ -116,19 +161,16 @@ inline int compress_body(const Codec& codec,HCRYPTPROV provider,HANDLE input,HAN
     if(!CryptCreateHash(provider,CALG_MD5,0,0,&hash))goto done;
     if(codec.init(&stream,level,codec.version(),sizeof(stream))!=0)goto done;
     initialized=1; stream.next_out=out; stream.avail_out=sizeof(out);
-    for(;;){
+    if(sparse&&sparse->frames){
+        RawSource source(input,expected);
+        SparseSink sink(codec,output,hash,stream,in,out,sizeof(in));
+        if(!AutoSaveUnitCombat::expand(*sparse,source,sink)||!sink.flush())goto done;
+    }else for(;;){
         if(!left)break;
         n=left>sizeof(in)?sizeof(in):(DWORD)left;
         if(!read_all(input,in,n))goto done;
         left-=n;
-        stream.next_in=in; stream.avail_in=n;
-        while(stream.avail_in){
-            if(codec.deflate(&stream,0)!=0)goto done;
-            if(!stream.avail_out){
-                if(!block(output,hash,out,sizeof(out)))goto done;
-                stream.next_out=out;stream.avail_out=sizeof(out);
-            }
-        }
+        if(!compress_chunk(codec,output,hash,stream,out,sizeof(out),in,n))goto done;
     }
     /* BtS ends its native stream with Z_SYNC_FLUSH, not Z_FINISH. */
     for(;;){
@@ -222,7 +264,7 @@ inline bool write(const Snapshot& s,const Codec& codec)
     output=CreateFileW(temp,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
     if(output==INVALID_HANDLE_VALUE)goto done;
     created=true;
-    if(!write_all(output,shell,body)||!compress_body(codec,provider,input,output,s.level,s.rawBytes,hash))goto done;
+    if(!write_all(output,shell,body)||!compress_body(codec,provider,input,output,s.level,s.rawBytes,hash,&s.unitCombat))goto done;
     memcpy(rollup+s.checksumBytes-72,hash,32);
     if(!digest(provider,rollup,s.checksumBytes,hash))goto done;
     memcpy(shell+s.shellBytes-32,hash,32);

@@ -12,6 +12,7 @@
 class DictionaryEntry;
 class UnitCombatKeyedInfo;
 struct UnitCombatTable;
+namespace AutoSaveUnitCombat { struct Metadata; }
 
 //	Class types we know how to remap on load (so that if new types of this
 //	class are added the load still ties up the old instances correctly)
@@ -158,6 +159,10 @@ public:
 
 	void		WriteStartObject(const char* name, int& idHint, int& idSeq);
 	void		WriteEndObject();
+
+    AutoSaveUnitCombat::Metadata* GetUnitCombatCapture(int rows);
+    void InitUnitCombatCapture(AutoSaveUnitCombat::Metadata& metadata,int rows);
+    void WriteUnitCombatFrame(const uint8_t* data,int bytes);
 
 	//	The following methods must be used for entities that correspond to class enums
 	void		WriteClassEnum(const char* name, int& idHint, int& idSeq, RemappedClassType classType, int value);
