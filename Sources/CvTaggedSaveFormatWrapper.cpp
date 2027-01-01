@@ -3891,17 +3891,20 @@ void CvTaggedSaveFormatWrapper::ReadClassEnumArray(const char* name, RemappedCla
 			m_stream->Read(sizeof(RemappedClassType), (uint8_t*)& entry.classType);
 			m_stream->Read(&entry.count);
 
-			if ( entry.count != count )
+			//	Allow reading LESS than the desired number, as the plain bool and int array reads do, so that an
+			//	array can grow (e.g. a new city ring). Elements the save lacks keep the caller's initial values.
+			if ( entry.count < 0 || entry.count > count )
 			{
 				//	Incompatible save
 				HandleIncompatibleSave(CvString::format("Save format is not compatible (%s)", name).c_str());
 			}
 
-			m_stream->Read(count, values);
+			m_stream->Read(entry.count, values);
 
 			//std::vector<EnumInfo>& mapVector = m_enumMaps[classType];
 
-			for(int i = 0; i < count; i++)
+			//	Only remap what was read: the rest does not hold saved IDs
+			for(int i = 0; i < entry.count; i++)
 			{
 				if ( values[i] != -1 )
 				{
