@@ -961,8 +961,8 @@ class CvMainInterface:
 		aMinimapBtnList.append(aBtn)
 
 		# Keep Research Balanced: toggles ResearchAutoBalance.doTurn() auto-tuning
-		# the Research slider each turn. Shown/positioned next to the Research
-		# commerce row by updatePercentButtons(), not here.
+		# the Research slider each turn. Shown next to the Research commerce row
+		# by updatePercentButtons() and positioned by updateGameDataStrings(), not here.
 		screen.addCheckBoxGFC("ResearchAutoBalance", "", "", 192, 50, 24, 24, eWidGen, -1, -1, eBtnLabel)
 		screen.setStyle("ResearchAutoBalance", "Button_HUDBtnRank_Style")
 
@@ -2324,6 +2324,9 @@ class CvMainInterface:
 							szTxt += "<font=1>%.2f<font=2>" %(CyCity.getCommerceRateTimes100(j)/100.0) + iconCommerceList[j]
 
 							screen.setLabel("CityPercentText" + str(i), "", szTxt, 1<<1, 252, 53 + dY, 0, eFontGame, WidgetTypes.WIDGET_COMMERCE_MOD_HELP, j, -1)
+							if j == CommerceTypes.COMMERCE_RESEARCH:
+								# Between the +/- buttons and the right-aligned text above
+								screen.moveItem("ResearchAutoBalance", 112, 50, 0)
 						else:
 							if j != CommerceTypes.COMMERCE_RESEARCH:
 								commerceRate = CyPlayer.getCommerceRate(CommerceTypes(j))
@@ -2339,6 +2342,9 @@ class CvMainInterface:
 							else:
 								szTxt = TRNSLTR.getText("TXT_KEY_MISC_POS_GOLD_PER_TURN", (commerceRate,))
 							screen.setLabel("RateText" + str(i), "", uFont1b + szTxt, 1<<0, 108, 53 + dY, 0, eFontGame, eWidGen, 0, 0)
+							if j == CommerceTypes.COMMERCE_RESEARCH:
+								# Right after the text, however long it is
+								screen.moveItem("ResearchAutoBalance", 116 + CyIF.determineWidth(uFont1b + szTxt), 50, 0)
 						dY += 18
 				# Treasury and income info.
 				iGold = CyPlayer.getGold()
@@ -6267,7 +6273,6 @@ class CvMainInterface:
 				self.setFieldofView(iFoV)
 				self.setFieldofView_Text(screen, iFoV)
 				MainOpt.setFieldOfView(iFoV)
-				import BugOptions
 				BugOptions.getOptions(MainOpt._id).write()
 
 	def forward(self):
