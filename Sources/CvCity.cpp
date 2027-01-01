@@ -2,6 +2,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "AdaptiveMapRendering.h"
 #include "PortableGrowthMath.h"
 #include "CultureMath.h"
 #include "CvArea.h"
@@ -981,7 +982,7 @@ void CvCity::setupGraphical()
 		return;
 	}
 
-	if (!isInViewport())
+	if (!isInViewport() || (AdaptiveMapRendering::enabled && AdaptiveMapRendering::outsideCity(*this)))
 	{
 		return;
 	}
@@ -989,6 +990,7 @@ void CvCity::setupGraphical()
 	if (getEntity() == NULL)
 	{
 		createCityEntity(this);
+		if (AdaptiveMapRendering::enabled && !getEntity()) return;
 	}
 
 	CvDLLEntity::setup();
@@ -1689,6 +1691,23 @@ void CvCity::updateVisibility()
 	}
 
 	FAssert(GC.getGame().getActiveTeam() != NO_TEAM);
+
+	if (AdaptiveMapRendering::enabled)
+	{
+		if (AdaptiveMapRendering::outsideCity(*this))
+		{
+			if (getEntity()) CvDLLEntity::setVisible(false);
+			return;
+		}
+		if (!isVisibilitySetup() || !getEntity())
+		{
+			setupGraphical();
+			if (!getEntity()) return;
+			m_bVisibilitySetup = true;
+		}
+		CvDLLEntity::setVisible(GC.getMap().areCitiesDisplayed() && isRevealed(GC.getGame().getActiveTeam(), true));
+		return;
+	}
 
 	if (isVisibilitySetup())
 	{
@@ -10947,7 +10966,7 @@ void CvCity::setInfoDirty(bool bNewValue)
 
 bool CvCity::isLayoutDirty() const
 {
-	return m_bLayoutDirty;
+	return m_bLayoutDirty && !(AdaptiveMapRendering::enabled && AdaptiveMapRendering::billboardOnly());
 }
 
 
@@ -18681,7 +18700,7 @@ public:
 void CvCity::getVisibleBuildings(std::list<BuildingTypes>& kChosenVisible, int& iChosenNumGenerics)
 {
 	PROFILE_EXTRA_FUNC();
-	if (!plot()->isGraphicsVisible(ECvPlotGraphics::CITY))
+	if ((AdaptiveMapRendering::enabled && AdaptiveMapRendering::billboardOnly()) || !plot()->isGraphicsVisible(ECvPlotGraphics::CITY))
 	{
 		iChosenNumGenerics = 0;
 		return;
@@ -18773,6 +18792,7 @@ static int natGetDeterministicRandom(int iMin, int iMax, int iSeedX, int iSeedY)
 void CvCity::getVisibleEffects(ZoomLevelTypes eCurZoom, std::vector<const char*>& kEffectNames)
 {
 	PROFILE_EXTRA_FUNC();
+	if (AdaptiveMapRendering::enabled && AdaptiveMapRendering::billboardOnly()) return;
 	if (isOccupation() && isVisible(getTeam(), false) == true)
 	{
 		if (eCurZoom == ZOOM_DETAIL)

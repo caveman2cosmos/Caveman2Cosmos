@@ -612,6 +612,7 @@ public:
 	//
 	// Set what graphics we require to be visible (probably based on camera position)
 	void setRequireGraphicsVisible(ECvPlotGraphics::type graphics, bool visible);
+	void setLandscapeModels(bool visible, bool retain = false);
 	bool isGraphicsVisible(ECvPlotGraphics::type graphics) const;
 	bool isGraphicPagingEnabled() const;
 
@@ -621,7 +622,7 @@ public:
 
 	// Hide all non required but visible graphics
 	void hideNonRequiredGraphics();
-	void hideGraphics(ECvPlotGraphics::type toHide = ECvPlotGraphics::ALL);
+	void hideGraphics(ECvPlotGraphics::type toHide = ECvPlotGraphics::ALL, bool allowLayoutCreation = true);
 
 	// Get mask of all graphics components that aren't required to be visible but currently are
 	ECvPlotGraphics::type getNonRequiredGraphicsMask() const;
@@ -824,7 +825,8 @@ public:
 	void changeBlockadedCount(TeamTypes eTeam, int iChange);
 	void resetBlockadedCounts();
 
-	DllExport PlayerTypes getRevealedOwner(TeamTypes eTeam, bool bDebug) const;
+	PlayerTypes getRevealedOwner(TeamTypes eTeam, bool bDebug) const;
+	DllExport PlayerTypes getRevealedOwnerExternal(TeamTypes eTeam, bool bDebug) const;
 	TeamTypes getRevealedTeam(TeamTypes eTeam, bool bDebug) const;
 	void setRevealedOwner(TeamTypes eTeam, PlayerTypes eNewValue);
 	void updateRevealedOwner(TeamTypes eTeam);

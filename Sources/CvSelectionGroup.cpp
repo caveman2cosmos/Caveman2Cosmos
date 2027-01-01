@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "AdaptiveMapRendering.h"
 #include "StackPromotions.h"
 #include "TerritoryIncursions.h"
 #include "CvArea.h"
@@ -5185,13 +5186,15 @@ bool CvSelectionGroup::addUnit(CvUnit* pUnit, bool bMinimalChange)
 		algo::for_each(units(), CvUnit::fn::NotifyEntity(MISSION_MULTI_SELECT));
 	}
 
-	if (pOldHeadUnit != getHeadUnit() && GC.getENABLE_DYNAMIC_UNIT_ENTITIES())
+	// The ownerless UI list must keep the model loaded for the selection sound.
+	if (pOldHeadUnit != getHeadUnit() && GC.getENABLE_DYNAMIC_UNIT_ENTITIES()
+		&& (!AdaptiveMapRendering::enabled || getOwner() != NO_PLAYER))
 	{
 		if (pOldHeadUnit)
 		{
-			pOldHeadUnit->reloadEntity();
+			pOldHeadUnit->reloadEntity(false, AdaptiveMapRendering::enabled);
 		}
-		getHeadUnit()->reloadEntity();
+		getHeadUnit()->reloadEntity(false, AdaptiveMapRendering::enabled);
 	}
 
 #ifdef _DEBUG
@@ -5225,16 +5228,17 @@ void CvSelectionGroup::removeUnit(CvUnit* pUnit)
 		pUnitNode = nextUnitNode(pUnitNode);
 	}
 
-	if (pOldHeadUnit != getHeadUnit() && GC.getENABLE_DYNAMIC_UNIT_ENTITIES())
+	if (pOldHeadUnit != getHeadUnit() && GC.getENABLE_DYNAMIC_UNIT_ENTITIES()
+		&& (!AdaptiveMapRendering::enabled || getOwner() != NO_PLAYER))
 	{
 		if (pOldHeadUnit)
 		{
-			pOldHeadUnit->reloadEntity();
+			pOldHeadUnit->reloadEntity(false, AdaptiveMapRendering::enabled);
 		}
 
 		if (getHeadUnit())
 		{
-			getHeadUnit()->reloadEntity();
+			getHeadUnit()->reloadEntity(false, AdaptiveMapRendering::enabled);
 		}
 	}
 }

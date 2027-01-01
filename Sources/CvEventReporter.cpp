@@ -2,6 +2,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "AdaptiveMapRendering.h"
 #include "CvCity.h"
 #include "CvEventReporter.h"
 #include "CvDLLInterfaceIFaceBase.h"
@@ -180,7 +181,7 @@ void CvEventReporter::init()
 
 void CvEventReporter::update(float fDeltaTime)
 {
-	// Toffer - Called by exe every frame, might be useful.
+	if (AdaptiveMapRendering::enabled) AdaptiveMapRendering::updateFrame();
 }
 
 void CvEventReporter::unInit()

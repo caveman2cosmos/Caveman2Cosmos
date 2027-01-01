@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "AdaptiveMapRendering.h"
 #include "FlagColorScope.h"
 #include "PeacekeepingMissions.h"
 #include "CombatDisplayQuery.h"
@@ -41,6 +42,7 @@
 #include "CvDLLPlotBuilderIFaceBase.h"
 #include "CvDLLUtilityIFaceBase.h"
 #include "FAStarNode.h"
+#include "AdaptiveMapModels.inl"
 
 extern int s_iCommanderEpoch;
 extern int s_iCommodoreEpoch;
@@ -408,6 +410,8 @@ bool CvPlot::isGraphicsVisible(ECvPlotGraphics::type graphics) const
 	// the paging-disable pass, so nothing is lost by deferring here.
 	return GC.IsGraphicsInitialized()
 		&& (!GC.isGraphicalPaging() || (m_visibleGraphics & graphics) != 0)
+		&& (!AdaptiveMapRendering::enabled || (m_visibleGraphics & graphics)
+			|| AdaptiveMapRendering::filterModels(*this, graphics) != ECvPlotGraphics::NONE)
 		&& isInViewport();
 }
 
@@ -421,6 +425,9 @@ void CvPlot::showRequiredGraphics()
 	if (isInViewport())
 	{
 		ECvPlotGraphics::type toShow = (m_requiredVisibleGraphics ^ m_visibleGraphics) & m_requiredVisibleGraphics;
+		// Filter new requests, including those restored after a map switch.
+		if (AdaptiveMapRendering::enabled && toShow != ECvPlotGraphics::NONE)
+			toShow = AdaptiveMapRendering::filterModels(*this, toShow);
 		m_visibleGraphics = m_visibleGraphics | toShow;
 		updateGraphics(toShow);
 	}
@@ -491,7 +498,7 @@ static void destroyUnitFlag(CvFlagEntity*& flag, bool barbarianFlag)
 	flag = NULL;
 }
 
-void CvPlot::hideGraphics(ECvPlotGraphics::type toHide /*= ECvPlotGraphics::ALL*/)
+void CvPlot::hideGraphics(ECvPlotGraphics::type toHide, bool allowLayoutCreation)
 {
 	m_visibleGraphics = m_visibleGraphics & ~toHide;
 
@@ -538,7 +545,8 @@ void CvPlot::hideGraphics(ECvPlotGraphics::type toHide /*= ECvPlotGraphics::ALL*
 	{
 		pageGraphicsOut();
 	}
-	setLayoutDirty(true);
+	// AMR has already released the builder on a departing tile.
+	if (allowLayoutCreation) setLayoutDirty(true);
 }
 
 ECvPlotGraphics::type CvPlot::getNonRequiredGraphicsMask() const
@@ -6230,6 +6238,7 @@ void CvPlot::setNOfRiver(bool bNewValue, CardinalDirectionTypes eRiverDir)
 			m_movementCharacteristicsHash ^= g_riverDirectionZobristHashes[eRiverDir];
 		}
 
+		if (AdaptiveMapRendering::enabled) AdaptiveMapRendering::invalidateModels();
 		m_eRiverWEDirection = eRiverDir;
 
 		updateRiverSymbol(true, true);
@@ -6280,6 +6289,7 @@ void CvPlot::setWOfRiver(bool bNewValue, CardinalDirectionTypes eRiverDir)
 			m_movementCharacteristicsHash ^= g_riverDirectionZobristHashes[eRiverDir];
 		}
 
+		if (AdaptiveMapRendering::enabled) AdaptiveMapRendering::invalidateModels();
 		m_eRiverNSDirection = eRiverDir;
 
 		updateRiverSymbol(true, true);
@@ -6874,6 +6884,7 @@ void CvPlot::setPlotType(PlotTypes eNewValue, bool bRecalculate, bool bRebuildGr
 
 	updateSeeFromSight(false, true);
 
+	if (AdaptiveMapRendering::enabled) AdaptiveMapRendering::invalidateModels();
 	m_ePlotType = eNewValue;
 	if (bWasWater != bIsWater)
 	{
@@ -7195,6 +7206,7 @@ void CvPlot::setTerrainType(TerrainTypes eNewValue, bool bRecalculate, bool bReb
 
 	if (eOldTerrain != eNewValue)
 	{
+		if (AdaptiveMapRendering::enabled) AdaptiveMapRendering::invalidateModels();
 		m_eTerrainType = eNewValue;
 
 		if (eOldTerrain != NO_TERRAIN)
@@ -7239,6 +7251,8 @@ void CvPlot::setTerrainType(TerrainTypes eNewValue, bool bRecalculate, bool bReb
 
 FeatureTypes CvPlot::getFeatureTypeExternal() const
 {
+	if (AdaptiveMapRendering::enabled && !(m_visibleGraphics & ECvPlotGraphics::FEATURE)
+		&& AdaptiveMapRendering::treeArt(*this)) return NO_FEATURE;
 	if (!GC.viewportsEnabled() || isRevealed(GC.getGame().getActiveTeam(), true))
 	{
 		return (FeatureTypes)m_eFeatureType;
@@ -7323,6 +7337,7 @@ void CvPlot::setFeatureType(FeatureTypes eNewValue, int iVariety, bool bImprovem
 		{
 			m_movementCharacteristicsHash ^= GC.getFeatureInfo(eNewValue).getZobristValue();
 		}
+		if (AdaptiveMapRendering::enabled) AdaptiveMapRendering::invalidateModels();
 		m_eFeatureType = eNewValue;
 		m_iFeatureVariety = iVariety;
 
@@ -9630,6 +9645,17 @@ void CvPlot::changeBlockadedCount(TeamTypes eTeam, int iChange)
 	}
 }
 
+PlayerTypes CvPlot::getRevealedOwnerExternal(TeamTypes eTeam, bool bDebug) const
+{
+#if defined(_WIN32) && defined(_M_IX86)
+	// Only hide distant borders from the native culture mesh, never from the minimap or simulation.
+	if (AdaptiveMapRendering::enabled && AdaptiveMapRendering::borderReader
+		&& _ReturnAddress() == AdaptiveMapRendering::borderReader
+		&& AdaptiveMapRendering::outside(*this)) return NO_PLAYER;
+#endif
+	return getRevealedOwner(eTeam, bDebug);
+}
+
 PlayerTypes CvPlot::getRevealedOwner(TeamTypes eTeam, bool bDebug) const
 {
 	if (bDebug && GC.getGame().isDebugMode())
@@ -10423,6 +10449,17 @@ void CvPlot::updateFeatureSymbol(bool bForce)
 {
 	PROFILE_FUNC();
 
+	// A forest can grow on a plot whose former non-tree feature was resident.
+	if (AdaptiveMapRendering::enabled && (m_visibleGraphics & ECvPlotGraphics::FEATURE)
+		&& GC.IsGraphicsInitialized() && AdaptiveMapRendering::treeArt(*this) && AdaptiveMapRendering::outsideModels(*this))
+	{
+		m_requiredVisibleGraphics &= ~ECvPlotGraphics::FEATURE;
+		hideGraphics(ECvPlotGraphics::FEATURE, false);
+		m_bPlotLayoutDirty = false;
+		gDLL->getEngineIFace()->RebuildTileArt(getViewportX(), getViewportY());
+		return;
+	}
+
 	if (!isGraphicsVisible(ECvPlotGraphics::FEATURE) && !bForce)
 	{
 		return;
@@ -10540,6 +10577,11 @@ void CvPlot::updateRiverSymbol(bool bForce, bool bAdjacent)
 
 	if (bForce || (m_pRiverSymbol == NULL))
 	{
+		if (AdaptiveMapRendering::enabled && !bForce && AdaptiveMapRendering::canRestore())
+		{
+			m_pRiverSymbol = AdaptiveMapRendering::takeRiver(*this);
+			if (m_pRiverSymbol) return;
+		}
 		//create river
 		gDLL->getRiverIFace()->destroy(m_pRiverSymbol);
 		m_pRiverSymbol = gDLL->getRiverIFace()->createRiver();
@@ -10554,6 +10596,8 @@ void CvPlot::updateRiverSymbol(bool bForce, bool bAdjacent)
 			if (pAdjacentPlot != NULL && pAdjacentPlot->isInViewport())
 			{
 				gDLL->getEngineIFace()->ForceTreeOffsets(getViewportX(),getViewportY());
+				// All four directions use the same source coordinates.
+				if (AdaptiveMapRendering::enabled) break;
 			}
 		}
 
@@ -10760,9 +10804,9 @@ void CvPlot::updateCenterUnit()
 
 	if (newCenterUnit != m_pCenterUnit)
 	{
-		if (newCenterUnit)
+		if (newCenterUnit && !(AdaptiveMapRendering::enabled && AdaptiveMapRendering::outsideUnitModels(*this)))
 		{
-			newCenterUnit->reloadEntity(true);
+			newCenterUnit->reloadEntity(true, AdaptiveMapRendering::enabled);
 		}
 		m_pCenterUnit = newCenterUnit;
 
@@ -12285,7 +12329,7 @@ void CvPlot::setLayoutDirty(bool bDirty)
 
 bool CvPlot::updatePlotBuilder()
 {
-	if ( !isGraphicsVisible(ECvPlotGraphics::FEATURE) )
+	if (!isGraphicsVisible(ECvPlotGraphics::FEATURE) || (AdaptiveMapRendering::enabled && AdaptiveMapRendering::outsideModels(*this)))
 	{
 		return false;
 	}
@@ -12294,6 +12338,16 @@ bool CvPlot::updatePlotBuilder()
 	{
 		if (m_pPlotBuilder == NULL) // we need a plot builder... but it doesn't exist
 		{
+			if (AdaptiveMapRendering::enabled && AdaptiveMapRendering::canRestore())
+			{
+				m_pPlotBuilder = AdaptiveMapRendering::takeResource(*this);
+				if (m_pPlotBuilder)
+				{
+					m_bPlotLayoutDirty = false;
+					setLayoutStateToCurrent();
+					return true;
+				}
+			}
 			m_pPlotBuilder = gDLL->getPlotBuilderIFace()->create();
 			gDLL->getPlotBuilderIFace()->init(m_pPlotBuilder, this);
 		}

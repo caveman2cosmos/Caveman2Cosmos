@@ -16,6 +16,10 @@ def AddSign(argsList):
 	import EventSigns
 	EventSigns.addSign(argsList[0], argsList[1], argsList[2])
 
+def updateCameraSigns(argsList):
+	import EventSigns
+	EventSigns.updateCameraSigns(*argsList)
+
 def RemoveSign(argsList):
 	import EventSigns
 	CyEngine().removeSign(argsList[0], argsList[1])
@@ -206,6 +210,9 @@ def getOptionINT(argsList):
 def gameExitSave():
 	import AutoSave
 	AutoSave.autoSave("[Exit]")
+
+def getGlobeCameraZoom():
+	return int(CyCamera().GetZoom() * 1000)
 
 g_cameraZoom = None
 def cacheCameraZoom():

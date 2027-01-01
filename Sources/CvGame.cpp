@@ -5,6 +5,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "AdaptiveMapRendering.h"
 #include "BackgroundAutoSave.inl"
 #include "ViewportUnitCycle.h"
 #include "PeacekeepingMissions.h"
@@ -2584,6 +2585,7 @@ void CvGame::cityPushOrder(const CvCity* pCity, OrderTypes eOrder, int iData, bo
 void CvGame::selectUnit(CvUnit* pUnit, bool bClear, bool bToggle, bool bSound) const
 {
 	PROFILE_FUNC();
+	if (AdaptiveMapRendering::enabled) pUnit->ensureSelectionModel();
 	FAssert(!pUnit->isUsingDummyEntities());
 
 	const bool bSelectGroup =
@@ -2611,6 +2613,7 @@ void CvGame::selectUnit(CvUnit* pUnit, bool bClear, bool bToggle, bool bSound) c
 
 		foreach_(CvUnit* unitX, pSelectionGroup->units())
 		{
+			if (AdaptiveMapRendering::enabled) unitX->ensureSelectionModel();
 			FAssert(!unitX->isUsingDummyEntities());
 			gDLL->getInterfaceIFace()->insertIntoSelectionList(unitX, false, bToggle, bGroup, bSound, true);
 		}
@@ -2655,6 +2658,7 @@ void CvGame::selectGroup(CvUnit* pUnit, bool bShift, bool bCtrl, bool bAlt) cons
 			&& (!isMPOption(MPOPTION_SIMULTANEOUS_TURNS) || getTurnSlice() - pLoopUnit->getLastMoveTurn() > GC.getMIN_TIMER_UNIT_DOUBLE_MOVES())
 			&& (bAlt || pLoopUnit->getUnitType() == pUnit->getUnitType()))
 			{
+				if (AdaptiveMapRendering::enabled) pLoopUnit->ensureSelectionModel();
 				gDLL->getInterfaceIFace()->insertIntoSelectionList(pLoopUnit, false, false, bGroup, false, true);
 			}
 		}
@@ -6005,7 +6009,7 @@ void CvGame::doTurn()
 
 	testVictory();
 
-	gDLL->getEngineIFace()->SetDirty(GlobePartialTexture_DIRTY_BIT, true);
+	gDLL->getEngineIFace()->SetDirty(AdaptiveMapRendering::enabled ? GlobeTexture_DIRTY_BIT : GlobePartialTexture_DIRTY_BIT, true);
 	gDLL->getEngineIFace()->DoTurn();
 
 	PROFILE_END(DOTURN1);

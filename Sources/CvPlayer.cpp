@@ -4,6 +4,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "AdaptiveMapRendering.h"
 #include "FlagColorScope.h"
 #include "PeacekeepingMissions.h"
 #include "PortableGrowthMath.h"
@@ -15594,6 +15595,7 @@ CvCity* CvPlayer::nextCity(int *pIterIdx, bool bRev) const
 }
 
 
+// Only the native billboard pass requires an entity. Simulation iterators still see every city.
 CvCity* CvPlayer::nextCityExternal(int *pIterIdx, bool bRev) const
 {
 	PROFILE_EXTRA_FUNC();
@@ -15601,7 +15603,7 @@ CvCity* CvPlayer::nextCityExternal(int *pIterIdx, bool bRev) const
 	do
 	{
 		pResult = (!bRev ? m_cities[CURRENT_MAP]->nextIter(pIterIdx) : m_cities[CURRENT_MAP]->prevIter(pIterIdx));
-	} while(pResult && !pResult->isInViewport());
+	} while (pResult && (!pResult->isInViewport() || (AdaptiveMapRendering::enabled && !pResult->getEntity())));
 
 	return pResult;
 }
@@ -15610,7 +15612,7 @@ CvCity* CvPlayer::firstCityExternal(int *pIterIdx, bool bRev) const
 {
 	CvCity* pResult = !bRev ? m_cities[CURRENT_MAP]->beginIter(pIterIdx) : m_cities[CURRENT_MAP]->endIter(pIterIdx);
 
-	if (pResult == NULL || pResult->isInViewport())
+	if (pResult == NULL || (pResult->isInViewport() && (!AdaptiveMapRendering::enabled || pResult->getEntity())))
 	{
 		return pResult;
 	}

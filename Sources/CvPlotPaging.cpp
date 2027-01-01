@@ -3,6 +3,7 @@
 #include "FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "AdaptiveMapRendering.h"
 #include "CvDLLInterfaceIFaceBase.h"
 #include "CvGlobals.h"
 #include "CvMap.h"
@@ -174,6 +175,7 @@ void CvPlotPaging::RemovePlot(CvPlotPaging::paging_handle handle)
 }
 void CvPlotPaging::ResetPaging()
 {
+	if (AdaptiveMapRendering::enabled) AdaptiveMapRendering::reset();
 	// Must stay unconditionally true: when graphical paging is off, the else-if disable path below is what
 	// forces every plot's graphics visible on reset/load (disableGraphicsPaging -> setRequireGraphicsVisible
 	// ALL true). Setting this to the actual paging state skips that pass and leaves features (e.g. forests)
