@@ -1574,11 +1574,14 @@ class CvDomesticAdvisor:
 			return
 
 		HandleInputUtil.debugInput(inputClass)
-		# self.InputData.getModifierKeys() relies on a wx event loop that never
-		# actually receives Civ4's real key events in this embedded context, so
-		# its cached key state is stale/unreliable - use the DLL-native reads
-		# instead, same as CvMainInterface.py.
-		bAlt, bCtrl, bShift = GC.getGame().isAltKeyDown(), GC.getGame().isCtrlKeyDown(), GC.getGame().isShiftKeyDown()
+		# isShiftKeyDown()/isCtrlKeyDown() can read False during a screen click while the key is
+		# held, and getModifierKeys() can be stale on its own - OR both so either source can report
+		# the key. Here it drives the column resize step (Shift/Ctrl pick 1/5/10/20); without it only
+		# the +-1 step ever registers. Matches the city build list fix in CvMainInterface.py.
+		aKeys = self.InputData.getModifierKeys()
+		bAlt = bool(GC.getGame().isAltKeyDown() or aKeys[0])
+		bCtrl = bool(GC.getGame().isCtrlKeyDown() or aKeys[1])
+		bShift = bool(GC.getGame().isShiftKeyDown() or aKeys[2])
 		iCode	= inputClass.eNotifyCode
 		iData	= inputClass.iData
 		ID		= inputClass.iItemID
