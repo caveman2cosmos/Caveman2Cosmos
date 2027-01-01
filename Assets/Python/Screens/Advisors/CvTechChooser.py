@@ -110,6 +110,7 @@ class CvTechChooser:
 		self.bUnitTT = False
 
 		self.scrolling = False
+		self.queuePositions = [-1] * self.iNumTechs
 		self.updates = []
 		self.cellDetails = [False] * self.iNumTechs
 
@@ -604,14 +605,19 @@ class CvTechChooser:
 			elif self.CyPlayer.isResearchingTech(iTech):
 				queuePos = self.CyPlayer.getQueuePosition(iTech)
 				if queuePos == 1:
-					self.currentTechState[iTech] = CIV_IS_RESEARCHING
+					techState = CIV_IS_RESEARCHING
 				elif queuePos == self.CyPlayer.getLengthResearchQueue():
-					self.currentTechState[iTech] = CIV_IS_TARGET
+					techState = CIV_IS_TARGET
 				else:
-					self.currentTechState[iTech] = CIV_IS_QUEUED
-				changed.append((iX, iTech))
+					techState = CIV_IS_QUEUED
+				# This runs every frame, so only redraw a queued tech when its colour or number changes.
+				if bForce or self.currentTechState[iTech] != techState or self.queuePositions[iTech] != queuePos:
+					self.currentTechState[iTech] = techState
+					self.queuePositions[iTech] = queuePos
+					changed.append((iX, iTech))
 			elif bForce or self.currentTechState[iTech] != CIV_TECH_AVAILABLE:
 				self.currentTechState[iTech] = CIV_TECH_AVAILABLE
+				self.queuePositions[iTech] = -1
 				changed.append((iX, iTech))
 
 		for _, iTech in changed:
@@ -622,7 +628,9 @@ class CvTechChooser:
 			minimapCellColor = self.getTechColorForState(self.currentTechState[iTech])
 			screen.setPanelColor(techMinimapCellId, minimapCellColor[0], minimapCellColor[1], minimapCellColor[2])
 
-		self.updates.extend(changed)
+		# A tech already waiting to be redrawn is drawn with its latest state, so never list it twice.
+		pending = set([iTech for _, iTech in self.updates])
+		self.updates.extend([entry for entry in changed if entry[1] not in pending])
 
 	def updateTechState(self, iTech):
 		screen = self.screen()
@@ -1084,7 +1092,7 @@ class CvTechChooser:
 				self.screenId, self.InputData, self.iUnitTT, self.bUnitTT, self.xRes, self.yRes,
 				self.aFontList, self.wCell, self.hCell, self.sIcon0, self.sIcon1, self.iSelectedTech,
 				self.iPlayer, self.CyPlayer, self.CyTeam, self.iCurrentResearch, self.currentTechState,
-				self.iCurrentEra, self.updates, self.eFontTitle, self.tooltip, self.cellDetails,
+				self.iCurrentEra, self.queuePositions, self.updates, self.eFontTitle, self.tooltip, self.cellDetails,
 				self.scrolling, self.xCellDist, self.minimapScaleX, self.minimapLensWidth,
 				self.backdropPanelPos, self.minEraXPos, self.firstEraTech, self.minX, self.maxX,
 				self.delayedScroll, self.mwlHandle
