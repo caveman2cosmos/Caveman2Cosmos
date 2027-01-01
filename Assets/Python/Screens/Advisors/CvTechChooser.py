@@ -951,10 +951,15 @@ class CvTechChooser:
 		print "CvTechChooser.handleInput"
 
 		screen = self.screen()
-		# self.InputData.getModifierKeys() relies on a wx event loop that never actually receives
-		# Civ4's real key events, so its cached key state is stale/unreliable - use the DLL-native
-		# reads instead, same as CvDomesticAdvisor.py.
-		bAlt, bCtrl, bShift = GC.getGame().isAltKeyDown(), GC.getGame().isCtrlKeyDown(), GC.getGame().isShiftKeyDown()
+		# isShiftKeyDown()/isCtrlKeyDown() can read False during a screen click while the key is
+		# held, and getModifierKeys() can be stale on its own - OR both so either source can report
+		# the key. Without this Shift never registers and a Shift-click replaces the current research
+		# instead of appending, i.e. techs can't be queued. Matches the city build list fix in
+		# CvMainInterface.py.
+		aKeys = self.InputData.getModifierKeys()
+		bAlt = bool(GC.getGame().isAltKeyDown() or aKeys[0])
+		bCtrl = bool(GC.getGame().isCtrlKeyDown() or aKeys[1])
+		bShift = bool(GC.getGame().isShiftKeyDown() or aKeys[2])
 		iCode	= inputClass.eNotifyCode
 		iData	= inputClass.iData
 		ID		= inputClass.iItemID
