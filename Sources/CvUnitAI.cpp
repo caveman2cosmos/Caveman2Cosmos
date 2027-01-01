@@ -1754,7 +1754,7 @@ int CvUnitAI::AI_sacrificeValue(const CvPlot* pPlot) const
 	if (iValue > 0)
 	{
 		int iCollateralDamageValue = 0;
-		if (pPlot != NULL)
+		if (pPlot != NULL && collateralDamageMaxUnits() > 0 && collateralDamage() > 0)
 		{
 			const int iPossibleTargets = std::min(pPlot->getNumVisiblePotentialEnemyDefenders(this) - 1, collateralDamageMaxUnits());
 
