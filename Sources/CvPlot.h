@@ -888,6 +888,7 @@ public:
 
 	int getNumPlotTeamVisibilityIntensity() const;
 	PlotTeamVisibilityIntensity& getPlotTeamVisibilityIntensity(int iIndex);
+	bool hasSpotIntensityAtLeast(TeamTypes eTeam, InvisibleTypes eInvisible, int iThreshold) const;
 	int getHighestPlotTeamVisibilityIntensity(InvisibleTypes eInvisibility, TeamTypes eTeam) const;
 
 	static void	NextCachePathEpoch();

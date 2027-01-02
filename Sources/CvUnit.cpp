@@ -14605,8 +14605,7 @@ bool CvUnit::isInvisible(TeamTypes eTeam, bool bDebug, bool bCheckCargo) const
 				}
 				const int iIntensity = invisibilityIntensityTotal(eInvisible);
 
-				if ((iIntensity > 0 || GC.getInvisibleInfo(eInvisible).isIntrinsic())
-				&& plot()->getHighestPlotTeamVisibilityIntensity(eInvisible, eTeam) < iIntensity)
+				if (iIntensity > 0 && !plot()->hasSpotIntensityAtLeast(eTeam, eInvisible, iIntensity))
 				{
 					return true;
 				}
