@@ -10883,6 +10883,18 @@ PlotTeamVisibilityIntensity& CvPlot::getPlotTeamVisibilityIntensity(int iIndex)
 	return m_aPlotTeamVisibilityIntensity[iIndex];
 }
 
+bool CvPlot::hasSpotIntensityAtLeast(TeamTypes eTeam, InvisibleTypes eInvisible, int iThreshold) const
+{
+	foreach_(const PlotTeamVisibilityIntensity& spot, m_aPlotTeamVisibilityIntensity)
+	{
+		if (spot.eInvisibility == eInvisible && spot.eTeam == eTeam && spot.iIntensity >= iThreshold)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 int CvPlot::getHighestPlotTeamVisibilityIntensity(InvisibleTypes eInvisibility, TeamTypes eTeam) const
 {
 	PROFILE_EXTRA_FUNC();
